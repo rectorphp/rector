@@ -58,6 +58,11 @@ final class BetterStandardPrinter extends Standard
      */
     private PrivatesAccessor $privatesAccessor;
     /**
+     * Same as php-parser default tab width, used to compute original indent level
+     * @var int
+     */
+    private const TAB_WIDTH = 4;
+    /**
      * Remove extra spaces before new Nop_ nodes
      * @see https://regex101.com/r/iSvroO/1
      * @var string
@@ -168,7 +173,7 @@ final class BetterStandardPrinter extends Standard
     {
         $level = max($level, 0);
         $this->indentLevel = $level;
-        $this->nl = "\n" . str_repeat($this->getIndentCharacter(), $level);
+        $this->nl = "\n" . $this->resolveIndentString($level);
     }
     /**
      * This allows to use both spaces and tabs vs. original space-only
@@ -176,7 +181,7 @@ final class BetterStandardPrinter extends Standard
     protected function indent(): void
     {
         $indentSize = SimpleParameterProvider::provideIntParameter(Option::INDENT_SIZE);
-        $this->indentLevel += $indentSize;
+        $this->indentLevel += $this->resolveIndentWidth();
         $this->nl .= str_repeat($this->getIndentCharacter(), $indentSize);
     }
     /**
@@ -184,16 +189,9 @@ final class BetterStandardPrinter extends Standard
      */
     protected function outdent(): void
     {
-        if ($this->getIndentCharacter() === ' ') {
-            $indentSize = SimpleParameterProvider::provideIntParameter(Option::INDENT_SIZE);
-            assert($this->indentLevel >= $indentSize);
-            $this->indentLevel -= $indentSize;
-        } else {
-            // - 1 tab
-            assert($this->indentLevel >= 1);
-            --$this->indentLevel;
-        }
-        $this->nl = "\n" . str_repeat($this->getIndentCharacter(), $this->indentLevel);
+        $indentWidth = $this->resolveIndentWidth();
+        assert($this->indentLevel >= $indentWidth);
+        $this->setIndentLevel($this->indentLevel - $indentWidth);
     }
     /**
      * @param mixed[] $nodes
@@ -497,9 +495,27 @@ final class BetterStandardPrinter extends Standard
     {
         $indentSize = SimpleParameterProvider::provideIntParameter(Option::INDENT_SIZE);
         if ($onlyLevel) {
-            return str_repeat($this->getIndentCharacter(), $this->indentLevel);
+            return $this->resolveIndentString($this->indentLevel);
         }
-        return str_repeat($this->getIndentCharacter(), $this->indentLevel) . str_repeat($this->getIndentCharacter(), $indentSize);
+        return $this->resolveIndentString($this->indentLevel) . str_repeat($this->getIndentCharacter(), $indentSize);
+    }
+    /**
+     * Indent level is in columns, same as in php-parser, where a tab counts as TAB_WIDTH
+     */
+    private function resolveIndentWidth(): int
+    {
+        $indentSize = SimpleParameterProvider::provideIntParameter(Option::INDENT_SIZE);
+        if ($this->getIndentCharacter() === "\t") {
+            return $indentSize * self::TAB_WIDTH;
+        }
+        return $indentSize;
+    }
+    private function resolveIndentString(int $level): string
+    {
+        if ($this->getIndentCharacter() === "\t") {
+            return str_repeat("\t", intdiv($level, self::TAB_WIDTH)) . str_repeat(' ', $level % self::TAB_WIDTH);
+        }
+        return str_repeat($this->getIndentCharacter(), $level);
     }
     /**
      * Must be a method to be able to react to changed parameter in tests
