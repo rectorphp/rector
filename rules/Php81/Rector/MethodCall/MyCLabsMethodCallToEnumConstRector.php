@@ -81,6 +81,10 @@ CODE_SAMPLE
         if (!$this->isEnumConstant($className, $enumCaseName)) {
             return null;
         }
+        // vendor enum stays MyCLabs object, its const is a plain scalar
+        if ($this->isVendorClass($className)) {
+            return null;
+        }
         return $this->nodeFactory->createClassConstFetch($className, $enumCaseName);
     }
     public function provideMinPhpVersion(): int
@@ -94,6 +98,14 @@ CODE_SAMPLE
         }
         $classReflection = $this->reflectionProvider->getClass($className);
         return $classReflection->hasConstant($constant);
+    }
+    private function isVendorClass(string $className): bool
+    {
+        $fileName = $this->reflectionProvider->getClass($className)->getFileName();
+        if ($fileName === null) {
+            return \false;
+        }
+        return strpos(str_replace('\\', '/', $fileName), '/vendor/') !== \false;
     }
     private function refactorGetKeyMethodCall(MethodCall $methodCall): ?PropertyFetch
     {
