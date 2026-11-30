@@ -4,7 +4,6 @@ declare (strict_types=1);
 namespace Rector\FileSystem;
 
 use RectorPrefix202611\Nette\Utils\FileSystem;
-use Rector\Caching\Detector\ChangedFilesDetector;
 use Rector\Caching\UnchangedFilesFilter;
 use Rector\Configuration\Option;
 use Rector\Configuration\Parameter\SimpleParameterProvider;
@@ -39,19 +38,14 @@ final class FilesFinder
     /**
      * @readonly
      */
-    private ChangedFilesDetector $changedFilesDetector;
-    /**
-     * @readonly
-     */
     private \Rector\FileSystem\FilePathFilter $filePathFilter;
-    public function __construct(\Rector\FileSystem\FilesystemTweaker $filesystemTweaker, UnchangedFilesFilter $unchangedFilesFilter, \Rector\FileSystem\FileAndDirectoryFilter $fileAndDirectoryFilter, Skipper $skipper, \Rector\FileSystem\FilePathHelper $filePathHelper, ChangedFilesDetector $changedFilesDetector, \Rector\FileSystem\FilePathFilter $filePathFilter)
+    public function __construct(\Rector\FileSystem\FilesystemTweaker $filesystemTweaker, UnchangedFilesFilter $unchangedFilesFilter, \Rector\FileSystem\FileAndDirectoryFilter $fileAndDirectoryFilter, Skipper $skipper, \Rector\FileSystem\FilePathHelper $filePathHelper, \Rector\FileSystem\FilePathFilter $filePathFilter)
     {
         $this->filesystemTweaker = $filesystemTweaker;
         $this->unchangedFilesFilter = $unchangedFilesFilter;
         $this->fileAndDirectoryFilter = $fileAndDirectoryFilter;
         $this->skipper = $skipper;
         $this->filePathHelper = $filePathHelper;
-        $this->changedFilesDetector = $changedFilesDetector;
         $this->filePathFilter = $filePathFilter;
     }
     /**
@@ -107,9 +101,6 @@ final class FilesFinder
      */
     public function findFilesInPaths(array $paths, Configuration $configuration): array
     {
-        if ($configuration->shouldClearCache()) {
-            $this->changedFilesDetector->clear();
-        }
         return $this->findInDirectoriesAndFiles($paths, $configuration->getFileExtensions(), \true, $configuration->getOnlySuffix(), $configuration->getFilters());
     }
     /**
