@@ -2507,6 +2507,7 @@ class ComposerStaticInita026fc38ec06a00a7350301fb73a6356
         'Rector\\Symfony\\Symfony73\\Rector\\Class_\\ConstraintOptionsToNamedArgumentsRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony73/Rector/Class_/ConstraintOptionsToNamedArgumentsRector.php',
         'Rector\\Symfony\\Symfony73\\Rector\\Class_\\GetFiltersAndFunctionsToAsTwigAttributeRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony73/Rector/Class_/GetFiltersAndFunctionsToAsTwigAttributeRector.php',
         'Rector\\Symfony\\Symfony73\\Rector\\Class_\\InvokableCommandInputAttributeRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony73/Rector/Class_/InvokableCommandInputAttributeRector.php',
+        'Rector\\Symfony\\Symfony73\\Rector\\MethodCall\\NestedOptionsSetDefaultToSetOptionsRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony73/Rector/MethodCall/NestedOptionsSetDefaultToSetOptionsRector.php',
         'Rector\\Symfony\\Symfony73\\ValueObject\\AsTwigAttributeConversion' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony73/ValueObject/AsTwigAttributeConversion.php',
         'Rector\\Symfony\\Symfony73\\ValueObject\\CommandArgument' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony73/ValueObject/CommandArgument.php',
         'Rector\\Symfony\\Symfony73\\ValueObject\\CommandOption' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony73/ValueObject/CommandOption.php',

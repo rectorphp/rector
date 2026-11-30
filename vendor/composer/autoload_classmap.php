@@ -2281,6 +2281,7 @@ return array(
     'Rector\\Symfony\\Symfony73\\Rector\\Class_\\ConstraintOptionsToNamedArgumentsRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony73/Rector/Class_/ConstraintOptionsToNamedArgumentsRector.php',
     'Rector\\Symfony\\Symfony73\\Rector\\Class_\\GetFiltersAndFunctionsToAsTwigAttributeRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony73/Rector/Class_/GetFiltersAndFunctionsToAsTwigAttributeRector.php',
     'Rector\\Symfony\\Symfony73\\Rector\\Class_\\InvokableCommandInputAttributeRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony73/Rector/Class_/InvokableCommandInputAttributeRector.php',
+    'Rector\\Symfony\\Symfony73\\Rector\\MethodCall\\NestedOptionsSetDefaultToSetOptionsRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony73/Rector/MethodCall/NestedOptionsSetDefaultToSetOptionsRector.php',
     'Rector\\Symfony\\Symfony73\\ValueObject\\AsTwigAttributeConversion' => $vendorDir . '/rector/rector-symfony/rules/Symfony73/ValueObject/AsTwigAttributeConversion.php',
     'Rector\\Symfony\\Symfony73\\ValueObject\\CommandArgument' => $vendorDir . '/rector/rector-symfony/rules/Symfony73/ValueObject/CommandArgument.php',
     'Rector\\Symfony\\Symfony73\\ValueObject\\CommandOption' => $vendorDir . '/rector/rector-symfony/rules/Symfony73/ValueObject/CommandOption.php',
