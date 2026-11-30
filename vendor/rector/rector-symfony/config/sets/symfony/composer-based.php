@@ -121,6 +121,8 @@ use Rector\Symfony\Symfony81\Rector\MethodCall\ConstraintValidatorValidateToVali
 use Rector\Symfony\Symfony81\Rector\MethodCall\RenameCopyOnWindowsOptionToFollowSymlinksRector;
 use Rector\Symfony\Symfony81\Rector\New_\RemoveEraseCredentialsFromAuthenticatorManagerRector;
 use Rector\Symfony\Symfony81\Rector\StaticCall\AddFormatArgumentToIsValidRector;
+use Rector\Symfony\Symfony82\Rector\Class_\NarrowEventDispatcherAutowiringTypeRector;
+use Rector\Symfony\Symfony82\Rector\Class_\NarrowJsonStreamerAutowiringTypeRector;
 use Rector\Symfony\Symfony82\Rector\MethodCall\ScheduleWithToAddRector;
 use Rector\Symfony\Yaml\Rector\StaticCall\YamlFlagsToConstantRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeDeclarationRector;
@@ -313,6 +315,10 @@ return RectorConfig::configure()->withRules([
     ConstraintValidatorValidateToValidateInContextRector::class,
     // symfony/scheduler 8.2
     ScheduleWithToAddRector::class,
+    // symfony/dependency-injection 8.2
+    NarrowEventDispatcherAutowiringTypeRector::class,
+    // symfony/json-streamer 8.2
+    NarrowJsonStreamerAutowiringTypeRector::class,
     // twig/twig 3.21 + symfony/twig-bridge 7.3
     GetFiltersAndFunctionsToAsTwigAttributeRector::class,
 ])->withComposerBasedRule(RenameMethodRector::class, [
@@ -622,4 +628,33 @@ return RectorConfig::configure()->withRules([
     // @see https://github.com/symfony/symfony/blob/8.2/UPGRADE-8.2.md#doctrinebridge
     'Symfony\Bridge\Doctrine\Messenger\DoctrineCloseConnectionMiddleware' => 'Symfony\Bridge\Doctrine\Messenger\DoctrineDbalCloseConnectionMiddleware',
     'Symfony\Bridge\Doctrine\Messenger\DoctrinePingConnectionMiddleware' => 'Symfony\Bridge\Doctrine\Messenger\DoctrineDbalPingConnectionMiddleware',
-], 'symfony/doctrine-bridge', '>=8.2');
+], 'symfony/doctrine-bridge', '>=8.2')->withComposerBasedRule(RenameClassRector::class, [
+    // @see https://github.com/symfony/symfony/blob/8.2/UPGRADE-8.2.md#frameworkbundle
+    'Symfony\Bundle\FrameworkBundle\CacheWarmer\AbstractPhpFileCacheWarmer' => 'Symfony\Component\Cache\CacheWarmer\AbstractPhpFileCacheWarmer',
+    'Symfony\Bundle\FrameworkBundle\CacheWarmer\CachePoolClearerCacheWarmer' => 'Symfony\Component\Cache\CacheWarmer\CachePoolClearerCacheWarmer',
+    'Symfony\Bundle\FrameworkBundle\Command\CachePoolClearCommand' => 'Symfony\Component\Cache\Command\CachePoolClearCommand',
+    'Symfony\Bundle\FrameworkBundle\Command\CachePoolDeleteCommand' => 'Symfony\Component\Cache\Command\CachePoolDeleteCommand',
+    'Symfony\Bundle\FrameworkBundle\Command\CachePoolInvalidateTagsCommand' => 'Symfony\Component\Cache\Command\CachePoolInvalidateTagsCommand',
+    'Symfony\Bundle\FrameworkBundle\Command\CachePoolListCommand' => 'Symfony\Component\Cache\Command\CachePoolListCommand',
+    'Symfony\Bundle\FrameworkBundle\Command\CachePoolPruneCommand' => 'Symfony\Component\Cache\Command\CachePoolPruneCommand',
+    'Symfony\Bundle\FrameworkBundle\CacheWarmer\RouterCacheWarmer' => 'Symfony\Component\Routing\CacheWarmer\RouterCacheWarmer',
+    'Symfony\Bundle\FrameworkBundle\Command\RouterMatchCommand' => 'Symfony\Component\Routing\Command\RouterMatchCommand',
+    'Symfony\Bundle\FrameworkBundle\Routing\AttributeRouteControllerLoader' => 'Symfony\Component\Routing\Loader\AttributeRouteControllerLoader',
+    'Symfony\Bundle\FrameworkBundle\Routing\DelegatingLoader' => 'Symfony\Component\Routing\Loader\DelegatingLoader',
+    'Symfony\Bundle\FrameworkBundle\Routing\RedirectableCompiledUrlMatcher' => 'Symfony\Component\Routing\Matcher\RedirectableCompiledUrlMatcher',
+    'Symfony\Bundle\FrameworkBundle\Routing\Router' => 'Symfony\Component\Routing\DependencyInjection\Router',
+    'Symfony\Bundle\FrameworkBundle\Routing\Attribute\AsRoutingConditionService' => 'Symfony\Component\Routing\Attribute\AsRoutingConditionService',
+    'Symfony\Bundle\FrameworkBundle\Controller\RedirectController' => 'Symfony\Component\Routing\Controller\RedirectController',
+    'Symfony\Bundle\FrameworkBundle\Controller\TemplateController' => 'Symfony\Bundle\TwigBundle\Controller\TemplateController',
+    'Symfony\Bundle\FrameworkBundle\CacheWarmer\TranslationsCacheWarmer' => 'Symfony\Component\Translation\CacheWarmer\TranslationsCacheWarmer',
+    'Symfony\Bundle\FrameworkBundle\Command\TranslationDebugCommand' => 'Symfony\Component\Translation\Command\TranslationDebugCommand',
+    'Symfony\Bundle\FrameworkBundle\Command\TranslationExtractCommand' => 'Symfony\Component\Translation\Command\TranslationExtractCommand',
+    'Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\TranslationLintCommandPass' => 'Symfony\Component\Translation\DependencyInjection\TranslationLintCommandPass',
+    'Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\TranslationUpdateCommandPass' => 'Symfony\Component\Translation\DependencyInjection\TranslationUpdateCommandPass',
+    'Symfony\Bundle\FrameworkBundle\Translation\Translator' => 'Symfony\Component\Translation\DependencyInjection\Translator',
+    'Symfony\Bundle\FrameworkBundle\CacheWarmer\SerializerCacheWarmer' => 'Symfony\Component\Serializer\CacheWarmer\SerializerCacheWarmer',
+    'Symfony\Bundle\FrameworkBundle\CacheWarmer\ValidatorCacheWarmer' => 'Symfony\Component\Validator\CacheWarmer\ValidatorCacheWarmer',
+    'Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\AddValidatorSecurityExpressionLanguageProviderPass' => 'Symfony\Component\Validator\DependencyInjection\AddValidatorSecurityExpressionLanguageProviderPass',
+    'Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\AssetsContextPass' => 'Symfony\Component\Asset\DependencyInjection\AssetsContextPass',
+    'Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\JsonPathPass' => 'Symfony\Component\JsonPath\DependencyInjection\JsonPathPass',
+], 'symfony/framework-bundle', '>=8.2');
