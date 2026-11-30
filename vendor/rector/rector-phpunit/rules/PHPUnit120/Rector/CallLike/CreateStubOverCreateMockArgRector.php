@@ -7,21 +7,27 @@ use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\Array_;
+use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
+use PhpParser\NodeVisitor;
 use PHPStan\Reflection\FunctionReflection;
 use PHPStan\Reflection\MethodReflection;
+use PHPStan\Reflection\ParameterReflection;
 use PHPStan\Reflection\ParametersAcceptor;
 use PHPStan\Type\MixedType;
 use PHPStan\Type\ObjectType;
-use PHPStan\Type\Type;
 use Rector\NodeTypeResolver\PHPStan\ParametersAcceptorSelectorVariantsWrapper;
+use Rector\PhpParser\AstResolver;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPStan\ScopeFetcher;
 use Rector\PHPUnit\CodeQuality\NodeAnalyser\MockObjectExprDetector;
 use Rector\PHPUnit\Enum\PHPUnitClassName;
@@ -51,11 +57,21 @@ final class CreateStubOverCreateMockArgRector extends AbstractRector implements 
      * @readonly
      */
     private ReflectionResolver $reflectionResolver;
-    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, MockObjectExprDetector $mockObjectExprDetector, ReflectionResolver $reflectionResolver)
+    /**
+     * @readonly
+     */
+    private AstResolver $astResolver;
+    /**
+     * @readonly
+     */
+    private BetterNodeFinder $betterNodeFinder;
+    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, MockObjectExprDetector $mockObjectExprDetector, ReflectionResolver $reflectionResolver, AstResolver $astResolver, BetterNodeFinder $betterNodeFinder)
     {
         $this->testsNodeAnalyzer = $testsNodeAnalyzer;
         $this->mockObjectExprDetector = $mockObjectExprDetector;
         $this->reflectionResolver = $reflectionResolver;
+        $this->astResolver = $astResolver;
+        $this->betterNodeFinder = $betterNodeFinder;
     }
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
@@ -99,11 +115,11 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return [StaticCall::class, MethodCall::class, New_::class, ArrayItem::class, ClassMethod::class];
+        return [StaticCall::class, MethodCall::class, New_::class, ClassMethod::class];
     }
     /**
-     * @param MethodCall|StaticCall|New_|ArrayItem|ClassMethod $node
-     * @return \PhpParser\Node\ArrayItem|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Stmt\ClassMethod|null
+     * @param MethodCall|StaticCall|New_|ClassMethod $node
+     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Stmt\ClassMethod|null
      */
     public function refactor(Node $node)
     {
@@ -111,10 +127,8 @@ CODE_SAMPLE
             return null;
         }
         if ($node instanceof ClassMethod) {
-            return $this->refactorClassMethod($node);
-        }
-        if ($node instanceof ArrayItem) {
-            return $this->refactorArrayItem($node);
+            $refactoredClassMethod = $this->refactorArrayItems($node);
+            return $this->refactorClassMethod($node) ?? $refactoredClassMethod;
         }
         $hasChanges = \false;
         if ($node->isFirstClassCallable()) {
@@ -130,13 +144,18 @@ CODE_SAMPLE
             if (!$arg->value instanceof MethodCall) {
                 continue;
             }
-            $type = $this->resolveTypeFromArgumentAndKey($parametersAcceptor, $arg, $key);
+            $parameter = $this->matchParameter($parametersAcceptor, $arg, $key);
+            $type = (($nullsafeVariable1 = $parameter) ? $nullsafeVariable1->getType() : null) ?? new MixedType();
             $superType = new ObjectType(PHPUnitClassName::MOCK_OBJECT);
             if ($superType->isSuperTypeOf($type)->yes()) {
                 continue;
             }
             $methodCall = $arg->value;
             if (!$this->isName($methodCall->name, 'createMock')) {
+                continue;
+            }
+            // the mock can be configured later through the property
+            if ($parameter instanceof ParameterReflection && $this->isStoredInProperty($node, $reflection, $parameter->getName())) {
                 continue;
             }
             $methodCall->name = new Identifier('createStub');
@@ -147,22 +166,19 @@ CODE_SAMPLE
         }
         return null;
     }
-    private function resolveTypeFromArgumentAndKey(ParametersAcceptor $parametersAcceptor, Arg $arg, int $key): Type
+    private function matchParameter(ParametersAcceptor $parametersAcceptor, Arg $arg, int $key): ?ParameterReflection
     {
         $parameters = $parametersAcceptor->getParameters();
         if (!$arg->name instanceof Identifier) {
-            if (!isset($parameters[$key])) {
-                return new MixedType();
-            }
-            return $parameters[$key]->getType();
+            $lastParameter = $parameters[count($parameters) - 1] ?? null;
+            return $parameters[$key] ?? ((($nullsafeVariable2 = $lastParameter) ? $nullsafeVariable2->isVariadic() : null) ? $lastParameter : null);
         }
         foreach ($parameters as $parameter) {
-            if ($parameter->getName() !== $arg->name->toString()) {
-                continue;
+            if ($parameter->getName() === $arg->name->toString()) {
+                return $parameter;
             }
-            return $parameter->getType();
         }
-        return new MixedType();
+        return null;
     }
     private function matchCreateMockMethodCall(Expr $expr): ?\PhpParser\Node\Expr\MethodCall
     {
@@ -208,16 +224,63 @@ CODE_SAMPLE
         }
         return null;
     }
-    private function refactorArrayItem(ArrayItem $arrayItem): ?ArrayItem
+    private function refactorArrayItems(ClassMethod $classMethod): ?ClassMethod
     {
-        if (!$arrayItem->value instanceof MethodCall) {
+        $hasChanged = \false;
+        $this->traverseNodesWithCallable((array) $classMethod->stmts, function (Node $node) use (&$hasChanged): ?int {
+            // the mock can be configured later through the property
+            if ($node instanceof Assign && $node->expr instanceof Array_ && $this->isPropertyAssignVar($node->var)) {
+                return NodeVisitor::DONT_TRAVERSE_CHILDREN;
+            }
+            if (!$node instanceof ArrayItem) {
+                return null;
+            }
+            $createMockMethodCall = $this->matchCreateMockMethodCall($node->value);
+            if (!$createMockMethodCall instanceof MethodCall) {
+                return null;
+            }
+            // e.g. nested anonymous class
+            if (!$this->testsNodeAnalyzer->isInTestClass($node)) {
+                return null;
+            }
+            $createMockMethodCall->name = new Identifier('createStub');
+            $hasChanged = \true;
             return null;
+        });
+        return $hasChanged ? $classMethod : null;
+    }
+    /**
+     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\StaticCall $callLike
+     * @param \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection $reflection
+     */
+    private function isStoredInProperty($callLike, $reflection, string $parameterName): bool
+    {
+        if (!$reflection instanceof MethodReflection) {
+            return \false;
         }
-        $methodCall = $arrayItem->value;
-        if (!$this->isName($methodCall->name, 'createMock')) {
-            return null;
+        $isSelfCall = $callLike instanceof MethodCall && $this->isName($callLike->var, 'this') || $callLike instanceof StaticCall && $this->isName($callLike->class, 'parent');
+        if (!$isSelfCall) {
+            return \false;
         }
-        $methodCall->name = new Identifier('createStub');
-        return $arrayItem;
+        $classMethod = $this->astResolver->resolveClassMethod($reflection->getDeclaringClass()->getName(), $reflection->getName());
+        if (!$classMethod instanceof ClassMethod) {
+            return \false;
+        }
+        $assigns = $this->betterNodeFinder->findInstanceOf((array) $classMethod->stmts, Assign::class);
+        $found = \false;
+        foreach ($assigns as $assign) {
+            if ($this->isPropertyAssignVar($assign->var) && $this->betterNodeFinder->findFirst($assign->expr, fn(Node $node): bool => $node instanceof Variable && $this->isName($node, $parameterName)) instanceof Node) {
+                $found = \true;
+                break;
+            }
+        }
+        return $found;
+    }
+    private function isPropertyAssignVar(Expr $expr): bool
+    {
+        while ($expr instanceof ArrayDimFetch) {
+            $expr = $expr->var;
+        }
+        return $expr instanceof PropertyFetch;
     }
 }
