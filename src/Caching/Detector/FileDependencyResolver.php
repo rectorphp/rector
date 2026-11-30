@@ -49,7 +49,7 @@ final class FileDependencyResolver
             $classReflection = $this->reflectionProvider->getClass($className);
             // best effort, a miss only means less cache invalidation
             try {
-                $ancestorReflections = array_merge($classReflection->getParents(), $classReflection->getInterfaces(), $classReflection->getTraits());
+                $ancestorReflections = array_merge($classReflection->getParents(), $classReflection->getInterfaces(), $classReflection->getTraits(\true));
             } catch (Throwable $exception) {
                 continue;
             }
