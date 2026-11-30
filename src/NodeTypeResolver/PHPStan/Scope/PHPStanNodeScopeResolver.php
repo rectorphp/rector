@@ -433,6 +433,14 @@ final class PHPStanNodeScopeResolver
      */
     private function processTrait(Trait_ $trait, MutatingScope $mutatingScope, callable $nodeCallback): void
     {
+        // PHPStan does not process trait-level attributes, fill their args here
+        foreach ($trait->attrGroups as $attrGroup) {
+            foreach ($attrGroup->attrs as $attr) {
+                foreach ($attr->args as $arg) {
+                    $this->nodeScopeResolverProcessNodes([new Expression($arg->value)], $mutatingScope, $nodeCallback);
+                }
+            }
+        }
         $traitName = $this->resolveClassName($trait);
         if (!$this->reflectionProvider->hasClass($traitName)) {
             $trait->setAttribute(AttributeKey::SCOPE, $mutatingScope);
