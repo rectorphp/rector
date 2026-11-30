@@ -2512,6 +2512,7 @@ class ComposerStaticInita026fc38ec06a00a7350301fb73a6356
         'Rector\\Symfony\\Symfony73\\ValueObject\\CommandArgument' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony73/ValueObject/CommandArgument.php',
         'Rector\\Symfony\\Symfony73\\ValueObject\\CommandOption' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony73/ValueObject/CommandOption.php',
         'Rector\\Symfony\\Symfony73\\ValueObject\\GetMethodConversions' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony73/ValueObject/GetMethodConversions.php',
+        'Rector\\Symfony\\Symfony80\\Rector\\Class_\\NarrowRateLimiterFactoryAutowiringTypeRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony80/Rector/Class_/NarrowRateLimiterFactoryAutowiringTypeRector.php',
         'Rector\\Symfony\\Symfony80\\Rector\\Class_\\RemoveEraseCredentialsRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony80/Rector/Class_/RemoveEraseCredentialsRector.php',
         'Rector\\Symfony\\Symfony81\\Rector\\Expression\\RequestBagPropertyAssignToReplaceRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony81/Rector/Expression/RequestBagPropertyAssignToReplaceRector.php',
         'Rector\\Symfony\\Symfony81\\Rector\\MethodCall\\ConstraintValidatorValidateToValidateInContextRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony81/Rector/MethodCall/ConstraintValidatorValidateToValidateInContextRector.php',

@@ -117,6 +117,7 @@ use Rector\Symfony\Symfony73\Rector\Class_\CommandHelpToAttributeRector;
 use Rector\Symfony\Symfony73\Rector\Class_\ConstraintOptionsToNamedArgumentsRector;
 use Rector\Symfony\Symfony73\Rector\Class_\GetFiltersAndFunctionsToAsTwigAttributeRector;
 use Rector\Symfony\Symfony73\Rector\MethodCall\NestedOptionsSetDefaultToSetOptionsRector;
+use Rector\Symfony\Symfony80\Rector\Class_\NarrowRateLimiterFactoryAutowiringTypeRector;
 use Rector\Symfony\Symfony80\Rector\Class_\RemoveEraseCredentialsRector;
 use Rector\Symfony\Symfony81\Rector\Expression\RequestBagPropertyAssignToReplaceRector;
 use Rector\Symfony\Symfony81\Rector\MethodCall\ConstraintValidatorValidateToValidateInContextRector;
@@ -312,6 +313,8 @@ return RectorConfig::configure()->withRules([
     ConstraintOptionsToNamedArgumentsRector::class,
     // symfony/options-resolver 7.3
     NestedOptionsSetDefaultToSetOptionsRector::class,
+    // symfony/rate-limiter 7.3
+    NarrowRateLimiterFactoryAutowiringTypeRector::class,
     // symfony/security-core 8.0
     RemoveEraseCredentialsRector::class,
     // symfony/filesystem 8.1
@@ -638,7 +641,10 @@ return RectorConfig::configure()->withRules([
 ], 'symfony/type-info', '>=7.2')->withComposerBasedRule(RenameMethodRector::class, [
     // @see https://github.com/symfony/symfony/blob/7.4/UPGRADE-7.3.md#dependencyinjection
     new MethodCallRename('Symfony\Component\DependencyInjection\ContainerBuilder', 'getAutoconfiguredAttributes', 'getAttributeAutoconfigurators'),
-], 'symfony/dependency-injection', '>=7.3')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Symfony\Component\Console\Application', 'add', 'addCommand')], 'symfony/console', '>=7.4')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Symfony\Bundle\FrameworkBundle\Console\Application', 'add', 'addCommand')], 'symfony/framework-bundle', '>=7.4')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'getNativeToStreamValueTransformer', 'getValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'getStreamToNativeValueTransformers', 'getValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withNativeToStreamValueTransformers', 'withValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withStreamToNativeValueTransformers', 'withValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withAdditionalNativeToStreamValueTransformer', 'withAdditionalValueTransformer'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withAdditionalStreamToNativeValueTransformer', 'withAdditionalValueTransformer')], 'symfony/json-streamer', '>=7.4')->withComposerBasedRule(RenameClassRector::class, [
+], 'symfony/dependency-injection', '>=7.3')->withComposerBasedRule(ArgumentAdderRector::class, [
+    // @see https://github.com/symfony/symfony/blob/8.0/UPGRADE-8.0.md#securitycore
+    new ArgumentAdder('Symfony\Component\Security\Core\User\UserCheckerInterface', 'checkPostAuth', 1, 'token', null, new UnionType([new ObjectType('Symfony\Component\Security\Core\Authentication\Token\TokenInterface'), new NullType()]), ArgumentAddingScope::SCOPE_CLASS_METHOD),
+], 'symfony/security-core', '>=7.3')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Symfony\Component\Console\Application', 'add', 'addCommand')], 'symfony/console', '>=7.4')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Symfony\Bundle\FrameworkBundle\Console\Application', 'add', 'addCommand')], 'symfony/framework-bundle', '>=7.4')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'getNativeToStreamValueTransformer', 'getValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'getStreamToNativeValueTransformers', 'getValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withNativeToStreamValueTransformers', 'withValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withStreamToNativeValueTransformers', 'withValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withAdditionalNativeToStreamValueTransformer', 'withAdditionalValueTransformer'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withAdditionalStreamToNativeValueTransformer', 'withAdditionalValueTransformer')], 'symfony/json-streamer', '>=7.4')->withComposerBasedRule(RenameClassRector::class, [
     // @see https://github.com/symfony/symfony/blob/7.4/UPGRADE-7.4.md#serializer
     'Symfony\Component\Serializer\Annotation\Context' => 'Symfony\Component\Serializer\Attribute\Context',
     'Symfony\Component\Serializer\Annotation\DiscriminatorMap' => 'Symfony\Component\Serializer\Attribute\DiscriminatorMap',
