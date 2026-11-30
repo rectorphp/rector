@@ -7,6 +7,7 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\BinaryOp\Identical;
 use PhpParser\Node\Expr\BinaryOp\NotIdentical;
 use PhpParser\Node\Expr\Ternary;
+use PHPStan\Type\Type;
 use Rector\NodeManipulator\BinaryOpManipulator;
 use Rector\Php71\ValueObject\TwoNodeMatch;
 use Rector\Rector\AbstractRector;
@@ -48,6 +49,20 @@ final class SimplifyTautologyTernaryRector extends AbstractRector
         if (!$twoNodeMatch instanceof TwoNodeMatch) {
             return null;
         }
+        // on float, -0.0 === 0.0, so the value the ternary gives can differ from the one it was compared with
+        if ($this->mayHoldFloat($this->getType($node->cond->left)) && $this->mayHoldFloat($this->getType($node->cond->right))) {
+            return null;
+        }
         return $node->cond instanceof NotIdentical ? $node->if : $node->else;
+    }
+    private function mayHoldFloat(Type $type): bool
+    {
+        if (!$type->isFloat()->no()) {
+            return \true;
+        }
+        if ($type->isArray()->no()) {
+            return \false;
+        }
+        return $this->mayHoldFloat($type->getIterableValueType());
     }
 }
