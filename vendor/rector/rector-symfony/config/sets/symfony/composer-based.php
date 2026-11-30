@@ -124,6 +124,7 @@ use Rector\Symfony\Symfony81\Rector\StaticCall\AddFormatArgumentToIsValidRector;
 use Rector\Symfony\Symfony82\Rector\Class_\NarrowEventDispatcherAutowiringTypeRector;
 use Rector\Symfony\Symfony82\Rector\Class_\NarrowJsonStreamerAutowiringTypeRector;
 use Rector\Symfony\Symfony82\Rector\Class_\RouteLoaderInterfaceToAttributeRector;
+use Rector\Symfony\Symfony82\Rector\MethodCall\RedispatchMessageToTransportNamesStampRector;
 use Rector\Symfony\Symfony82\Rector\MethodCall\ScheduleWithToAddRector;
 use Rector\Symfony\Symfony82\Rector\New_\RemoveFirewallDispatcherArgumentRector;
 use Rector\Symfony\Symfony82\Rector\New_\RemoveFirewallListenerDispatcherArgumentRector;
@@ -330,6 +331,8 @@ return RectorConfig::configure()->withRules([
     NarrowJsonStreamerAutowiringTypeRector::class,
     // symfony/framework-bundle 8.2
     RouteLoaderInterfaceToAttributeRector::class,
+    // symfony/messenger 8.2
+    RedispatchMessageToTransportNamesStampRector::class,
     // twig/twig 3.21 + symfony/twig-bridge 7.3
     GetFiltersAndFunctionsToAsTwigAttributeRector::class,
 ])->withComposerBasedRule(RenameMethodRector::class, [

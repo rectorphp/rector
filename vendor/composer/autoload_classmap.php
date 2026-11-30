@@ -2294,6 +2294,7 @@ return array(
     'Rector\\Symfony\\Symfony82\\Rector\\Class_\\NarrowEventDispatcherAutowiringTypeRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony82/Rector/Class_/NarrowEventDispatcherAutowiringTypeRector.php',
     'Rector\\Symfony\\Symfony82\\Rector\\Class_\\NarrowJsonStreamerAutowiringTypeRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony82/Rector/Class_/NarrowJsonStreamerAutowiringTypeRector.php',
     'Rector\\Symfony\\Symfony82\\Rector\\Class_\\RouteLoaderInterfaceToAttributeRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony82/Rector/Class_/RouteLoaderInterfaceToAttributeRector.php',
+    'Rector\\Symfony\\Symfony82\\Rector\\MethodCall\\RedispatchMessageToTransportNamesStampRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony82/Rector/MethodCall/RedispatchMessageToTransportNamesStampRector.php',
     'Rector\\Symfony\\Symfony82\\Rector\\MethodCall\\ScheduleWithToAddRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony82/Rector/MethodCall/ScheduleWithToAddRector.php',
     'Rector\\Symfony\\Symfony82\\Rector\\New_\\RemoveFirewallDispatcherArgumentRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony82/Rector/New_/RemoveFirewallDispatcherArgumentRector.php',
     'Rector\\Symfony\\Symfony82\\Rector\\New_\\RemoveFirewallListenerDispatcherArgumentRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony82/Rector/New_/RemoveFirewallListenerDispatcherArgumentRector.php',

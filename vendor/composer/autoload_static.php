@@ -2520,6 +2520,7 @@ class ComposerStaticInita026fc38ec06a00a7350301fb73a6356
         'Rector\\Symfony\\Symfony82\\Rector\\Class_\\NarrowEventDispatcherAutowiringTypeRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony82/Rector/Class_/NarrowEventDispatcherAutowiringTypeRector.php',
         'Rector\\Symfony\\Symfony82\\Rector\\Class_\\NarrowJsonStreamerAutowiringTypeRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony82/Rector/Class_/NarrowJsonStreamerAutowiringTypeRector.php',
         'Rector\\Symfony\\Symfony82\\Rector\\Class_\\RouteLoaderInterfaceToAttributeRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony82/Rector/Class_/RouteLoaderInterfaceToAttributeRector.php',
+        'Rector\\Symfony\\Symfony82\\Rector\\MethodCall\\RedispatchMessageToTransportNamesStampRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony82/Rector/MethodCall/RedispatchMessageToTransportNamesStampRector.php',
         'Rector\\Symfony\\Symfony82\\Rector\\MethodCall\\ScheduleWithToAddRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony82/Rector/MethodCall/ScheduleWithToAddRector.php',
         'Rector\\Symfony\\Symfony82\\Rector\\New_\\RemoveFirewallDispatcherArgumentRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony82/Rector/New_/RemoveFirewallDispatcherArgumentRector.php',
         'Rector\\Symfony\\Symfony82\\Rector\\New_\\RemoveFirewallListenerDispatcherArgumentRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony82/Rector/New_/RemoveFirewallListenerDispatcherArgumentRector.php',
