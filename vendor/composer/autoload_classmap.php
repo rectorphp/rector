@@ -2293,6 +2293,7 @@ return array(
     'Rector\\Symfony\\Symfony82\\NodeAnalyzer\\AutowiredParamUsageAnalyzer' => $vendorDir . '/rector/rector-symfony/rules/Symfony82/NodeAnalyzer/AutowiredParamUsageAnalyzer.php',
     'Rector\\Symfony\\Symfony82\\Rector\\Class_\\NarrowEventDispatcherAutowiringTypeRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony82/Rector/Class_/NarrowEventDispatcherAutowiringTypeRector.php',
     'Rector\\Symfony\\Symfony82\\Rector\\Class_\\NarrowJsonStreamerAutowiringTypeRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony82/Rector/Class_/NarrowJsonStreamerAutowiringTypeRector.php',
+    'Rector\\Symfony\\Symfony82\\Rector\\Class_\\RouteLoaderInterfaceToAttributeRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony82/Rector/Class_/RouteLoaderInterfaceToAttributeRector.php',
     'Rector\\Symfony\\Symfony82\\Rector\\MethodCall\\ScheduleWithToAddRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony82/Rector/MethodCall/ScheduleWithToAddRector.php',
     'Rector\\Symfony\\Twig134\\Rector\\Return_\\SimpleFunctionAndFilterRector' => $vendorDir . '/rector/rector-symfony/rules/Twig134/Rector/Return_/SimpleFunctionAndFilterRector.php',
     'Rector\\Symfony\\TypeAnalyzer\\ContainerAwareAnalyzer' => $vendorDir . '/rector/rector-symfony/src/TypeAnalyzer/ContainerAwareAnalyzer.php',

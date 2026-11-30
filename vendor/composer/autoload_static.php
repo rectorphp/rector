@@ -2519,6 +2519,7 @@ class ComposerStaticInita026fc38ec06a00a7350301fb73a6356
         'Rector\\Symfony\\Symfony82\\NodeAnalyzer\\AutowiredParamUsageAnalyzer' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony82/NodeAnalyzer/AutowiredParamUsageAnalyzer.php',
         'Rector\\Symfony\\Symfony82\\Rector\\Class_\\NarrowEventDispatcherAutowiringTypeRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony82/Rector/Class_/NarrowEventDispatcherAutowiringTypeRector.php',
         'Rector\\Symfony\\Symfony82\\Rector\\Class_\\NarrowJsonStreamerAutowiringTypeRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony82/Rector/Class_/NarrowJsonStreamerAutowiringTypeRector.php',
+        'Rector\\Symfony\\Symfony82\\Rector\\Class_\\RouteLoaderInterfaceToAttributeRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony82/Rector/Class_/RouteLoaderInterfaceToAttributeRector.php',
         'Rector\\Symfony\\Symfony82\\Rector\\MethodCall\\ScheduleWithToAddRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony82/Rector/MethodCall/ScheduleWithToAddRector.php',
         'Rector\\Symfony\\Twig134\\Rector\\Return_\\SimpleFunctionAndFilterRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Twig134/Rector/Return_/SimpleFunctionAndFilterRector.php',
         'Rector\\Symfony\\TypeAnalyzer\\ContainerAwareAnalyzer' => __DIR__ . '/..' . '/rector/rector-symfony/src/TypeAnalyzer/ContainerAwareAnalyzer.php',

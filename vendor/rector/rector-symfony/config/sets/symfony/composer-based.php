@@ -123,6 +123,7 @@ use Rector\Symfony\Symfony81\Rector\New_\RemoveEraseCredentialsFromAuthenticator
 use Rector\Symfony\Symfony81\Rector\StaticCall\AddFormatArgumentToIsValidRector;
 use Rector\Symfony\Symfony82\Rector\Class_\NarrowEventDispatcherAutowiringTypeRector;
 use Rector\Symfony\Symfony82\Rector\Class_\NarrowJsonStreamerAutowiringTypeRector;
+use Rector\Symfony\Symfony82\Rector\Class_\RouteLoaderInterfaceToAttributeRector;
 use Rector\Symfony\Symfony82\Rector\MethodCall\ScheduleWithToAddRector;
 use Rector\Symfony\Yaml\Rector\StaticCall\YamlFlagsToConstantRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeDeclarationRector;
@@ -319,6 +320,8 @@ return RectorConfig::configure()->withRules([
     NarrowEventDispatcherAutowiringTypeRector::class,
     // symfony/json-streamer 8.2
     NarrowJsonStreamerAutowiringTypeRector::class,
+    // symfony/framework-bundle 8.2
+    RouteLoaderInterfaceToAttributeRector::class,
     // twig/twig 3.21 + symfony/twig-bridge 7.3
     GetFiltersAndFunctionsToAsTwigAttributeRector::class,
 ])->withComposerBasedRule(RenameMethodRector::class, [
