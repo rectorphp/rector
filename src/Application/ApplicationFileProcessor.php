@@ -7,6 +7,7 @@ use RectorPrefix202611\Nette\Utils\FileSystem as UtilsFileSystem;
 use PHPStan\Parser\ParserErrorsException;
 use Rector\Application\Provider\CurrentFileProvider;
 use Rector\Caching\Detector\ChangedFilesDetector;
+use Rector\Caching\Detector\FileDependencyResolver;
 use Rector\Configuration\Option;
 use Rector\Configuration\Parameter\SimpleParameterProvider;
 use Rector\Console\Style\RectorStyle;
@@ -74,6 +75,10 @@ final class ApplicationFileProcessor
      */
     private Skipper $skipper;
     /**
+     * @readonly
+     */
+    private FileDependencyResolver $fileDependencyResolver;
+    /**
      * @var string
      */
     private const ARGV = 'argv';
@@ -81,7 +86,7 @@ final class ApplicationFileProcessor
      * @var SystemError[]
      */
     private array $systemErrors = [];
-    public function __construct(RectorStyle $rectorStyle, FilesFinder $filesFinder, ParallelFileProcessor $parallelFileProcessor, ScheduleFactory $scheduleFactory, CpuCoreCountProvider $cpuCoreCountProvider, ChangedFilesDetector $changedFilesDetector, CurrentFileProvider $currentFileProvider, \Rector\Application\FileProcessor $fileProcessor, ArrayParametersMerger $arrayParametersMerger, MissConfigurationReporter $missConfigurationReporter, Skipper $skipper)
+    public function __construct(RectorStyle $rectorStyle, FilesFinder $filesFinder, ParallelFileProcessor $parallelFileProcessor, ScheduleFactory $scheduleFactory, CpuCoreCountProvider $cpuCoreCountProvider, ChangedFilesDetector $changedFilesDetector, CurrentFileProvider $currentFileProvider, \Rector\Application\FileProcessor $fileProcessor, ArrayParametersMerger $arrayParametersMerger, MissConfigurationReporter $missConfigurationReporter, Skipper $skipper, FileDependencyResolver $fileDependencyResolver)
     {
         $this->rectorStyle = $rectorStyle;
         $this->filesFinder = $filesFinder;
@@ -94,6 +99,7 @@ final class ApplicationFileProcessor
         $this->arrayParametersMerger = $arrayParametersMerger;
         $this->missConfigurationReporter = $missConfigurationReporter;
         $this->skipper = $skipper;
+        $this->fileDependencyResolver = $fileDependencyResolver;
     }
     public function run(Configuration $configuration): ProcessResult
     {
@@ -201,7 +207,8 @@ final class ApplicationFileProcessor
             // gate on the actual content change, not on FileDiff: a FileDiff also carries reported line changes
             // that print identically, and such files would otherwise be re-processed on every dry run
             // selective runs are safe to cache now — the key is scoped to the rule selection
-            $this->changedFilesDetector->cacheFile($file->getFilePath());
+            $dependentFilePaths = $this->fileDependencyResolver->resolveDependentFilePaths($file);
+            $this->changedFilesDetector->cacheFile($file->getFilePath(), $dependentFilePaths);
         }
         return $fileProcessResult;
     }
