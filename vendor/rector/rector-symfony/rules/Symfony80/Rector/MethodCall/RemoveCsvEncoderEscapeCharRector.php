@@ -48,12 +48,14 @@ use Symfony\Component\Serializer\Encoder\CsvEncoder;
 
 $csv = $encoder->encode($data, 'csv', [CsvEncoder::ESCAPE_CHAR_KEY => '\\', CsvEncoder::DELIMITER_KEY => ';']);
 $context = $csvEncoderContextBuilder->withEscapeChar('\\')->toArray();
+$defaultContext = ['csv_escape_char' => '\\', 'csv_delimiter' => ';'];
 CODE_SAMPLE
 , <<<'CODE_SAMPLE'
 use Symfony\Component\Serializer\Encoder\CsvEncoder;
 
 $csv = $encoder->encode($data, 'csv', [CsvEncoder::DELIMITER_KEY => ';']);
 $context = $csvEncoderContextBuilder->toArray();
+$defaultContext = ['csv_delimiter' => ';'];
 CODE_SAMPLE
 )]);
     }

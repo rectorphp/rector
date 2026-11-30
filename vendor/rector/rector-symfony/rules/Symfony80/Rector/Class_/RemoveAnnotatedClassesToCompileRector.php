@@ -71,7 +71,7 @@ CODE_SAMPLE
             if (!$classStmt instanceof ClassMethod) {
                 continue;
             }
-            if ($this->isName($classStmt, 'getAnnotatedClassesToCompile')) {
+            if ($this->isName($classStmt, 'getAnnotatedClassesToCompile') || !$isExtension && $this->isName($classStmt, 'setAnnotatedClassCache')) {
                 unset($node->stmts[$key]);
                 $hasChanged = \true;
                 continue;
