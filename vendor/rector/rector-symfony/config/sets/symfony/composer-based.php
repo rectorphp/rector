@@ -118,6 +118,7 @@ use Rector\Symfony\Symfony73\Rector\Class_\ConstraintOptionsToNamedArgumentsRect
 use Rector\Symfony\Symfony73\Rector\Class_\GetFiltersAndFunctionsToAsTwigAttributeRector;
 use Rector\Symfony\Symfony73\Rector\MethodCall\NestedOptionsSetDefaultToSetOptionsRector;
 use Rector\Symfony\Symfony80\Rector\Class_\RemoveEraseCredentialsRector;
+use Rector\Symfony\Symfony81\Rector\Expression\RequestBagPropertyAssignToReplaceRector;
 use Rector\Symfony\Symfony81\Rector\MethodCall\ConstraintValidatorValidateToValidateInContextRector;
 use Rector\Symfony\Symfony81\Rector\MethodCall\RenameCopyOnWindowsOptionToFollowSymlinksRector;
 use Rector\Symfony\Symfony81\Rector\New_\RemoveEraseCredentialsFromAuthenticatorManagerRector;
@@ -315,6 +316,8 @@ return RectorConfig::configure()->withRules([
     RemoveEraseCredentialsRector::class,
     // symfony/filesystem 8.1
     RenameCopyOnWindowsOptionToFollowSymlinksRector::class,
+    // symfony/http-foundation 8.1
+    RequestBagPropertyAssignToReplaceRector::class,
     // symfony/security-http 8.1
     RemoveEraseCredentialsFromAuthenticatorManagerRector::class,
     // symfony/uid 8.1
