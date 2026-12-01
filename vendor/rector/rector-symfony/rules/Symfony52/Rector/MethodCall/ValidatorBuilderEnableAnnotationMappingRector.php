@@ -77,7 +77,7 @@ CODE_SAMPLE
         if (!$this->isObjectType($node->var, new ObjectType('Symfony\Component\Validator\ValidatorBuilder'))) {
             return null;
         }
-        $firstArg = $node->args[0];
+        $firstArg = $node->args[0] ?? null;
         if (!$firstArg instanceof Arg) {
             return null;
         }

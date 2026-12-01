@@ -2301,6 +2301,8 @@ return array(
     'Rector\\Symfony\\Symfony80\\Rector\\New_\\GroupSequenceValueKeyToListRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony80/Rector/New_/GroupSequenceValueKeyToListRector.php',
     'Rector\\Symfony\\Symfony80\\Rector\\New_\\MastermindsParserToNativeParserRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony80/Rector/New_/MastermindsParserToNativeParserRector.php',
     'Rector\\Symfony\\Symfony80\\Rector\\New_\\RemoveCrawlerUseHtml5ParserArgumentRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony80/Rector/New_/RemoveCrawlerUseHtml5ParserArgumentRector.php',
+    'Rector\\Symfony\\Symfony80\\Rector\\New_\\RemovePersistentTokenUserClassArgumentRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony80/Rector/New_/RemovePersistentTokenUserClassArgumentRector.php',
+    'Rector\\Symfony\\Symfony80\\Rector\\New_\\RemoveRememberMeDetailsUserFqcnArgumentRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony80/Rector/New_/RemoveRememberMeDetailsUserFqcnArgumentRector.php',
     'Rector\\Symfony\\Symfony80\\Rector\\New_\\RemoveRememberMeTokenSecretArgumentRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony80/Rector/New_/RemoveRememberMeTokenSecretArgumentRector.php',
     'Rector\\Symfony\\Symfony80\\Rector\\StaticCall\\ImportMapConfigReaderSplitToImportMapEntryRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony80/Rector/StaticCall/ImportMapConfigReaderSplitToImportMapEntryRector.php',
     'Rector\\Symfony\\Symfony81\\Rector\\Expression\\RequestBagPropertyAssignToReplaceRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony81/Rector/Expression/RequestBagPropertyAssignToReplaceRector.php',

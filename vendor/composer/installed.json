@@ -1659,12 +1659,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-symfony.git",
-                "reference": "25667001dc55f49771cfd48693ff33a6b781b50d"
+                "reference": "25eba3459f6b08548f056ced7776e64beeb13d3b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-symfony\/zipball\/25667001dc55f49771cfd48693ff33a6b781b50d",
-                "reference": "25667001dc55f49771cfd48693ff33a6b781b50d",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-symfony\/zipball\/25eba3459f6b08548f056ced7776e64beeb13d3b",
+                "reference": "25eba3459f6b08548f056ced7776e64beeb13d3b",
                 "shasum": ""
             },
             "require": {
@@ -1696,8 +1696,8 @@
                 "tomasvotruba\/type-coverage": "^2.5",
                 "twig\/twig": "^3.21"
             },
-            "time": "2026-12-01T09:21:48+00:00",
-            "published-time": "2026-12-01T09:21:54+00:00",
+            "time": "2026-12-01T09:25:30+00:00",
+            "published-time": "2026-12-01T09:25:36+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
