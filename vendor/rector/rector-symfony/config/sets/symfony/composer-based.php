@@ -109,6 +109,7 @@ use Rector\Symfony\Symfony62\Rector\ClassMethod\ClassMethod\ArgumentValueResolve
 use Rector\Symfony\Symfony62\Rector\ClassMethod\ParamConverterAttributeToMapEntityAttributeRector;
 use Rector\Symfony\Symfony63\Rector\Class_\ParamAndEnvAttributeRector;
 use Rector\Symfony\Symfony63\Rector\Class_\SignalableCommandInterfaceReturnTypeRector;
+use Rector\Symfony\Symfony70\Rector\Class_\CacheableSupportsMethodToGetSupportedTypesRector;
 use Rector\Symfony\Symfony72\Rector\StmtsAwareInterface\PushRequestToRequestStackConstructorRector;
 use Rector\Symfony\Symfony73\Rector\Class_\AddVoteArgumentToVoteOnAttributeRector;
 use Rector\Symfony\Symfony73\Rector\Class_\AuthorizationCheckerToAccessDecisionManagerInVoterRector;
@@ -318,6 +319,8 @@ return RectorConfig::configure()->withRules([
     ParamAndEnvAttributeRector::class,
     // symfony/framework-bundle 6.4
     EnableValidationAttributesRector::class,
+    // symfony/serializer 7.0
+    CacheableSupportsMethodToGetSupportedTypesRector::class,
     // symfony/asset-mapper 7.1
     ImportMapConfigReaderSplitToImportMapEntryRector::class,
     // symfony/expression-language 7.1
@@ -705,6 +708,10 @@ return RectorConfig::configure()->withRules([
     // @see https://github.com/symfony/symfony/blob/7.0/UPGRADE-7.0.md#frameworkbundle
     'Symfony\Component\Serializer\Normalizer\ObjectNormalizer' => 'Symfony\Component\Serializer\Normalizer\NormalizerInterface',
     'Symfony\Component\Serializer\Normalizer\PropertyNormalizer' => 'Symfony\Component\Serializer\Normalizer\NormalizerInterface',
+], 'symfony/serializer', '>=7.0')->withComposerBasedRule(ArgumentAdderRector::class, [
+    // @see https://github.com/symfony/symfony/blob/7.0/UPGRADE-7.0.md#serializer
+    new ArgumentAdder('Symfony\Component\Serializer\Normalizer\NormalizerInterface', 'supportsNormalization', 2, 'context', [], new ArrayType(new MixedType(), new MixedType()), ArgumentAddingScope::SCOPE_CLASS_METHOD),
+    new ArgumentAdder('Symfony\Component\Serializer\Normalizer\DenormalizerInterface', 'supportsDenormalization', 3, 'context', [], new ArrayType(new MixedType(), new MixedType()), ArgumentAddingScope::SCOPE_CLASS_METHOD),
 ], 'symfony/serializer', '>=7.0')->withComposerBasedRule(RenameAttributeRector::class, [new RenameAttribute('Symfony\Component\DependencyInjection\Attribute\TaggedIterator', 'Symfony\Component\DependencyInjection\Attribute\AutowireIterator'), new RenameAttribute('Symfony\Component\DependencyInjection\Attribute\TaggedLocator', 'Symfony\Component\DependencyInjection\Attribute\AutowireLocator')], 'symfony/dependency-injection', '>=7.1')->withComposerBasedRule(RenameClassRector::class, [
     // @see https://github.com/symfony/symfony/blob/8.0/UPGRADE-8.0.md#intl
     'Symfony\Component\Intl\Transliterator\EmojiTransliterator' => 'Symfony\Component\Emoji\EmojiTransliterator',
