@@ -84,6 +84,10 @@ CODE_SAMPLE
         if (!$this->isObjectType($assign->var->var, new ObjectType('Symfony\Component\HttpFoundation\Request'))) {
             return null;
         }
+        // test doubles skip the constructor, so the bag property is not initialized to call replace() on
+        if ($this->isObjectType($assign->var->var, new ObjectType('PHPUnit\Framework\MockObject\Stub'))) {
+            return null;
+        }
         $args = $assign->expr->getArgs();
         if (count($args) !== count($assign->expr->args) || count($args) > 1) {
             return null;

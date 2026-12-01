@@ -49,7 +49,7 @@ final class AddRequireTldToUrlConstraintRector extends AbstractRector implements
     }
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
-        return new ComposerPackageConstraint('symfony/validator', '>=7.1');
+        return new ComposerPackageConstraint('symfony/validator', '>=7.1 <8.0');
     }
     public function getRuleDefinition(): RuleDefinition
     {

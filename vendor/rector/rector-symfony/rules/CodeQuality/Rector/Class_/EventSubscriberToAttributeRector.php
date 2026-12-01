@@ -100,6 +100,9 @@ CODE_SAMPLE
         if (!$this->classAnalyzer->hasImplements($node, SymfonyClass::EVENT_SUBSCRIBER_INTERFACE)) {
             return null;
         }
+        if ($this->isBaseClass($node)) {
+            return null;
+        }
         $getSubscribedEventsClassMethod = $node->getMethod('getSubscribedEvents');
         if (!$getSubscribedEventsClassMethod instanceof ClassMethod) {
             return null;
@@ -118,6 +121,31 @@ CODE_SAMPLE
         $node->stmts = array_values(array_filter($node->stmts, static fn(Stmt $stmt): bool => $stmt !== $getSubscribedEventsClassMethod));
         $node->implements = array_values(array_filter($node->implements, fn(Node $name): bool => !$this->isName($name, SymfonyClass::EVENT_SUBSCRIBER_INTERFACE)));
         return $node;
+    }
+    /**
+     * Children inherit the subscriber interface and may override listener methods, which drops their attributes
+     */
+    private function isBaseClass(Class_ $class): bool
+    {
+        if ($class->isAbstract()) {
+            return \true;
+        }
+        if ($class->isFinal()) {
+            return \false;
+        }
+        foreach ($class->getProperties() as $property) {
+            if ($property->isProtected()) {
+                return \true;
+            }
+        }
+        $found = \false;
+        foreach ($class->getMethods() as $classMethod) {
+            if ($classMethod->isProtected()) {
+                $found = \true;
+                break;
+            }
+        }
+        return $found;
     }
     private function isFormEvent(Expr $eventExpr): bool
     {
