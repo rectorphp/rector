@@ -84,10 +84,6 @@ final class Configuration
     /**
      * @readonly
      */
-    private bool $showRulesSummary = \false;
-    /**
-     * @readonly
-     */
     private bool $isComposerBased = \false;
     /**
      * @readonly
@@ -109,7 +105,7 @@ final class Configuration
      * @param LevelOverflow[] $levelOverflows
      * @param string[] $filters
      */
-    public function __construct(bool $isDryRun = \false, bool $showProgressBar = \true, bool $shouldClearCache = \false, string $outputFormat = ConsoleOutputFormatter::NAME, array $fileExtensions = ['php'], array $paths = [], bool $showDiffs = \true, ?string $parallelPort = null, ?string $parallelIdentifier = null, bool $isParallel = \false, ?string $memoryLimit = null, bool $isDebug = \false, bool $reportingWithRealPath = \false, array $onlyRules = [], ?string $onlySuffix = null, array $levelOverflows = [], bool $showRulesSummary = \false, bool $isComposerBased = \false, bool $isPhpOnly = \false, array $filters = [], ?int $maxChanges = null)
+    public function __construct(bool $isDryRun = \false, bool $showProgressBar = \true, bool $shouldClearCache = \false, string $outputFormat = ConsoleOutputFormatter::NAME, array $fileExtensions = ['php'], array $paths = [], bool $showDiffs = \true, ?string $parallelPort = null, ?string $parallelIdentifier = null, bool $isParallel = \false, ?string $memoryLimit = null, bool $isDebug = \false, bool $reportingWithRealPath = \false, array $onlyRules = [], ?string $onlySuffix = null, array $levelOverflows = [], bool $isComposerBased = \false, bool $isPhpOnly = \false, array $filters = [], ?int $maxChanges = null)
     {
         $this->isDryRun = $isDryRun;
         $this->showProgressBar = $showProgressBar;
@@ -127,7 +123,6 @@ final class Configuration
         $this->onlyRules = $onlyRules;
         $this->onlySuffix = $onlySuffix;
         $this->levelOverflows = $levelOverflows;
-        $this->showRulesSummary = $showRulesSummary;
         $this->isComposerBased = $isComposerBased;
         $this->isPhpOnly = $isPhpOnly;
         $this->filters = $filters;
@@ -238,9 +233,5 @@ final class Configuration
         $setRegisteredRules = SimpleParameterProvider::provideArrayParameter(Option::SET_REGISTERED_RULES);
         $ruleDuplicatedRegistrations = array_intersect($rootStandaloneRegisteredRules, $setRegisteredRules);
         return array_unique($ruleDuplicatedRegistrations);
-    }
-    public function shouldShowRulesSummary(): bool
-    {
-        return $this->showRulesSummary;
     }
 }

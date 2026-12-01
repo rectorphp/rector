@@ -45,9 +45,6 @@ final class ConsoleOutputFormatter implements OutputFormatterInterface
         if ($configuration->shouldShowProgressBar() && $processResult->getFileDiffs() === []) {
             $this->rectorStyle->newLine();
         }
-        if ($configuration->shouldShowRulesSummary()) {
-            $this->reportRulesSummary($processResult, $configuration);
-        }
         $message = $this->createSuccessMessage($processResult, $configuration);
         $this->rectorStyle->success($message);
     }
@@ -103,20 +100,6 @@ final class ConsoleOutputFormatter implements OutputFormatterInterface
             }
             $this->rectorStyle->error($message);
         }
-    }
-    private function reportRulesSummary(ProcessResult $processResult, Configuration $configuration): void
-    {
-        $ruleApplicationCounts = $processResult->getRuleApplicationCounts();
-        if ($ruleApplicationCounts === []) {
-            return;
-        }
-        $verb = $configuration->isDryRun() ? 'would have been applied' : 'was applied';
-        $this->rectorStyle->section('Rules Summary');
-        foreach ($ruleApplicationCounts as $ruleClass => $count) {
-            $ruleShortClass = (string) Strings::after($ruleClass, '\\', -1);
-            $this->rectorStyle->writeln(sprintf(' * <info>%s</info> %s <comment>%d</comment> time%s', $ruleShortClass, $verb, $count, $count > 1 ? 's' : ''));
-        }
-        $this->rectorStyle->newLine();
     }
     private function normalizePathsToRelativeWithLine(string $errorMessage): string
     {

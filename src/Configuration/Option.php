@@ -154,10 +154,6 @@ final class Option
     /**
      * @var string
      */
-    public const RULES_SUMMARY = 'rules-summary';
-    /**
-     * @var string
-     */
     public const MAX_CHANGES = 'max-changes';
     /**
      * @var string

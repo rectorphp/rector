@@ -85,7 +85,6 @@ final class ConfigurationFactory
         $memoryLimit = $this->resolveMemoryLimit($input);
         $isReportingWithRealPath = SimpleParameterProvider::provideBoolParameter(\Rector\Configuration\Option::ABSOLUTE_FILE_PATH);
         $levelOverflows = SimpleParameterProvider::provideArrayParameter(\Rector\Configuration\Option::LEVEL_OVERFLOWS);
-        $showRulesSummary = (bool) $input->getOption(\Rector\Configuration\Option::RULES_SUMMARY);
         $isComposerBased = (bool) $input->getOption(\Rector\Configuration\Option::COMPOSER_BASED);
         // "--composer-based" narrows the run the same way "--only" does
         if ($isComposerBased) {
@@ -96,7 +95,7 @@ final class ConfigurationFactory
         if ($isPhpOnly) {
             SimpleParameterProvider::setParameter(\Rector\Configuration\Option::IS_RUN_NARROWED, \true);
         }
-        return new Configuration($isDryRun, $showProgressBar, $shouldClearCache, $outputFormat, $fileExtensions, $paths, $showDiffs, $parallelPort, $parallelIdentifier, $isParallel, $memoryLimit, $isDebug, $isReportingWithRealPath, $onlyRules, $onlySuffix, $levelOverflows, $showRulesSummary, $isComposerBased, $isPhpOnly, $filters, $maxChanges);
+        return new Configuration($isDryRun, $showProgressBar, $shouldClearCache, $outputFormat, $fileExtensions, $paths, $showDiffs, $parallelPort, $parallelIdentifier, $isParallel, $memoryLimit, $isDebug, $isReportingWithRealPath, $onlyRules, $onlySuffix, $levelOverflows, $isComposerBased, $isPhpOnly, $filters, $maxChanges);
     }
     private function resolveMaxChanges(InputInterface $input): ?int
     {

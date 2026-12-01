@@ -139,10 +139,6 @@ EOF
         if ($configuration->getOutputFormat() === JsonOutputFormatter::NAME) {
             $this->rectorStyle->setVerbosity(OutputInterface::VERBOSITY_QUIET);
         }
-        // "--rules-summary" is a human-only table; the JSON format carries richer per-rule data
-        if ($configuration->shouldShowRulesSummary()) {
-            $this->rectorStyle->getErrorStyle()->warning('The "--rules-summary" option is deprecated and will be removed. Use "--output-format=json" instead, which reports every applied rule with its file and line.');
-        }
         $this->additionalAutoloader->autoloadInput($input);
         $paths = $configuration->getPaths();
         // 0. warn about too high levels
