@@ -9,8 +9,9 @@ use function sprintf;
 class ArrayShapeUnsealedTypeNode implements Node
 {
     use NodeAttributes;
-    public \PHPStan\PhpDocParser\Ast\Type\TypeNode $valueType;
+    // declared in the order of the source, the format-preserving printer reprints the subnodes in this order
     public ?\PHPStan\PhpDocParser\Ast\Type\TypeNode $keyType = null;
+    public \PHPStan\PhpDocParser\Ast\Type\TypeNode $valueType;
     public function __construct(\PHPStan\PhpDocParser\Ast\Type\TypeNode $valueType, ?\PHPStan\PhpDocParser\Ast\Type\TypeNode $keyType)
     {
         $this->valueType = $valueType;

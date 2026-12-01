@@ -2490,6 +2490,7 @@ class ComposerStaticInita026fc38ec06a00a7350301fb73a6356
         'Rector\\Symfony\\Symfony62\\Rector\\Class_\\SecurityAttributeToIsGrantedAttributeRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony62/Rector/Class_/SecurityAttributeToIsGrantedAttributeRector.php',
         'Rector\\Symfony\\Symfony63\\Rector\\Class_\\ParamAndEnvAttributeRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony63/Rector/Class_/ParamAndEnvAttributeRector.php',
         'Rector\\Symfony\\Symfony63\\Rector\\Class_\\SignalableCommandInterfaceReturnTypeRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony63/Rector/Class_/SignalableCommandInterfaceReturnTypeRector.php',
+        'Rector\\Symfony\\Symfony70\\Rector\\Class_\\AddGetSupportedTypesToNormalizerRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony70/Rector/Class_/AddGetSupportedTypesToNormalizerRector.php',
         'Rector\\Symfony\\Symfony70\\Rector\\Class_\\CacheableSupportsMethodToGetSupportedTypesRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony70/Rector/Class_/CacheableSupportsMethodToGetSupportedTypesRector.php',
         'Rector\\Symfony\\Symfony72\\Rector\\StmtsAwareInterface\\PushRequestToRequestStackConstructorRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony72/Rector/StmtsAwareInterface/PushRequestToRequestStackConstructorRector.php',
         'Rector\\Symfony\\Symfony73\\GetMethodsToAsTwigAttributeTransformer' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony73/GetMethodsToAsTwigAttributeTransformer.php',

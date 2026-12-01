@@ -2264,6 +2264,7 @@ return array(
     'Rector\\Symfony\\Symfony62\\Rector\\Class_\\SecurityAttributeToIsGrantedAttributeRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony62/Rector/Class_/SecurityAttributeToIsGrantedAttributeRector.php',
     'Rector\\Symfony\\Symfony63\\Rector\\Class_\\ParamAndEnvAttributeRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony63/Rector/Class_/ParamAndEnvAttributeRector.php',
     'Rector\\Symfony\\Symfony63\\Rector\\Class_\\SignalableCommandInterfaceReturnTypeRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony63/Rector/Class_/SignalableCommandInterfaceReturnTypeRector.php',
+    'Rector\\Symfony\\Symfony70\\Rector\\Class_\\AddGetSupportedTypesToNormalizerRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony70/Rector/Class_/AddGetSupportedTypesToNormalizerRector.php',
     'Rector\\Symfony\\Symfony70\\Rector\\Class_\\CacheableSupportsMethodToGetSupportedTypesRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony70/Rector/Class_/CacheableSupportsMethodToGetSupportedTypesRector.php',
     'Rector\\Symfony\\Symfony72\\Rector\\StmtsAwareInterface\\PushRequestToRequestStackConstructorRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony72/Rector/StmtsAwareInterface/PushRequestToRequestStackConstructorRector.php',
     'Rector\\Symfony\\Symfony73\\GetMethodsToAsTwigAttributeTransformer' => $vendorDir . '/rector/rector-symfony/rules/Symfony73/GetMethodsToAsTwigAttributeTransformer.php',

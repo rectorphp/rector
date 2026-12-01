@@ -781,6 +781,7 @@ class PhpDocParser
     {
         $alias = $tokens->currentTokenValue();
         $tokens->consumeTokenType(Lexer::TOKEN_IDENTIFIER);
+        $templateTypes = $tokens->isCurrentTokenType(Lexer::TOKEN_OPEN_ANGLE_BRACKET) ? $this->typeParser->parseTemplateTypes($tokens) : [];
         // support phan-type/psalm-type syntax
         $tokens->tryConsumeTokenType(Lexer::TOKEN_EQUAL);
         $startLine = $tokens->currentTokenLine();
@@ -792,10 +793,10 @@ class PhpDocParser
                     throw new \PHPStan\PhpDocParser\Parser\ParserException($tokens->currentTokenValue(), $tokens->currentTokenType(), $tokens->currentTokenOffset(), Lexer::TOKEN_PHPDOC_EOL, null, $tokens->currentTokenLine());
                 }
             }
-            return new Ast\PhpDoc\TypeAliasTagValueNode($alias, $type);
+            return new Ast\PhpDoc\TypeAliasTagValueNode($alias, $type, $templateTypes);
         } catch (\PHPStan\PhpDocParser\Parser\ParserException $e) {
             $this->parseOptionalDescription($tokens, \false);
-            return new Ast\PhpDoc\TypeAliasTagValueNode($alias, $this->enrichWithAttributes($tokens, new Ast\Type\InvalidTypeNode($e), $startLine, $startIndex));
+            return new Ast\PhpDoc\TypeAliasTagValueNode($alias, $this->enrichWithAttributes($tokens, new Ast\Type\InvalidTypeNode($e), $startLine, $startIndex), $templateTypes);
         }
     }
     private function parseTypeAliasImportTagValue(\PHPStan\PhpDocParser\Parser\TokenIterator $tokens): Ast\PhpDoc\TypeAliasImportTagValueNode

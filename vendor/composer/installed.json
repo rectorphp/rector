@@ -707,17 +707,17 @@
         },
         {
             "name": "phpstan\/phpdoc-parser",
-            "version": "2.5.1",
-            "version_normalized": "2.5.1.0",
+            "version": "2.6.0",
+            "version_normalized": "2.6.0.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/phpstan\/phpdoc-parser.git",
-                "reference": "839c252522bb9d2be16ce89d99487d2a75eadc8e"
+                "reference": "516c0ce982f41343e4bb18dd6aa503a2d1fa72d0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/phpstan\/phpdoc-parser\/zipball\/839c252522bb9d2be16ce89d99487d2a75eadc8e",
-                "reference": "839c252522bb9d2be16ce89d99487d2a75eadc8e",
+                "url": "https:\/\/api.github.com\/repos\/phpstan\/phpdoc-parser\/zipball\/516c0ce982f41343e4bb18dd6aa503a2d1fa72d0",
+                "reference": "516c0ce982f41343e4bb18dd6aa503a2d1fa72d0",
                 "shasum": ""
             },
             "require": {
@@ -734,8 +734,8 @@
                 "phpunit\/phpunit": "^9.6",
                 "symfony\/process": "^5.2"
             },
-            "time": "2026-11-28T13:46:42+00:00",
-            "published-time": "2026-11-28T13:47:37+00:00",
+            "time": "2026-12-01T16:31:50+00:00",
+            "published-time": "2026-12-01T16:33:19+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -752,7 +752,7 @@
             "description": "PHPDoc parser with support for nullable, intersection and generic types",
             "support": {
                 "issues": "https:\/\/github.com\/phpstan\/phpdoc-parser\/issues",
-                "source": "https:\/\/github.com\/phpstan\/phpdoc-parser\/tree\/2.5.1"
+                "source": "https:\/\/github.com\/phpstan\/phpdoc-parser\/tree\/2.6.0"
             },
             "install-path": "..\/phpstan\/phpdoc-parser"
         },
@@ -1659,12 +1659,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-symfony.git",
-                "reference": "eedf6c38459b37e915ab26219489ddee81d83075"
+                "reference": "37baa3288db7597376094ff4c086e0dc120b0776"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-symfony\/zipball\/eedf6c38459b37e915ab26219489ddee81d83075",
-                "reference": "eedf6c38459b37e915ab26219489ddee81d83075",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-symfony\/zipball\/37baa3288db7597376094ff4c086e0dc120b0776",
+                "reference": "37baa3288db7597376094ff4c086e0dc120b0776",
                 "shasum": ""
             },
             "require": {
@@ -1696,8 +1696,8 @@
                 "tomasvotruba\/type-coverage": "^2.5",
                 "twig\/twig": "^3.21"
             },
-            "time": "2026-12-01T09:46:34+00:00",
-            "published-time": "2026-12-01T09:46:39+00:00",
+            "time": "2026-12-01T18:35:34+00:00",
+            "published-time": "2026-12-01T18:35:39+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
