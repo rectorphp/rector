@@ -7,11 +7,14 @@ use RectorPrefix202612\Entropy\Console\Enum\Color;
 use RectorPrefix202612\Entropy\Validation\Assert;
 /**
  * @api used in many ways
+ * @see \Entropy\Tests\Console\Output\OutputPrinterTest
  */
 final class OutputPrinter
 {
     private bool $isSilent;
     private OutputColorizer $outputColorizer;
+    private bool $isRecording = \false;
+    private string $recordedOutput = '';
     public function __construct(OutputColorizer $outputColorizer)
     {
         $this->outputColorizer = $outputColorizer;
@@ -24,11 +27,8 @@ final class OutputPrinter
      */
     public function writeln(string $text, int $newlineCount = 0): void
     {
-        if ($this->isSilent) {
-            return;
-        }
         $coloredText = $this->outputColorizer->colorize($text);
-        fwrite(\STDOUT, $coloredText . \PHP_EOL);
+        $this->write($coloredText . \PHP_EOL);
         if ($newlineCount !== 0) {
             $this->newline($newlineCount);
         }
@@ -57,10 +57,26 @@ final class OutputPrinter
     }
     public function newline(int $count = 1): void
     {
-        if ($this->isSilent) {
-            return;
-        }
-        fwrite(\STDOUT, str_repeat(\PHP_EOL, $count));
+        $this->write(str_repeat(\PHP_EOL, $count));
+    }
+    /**
+     * Collect printed output in memory, works even when silent during unit tests
+     *
+     * @api used in tests
+     */
+    public function startRecording(): void
+    {
+        $this->isRecording = \true;
+        $this->recordedOutput = '';
+    }
+    /**
+     * Plain text printed since startRecording(), without colors
+     *
+     * @api used in tests
+     */
+    public function getRecordedOutput(): string
+    {
+        return $this->recordedOutput;
     }
     /**
      * @param string[] $items
@@ -88,17 +104,17 @@ final class OutputPrinter
     public function success(string $text): void
     {
         $this->newline();
-        $this->writeln($this->outputColorizer->color(' [OK] ' . $text, Color::GREEN));
+        $this->writeln($this->outputColorizer->color($this->prefixLines(' [OK] ', $text), Color::GREEN));
     }
     public function warning(string $text): void
     {
         $this->newline();
-        $this->writeln($this->outputColorizer->color(' [WARNING] ' . $text, Color::YELLOW));
+        $this->writeln($this->outputColorizer->color($this->prefixLines(' [WARNING] ', $text), Color::YELLOW));
     }
     public function error(string $text): void
     {
         $this->newline();
-        $this->writeln($this->outputColorizer->color(' [ERROR] ' . $text, Color::RED));
+        $this->writeln($this->outputColorizer->color($this->prefixLines(' [ERROR] ', $text), Color::RED));
     }
     /**
      * Ask the user a question and return the trimmed answer, or the default when nothing is entered.
@@ -116,5 +132,30 @@ final class OutputPrinter
         }
         $answer = trim($answer);
         return $answer === '' ? $default : $answer;
+    }
+    private function write(string $text): void
+    {
+        if ($this->isRecording) {
+            $this->recordedOutput .= (string) preg_replace('#\e\[[\d;]*m#', '', $text);
+        }
+        if ($this->isSilent) {
+            return;
+        }
+        fwrite(\STDOUT, $text);
+    }
+    /**
+     * Indent continuation lines to align under the text after the prefix
+     */
+    private function prefixLines(string $prefix, string $text): string
+    {
+        $lines = explode("\n", str_replace("\r\n", "\n", $text));
+        $indent = str_repeat(' ', strlen($prefix));
+        foreach ($lines as $key => $line) {
+            if ($key === 0 || $line === '') {
+                continue;
+            }
+            $lines[$key] = $indent . $line;
+        }
+        return $prefix . implode("\n", $lines);
     }
 }

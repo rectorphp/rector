@@ -3,6 +3,7 @@
 declare (strict_types=1);
 namespace RectorPrefix202612\Entropy\Console;
 
+use RectorPrefix202612\Entropy\Console\Contract\AliasedCommandInterface;
 use RectorPrefix202612\Entropy\Console\Contract\CommandInterface;
 use RectorPrefix202612\Entropy\Console\Contract\DefaultCommandInterface;
 use RectorPrefix202612\Entropy\Console\Contract\HiddenCommandInterface;
@@ -27,11 +28,14 @@ final class CommandRegistry
         Assert::allIsInstanceOf($commands, CommandInterface::class);
         $existingNames = [];
         foreach ($commands as $command) {
-            // make sure the commandName is registered just once
-            if (in_array($command->getName(), $existingNames, \true)) {
-                throw new InvalidCommandException(sprintf('Duplicate command commandName: "%s"', $command->getName()));
+            $names = $command instanceof AliasedCommandInterface ? array_merge([$command->getName()], $command->getAliases()) : [$command->getName()];
+            // make sure the commandName and aliases are registered just once
+            foreach ($names as $name) {
+                if (in_array($name, $existingNames, \true)) {
+                    throw new InvalidCommandException(sprintf('Duplicate command commandName: "%s"', $name));
+                }
+                $existingNames[] = $name;
             }
-            $existingNames[] = $command->getName();
             $this->validateCommand($command);
         }
     }
@@ -72,6 +76,7 @@ final class CommandRegistry
     }
     public function has(string $commandName): bool
     {
+        $commandName = $this->resolveAlias($commandName);
         foreach ($this->commands as $command) {
             if ($commandName === $command->getName()) {
                 return \true;
@@ -82,13 +87,22 @@ final class CommandRegistry
     }
     public function get(string $commandName): CommandInterface
     {
-        $matchedCommandName = FuzzyMatcher::match($commandName, $this->getCommandsNames());
+        $matchedCommandName = FuzzyMatcher::match($this->resolveAlias($commandName), $this->getCommandsNames());
         foreach ($this->commands as $command) {
             if ($command->getName() === $matchedCommandName) {
                 return $command;
             }
         }
         throw new InvalidCommandException(sprintf('Command not found: "%s". Try one of "%s"', $commandName, implode('", "', $this->getCommandsNames())));
+    }
+    private function resolveAlias(string $commandName): string
+    {
+        foreach ($this->commands as $command) {
+            if ($command instanceof AliasedCommandInterface && in_array($commandName, $command->getAliases(), \true)) {
+                return $command->getName();
+            }
+        }
+        return $commandName;
     }
     private function validateCommand(CommandInterface $command): void
     {

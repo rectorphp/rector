@@ -119,10 +119,12 @@ use Rector\Symfony\Symfony73\Rector\Class_\ConstraintOptionsToNamedArgumentsRect
 use Rector\Symfony\Symfony73\Rector\Class_\GetFiltersAndFunctionsToAsTwigAttributeRector;
 use Rector\Symfony\Symfony73\Rector\MethodCall\CommandSetCodeClosureTypesRector;
 use Rector\Symfony\Symfony73\Rector\MethodCall\NestedOptionsSetDefaultToSetOptionsRector;
+use Rector\Symfony\Symfony80\Rector\Attribute\TaggedLocatorToAutowireLocatorRector;
 use Rector\Symfony\Symfony80\Rector\Cast\TranslatableMessageStringCastToGetMessageRector;
 use Rector\Symfony\Symfony80\Rector\Class_\NarrowRateLimiterFactoryAutowiringTypeRector;
 use Rector\Symfony\Symfony80\Rector\Class_\RemoveAnnotatedClassesToCompileRector;
 use Rector\Symfony\Symfony80\Rector\Class_\RemoveEraseCredentialsRector;
+use Rector\Symfony\Symfony80\Rector\MethodCall\ApplicationAddToAddCommandRector;
 use Rector\Symfony\Symfony80\Rector\MethodCall\LintNullNamesToIgnoreUnknownVariablesFlagRector;
 use Rector\Symfony\Symfony80\Rector\MethodCall\RemoveBrowserUseHtml5ParserCallRector;
 use Rector\Symfony\Symfony80\Rector\MethodCall\RemoveCsvEncoderEscapeCharRector;
@@ -323,6 +325,8 @@ return RectorConfig::configure()->withRules([
     CacheableSupportsMethodToGetSupportedTypesRector::class,
     // symfony/asset-mapper 7.1
     ImportMapConfigReaderSplitToImportMapEntryRector::class,
+    // symfony/dependency-injection 7.1
+    TaggedLocatorToAutowireLocatorRector::class,
     // symfony/expression-language 7.1
     LintNullNamesToIgnoreUnknownVariablesFlagRector::class,
     // symfony/http-kernel 7.1
@@ -350,6 +354,8 @@ return RectorConfig::configure()->withRules([
     NarrowRateLimiterFactoryAutowiringTypeRector::class,
     // symfony/browser-kit 7.4
     RemoveBrowserUseHtml5ParserCallRector::class,
+    // symfony/console 7.4
+    ApplicationAddToAddCommandRector::class,
     // symfony/dom-crawler 7.4
     RemoveCrawlerUseHtml5ParserArgumentRector::class,
     // symfony/html-sanitizer 7.4
@@ -614,11 +620,7 @@ return RectorConfig::configure()->withRules([
 ], 'symfony/console', '>=6.2')->withComposerBasedRule(RenameMethodRector::class, [
     // @see https://github.com/symfony/symfony/pull/46854
     new MethodCallRename('Symfony\Bundle\FrameworkBundle\Controller\AbstractController', 'renderForm', 'render'),
-], 'symfony/framework-bundle', '>=6.2')->withComposerBasedRule(RenameClassRector::class, [
-    // @see https://github.com/symfony/symfony/pull/47595
-    'Symfony\Component\HttpFoundation\ExpressionRequestMatcher' => 'Symfony\Component\HttpFoundation\RequestMatcher\ExpressionRequestMatcher',
-    'Symfony\Component\HttpFoundation\RequestMatcher' => 'Symfony\Component\HttpFoundation\ChainRequestMatcher',
-], 'symfony/http-foundation', '>=6.2')->withComposerBasedRule(RenameMethodRector::class, [
+], 'symfony/framework-bundle', '>=6.2')->withComposerBasedRule(RenameMethodRector::class, [
     // @see https://github.com/symfony/symfony/pull/45034
     new MethodCallRename('Symfony\Component\HttpFoundation\Request', 'getContentType', 'getContentTypeFormat'),
 ], 'symfony/http-foundation', '>=6.2')->withComposerBasedRule(RenameClassRector::class, [
@@ -697,22 +699,14 @@ return RectorConfig::configure()->withRules([
 ], 'symfony/validator', '>=6.4')->withComposerBasedRule(RenameClassRector::class, [
     // @see https://github.com/symfony/symfony/blob/7.0/UPGRADE-7.0.md#frameworkbundle
     'Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\WorkflowGuardListenerPass' => 'Symfony\Component\Workflow\DependencyInjection\WorkflowGuardListenerPass',
-], 'symfony/workflow', '>=6.4')->withComposerBasedRule(AnnotationToAttributeRector::class, [new AnnotationToAttribute('required', 'Symfony\Contracts\Service\Attribute\Required')], 'symfony/contracts', '>=7.0')->withComposerBasedRule(RenameAttributeRector::class, [new RenameAttribute('Symfony\Component\DependencyInjection\Attribute\MapDecorated', 'Symfony\Component\DependencyInjection\Attribute\AutowireDecorated')], 'symfony/dependency-injection', '>=7.0')->withComposerBasedRule(RenameClassRector::class, [
-    // @see https://github.com/symfony/symfony/blob/7.0/UPGRADE-7.0.md#httpfoundation
-    'Symfony\Component\HttpFoundation\RequestMatcher' => 'Symfony\Component\HttpFoundation\ChainRequestMatcher',
-    'Symfony\Component\HttpFoundation\ExpressionRequestMatcher' => 'Symfony\Component\HttpFoundation\RequestMatcher\ExpressionRequestMatcher',
-], 'symfony/http-foundation', '>=7.0')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Symfony\Component\HttpFoundation\Request', 'getContentType', 'getContentTypeFormat')], 'symfony/http-foundation', '>=7.0')->withComposerBasedRule(ArgumentAdderRector::class, [
+], 'symfony/workflow', '>=6.4')->withComposerBasedRule(AnnotationToAttributeRector::class, [new AnnotationToAttribute('required', 'Symfony\Contracts\Service\Attribute\Required')], 'symfony/contracts', '>=7.0')->withComposerBasedRule(RenameAttributeRector::class, [new RenameAttribute('Symfony\Component\DependencyInjection\Attribute\MapDecorated', 'Symfony\Component\DependencyInjection\Attribute\AutowireDecorated')], 'symfony/dependency-injection', '>=7.0')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Symfony\Component\HttpFoundation\Request', 'getContentType', 'getContentTypeFormat')], 'symfony/http-foundation', '>=7.0')->withComposerBasedRule(ArgumentAdderRector::class, [
     // @see https://github.com/symfony/symfony/blob/7.0/UPGRADE-7.0.md#httpkernel
     new ArgumentAdder('Symfony\Component\HttpKernel\CacheWarmer\WarmableInterface', 'warmUp', 1, 'buildDir', null, new UnionType([new StringType(), new NullType()]), ArgumentAddingScope::SCOPE_CLASS_METHOD),
-], 'symfony/http-kernel', '>=7.0')->withComposerBasedRule(RenameAttributeRector::class, [new RenameAttribute('Symfony\Component\Routing\Annotation\Route', 'Symfony\Component\Routing\Attribute\Route')], 'symfony/routing', '>=7.0')->withComposerBasedRule(RenameClassRector::class, [
-    // @see https://github.com/symfony/symfony/blob/7.0/UPGRADE-7.0.md#frameworkbundle
-    'Symfony\Component\Serializer\Normalizer\ObjectNormalizer' => 'Symfony\Component\Serializer\Normalizer\NormalizerInterface',
-    'Symfony\Component\Serializer\Normalizer\PropertyNormalizer' => 'Symfony\Component\Serializer\Normalizer\NormalizerInterface',
-], 'symfony/serializer', '>=7.0')->withComposerBasedRule(ArgumentAdderRector::class, [
+], 'symfony/http-kernel', '>=7.0')->withComposerBasedRule(RenameAttributeRector::class, [new RenameAttribute('Symfony\Component\Routing\Annotation\Route', 'Symfony\Component\Routing\Attribute\Route')], 'symfony/routing', '>=7.0')->withComposerBasedRule(ArgumentAdderRector::class, [
     // @see https://github.com/symfony/symfony/blob/7.0/UPGRADE-7.0.md#serializer
     new ArgumentAdder('Symfony\Component\Serializer\Normalizer\NormalizerInterface', 'supportsNormalization', 2, 'context', [], new ArrayType(new MixedType(), new MixedType()), ArgumentAddingScope::SCOPE_CLASS_METHOD),
     new ArgumentAdder('Symfony\Component\Serializer\Normalizer\DenormalizerInterface', 'supportsDenormalization', 3, 'context', [], new ArrayType(new MixedType(), new MixedType()), ArgumentAddingScope::SCOPE_CLASS_METHOD),
-], 'symfony/serializer', '>=7.0')->withComposerBasedRule(RenameAttributeRector::class, [new RenameAttribute('Symfony\Component\DependencyInjection\Attribute\TaggedIterator', 'Symfony\Component\DependencyInjection\Attribute\AutowireIterator'), new RenameAttribute('Symfony\Component\DependencyInjection\Attribute\TaggedLocator', 'Symfony\Component\DependencyInjection\Attribute\AutowireLocator')], 'symfony/dependency-injection', '>=7.1')->withComposerBasedRule(RenameClassRector::class, [
+], 'symfony/serializer', '>=7.0')->withComposerBasedRule(RenameAttributeRector::class, [new RenameAttribute('Symfony\Component\DependencyInjection\Attribute\TaggedIterator', 'Symfony\Component\DependencyInjection\Attribute\AutowireIterator')], 'symfony/dependency-injection', '>=7.1')->withComposerBasedRule(RenameClassRector::class, [
     // @see https://github.com/symfony/symfony/blob/8.0/UPGRADE-8.0.md#intl
     'Symfony\Component\Intl\Transliterator\EmojiTransliterator' => 'Symfony\Component\Emoji\EmojiTransliterator',
 ], 'symfony/intl', '>=7.1')->withComposerBasedRule(RenameMethodRector::class, [
@@ -726,19 +720,13 @@ return RectorConfig::configure()->withRules([
     new ArgumentAdder('Symfony\Component\Serializer\NameConverter\NameConverterInterface', 'denormalize', 1, 'class', null, new UnionType([new StringType(), new NullType()]), ArgumentAddingScope::SCOPE_CLASS_METHOD),
     new ArgumentAdder('Symfony\Component\Serializer\NameConverter\NameConverterInterface', 'denormalize', 2, 'format', null, new UnionType([new StringType(), new NullType()]), ArgumentAddingScope::SCOPE_CLASS_METHOD),
     new ArgumentAdder('Symfony\Component\Serializer\NameConverter\NameConverterInterface', 'denormalize', 3, 'context', [], new ArrayType(new MixedType(), new MixedType()), ArgumentAddingScope::SCOPE_CLASS_METHOD),
-], 'symfony/serializer', '>=7.1')->withComposerBasedRule(RenameClassRector::class, [
-    // @see https://github.com/symfony/symfony/blob/7.4/UPGRADE-7.2.md#mailer
-    'Symfony\Component\Mailer\Test\TransportFactoryTestCase' => 'Symfony\Component\Mailer\Test\AbstractTransportFactoryTestCase',
-], 'symfony/mailer', '>=7.2')->withComposerBasedRule(RenameClassRector::class, [
-    // @see https://github.com/symfony/symfony/blob/7.4/UPGRADE-7.2.md#notifier
-    'Symfony\Component\Notifier\Test\TransportFactoryTestCase' => 'Symfony\Component\Notifier\Test\AbstractTransportFactoryTestCase',
-], 'symfony/notifier', '>=7.2')->withComposerBasedRule(RenameMethodRector::class, [
+], 'symfony/serializer', '>=7.1')->withComposerBasedRule(RenameMethodRector::class, [
     // @see https://github.com/symfony/symfony/blob/8.0/UPGRADE-8.0.md#routing
     new MethodCallRename('Symfony\Component\Routing\Loader\AttributeClassLoader', 'setRouteAnnotationClass', 'setRouteAttributeClass'),
 ], 'symfony/routing', '>=7.2')->withComposerBasedRule(RenameClassRector::class, [
     // @see https://github.com/symfony/symfony/blob/7.2/UPGRADE-7.2.md#serializer
     'Symfony\Component\Serializer\NameConverter\AdvancedNameConverterInterface' => 'Symfony\Component\Serializer\NameConverter\NameConverterInterface',
-], 'symfony/serializer', '>=7.2')->withComposerBasedRule(RenameClassRector::class, ['Symfony\Component\Translation\Test\ProviderFactoryTestCase' => 'Symfony\Component\Translation\Test\AbstractProviderFactoryTestCase'], 'symfony/translation', '>=7.2')->withComposerBasedRule(ArgumentRemoverRector::class, [
+], 'symfony/serializer', '>=7.2')->withComposerBasedRule(ArgumentRemoverRector::class, [
     // @see https://github.com/symfony/symfony/blob/8.0/UPGRADE-8.0.md#translation
     new ArgumentRemover('Symfony\Component\Translation\Loader\CsvFileLoader', 'setCsvControl', 2, null),
 ], 'symfony/translation', '>=7.2')->withComposerBasedRule(RenameMethodRector::class, [
@@ -762,7 +750,7 @@ return RectorConfig::configure()->withRules([
 ], 'symfony/security-core', '>=7.3')->withComposerBasedRule(ArgumentAdderRector::class, [
     // @see https://github.com/symfony/symfony/blob/7.4/UPGRADE-7.4.md#security
     new ArgumentAdder('Symfony\Component\Security\Core\Authorization\Strategy\AccessDecisionStrategyInterface', 'decide', 1, 'accessDecision', null, new UnionType([new ObjectType('Symfony\Component\Security\Core\Authorization\AccessDecision'), new NullType()]), ArgumentAddingScope::SCOPE_CLASS_METHOD),
-], 'symfony/security-core', '>=7.4')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Symfony\Component\Console\Application', 'add', 'addCommand')], 'symfony/console', '>=7.4')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Symfony\Bundle\FrameworkBundle\Console\Application', 'add', 'addCommand')], 'symfony/framework-bundle', '>=7.4')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'getNativeToStreamValueTransformer', 'getValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'getStreamToNativeValueTransformers', 'getValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withNativeToStreamValueTransformers', 'withValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withStreamToNativeValueTransformers', 'withValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withAdditionalNativeToStreamValueTransformer', 'withAdditionalValueTransformer'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withAdditionalStreamToNativeValueTransformer', 'withAdditionalValueTransformer')], 'symfony/json-streamer', '>=7.4')->withComposerBasedRule(RenameClassRector::class, [
+], 'symfony/security-core', '>=7.4')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'getNativeToStreamValueTransformer', 'getValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'getStreamToNativeValueTransformers', 'getValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withNativeToStreamValueTransformers', 'withValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withStreamToNativeValueTransformers', 'withValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withAdditionalNativeToStreamValueTransformer', 'withAdditionalValueTransformer'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withAdditionalStreamToNativeValueTransformer', 'withAdditionalValueTransformer')], 'symfony/json-streamer', '>=7.4')->withComposerBasedRule(RenameClassRector::class, [
     // @see https://github.com/symfony/symfony/blob/7.4/UPGRADE-7.4.md#serializer
     'Symfony\Component\Serializer\Annotation\Context' => 'Symfony\Component\Serializer\Attribute\Context',
     'Symfony\Component\Serializer\Annotation\DiscriminatorMap' => 'Symfony\Component\Serializer\Attribute\DiscriminatorMap',
