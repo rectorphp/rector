@@ -51,14 +51,16 @@ final class ValidateConfigCommand implements CommandInterface
     }
     /**
      * @param string $outputFormat Output format: "console" or "json"
+     * @param string $config       Path to config file, read by the container before the command runs
      *
      * @option $outputFormat
+     * @option $config -c
      *
      * @api invoked via reflection by the Entropy console application
      *
      * @return ExitCode::*
      */
-    public function run(string $outputFormat = ConsoleOutputFormatter::NAME): int
+    public function run(string $outputFormat = ConsoleOutputFormatter::NAME, string $config = ''): int
     {
         $isJsonOutput = $outputFormat === JsonOutputFormatter::NAME;
         // silence the human-readable warnings, so only the JSON payload lands on stdout

@@ -52,14 +52,16 @@ final class ListRulesCommand implements CommandInterface
     /**
      * @param bool   $all          List all existing rules in core and rector-* packages, not only the loaded ones
      * @param string $outputFormat Select output format
+     * @param string $config       Path to config file, read by the container before the command runs
      *
      * @option $outputFormat
+     * @option $config -c
      *
      * @api invoked via reflection by the Entropy console application
      *
      * @return ExitCode::*
      */
-    public function run(bool $all = \false, string $outputFormat = ConsoleOutputFormatter::NAME): int
+    public function run(bool $all = \false, string $outputFormat = ConsoleOutputFormatter::NAME, string $config = ''): int
     {
         $rectorClasses = $all ? $this->allRectorRulesProvider->provide() : $this->resolveRectorClasses();
         $skippedClasses = $this->getSkippedRectorClasses();
