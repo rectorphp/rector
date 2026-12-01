@@ -161,6 +161,10 @@ CODE_SAMPLE
         if ($this->isComplexCommand($node)) {
             return null;
         }
+        // configure() calls other than addArgument()/addOption() would be lost, as the class is no longer a Command
+        if ($this->hasNonMigratedConfigureCall($node)) {
+            return null;
+        }
         // as command attribute is required, its handled by previous symfony versions
         if (!$this->attributeFinder->hasAttributeByClasses($node, [SymfonyAttribute::AS_COMMAND])) {
             return null;
@@ -202,6 +206,22 @@ CODE_SAMPLE
             return \true;
         }
         return $class->getMethod(CommandMethodName::INITIALIZE) instanceof ClassMethod;
+    }
+    private function hasNonMigratedConfigureCall(Class_ $class): bool
+    {
+        $configureClassMethod = $class->getMethod(CommandMethodName::CONFIGURE);
+        if (!$configureClassMethod instanceof ClassMethod) {
+            return \false;
+        }
+        foreach ((array) $configureClassMethod->stmts as $stmt) {
+            if (!$stmt instanceof Expression || !$stmt->expr instanceof MethodCall) {
+                return \true;
+            }
+            if (!$this->isFluentArgumentOptionChain($stmt->expr)) {
+                return \true;
+            }
+        }
+        return \false;
     }
     private function removeConfigureClassMethodIfNotUseful(Class_ $class): void
     {
