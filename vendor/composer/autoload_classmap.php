@@ -2296,6 +2296,7 @@ return array(
     'Rector\\Symfony\\Symfony80\\Rector\\Class_\\NarrowRateLimiterFactoryAutowiringTypeRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony80/Rector/Class_/NarrowRateLimiterFactoryAutowiringTypeRector.php',
     'Rector\\Symfony\\Symfony80\\Rector\\Class_\\RemoveAnnotatedClassesToCompileRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony80/Rector/Class_/RemoveAnnotatedClassesToCompileRector.php',
     'Rector\\Symfony\\Symfony80\\Rector\\Class_\\RemoveEraseCredentialsRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony80/Rector/Class_/RemoveEraseCredentialsRector.php',
+    'Rector\\Symfony\\Symfony80\\Rector\\Class_\\RemoveRememberMeDetailsSubclassUserFqcnParamRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony80/Rector/Class_/RemoveRememberMeDetailsSubclassUserFqcnParamRector.php',
     'Rector\\Symfony\\Symfony80\\Rector\\MethodCall\\AddDefaultProtocolToUrlTypeRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony80/Rector/MethodCall/AddDefaultProtocolToUrlTypeRector.php',
     'Rector\\Symfony\\Symfony80\\Rector\\MethodCall\\ApplicationAddToAddCommandRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony80/Rector/MethodCall/ApplicationAddToAddCommandRector.php',
     'Rector\\Symfony\\Symfony80\\Rector\\MethodCall\\LintNullNamesToIgnoreUnknownVariablesFlagRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony80/Rector/MethodCall/LintNullNamesToIgnoreUnknownVariablesFlagRector.php',

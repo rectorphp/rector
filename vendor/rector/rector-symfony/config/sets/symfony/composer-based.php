@@ -126,6 +126,7 @@ use Rector\Symfony\Symfony80\Rector\Cast\TranslatableMessageStringCastToGetMessa
 use Rector\Symfony\Symfony80\Rector\Class_\NarrowRateLimiterFactoryAutowiringTypeRector;
 use Rector\Symfony\Symfony80\Rector\Class_\RemoveAnnotatedClassesToCompileRector;
 use Rector\Symfony\Symfony80\Rector\Class_\RemoveEraseCredentialsRector;
+use Rector\Symfony\Symfony80\Rector\Class_\RemoveRememberMeDetailsSubclassUserFqcnParamRector;
 use Rector\Symfony\Symfony80\Rector\MethodCall\AddDefaultProtocolToUrlTypeRector;
 use Rector\Symfony\Symfony80\Rector\MethodCall\ApplicationAddToAddCommandRector;
 use Rector\Symfony\Symfony80\Rector\MethodCall\LintNullNamesToIgnoreUnknownVariablesFlagRector;
@@ -374,6 +375,7 @@ return RectorConfig::configure()->withRules([
     RemovePersistentTokenUserClassArgumentRector::class,
     // symfony/security-http 7.4
     RemoveRememberMeDetailsUserFqcnArgumentRector::class,
+    RemoveRememberMeDetailsSubclassUserFqcnParamRector::class,
     // symfony/serializer 7.4
     SerializerAttributeGetterToPropertyRector::class,
     // symfony/translation 7.4
