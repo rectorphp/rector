@@ -2146,6 +2146,7 @@ return array(
     'Rector\\Symfony\\Symfony73\\ValueObject\\CommandArgument' => $vendorDir . '/rector/rector-symfony/rules/Symfony73/ValueObject/CommandArgument.php',
     'Rector\\Symfony\\Symfony73\\ValueObject\\CommandOption' => $vendorDir . '/rector/rector-symfony/rules/Symfony73/ValueObject/CommandOption.php',
     'Rector\\Symfony\\Symfony73\\ValueObject\\GetMethodConversions' => $vendorDir . '/rector/rector-symfony/rules/Symfony73/ValueObject/GetMethodConversions.php',
+    'Rector\\Symfony\\Symfony80\\NodeAnalyzer\\RememberMeDetailsConstructorAnalyzer' => $vendorDir . '/rector/rector-symfony/rules/Symfony80/NodeAnalyzer/RememberMeDetailsConstructorAnalyzer.php',
     'Rector\\Symfony\\Symfony80\\Rector\\Attribute\\TaggedLocatorToAutowireLocatorRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony80/Rector/Attribute/TaggedLocatorToAutowireLocatorRector.php',
     'Rector\\Symfony\\Symfony80\\Rector\\Cast\\TranslatableMessageStringCastToGetMessageRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony80/Rector/Cast/TranslatableMessageStringCastToGetMessageRector.php',
     'Rector\\Symfony\\Symfony80\\Rector\\Class_\\NarrowRateLimiterFactoryAutowiringTypeRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony80/Rector/Class_/NarrowRateLimiterFactoryAutowiringTypeRector.php',

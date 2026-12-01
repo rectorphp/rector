@@ -2339,6 +2339,7 @@ class ComposerStaticInit1f2442d45bcf525db1de3a253e04c9a6
         'Rector\\Symfony\\Symfony73\\ValueObject\\CommandArgument' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony73/ValueObject/CommandArgument.php',
         'Rector\\Symfony\\Symfony73\\ValueObject\\CommandOption' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony73/ValueObject/CommandOption.php',
         'Rector\\Symfony\\Symfony73\\ValueObject\\GetMethodConversions' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony73/ValueObject/GetMethodConversions.php',
+        'Rector\\Symfony\\Symfony80\\NodeAnalyzer\\RememberMeDetailsConstructorAnalyzer' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony80/NodeAnalyzer/RememberMeDetailsConstructorAnalyzer.php',
         'Rector\\Symfony\\Symfony80\\Rector\\Attribute\\TaggedLocatorToAutowireLocatorRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony80/Rector/Attribute/TaggedLocatorToAutowireLocatorRector.php',
         'Rector\\Symfony\\Symfony80\\Rector\\Cast\\TranslatableMessageStringCastToGetMessageRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony80/Rector/Cast/TranslatableMessageStringCastToGetMessageRector.php',
         'Rector\\Symfony\\Symfony80\\Rector\\Class_\\NarrowRateLimiterFactoryAutowiringTypeRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony80/Rector/Class_/NarrowRateLimiterFactoryAutowiringTypeRector.php',
