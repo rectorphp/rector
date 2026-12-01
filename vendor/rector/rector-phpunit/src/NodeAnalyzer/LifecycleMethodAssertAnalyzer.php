@@ -9,6 +9,7 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Trait_;
 use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\ClassReflection;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
@@ -101,6 +102,7 @@ final class LifecycleMethodAssertAnalyzer
     private function isClassLikeAsserting(?ClassLike $classLike, ClassReflection $classReflection, array $overriddenHookMethodNames, int $parentClassLevel): bool
     {
         $classMethods = $classLike instanceof ClassLike ? $classLike->getMethods() : [];
+        $classMethods = array_merge($classMethods, $this->resolveTraitClassMethods($classReflection, $classMethods));
         foreach ($classMethods as $classMethod) {
             $hookMethodName = $this->resolveHookMethodName($classMethod);
             if ($this->isRelevantHook($classMethod, $hookMethodName, $overriddenHookMethodNames) && $this->containsAssertCall($classMethod)) {
@@ -138,6 +140,33 @@ final class LifecycleMethodAssertAnalyzer
         sort($overriddenHookMethodNames);
         $cacheKey = $classReflection->getName() . '|' . implode(',', $overriddenHookMethodNames) . '|' . $parentClassLevel;
         return $this->assertingByParentClassAndOverriddenHooks[$cacheKey] ??= $this->isClassLikeAsserting($this->astResolver->resolveClassFromClassReflection($classReflection), $classReflection, $overriddenHookMethodNames, $parentClassLevel);
+    }
+    /**
+     * Hooks can be declared in used traits, the class's own methods take precedence over them
+     *
+     * @param ClassMethod[] $classMethods
+     * @return ClassMethod[]
+     */
+    private function resolveTraitClassMethods(ClassReflection $classReflection, array $classMethods): array
+    {
+        $declaredMethodNames = array_map(static fn(ClassMethod $classMethod): string => strtolower($classMethod->name->toString()), $classMethods);
+        $traitClassMethods = [];
+        foreach ($classReflection->getTraits() as $traitReflection) {
+            $trait = $this->astResolver->resolveClassFromClassReflection($traitReflection);
+            if (!$trait instanceof Trait_) {
+                continue;
+            }
+            $currentTraitClassMethods = array_merge($trait->getMethods(), $this->resolveTraitClassMethods($traitReflection, $trait->getMethods()));
+            foreach ($currentTraitClassMethods as $traitClassMethod) {
+                $methodName = strtolower($traitClassMethod->name->toString());
+                if (in_array($methodName, $declaredMethodNames, \true)) {
+                    continue;
+                }
+                $declaredMethodNames[] = $methodName;
+                $traitClassMethods[] = $traitClassMethod;
+            }
+        }
+        return $traitClassMethods;
     }
     private function hasAssertLikeTextInClassChain(ClassReflection $classReflection): bool
     {
