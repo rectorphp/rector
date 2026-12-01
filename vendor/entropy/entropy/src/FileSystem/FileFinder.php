@@ -1,10 +1,10 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202611\Entropy\FileSystem;
+namespace RectorPrefix202612\Entropy\FileSystem;
 
-use RectorPrefix202611\Entropy\Attribute\RelatedTest;
-use RectorPrefix202611\Entropy\Tests\FileSystem\FileFinder\FileFinderTest;
+use RectorPrefix202612\Entropy\Attribute\RelatedTest;
+use RectorPrefix202612\Entropy\Tests\FileSystem\FileFinder\FileFinderTest;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;

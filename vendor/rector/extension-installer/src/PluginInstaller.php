@@ -3,11 +3,11 @@
 declare (strict_types=1);
 namespace Rector\RectorInstaller;
 
-use RectorPrefix202611\Composer\Installer\InstallationManager;
-use RectorPrefix202611\Composer\IO\IOInterface;
-use RectorPrefix202611\Composer\Package\PackageInterface;
-use RectorPrefix202611\Composer\Repository\InstalledRepositoryInterface;
-use RectorPrefix202611\Composer\Util\Filesystem as ComposerFilesystem;
+use RectorPrefix202612\Composer\Installer\InstallationManager;
+use RectorPrefix202612\Composer\IO\IOInterface;
+use RectorPrefix202612\Composer\Package\PackageInterface;
+use RectorPrefix202612\Composer\Repository\InstalledRepositoryInterface;
+use RectorPrefix202612\Composer\Util\Filesystem as ComposerFilesystem;
 /**
  * @see \Rector\RectorInstaller\Tests\PluginInstallerTest
  */

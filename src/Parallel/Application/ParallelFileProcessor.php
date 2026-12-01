@@ -3,12 +3,12 @@
 declare (strict_types=1);
 namespace Rector\Parallel\Application;
 
-use RectorPrefix202611\Clue\React\NDJson\Decoder;
-use RectorPrefix202611\Clue\React\NDJson\Encoder;
-use RectorPrefix202611\Nette\Utils\Random;
-use RectorPrefix202611\React\EventLoop\StreamSelectLoop;
-use RectorPrefix202611\React\Socket\ConnectionInterface;
-use RectorPrefix202611\React\Socket\TcpServer;
+use RectorPrefix202612\Clue\React\NDJson\Decoder;
+use RectorPrefix202612\Clue\React\NDJson\Encoder;
+use RectorPrefix202612\Nette\Utils\Random;
+use RectorPrefix202612\React\EventLoop\StreamSelectLoop;
+use RectorPrefix202612\React\Socket\ConnectionInterface;
+use RectorPrefix202612\React\Socket\TcpServer;
 use Rector\Configuration\Option;
 use Rector\Configuration\Parameter\SimpleParameterProvider;
 use Rector\Console\ExitCode;

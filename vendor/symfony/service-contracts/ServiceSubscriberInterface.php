@@ -8,9 +8,9 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace RectorPrefix202611\Symfony\Contracts\Service;
+namespace RectorPrefix202612\Symfony\Contracts\Service;
 
-use RectorPrefix202611\Symfony\Contracts\Service\Attribute\SubscribedService;
+use RectorPrefix202612\Symfony\Contracts\Service\Attribute\SubscribedService;
 /**
  * Lists the services that the class needs, so that a service locator creates each service only when it is requested.
  *

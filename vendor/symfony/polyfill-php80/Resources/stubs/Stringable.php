@@ -1,6 +1,6 @@
 <?php
 
-namespace RectorPrefix202611;
+namespace RectorPrefix202612;
 
 /*
  * This file is part of the Symfony package.
@@ -18,5 +18,5 @@ if (\PHP_VERSION_ID < 80000) {
          */
         public function __toString();
     }
-    \class_alias('RectorPrefix202611\Stringable', 'Stringable', \false);
+    \class_alias('RectorPrefix202612\Stringable', 'Stringable', \false);
 }

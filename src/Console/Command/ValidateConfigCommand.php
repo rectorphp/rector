@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace Rector\Console\Command;
 
-use RectorPrefix202611\Nette\Utils\Json;
+use RectorPrefix202612\Nette\Utils\Json;
 use Rector\ChangesReporting\Output\ConsoleOutputFormatter;
 use Rector\ChangesReporting\Output\JsonOutputFormatter;
 use Rector\Configuration\Option;
@@ -13,10 +13,10 @@ use Rector\Reporting\DeprecatedRulesReporter;
 use Rector\Reporting\MissConfigurationReporter;
 use Rector\Skipper\Skipper\Skipper;
 use Rector\ValueObject\Configuration;
-use RectorPrefix202611\Symfony\Component\Console\Command\Command;
-use RectorPrefix202611\Symfony\Component\Console\Input\InputInterface;
-use RectorPrefix202611\Symfony\Component\Console\Input\InputOption;
-use RectorPrefix202611\Symfony\Component\Console\Output\OutputInterface;
+use RectorPrefix202612\Symfony\Component\Console\Command\Command;
+use RectorPrefix202612\Symfony\Component\Console\Input\InputInterface;
+use RectorPrefix202612\Symfony\Component\Console\Input\InputOption;
+use RectorPrefix202612\Symfony\Component\Console\Output\OutputInterface;
 /**
  * @see \Rector\Tests\Console\Command\ValidateConfigCommandTest
  */

@@ -5,7 +5,7 @@ namespace Rector\Renaming\ValueObject;
 
 use PhpParser\Node\Expr\Cast;
 use Rector\Validation\RectorAssert;
-use RectorPrefix202611\Webmozart\Assert\Assert;
+use RectorPrefix202612\Webmozart\Assert\Assert;
 final class RenameCast
 {
     /**

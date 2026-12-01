@@ -1,11 +1,11 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202611\OndraM\CiDetector\Ci;
+namespace RectorPrefix202612\OndraM\CiDetector\Ci;
 
-use RectorPrefix202611\OndraM\CiDetector\CiDetector;
-use RectorPrefix202611\OndraM\CiDetector\Env;
-use RectorPrefix202611\OndraM\CiDetector\TrinaryLogic;
+use RectorPrefix202612\OndraM\CiDetector\CiDetector;
+use RectorPrefix202612\OndraM\CiDetector\Env;
+use RectorPrefix202612\OndraM\CiDetector\TrinaryLogic;
 class Travis extends AbstractCi
 {
     public static function isDetected(Env $env): bool

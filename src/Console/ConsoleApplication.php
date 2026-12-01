@@ -8,13 +8,13 @@ use Rector\ChangesReporting\Output\ConsoleOutputFormatter;
 use Rector\Configuration\Option;
 use Rector\Console\Style\RectorStyle;
 use Rector\Util\Reflection\PrivatesAccessor;
-use RectorPrefix202611\Symfony\Component\Console\Application;
-use RectorPrefix202611\Symfony\Component\Console\Command\Command;
-use RectorPrefix202611\Symfony\Component\Console\Input\InputDefinition;
-use RectorPrefix202611\Symfony\Component\Console\Input\InputInterface;
-use RectorPrefix202611\Symfony\Component\Console\Input\InputOption;
-use RectorPrefix202611\Symfony\Component\Console\Output\OutputInterface;
-use RectorPrefix202611\Webmozart\Assert\Assert;
+use RectorPrefix202612\Symfony\Component\Console\Application;
+use RectorPrefix202612\Symfony\Component\Console\Command\Command;
+use RectorPrefix202612\Symfony\Component\Console\Input\InputDefinition;
+use RectorPrefix202612\Symfony\Component\Console\Input\InputInterface;
+use RectorPrefix202612\Symfony\Component\Console\Input\InputOption;
+use RectorPrefix202612\Symfony\Component\Console\Output\OutputInterface;
+use RectorPrefix202612\Webmozart\Assert\Assert;
 final class ConsoleApplication extends Application
 {
     /**

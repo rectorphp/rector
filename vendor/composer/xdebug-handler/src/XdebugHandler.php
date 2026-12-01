@@ -9,10 +9,10 @@
  * the LICENSE file that was distributed with this source code.
  */
 declare (strict_types=1);
-namespace RectorPrefix202611\Composer\XdebugHandler;
+namespace RectorPrefix202612\Composer\XdebugHandler;
 
-use RectorPrefix202611\Composer\Pcre\Preg;
-use RectorPrefix202611\Psr\Log\LoggerInterface;
+use RectorPrefix202612\Composer\Pcre\Preg;
+use RectorPrefix202612\Psr\Log\LoggerInterface;
 /**
  * @author John Stevenson <john-stevenson@blueyonder.co.uk>
  *

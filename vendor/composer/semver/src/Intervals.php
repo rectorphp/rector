@@ -8,13 +8,13 @@
  * For the full copyright and license information, please view
  * the LICENSE file that was distributed with this source code.
  */
-namespace RectorPrefix202611\Composer\Semver;
+namespace RectorPrefix202612\Composer\Semver;
 
-use RectorPrefix202611\Composer\Semver\Constraint\Constraint;
-use RectorPrefix202611\Composer\Semver\Constraint\ConstraintInterface;
-use RectorPrefix202611\Composer\Semver\Constraint\MatchAllConstraint;
-use RectorPrefix202611\Composer\Semver\Constraint\MatchNoneConstraint;
-use RectorPrefix202611\Composer\Semver\Constraint\MultiConstraint;
+use RectorPrefix202612\Composer\Semver\Constraint\Constraint;
+use RectorPrefix202612\Composer\Semver\Constraint\ConstraintInterface;
+use RectorPrefix202612\Composer\Semver\Constraint\MatchAllConstraint;
+use RectorPrefix202612\Composer\Semver\Constraint\MatchNoneConstraint;
+use RectorPrefix202612\Composer\Semver\Constraint\MultiConstraint;
 /**
  * Helper class generating intervals from constraints
  *

@@ -1,8 +1,8 @@
 <?php
 
-namespace RectorPrefix202611\React\Dns\Query;
+namespace RectorPrefix202612\React\Dns\Query;
 
-use RectorPrefix202611\React\Promise\Promise;
+use RectorPrefix202612\React\Promise\Promise;
 /**
  * Send DNS queries over a UDP or TCP/IP stream transport.
  *

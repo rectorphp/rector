@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace Rector\ChangesReporting\Output;
 
-use RectorPrefix202611\Nette\Utils\Strings;
+use RectorPrefix202612\Nette\Utils\Strings;
 use Rector\ChangesReporting\Contract\Output\OutputFormatterInterface;
 use Rector\Configuration\Option;
 use Rector\Configuration\Parameter\SimpleParameterProvider;
@@ -12,7 +12,7 @@ use Rector\ValueObject\Configuration;
 use Rector\ValueObject\Error\SystemError;
 use Rector\ValueObject\ProcessResult;
 use Rector\ValueObject\Reporting\FileDiff;
-use RectorPrefix202611\Symfony\Component\Console\Formatter\OutputFormatter;
+use RectorPrefix202612\Symfony\Component\Console\Formatter\OutputFormatter;
 final class ConsoleOutputFormatter implements OutputFormatterInterface
 {
     /**

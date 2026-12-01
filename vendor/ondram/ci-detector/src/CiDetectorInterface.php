@@ -1,10 +1,10 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202611\OndraM\CiDetector;
+namespace RectorPrefix202612\OndraM\CiDetector;
 
-use RectorPrefix202611\OndraM\CiDetector\Ci\CiInterface;
-use RectorPrefix202611\OndraM\CiDetector\Exception\CiNotDetectedException;
+use RectorPrefix202612\OndraM\CiDetector\Ci\CiInterface;
+use RectorPrefix202612\OndraM\CiDetector\Exception\CiNotDetectedException;
 /**
  * Unified way to get environment variables from current continuous integration server
  */

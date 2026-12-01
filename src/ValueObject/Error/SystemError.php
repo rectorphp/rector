@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace Rector\ValueObject\Error;
 
-use RectorPrefix202611\Nette\Utils\Strings;
+use RectorPrefix202612\Nette\Utils\Strings;
 use Rector\Parallel\Contract\SerializableInterface;
 use Rector\Parallel\ValueObject\BridgeItem;
 /**

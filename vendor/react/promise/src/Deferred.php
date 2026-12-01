@@ -1,6 +1,6 @@
 <?php
 
-namespace RectorPrefix202611\React\Promise;
+namespace RectorPrefix202612\React\Promise;
 
 /**
  * @template T

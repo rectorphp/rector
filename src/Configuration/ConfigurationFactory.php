@@ -9,8 +9,8 @@ use Rector\Configuration\Parameter\SimpleParameterProvider;
 use Rector\Console\Style\RectorStyle;
 use Rector\FileSystem\FilePathFilter;
 use Rector\ValueObject\Configuration;
-use RectorPrefix202611\Symfony\Component\Console\Input\InputInterface;
-use RectorPrefix202611\Webmozart\Assert\Assert;
+use RectorPrefix202612\Symfony\Component\Console\Input\InputInterface;
+use RectorPrefix202612\Webmozart\Assert\Assert;
 /**
  * @see \Rector\Tests\Configuration\ConfigurationFactoryTest
  */

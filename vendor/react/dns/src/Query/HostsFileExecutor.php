@@ -1,11 +1,11 @@
 <?php
 
-namespace RectorPrefix202611\React\Dns\Query;
+namespace RectorPrefix202612\React\Dns\Query;
 
-use RectorPrefix202611\React\Dns\Config\HostsFile;
-use RectorPrefix202611\React\Dns\Model\Message;
-use RectorPrefix202611\React\Dns\Model\Record;
-use RectorPrefix202611\React\Promise;
+use RectorPrefix202612\React\Dns\Config\HostsFile;
+use RectorPrefix202612\React\Dns\Model\Message;
+use RectorPrefix202612\React\Dns\Model\Record;
+use RectorPrefix202612\React\Promise;
 /**
  * Resolves hosts from the given HostsFile or falls back to another executor
  *

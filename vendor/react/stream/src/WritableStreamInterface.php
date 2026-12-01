@@ -1,8 +1,8 @@
 <?php
 
-namespace RectorPrefix202611\React\Stream;
+namespace RectorPrefix202612\React\Stream;
 
-use RectorPrefix202611\Evenement\EventEmitterInterface;
+use RectorPrefix202612\Evenement\EventEmitterInterface;
 /**
  * The `WritableStreamInterface` is responsible for providing an interface for
  * write-only streams and the writable side of duplex streams.

@@ -1,10 +1,10 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202611\Entropy\Utils;
+namespace RectorPrefix202612\Entropy\Utils;
 
-use RectorPrefix202611\Entropy\FileSystem\Exception\FileSystemException;
-use RectorPrefix202611\Entropy\Validation\Assert;
+use RectorPrefix202612\Entropy\FileSystem\Exception\FileSystemException;
+use RectorPrefix202612\Entropy\Validation\Assert;
 /**
  * @api public api to use
  */

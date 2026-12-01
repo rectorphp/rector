@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace Rector\Console\Command;
 
-use RectorPrefix202611\Nette\Utils\Json;
+use RectorPrefix202612\Nette\Utils\Json;
 use Rector\ChangesReporting\Output\ConsoleOutputFormatter;
 use Rector\Configuration\Option;
 use Rector\Console\Rule\AllRectorRulesProvider;
@@ -11,10 +11,10 @@ use Rector\Console\Style\RectorStyle;
 use Rector\Contract\Rector\RectorInterface;
 use Rector\PostRector\Contract\Rector\PostRectorInterface;
 use Rector\Skipper\Skipper\Skipper;
-use RectorPrefix202611\Symfony\Component\Console\Command\Command;
-use RectorPrefix202611\Symfony\Component\Console\Input\InputInterface;
-use RectorPrefix202611\Symfony\Component\Console\Input\InputOption;
-use RectorPrefix202611\Symfony\Component\Console\Output\OutputInterface;
+use RectorPrefix202612\Symfony\Component\Console\Command\Command;
+use RectorPrefix202612\Symfony\Component\Console\Input\InputInterface;
+use RectorPrefix202612\Symfony\Component\Console\Input\InputOption;
+use RectorPrefix202612\Symfony\Component\Console\Output\OutputInterface;
 final class ListRulesCommand extends Command
 {
     /**

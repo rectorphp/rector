@@ -1,15 +1,15 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202611\Entropy\Console\Output;
+namespace RectorPrefix202612\Entropy\Console\Output;
 
-use RectorPrefix202611\Entropy\Attribute\RelatedTest;
-use RectorPrefix202611\Entropy\Console\Contract\CommandInterface;
-use RectorPrefix202611\Entropy\Console\Mapper\CommandRunParametersMapper;
-use RectorPrefix202611\Entropy\Console\Terminal\Terminal;
-use RectorPrefix202611\Entropy\Console\ValueObject\Argument;
-use RectorPrefix202611\Entropy\Console\ValueObject\Option;
-use RectorPrefix202611\Entropy\Tests\Console\Output\CommandHelpFactory\CommandHelpFactoryTest;
+use RectorPrefix202612\Entropy\Attribute\RelatedTest;
+use RectorPrefix202612\Entropy\Console\Contract\CommandInterface;
+use RectorPrefix202612\Entropy\Console\Mapper\CommandRunParametersMapper;
+use RectorPrefix202612\Entropy\Console\Terminal\Terminal;
+use RectorPrefix202612\Entropy\Console\ValueObject\Argument;
+use RectorPrefix202612\Entropy\Console\ValueObject\Option;
+use RectorPrefix202612\Entropy\Tests\Console\Output\CommandHelpFactory\CommandHelpFactoryTest;
 final class CommandHelpFactory
 {
     private CommandRunParametersMapper $commandRunParametersMapper;

@@ -24,10 +24,10 @@ use Rector\Util\MemoryLimiter;
 use Rector\ValueObject\Configuration;
 use Rector\ValueObject\Configuration\LevelOverflow;
 use Rector\ValueObject\ProcessResult;
-use RectorPrefix202611\Symfony\Component\Console\Application;
-use RectorPrefix202611\Symfony\Component\Console\Command\Command;
-use RectorPrefix202611\Symfony\Component\Console\Input\InputInterface;
-use RectorPrefix202611\Symfony\Component\Console\Output\OutputInterface;
+use RectorPrefix202612\Symfony\Component\Console\Application;
+use RectorPrefix202612\Symfony\Component\Console\Command\Command;
+use RectorPrefix202612\Symfony\Component\Console\Input\InputInterface;
+use RectorPrefix202612\Symfony\Component\Console\Output\OutputInterface;
 final class ProcessCommand extends Command
 {
     /**

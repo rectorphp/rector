@@ -19,7 +19,7 @@
     },
     "autoload": {
         "psr-4": {
-            "RectorPrefix202611\\Psr\\Log\\": "src"
+            "RectorPrefix202612\\Psr\\Log\\": "src"
         }
     },
     "extra": {

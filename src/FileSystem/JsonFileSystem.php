@@ -3,8 +3,8 @@
 declare (strict_types=1);
 namespace Rector\FileSystem;
 
-use RectorPrefix202611\Nette\Utils\FileSystem;
-use RectorPrefix202611\Nette\Utils\Json;
+use RectorPrefix202612\Nette\Utils\FileSystem;
+use RectorPrefix202612\Nette\Utils\Json;
 final class JsonFileSystem
 {
     /**

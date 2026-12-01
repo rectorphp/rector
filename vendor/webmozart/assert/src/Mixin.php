@@ -1,7 +1,7 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202611\Webmozart\Assert;
+namespace RectorPrefix202612\Webmozart\Assert;
 
 use ArrayAccess;
 use Closure;

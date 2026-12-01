@@ -1,7 +1,7 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202611\Psr\Container;
+namespace RectorPrefix202612\Psr\Container;
 
 /**
  * Describes the interface of a container that exposes methods to read its entries.

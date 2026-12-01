@@ -1,6 +1,6 @@
 <?php
 
-namespace RectorPrefix202611;
+namespace RectorPrefix202612;
 
 /*
  * This file is part of the Symfony package.
@@ -14,5 +14,5 @@ if (\PHP_VERSION_ID < 80000 && \extension_loaded('tokenizer')) {
     class PhpToken extends \Symfony\Polyfill\Php80\PhpToken
     {
     }
-    \class_alias('RectorPrefix202611\PhpToken', 'PhpToken', \false);
+    \class_alias('RectorPrefix202612\PhpToken', 'PhpToken', \false);
 }

@@ -29,7 +29,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\Clue\\React\\NDJson\\": "src\/"
+                    "RectorPrefix202612\\Clue\\React\\NDJson\\": "src\/"
                 }
             },
             "notification-url": "https:\/\/packagist.org\/downloads\/",
@@ -111,7 +111,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\Composer\\Pcre\\": "src"
+                    "RectorPrefix202612\\Composer\\Pcre\\": "src"
                 }
             },
             "notification-url": "https:\/\/packagist.org\/downloads\/",
@@ -181,7 +181,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\Composer\\Semver\\": "src"
+                    "RectorPrefix202612\\Composer\\Semver\\": "src"
                 }
             },
             "notification-url": "https:\/\/packagist.org\/downloads\/",
@@ -260,7 +260,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\Composer\\XdebugHandler\\": "src"
+                    "RectorPrefix202612\\Composer\\XdebugHandler\\": "src"
                 }
             },
             "notification-url": "https:\/\/packagist.org\/downloads\/",
@@ -336,7 +336,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\Entropy\\": "src"
+                    "RectorPrefix202612\\Entropy\\": "src"
                 }
             },
             "notification-url": "https:\/\/packagist.org\/downloads\/",
@@ -377,7 +377,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\Evenement\\": "src\/"
+                    "RectorPrefix202612\\Evenement\\": "src\/"
                 }
             },
             "notification-url": "https:\/\/packagist.org\/downloads\/",
@@ -437,7 +437,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\Fidry\\CpuCoreCounter\\": "src\/"
+                    "RectorPrefix202612\\Fidry\\CpuCoreCounter\\": "src\/"
                 }
             },
             "notification-url": "https:\/\/packagist.org\/downloads\/",
@@ -516,7 +516,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\Nette\\": "src"
+                    "RectorPrefix202612\\Nette\\": "src"
                 },
                 "classmap": [
                     "src\/"
@@ -656,7 +656,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\OndraM\\CiDetector\\": "src\/"
+                    "RectorPrefix202612\\OndraM\\CiDetector\\": "src\/"
                 }
             },
             "notification-url": "https:\/\/packagist.org\/downloads\/",
@@ -785,7 +785,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\Psr\\Container\\": "src\/"
+                    "RectorPrefix202612\\Psr\\Container\\": "src\/"
                 }
             },
             "notification-url": "https:\/\/packagist.org\/downloads\/",
@@ -842,7 +842,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\Psr\\Log\\": "src"
+                    "RectorPrefix202612\\Psr\\Log\\": "src"
                 }
             },
             "notification-url": "https:\/\/packagist.org\/downloads\/",
@@ -895,7 +895,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\React\\Cache\\": "src\/"
+                    "RectorPrefix202612\\React\\Cache\\": "src\/"
                 }
             },
             "notification-url": "https:\/\/packagist.org\/downloads\/",
@@ -975,7 +975,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\React\\ChildProcess\\": "src\/"
+                    "RectorPrefix202612\\React\\ChildProcess\\": "src\/"
                 }
             },
             "notification-url": "https:\/\/packagist.org\/downloads\/",
@@ -1054,7 +1054,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\React\\Dns\\": "src\/"
+                    "RectorPrefix202612\\React\\Dns\\": "src\/"
                 }
             },
             "notification-url": "https:\/\/packagist.org\/downloads\/",
@@ -1132,7 +1132,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\React\\EventLoop\\": "src\/"
+                    "RectorPrefix202612\\React\\EventLoop\\": "src\/"
                 }
             },
             "notification-url": "https:\/\/packagist.org\/downloads\/",
@@ -1209,7 +1209,7 @@
                     "src\/functions_include.php"
                 ],
                 "psr-4": {
-                    "RectorPrefix202611\\React\\Promise\\": "src\/"
+                    "RectorPrefix202612\\React\\Promise\\": "src\/"
                 }
             },
             "notification-url": "https:\/\/packagist.org\/downloads\/",
@@ -1290,7 +1290,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\React\\Socket\\": "src\/"
+                    "RectorPrefix202612\\React\\Socket\\": "src\/"
                 }
             },
             "notification-url": "https:\/\/packagist.org\/downloads\/",
@@ -1369,7 +1369,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\React\\Stream\\": "src\/"
+                    "RectorPrefix202612\\React\\Stream\\": "src\/"
                 }
             },
             "notification-url": "https:\/\/packagist.org\/downloads\/",
@@ -1659,12 +1659,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-symfony.git",
-                "reference": "69ac9269120d65c4d62d37872c0e0030df2bf198"
+                "reference": "99f68d33f5e944f397a233b7f864bdfff1891d4a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-symfony\/zipball\/69ac9269120d65c4d62d37872c0e0030df2bf198",
-                "reference": "69ac9269120d65c4d62d37872c0e0030df2bf198",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-symfony\/zipball\/99f68d33f5e944f397a233b7f864bdfff1891d4a",
+                "reference": "99f68d33f5e944f397a233b7f864bdfff1891d4a",
                 "shasum": ""
             },
             "require": {
@@ -1696,8 +1696,8 @@
                 "tomasvotruba\/type-coverage": "^2.5",
                 "twig\/twig": "^3.21"
             },
-            "time": "2026-11-30T22:33:11+00:00",
-            "published-time": "2026-11-30T22:33:17+00:00",
+            "time": "2026-12-01T09:20:05+00:00",
+            "published-time": "2026-12-01T09:20:11+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -1853,7 +1853,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\Symfony\\Component\\Console\\": ""
+                    "RectorPrefix202612\\Symfony\\Component\\Console\\": ""
                 },
                 "exclude-from-classmap": [
                     "\/Tests\/"
@@ -2009,7 +2009,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\Symfony\\Component\\Filesystem\\": ""
+                    "RectorPrefix202612\\Symfony\\Component\\Filesystem\\": ""
                 },
                 "exclude-from-classmap": [
                     "\/Tests\/"
@@ -2081,7 +2081,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\Symfony\\Component\\Finder\\": ""
+                    "RectorPrefix202612\\Symfony\\Component\\Finder\\": ""
                 },
                 "exclude-from-classmap": [
                     "\/Tests\/"
@@ -2603,7 +2603,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\Symfony\\Contracts\\Service\\": ""
+                    "RectorPrefix202612\\Symfony\\Contracts\\Service\\": ""
                 },
                 "exclude-from-classmap": [
                     "\/Test\/"
@@ -2698,7 +2698,7 @@
                     "Resources\/functions.php"
                 ],
                 "psr-4": {
-                    "RectorPrefix202611\\Symfony\\Component\\String\\": ""
+                    "RectorPrefix202612\\Symfony\\Component\\String\\": ""
                 },
                 "exclude-from-classmap": [
                     "\/Tests\/"
@@ -2792,7 +2792,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "RectorPrefix202611\\Webmozart\\Assert\\": "src\/"
+                    "RectorPrefix202612\\Webmozart\\Assert\\": "src\/"
                 }
             },
             "notification-url": "https:\/\/packagist.org\/downloads\/",

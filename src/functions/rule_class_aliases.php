@@ -1,7 +1,7 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202611;
+namespace RectorPrefix202612;
 
 use Rector\DeadCode\Rector\Class_\RemoveParentDelegatingClassMethodRector;
 use Rector\TypeDeclaration\Rector\Class_\ReturnTypeFromMockObjectRector;

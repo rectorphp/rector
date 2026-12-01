@@ -9,7 +9,7 @@ use Rector\Config\RectorConfig;
 use Rector\Configuration\Option;
 use Rector\NodeTypeResolver\DependencyInjection\PHPStanServicesFactory;
 use Rector\ValueObject\Bootstrap\BootstrapConfigs;
-use RectorPrefix202611\Symfony\Component\Console\Input\ArgvInput;
+use RectorPrefix202612\Symfony\Component\Console\Input\ArgvInput;
 final class RectorContainerFactory
 {
     public function createFromBootstrapConfigs(BootstrapConfigs $bootstrapConfigs): RectorConfig

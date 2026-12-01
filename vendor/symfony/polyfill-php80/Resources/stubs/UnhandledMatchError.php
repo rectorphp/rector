@@ -1,6 +1,6 @@
 <?php
 
-namespace RectorPrefix202611;
+namespace RectorPrefix202612;
 
 /*
  * This file is part of the Symfony package.
@@ -14,5 +14,5 @@ if (\PHP_VERSION_ID < 80000) {
     class UnhandledMatchError extends \Error
     {
     }
-    \class_alias('RectorPrefix202611\UnhandledMatchError', 'UnhandledMatchError', \false);
+    \class_alias('RectorPrefix202612\UnhandledMatchError', 'UnhandledMatchError', \false);
 }

@@ -27,12 +27,12 @@
     },
     "autoload": {
         "psr-4": {
-            "RectorPrefix202611\\Clue\\React\\NDJson\\": "src\/"
+            "RectorPrefix202612\\Clue\\React\\NDJson\\": "src\/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "RectorPrefix202611\\Clue\\Tests\\React\\NDJson\\": "tests\/"
+            "RectorPrefix202612\\Clue\\Tests\\React\\NDJson\\": "tests\/"
         }
     }
 }

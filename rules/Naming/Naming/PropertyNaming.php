@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace Rector\Naming\Naming;
 
-use RectorPrefix202611\Nette\Utils\Strings;
+use RectorPrefix202612\Nette\Utils\Strings;
 use PhpParser\Node\Name;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\ThisType;

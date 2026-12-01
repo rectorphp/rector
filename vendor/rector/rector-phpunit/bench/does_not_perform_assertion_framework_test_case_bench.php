@@ -1,7 +1,7 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202611;
+namespace RectorPrefix202612;
 
 /**
  * Benchmark for AddDoesNotPerformAssertionToNonAssertingTestRector on calls into PHPUnit's own classes.

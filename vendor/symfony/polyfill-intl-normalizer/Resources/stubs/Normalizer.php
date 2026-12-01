@@ -1,6 +1,6 @@
 <?php
 
-namespace RectorPrefix202611;
+namespace RectorPrefix202612;
 
 class Normalizer extends \Symfony\Polyfill\Intl\Normalizer\Normalizer
 {
@@ -17,4 +17,4 @@ class Normalizer extends \Symfony\Polyfill\Intl\Normalizer\Normalizer
     public const NFC = 16;
     public const NFKC = 32;
 }
-\class_alias('RectorPrefix202611\Normalizer', 'Normalizer', \false);
+\class_alias('RectorPrefix202612\Normalizer', 'Normalizer', \false);

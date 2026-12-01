@@ -8,9 +8,9 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace RectorPrefix202611\Symfony\Contracts\Service;
+namespace RectorPrefix202612\Symfony\Contracts\Service;
 
-use RectorPrefix202611\Psr\Container\ContainerInterface;
+use RectorPrefix202612\Psr\Container\ContainerInterface;
 /**
  * Implemented by objects that expose a service container.
  */

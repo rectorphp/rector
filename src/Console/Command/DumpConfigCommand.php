@@ -3,12 +3,12 @@
 declare (strict_types=1);
 namespace Rector\Console\Command;
 
-use RectorPrefix202611\Nette\Utils\Json;
+use RectorPrefix202612\Nette\Utils\Json;
 use Rector\Configuration\ConfigDumper;
 use Rector\Console\ExitCode;
-use RectorPrefix202611\Symfony\Component\Console\Command\Command;
-use RectorPrefix202611\Symfony\Component\Console\Input\InputInterface;
-use RectorPrefix202611\Symfony\Component\Console\Output\OutputInterface;
+use RectorPrefix202612\Symfony\Component\Console\Command\Command;
+use RectorPrefix202612\Symfony\Component\Console\Input\InputInterface;
+use RectorPrefix202612\Symfony\Component\Console\Output\OutputInterface;
 /**
  * @see \Rector\Tests\Configuration\ConfigDumperTest
  */

@@ -1,11 +1,11 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202611\Entropy\Console\Output;
+namespace RectorPrefix202612\Entropy\Console\Output;
 
-use RectorPrefix202611\Entropy\Attribute\RelatedTest;
-use RectorPrefix202611\Entropy\Console\Enum\Color;
-use RectorPrefix202611\Entropy\Tests\Console\Output\OutputColozierTest;
+use RectorPrefix202612\Entropy\Attribute\RelatedTest;
+use RectorPrefix202612\Entropy\Console\Enum\Color;
+use RectorPrefix202612\Entropy\Tests\Console\Output\OutputColozierTest;
 final class OutputColorizer
 {
     private bool $useColors;

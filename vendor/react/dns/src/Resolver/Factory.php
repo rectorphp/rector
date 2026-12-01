@@ -1,23 +1,23 @@
 <?php
 
-namespace RectorPrefix202611\React\Dns\Resolver;
+namespace RectorPrefix202612\React\Dns\Resolver;
 
-use RectorPrefix202611\React\Cache\ArrayCache;
-use RectorPrefix202611\React\Cache\CacheInterface;
-use RectorPrefix202611\React\Dns\Config\Config;
-use RectorPrefix202611\React\Dns\Config\HostsFile;
-use RectorPrefix202611\React\Dns\Query\CachingExecutor;
-use RectorPrefix202611\React\Dns\Query\CoopExecutor;
-use RectorPrefix202611\React\Dns\Query\ExecutorInterface;
-use RectorPrefix202611\React\Dns\Query\FallbackExecutor;
-use RectorPrefix202611\React\Dns\Query\HostsFileExecutor;
-use RectorPrefix202611\React\Dns\Query\RetryExecutor;
-use RectorPrefix202611\React\Dns\Query\SelectiveTransportExecutor;
-use RectorPrefix202611\React\Dns\Query\TcpTransportExecutor;
-use RectorPrefix202611\React\Dns\Query\TimeoutExecutor;
-use RectorPrefix202611\React\Dns\Query\UdpTransportExecutor;
-use RectorPrefix202611\React\EventLoop\Loop;
-use RectorPrefix202611\React\EventLoop\LoopInterface;
+use RectorPrefix202612\React\Cache\ArrayCache;
+use RectorPrefix202612\React\Cache\CacheInterface;
+use RectorPrefix202612\React\Dns\Config\Config;
+use RectorPrefix202612\React\Dns\Config\HostsFile;
+use RectorPrefix202612\React\Dns\Query\CachingExecutor;
+use RectorPrefix202612\React\Dns\Query\CoopExecutor;
+use RectorPrefix202612\React\Dns\Query\ExecutorInterface;
+use RectorPrefix202612\React\Dns\Query\FallbackExecutor;
+use RectorPrefix202612\React\Dns\Query\HostsFileExecutor;
+use RectorPrefix202612\React\Dns\Query\RetryExecutor;
+use RectorPrefix202612\React\Dns\Query\SelectiveTransportExecutor;
+use RectorPrefix202612\React\Dns\Query\TcpTransportExecutor;
+use RectorPrefix202612\React\Dns\Query\TimeoutExecutor;
+use RectorPrefix202612\React\Dns\Query\UdpTransportExecutor;
+use RectorPrefix202612\React\EventLoop\Loop;
+use RectorPrefix202612\React\EventLoop\LoopInterface;
 final class Factory
 {
     /**

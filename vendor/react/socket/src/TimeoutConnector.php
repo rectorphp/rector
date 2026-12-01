@@ -1,10 +1,10 @@
 <?php
 
-namespace RectorPrefix202611\React\Socket;
+namespace RectorPrefix202612\React\Socket;
 
-use RectorPrefix202611\React\EventLoop\Loop;
-use RectorPrefix202611\React\EventLoop\LoopInterface;
-use RectorPrefix202611\React\Promise\Promise;
+use RectorPrefix202612\React\EventLoop\Loop;
+use RectorPrefix202612\React\EventLoop\LoopInterface;
+use RectorPrefix202612\React\Promise\Promise;
 final class TimeoutConnector implements ConnectorInterface
 {
     private $connector;

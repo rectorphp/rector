@@ -1,18 +1,18 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202611\Entropy\Console;
+namespace RectorPrefix202612\Entropy\Console;
 
-use RectorPrefix202611\Entropy\Attribute\RelatedTest;
-use RectorPrefix202611\Entropy\Console\Contract\CommandInterface;
-use RectorPrefix202611\Entropy\Console\Enum\ExitCode;
-use RectorPrefix202611\Entropy\Console\Exception\ConsoleInputMappingException;
-use RectorPrefix202611\Entropy\Console\Input\InputParser;
-use RectorPrefix202611\Entropy\Console\Mapper\CLIRequestMapper;
-use RectorPrefix202611\Entropy\Console\Output\CommandHelpFactory;
-use RectorPrefix202611\Entropy\Console\Output\HelpPrinter;
-use RectorPrefix202611\Entropy\Console\Output\OutputPrinter;
-use RectorPrefix202611\Entropy\Tests\Console\ConsoleApplication\ConsoleApplicationTest;
+use RectorPrefix202612\Entropy\Attribute\RelatedTest;
+use RectorPrefix202612\Entropy\Console\Contract\CommandInterface;
+use RectorPrefix202612\Entropy\Console\Enum\ExitCode;
+use RectorPrefix202612\Entropy\Console\Exception\ConsoleInputMappingException;
+use RectorPrefix202612\Entropy\Console\Input\InputParser;
+use RectorPrefix202612\Entropy\Console\Mapper\CLIRequestMapper;
+use RectorPrefix202612\Entropy\Console\Output\CommandHelpFactory;
+use RectorPrefix202612\Entropy\Console\Output\HelpPrinter;
+use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
+use RectorPrefix202612\Entropy\Tests\Console\ConsoleApplication\ConsoleApplicationTest;
 use Throwable;
 final class ConsoleApplication
 {

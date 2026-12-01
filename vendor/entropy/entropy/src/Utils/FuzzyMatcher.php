@@ -1,10 +1,10 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202611\Entropy\Utils;
+namespace RectorPrefix202612\Entropy\Utils;
 
-use RectorPrefix202611\Entropy\Attribute\RelatedTest;
-use RectorPrefix202611\Entropy\Tests\Utils\FuzzyMatcherTest;
+use RectorPrefix202612\Entropy\Attribute\RelatedTest;
+use RectorPrefix202612\Entropy\Tests\Utils\FuzzyMatcherTest;
 /**
  * @see \Entropy\Tests\Utils\FuzzyMatcherTest
  */

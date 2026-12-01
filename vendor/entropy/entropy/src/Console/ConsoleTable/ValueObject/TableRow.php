@@ -1,7 +1,7 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202611\Entropy\Console\ConsoleTable\ValueObject;
+namespace RectorPrefix202612\Entropy\Console\ConsoleTable\ValueObject;
 
 final class TableRow
 {

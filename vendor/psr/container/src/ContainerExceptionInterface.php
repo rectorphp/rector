@@ -1,6 +1,6 @@
 <?php
 
-namespace RectorPrefix202611\Psr\Container;
+namespace RectorPrefix202612\Psr\Container;
 
 use Throwable;
 /**

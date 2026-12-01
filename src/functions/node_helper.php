@@ -1,7 +1,7 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202611;
+namespace RectorPrefix202612;
 
 use PhpParser\Node;
 use PhpParser\PrettyPrinter\Standard;
@@ -9,7 +9,7 @@ use Rector\Console\Style\SymfonyStyleFactory;
 use Rector\PhpParser\Node\FileNode;
 use Rector\Util\NodePrinter;
 use Rector\Util\Reflection\PrivatesAccessor;
-use RectorPrefix202611\Symfony\Component\Console\Output\OutputInterface;
+use RectorPrefix202612\Symfony\Component\Console\Output\OutputInterface;
 if (!\function_exists('print_node')) {
     /**
      * @param Node|Node[] $node

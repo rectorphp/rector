@@ -56,9 +56,9 @@ use Rector\PhpParser\NodeVisitor\PhpVersionConditionNodeVisitor;
 use Rector\PhpParser\NodeVisitor\ReboundClosureNodeVisitor;
 use Rector\PostRector\Application\PostFileProcessor;
 use Rector\Rector\AbstractRector;
-use RectorPrefix202611\Symfony\Component\Console\Application;
-use RectorPrefix202611\Symfony\Component\Console\Style\SymfonyStyle;
-use RectorPrefix202611\Webmozart\Assert\Assert;
+use RectorPrefix202612\Symfony\Component\Console\Application;
+use RectorPrefix202612\Symfony\Component\Console\Style\SymfonyStyle;
+use RectorPrefix202612\Webmozart\Assert\Assert;
 final class LazyContainerFactory
 {
     /**

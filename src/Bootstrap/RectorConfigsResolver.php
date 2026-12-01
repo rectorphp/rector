@@ -4,7 +4,7 @@ declare (strict_types=1);
 namespace Rector\Bootstrap;
 
 use Rector\ValueObject\Bootstrap\BootstrapConfigs;
-use RectorPrefix202611\Webmozart\Assert\Assert;
+use RectorPrefix202612\Webmozart\Assert\Assert;
 final class RectorConfigsResolver
 {
     /**

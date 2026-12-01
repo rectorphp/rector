@@ -1,10 +1,10 @@
 <?php
 
-namespace RectorPrefix202611\React\Promise;
+namespace RectorPrefix202612\React\Promise;
 
-use RectorPrefix202611\React\Promise\Exception\CompositeException;
-use RectorPrefix202611\React\Promise\Internal\FulfilledPromise;
-use RectorPrefix202611\React\Promise\Internal\RejectedPromise;
+use RectorPrefix202612\React\Promise\Exception\CompositeException;
+use RectorPrefix202612\React\Promise\Internal\FulfilledPromise;
+use RectorPrefix202612\React\Promise\Internal\RejectedPromise;
 /**
  * Creates a promise for the supplied `$promiseOrValue`.
  *

@@ -1,9 +1,9 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202611\Entropy\Console\Output;
+namespace RectorPrefix202612\Entropy\Console\Output;
 
-use RectorPrefix202611\Entropy\Console\CommandRegistry;
+use RectorPrefix202612\Entropy\Console\CommandRegistry;
 final class HelpPrinter
 {
     private const MIN_WIDTH = 10;

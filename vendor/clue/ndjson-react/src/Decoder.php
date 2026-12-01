@@ -1,11 +1,11 @@
 <?php
 
-namespace RectorPrefix202611\Clue\React\NDJson;
+namespace RectorPrefix202612\Clue\React\NDJson;
 
-use RectorPrefix202611\Evenement\EventEmitter;
-use RectorPrefix202611\React\Stream\ReadableStreamInterface;
-use RectorPrefix202611\React\Stream\Util;
-use RectorPrefix202611\React\Stream\WritableStreamInterface;
+use RectorPrefix202612\Evenement\EventEmitter;
+use RectorPrefix202612\React\Stream\ReadableStreamInterface;
+use RectorPrefix202612\React\Stream\Util;
+use RectorPrefix202612\React\Stream\WritableStreamInterface;
 /**
  * The Decoder / Parser reads from a plain stream and emits data objects for each JSON element
  */

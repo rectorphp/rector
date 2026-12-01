@@ -1,5 +1,5 @@
 #!/usr/bin/env php
 <?php 
-namespace RectorPrefix202611;
+namespace RectorPrefix202612;
 
 require_once __DIR__ . '/rector.php';

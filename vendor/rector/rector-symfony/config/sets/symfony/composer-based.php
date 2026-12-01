@@ -1,7 +1,7 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202611;
+namespace RectorPrefix202612;
 
 use PHPStan\Type\ArrayType;
 use PHPStan\Type\BooleanType;
@@ -126,6 +126,8 @@ use Rector\Symfony\Symfony80\Rector\MethodCall\RemoveBrowserUseHtml5ParserCallRe
 use Rector\Symfony\Symfony80\Rector\MethodCall\RemoveCsvEncoderEscapeCharRector;
 use Rector\Symfony\Symfony80\Rector\MethodCall\RouteAttributeGetterToPropertyRector;
 use Rector\Symfony\Symfony80\Rector\MethodCall\SerializerAttributeGetterToPropertyRector;
+use Rector\Symfony\Symfony80\Rector\New_\AddRequireTldToUrlConstraintRector;
+use Rector\Symfony\Symfony80\Rector\New_\ChoiceListToChoicesNamedArgumentRector;
 use Rector\Symfony\Symfony80\Rector\New_\GroupSequenceValueKeyToListRector;
 use Rector\Symfony\Symfony80\Rector\New_\MastermindsParserToNativeParserRector;
 use Rector\Symfony\Symfony80\Rector\New_\RemoveCrawlerUseHtml5ParserArgumentRector;
@@ -319,6 +321,8 @@ return RectorConfig::configure()->withRules([
     LintNullNamesToIgnoreUnknownVariablesFlagRector::class,
     // symfony/http-kernel 7.1
     RemoveAnnotatedClassesToCompileRector::class,
+    // symfony/validator 7.1
+    AddRequireTldToUrlConstraintRector::class,
     // symfony/http-foundation 7.2
     PushRequestToRequestStackConstructorRector::class,
     // symfony/security-core 7.2
@@ -351,6 +355,7 @@ return RectorConfig::configure()->withRules([
     TranslatableMessageStringCastToGetMessageRector::class,
     // symfony/validator 7.4
     GroupSequenceValueKeyToListRector::class,
+    ChoiceListToChoicesNamedArgumentRector::class,
     // symfony/security-core 8.0
     RemoveEraseCredentialsRector::class,
     // symfony/filesystem 8.1

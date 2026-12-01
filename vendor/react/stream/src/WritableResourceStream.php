@@ -1,10 +1,10 @@
 <?php
 
-namespace RectorPrefix202611\React\Stream;
+namespace RectorPrefix202612\React\Stream;
 
-use RectorPrefix202611\Evenement\EventEmitter;
-use RectorPrefix202611\React\EventLoop\Loop;
-use RectorPrefix202611\React\EventLoop\LoopInterface;
+use RectorPrefix202612\Evenement\EventEmitter;
+use RectorPrefix202612\React\EventLoop\Loop;
+use RectorPrefix202612\React\EventLoop\LoopInterface;
 final class WritableResourceStream extends EventEmitter implements WritableStreamInterface
 {
     private $stream;

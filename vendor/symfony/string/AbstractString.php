@@ -8,11 +8,11 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace RectorPrefix202611\Symfony\Component\String;
+namespace RectorPrefix202612\Symfony\Component\String;
 
-use RectorPrefix202611\Symfony\Component\String\Exception\ExceptionInterface;
-use RectorPrefix202611\Symfony\Component\String\Exception\InvalidArgumentException;
-use RectorPrefix202611\Symfony\Component\String\Exception\RuntimeException;
+use RectorPrefix202612\Symfony\Component\String\Exception\ExceptionInterface;
+use RectorPrefix202612\Symfony\Component\String\Exception\InvalidArgumentException;
+use RectorPrefix202612\Symfony\Component\String\Exception\RuntimeException;
 /**
  * Represents a string of abstract characters.
  *
@@ -484,7 +484,7 @@ abstract class AbstractString implements \JsonSerializable
         try {
             $b->string = mb_convert_encoding($this->string, $toEncoding, $fromEncoding);
         } catch (\ValueError $e) {
-            if (!\function_exists('iconv') && !\function_exists('RectorPrefix202611\iconv')) {
+            if (!\function_exists('iconv') && !\function_exists('RectorPrefix202612\iconv')) {
                 throw new InvalidArgumentException($e->getMessage(), $e->getCode(), $e);
             }
             $b->string = iconv($fromEncoding, $toEncoding, $this->string);

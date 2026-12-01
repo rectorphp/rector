@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace Rector\Application;
 
-use RectorPrefix202611\Nette\Utils\FileSystem;
+use RectorPrefix202612\Nette\Utils\FileSystem;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PHPStan\AnalysedCodeException;

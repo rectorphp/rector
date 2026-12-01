@@ -1,9 +1,9 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202611\Entropy\FileSystem;
+namespace RectorPrefix202612\Entropy\FileSystem;
 
-use RectorPrefix202611\Entropy\Utils\FileSystem;
+use RectorPrefix202612\Entropy\Utils\FileSystem;
 use SplFileInfo;
 final class FileInfo extends SplFileInfo
 {

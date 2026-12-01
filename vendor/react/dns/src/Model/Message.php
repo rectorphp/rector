@@ -1,8 +1,8 @@
 <?php
 
-namespace RectorPrefix202611\React\Dns\Model;
+namespace RectorPrefix202612\React\Dns\Model;
 
-use RectorPrefix202611\React\Dns\Query\Query;
+use RectorPrefix202612\React\Dns\Query\Query;
 /**
  * This class represents an outgoing query message or an incoming response message
  *

@@ -1,8 +1,8 @@
 <?php
 
-namespace RectorPrefix202611\React\Cache;
+namespace RectorPrefix202612\React\Cache;
 
-use RectorPrefix202611\React\Promise\PromiseInterface;
+use RectorPrefix202612\React\Promise\PromiseInterface;
 interface CacheInterface
 {
     /**

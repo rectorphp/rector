@@ -45,12 +45,12 @@
     },
     "autoload": {
         "psr-4": {
-            "RectorPrefix202611\\React\\Stream\\": "src\/"
+            "RectorPrefix202612\\React\\Stream\\": "src\/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "RectorPrefix202611\\React\\Tests\\Stream\\": "tests\/"
+            "RectorPrefix202612\\React\\Tests\\Stream\\": "tests\/"
         }
     }
 }

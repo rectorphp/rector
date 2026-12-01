@@ -1,6 +1,6 @@
 <?php
 
-namespace RectorPrefix202611\Psr\Log;
+namespace RectorPrefix202612\Psr\Log;
 
 /**
  * This is a simple Logger trait that classes unable to extend AbstractLogger

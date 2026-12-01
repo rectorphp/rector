@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace Rector\Configuration;
 
-use RectorPrefix202611\Nette\Utils\FileSystem;
+use RectorPrefix202612\Nette\Utils\FileSystem;
 use Rector\Agentic\TerminalDetector;
 use Rector\Bootstrap\RectorConfigsResolver;
 use Rector\Console\Style\RectorStyle;

@@ -39,12 +39,12 @@
     },
     "autoload": {
         "psr-4": {
-            "RectorPrefix202611\\Composer\\Semver\\": "src"
+            "RectorPrefix202612\\Composer\\Semver\\": "src"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "RectorPrefix202611\\Composer\\Semver\\": "tests"
+            "RectorPrefix202612\\Composer\\Semver\\": "tests"
         }
     },
     "extra": {

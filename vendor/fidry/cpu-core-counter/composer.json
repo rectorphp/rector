@@ -30,12 +30,12 @@
     },
     "autoload": {
         "psr-4": {
-            "RectorPrefix202611\\Fidry\\CpuCoreCounter\\": "src\/"
+            "RectorPrefix202612\\Fidry\\CpuCoreCounter\\": "src\/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "RectorPrefix202611\\Fidry\\CpuCoreCounter\\Test\\": "tests\/"
+            "RectorPrefix202612\\Fidry\\CpuCoreCounter\\Test\\": "tests\/"
         }
     },
     "config": {

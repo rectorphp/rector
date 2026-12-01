@@ -1,11 +1,11 @@
 <?php
 
-namespace RectorPrefix202611\React\Dns\Resolver;
+namespace RectorPrefix202612\React\Dns\Resolver;
 
-use RectorPrefix202611\React\Dns\Model\Message;
-use RectorPrefix202611\React\Dns\Query\ExecutorInterface;
-use RectorPrefix202611\React\Dns\Query\Query;
-use RectorPrefix202611\React\Dns\RecordNotFoundException;
+use RectorPrefix202612\React\Dns\Model\Message;
+use RectorPrefix202612\React\Dns\Query\ExecutorInterface;
+use RectorPrefix202612\React\Dns\Query\Query;
+use RectorPrefix202612\React\Dns\RecordNotFoundException;
 /**
  * @see ResolverInterface for the base interface
  */

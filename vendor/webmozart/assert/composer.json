@@ -30,13 +30,13 @@
     },
     "autoload": {
         "psr-4": {
-            "RectorPrefix202611\\Webmozart\\Assert\\": "src\/"
+            "RectorPrefix202612\\Webmozart\\Assert\\": "src\/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "RectorPrefix202611\\Webmozart\\Assert\\Bin\\": "bin\/src",
-            "RectorPrefix202611\\Webmozart\\Assert\\Tests\\": "tests\/"
+            "RectorPrefix202612\\Webmozart\\Assert\\Bin\\": "bin\/src",
+            "RectorPrefix202612\\Webmozart\\Assert\\Tests\\": "tests\/"
         }
     },
     "extra": {
