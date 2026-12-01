@@ -9,16 +9,20 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\BinaryOp\Concat;
 use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Expr\ClosureUse;
 use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\Return_;
 use Rector\Exception\ShouldNotHappenException;
 use Rector\Php\ReservedKeywordAnalyzer;
 use Rector\Php72\NodeFactory\AnonymousFunctionFactory;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PhpParser\Parser\InlineCodeParser;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -42,11 +46,16 @@ final class CreateFunctionToAnonymousFunctionRector extends AbstractRector imple
      * @readonly
      */
     private ReservedKeywordAnalyzer $reservedKeywordAnalyzer;
-    public function __construct(InlineCodeParser $inlineCodeParser, AnonymousFunctionFactory $anonymousFunctionFactory, ReservedKeywordAnalyzer $reservedKeywordAnalyzer)
+    /**
+     * @readonly
+     */
+    private BetterNodeFinder $betterNodeFinder;
+    public function __construct(InlineCodeParser $inlineCodeParser, AnonymousFunctionFactory $anonymousFunctionFactory, ReservedKeywordAnalyzer $reservedKeywordAnalyzer, BetterNodeFinder $betterNodeFinder)
     {
         $this->inlineCodeParser = $inlineCodeParser;
         $this->anonymousFunctionFactory = $anonymousFunctionFactory;
         $this->reservedKeywordAnalyzer = $reservedKeywordAnalyzer;
+        $this->betterNodeFinder = $betterNodeFinder;
     }
     public function provideMinPhpVersion(): int
     {
@@ -108,19 +117,54 @@ CODE_SAMPLE
         }
         $firstExpr = $firstArg->value;
         $secondExpr = $secondArg->value;
+        // variables spliced into the code string are read from the caller scope,
+        // any other variable in the code is a local of the created function
+        $outerVariableNames = $this->resolveOuterVariableNames($secondExpr);
         $params = $this->createParamsFromString($firstExpr);
-        $stmts = $this->parseStringToBody($secondExpr);
-        $refactored = $this->anonymousFunctionFactory->create($params, $stmts, null);
-        foreach ($refactored->uses as $key => $use) {
-            $variableName = $this->getName($use->var);
-            if ($variableName === null) {
-                continue;
-            }
-            if ($this->reservedKeywordAnalyzer->isNativeVariable($variableName)) {
-                unset($refactored->uses[$key]);
+        foreach ($params as $param) {
+            if (in_array($this->getName($param->var), $outerVariableNames, \true)) {
+                return null;
             }
         }
+        $stmts = $this->parseStringToBody($secondExpr);
+        // call-time pass-by-reference is a compile error since PHP 5.4
+        $byRefArg = $this->betterNodeFinder->findFirst($stmts, static fn(Node $node): bool => $node instanceof Arg && $node->byRef);
+        if ($byRefArg instanceof Arg) {
+            return null;
+        }
+        $refactored = $this->anonymousFunctionFactory->create($params, $stmts, null);
+        $refactored->uses = array_values(array_filter($refactored->uses, fn(ClosureUse $closureUse): bool => $this->isOuterVariable($closureUse, $outerVariableNames)));
         return $refactored;
+    }
+    /**
+     * @param string[] $outerVariableNames
+     */
+    private function isOuterVariable(ClosureUse $closureUse, array $outerVariableNames): bool
+    {
+        $variableName = $this->getName($closureUse->var);
+        if ($variableName === null) {
+            return \true;
+        }
+        if ($this->reservedKeywordAnalyzer->isNativeVariable($variableName)) {
+            return \false;
+        }
+        return in_array($variableName, $outerVariableNames, \true);
+    }
+    /**
+     * @return string[]
+     */
+    private function resolveOuterVariableNames(Expr $expr): array
+    {
+        $variableNames = [];
+        /** @var Variable[] $variables */
+        $variables = $this->betterNodeFinder->findInstanceOf($expr, Variable::class);
+        foreach ($variables as $variable) {
+            $variableName = $this->getName($variable);
+            if ($variableName !== null) {
+                $variableNames[] = $variableName;
+            }
+        }
+        return $variableNames;
     }
     /**
      * @return Param[]
@@ -152,9 +196,10 @@ CODE_SAMPLE
         $content = $this->inlineCodeParser->stringify($expr);
         return $this->inlineCodeParser->parseString($content);
     }
-    private function createEval(Expr $expr): Expression
+    private function createEval(Expr $expr): Return_
     {
         $evalFuncCall = new FuncCall(new Name('eval'), [new Arg($expr)]);
-        return new Expression($evalFuncCall);
+        // return inside eval() only ends the eval(), pass its value on
+        return new Return_($evalFuncCall);
     }
 }
