@@ -148,6 +148,7 @@ use Rector\Symfony\Symfony81\Rector\MethodCall\ConstraintValidatorValidateToVali
 use Rector\Symfony\Symfony81\Rector\MethodCall\RenameCopyOnWindowsOptionToFollowSymlinksRector;
 use Rector\Symfony\Symfony81\Rector\New_\RemoveEraseCredentialsFromAuthenticatorManagerRector;
 use Rector\Symfony\Symfony81\Rector\StaticCall\AddFormatArgumentToIsValidRector;
+use Rector\Symfony\Symfony82\Rector\Class_\AddAdminRecipientsProviderInterfaceRector;
 use Rector\Symfony\Symfony82\Rector\Class_\NarrowEventDispatcherAutowiringTypeRector;
 use Rector\Symfony\Symfony82\Rector\Class_\NarrowJsonStreamerAutowiringTypeRector;
 use Rector\Symfony\Symfony82\Rector\Class_\RouteLoaderInterfaceToAttributeRector;
@@ -156,6 +157,8 @@ use Rector\Symfony\Symfony82\Rector\MethodCall\ScheduleWithToAddRector;
 use Rector\Symfony\Symfony82\Rector\New_\RemoveFirewallDispatcherArgumentRector;
 use Rector\Symfony\Symfony82\Rector\New_\RemoveFirewallListenerDispatcherArgumentRector;
 use Rector\Symfony\Symfony82\Rector\New_\RemoveScheduleDispatcherArgumentRector;
+use Rector\Symfony\Symfony82\Rector\New_\RemoveSigningSerializerMessageTypesArgumentRector;
+use Rector\Symfony\Symfony82\Rector\StaticCall\EmptyBasePathToRootRector;
 use Rector\Symfony\Yaml\Rector\StaticCall\YamlFlagsToConstantRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeDeclarationRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddReturnTypeDeclarationRector;
@@ -410,6 +413,11 @@ return RectorConfig::configure()->withRules([
     RouteLoaderInterfaceToAttributeRector::class,
     // symfony/messenger 8.2
     RedispatchMessageToTransportNamesStampRector::class,
+    RemoveSigningSerializerMessageTypesArgumentRector::class,
+    // symfony/filesystem 8.2
+    EmptyBasePathToRootRector::class,
+    // symfony/notifier 8.2
+    AddAdminRecipientsProviderInterfaceRector::class,
     // twig/twig 3.21 + symfony/twig-bridge 7.3
     GetFiltersAndFunctionsToAsTwigAttributeRector::class,
 ])->withComposerBasedRule(RenameMethodRector::class, [
@@ -775,8 +783,10 @@ return RectorConfig::configure()->withRules([
 ], 'symfony/serializer', '>=8.1')->withComposerBasedRule(RenameClassRector::class, [
     // @see https://github.com/symfony/symfony/blob/8.2/UPGRADE-8.2.md#doctrinebridge
     'Symfony\Bridge\Doctrine\Messenger\DoctrineCloseConnectionMiddleware' => 'Symfony\Bridge\Doctrine\Messenger\DoctrineDbalCloseConnectionMiddleware',
-    'Symfony\Bridge\Doctrine\Messenger\DoctrinePingConnectionMiddleware' => 'Symfony\Bridge\Doctrine\Messenger\DoctrineDbalPingConnectionMiddleware',
-], 'symfony/doctrine-bridge', '>=8.2')->withComposerBasedRule(RenameClassRector::class, [
+], 'symfony/doctrine-bridge', '>=8.2')->withComposerBasedRule(ArgumentAdderRector::class, [
+    // @see https://github.com/symfony/symfony/blob/8.2/UPGRADE-8.2.md#dependencyinjection
+    new ArgumentAdder('Symfony\Component\DependencyInjection\ServicesResetterInterface', 'reset', 0, 'shutdown', \false, new BooleanType(), ArgumentAddingScope::SCOPE_CLASS_METHOD),
+], 'symfony/dependency-injection', '>=8.2')->withComposerBasedRule(AddReturnTypeDeclarationRector::class, [new AddReturnTypeDeclaration('Symfony\Component\DependencyInjection\ServicesResetterInterface', 'reset', new VoidType())], 'symfony/dependency-injection', '>=8.2')->withComposerBasedRule(RenameClassRector::class, [
     // @see https://github.com/symfony/symfony/blob/8.2/UPGRADE-8.2.md#frameworkbundle
     'Symfony\Bundle\FrameworkBundle\CacheWarmer\AbstractPhpFileCacheWarmer' => 'Symfony\Component\Cache\CacheWarmer\AbstractPhpFileCacheWarmer',
     'Symfony\Bundle\FrameworkBundle\CacheWarmer\CachePoolClearerCacheWarmer' => 'Symfony\Component\Cache\CacheWarmer\CachePoolClearerCacheWarmer',
