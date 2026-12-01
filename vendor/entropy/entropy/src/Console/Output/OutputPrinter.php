@@ -22,6 +22,13 @@ final class OutputPrinter
         $this->isSilent = defined('PHPUNIT_COMPOSER_INSTALL');
     }
     /**
+     * Turn stdout output off, e.g. for JSON output, or back on, e.g. to debug in unit tests
+     */
+    public function setSilent(bool $isSilent): void
+    {
+        $this->isSilent = $isSilent;
+    }
+    /**
      * Handle color background and foreground tags in the text
      * e.g. <fg=green>text</>, <bg=red>text</>
      */
