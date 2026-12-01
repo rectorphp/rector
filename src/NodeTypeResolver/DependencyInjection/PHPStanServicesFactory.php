@@ -3,6 +3,8 @@
 declare (strict_types=1);
 namespace Rector\NodeTypeResolver\DependencyInjection;
 
+use RectorPrefix202612\Entropy\Console\Output\OutputColorizer;
+use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
 use PhpParser\Lexer;
 use PHPStan\Analyser\NodeScopeResolver;
 use PHPStan\Analyser\ScopeFactory;
@@ -15,9 +17,6 @@ use PHPStan\Reflection\ReflectionProvider;
 use Rector\Configuration\Option;
 use Rector\Configuration\Parameter\SimpleParameterProvider;
 use Rector\NodeTypeResolver\Reflection\BetterReflection\SourceLocatorProvider\DynamicSourceLocatorProvider;
-use RectorPrefix202612\Symfony\Component\Console\Input\ArrayInput;
-use RectorPrefix202612\Symfony\Component\Console\Output\ConsoleOutput;
-use RectorPrefix202612\Symfony\Component\Console\Style\SymfonyStyle;
 use Throwable;
 use RectorPrefix202612\Webmozart\Assert\Assert;
 /**
@@ -51,8 +50,8 @@ MESSAGE_ERROR;
             $this->container = $containerFactory->create(SimpleParameterProvider::provideStringParameter(Option::CONTAINER_CACHE_DIRECTORY), $additionalConfigFiles, []);
         } catch (Throwable $throwable) {
             if ($throwable->getMessage() === "File 'phar://phpstan.phar/conf/bleedingEdge.neon' is missing or is not readable.") {
-                $symfonyStyle = new SymfonyStyle(new ArrayInput([]), new ConsoleOutput());
-                $symfonyStyle->error(str_replace("\r\n", "\n", sprintf(self::INVALID_BLEEDING_EDGE_PATH_MESSAGE, $throwable->getMessage())));
+                $outputPrinter = new OutputPrinter(new OutputColorizer());
+                $outputPrinter->error(str_replace("\r\n", "\n", sprintf(self::INVALID_BLEEDING_EDGE_PATH_MESSAGE, $throwable->getMessage())));
                 exit(-1);
             }
             throw $throwable;

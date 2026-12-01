@@ -3,16 +3,14 @@
 declare (strict_types=1);
 namespace Rector\Console\Command;
 
+use RectorPrefix202612\Entropy\Console\Contract\CommandInterface;
 use RectorPrefix202612\Nette\Utils\Json;
 use Rector\Configuration\ConfigDumper;
 use Rector\Console\ExitCode;
-use RectorPrefix202612\Symfony\Component\Console\Command\Command;
-use RectorPrefix202612\Symfony\Component\Console\Input\InputInterface;
-use RectorPrefix202612\Symfony\Component\Console\Output\OutputInterface;
 /**
  * @see \Rector\Tests\Configuration\ConfigDumperTest
  */
-final class DumpConfigCommand extends Command
+final class DumpConfigCommand implements CommandInterface
 {
     /**
      * @readonly
@@ -21,16 +19,23 @@ final class DumpConfigCommand extends Command
     public function __construct(ConfigDumper $configDumper)
     {
         $this->configDumper = $configDumper;
-        parent::__construct();
     }
-    protected function configure(): void
+    public function getName(): string
     {
-        $this->setName('dump-config');
-        $this->setDescription('Dump the resolved configuration (paths, rules with configuration, skips) as JSON');
+        return 'dump-config';
     }
-    protected function execute(InputInterface $input, OutputInterface $output): int
+    public function getDescription(): string
     {
-        $output->writeln(Json::encode($this->configDumper->dump(), \true));
+        return 'Dump the resolved configuration (paths, rules with configuration, skips) as JSON';
+    }
+    /**
+     * @api invoked via reflection by the Entropy console application
+     *
+     * @return ExitCode::*
+     */
+    public function run(): int
+    {
+        echo Json::encode($this->configDumper->dump(), \true) . \PHP_EOL;
         return ExitCode::SUCCESS;
     }
 }

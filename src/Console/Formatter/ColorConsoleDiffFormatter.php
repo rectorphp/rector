@@ -5,7 +5,6 @@ namespace Rector\Console\Formatter;
 
 use RectorPrefix202612\Nette\Utils\Strings;
 use Rector\Util\NewLineSplitter;
-use RectorPrefix202612\Symfony\Component\Console\Formatter\OutputFormatter;
 /**
  * Inspired by @see https://github.com/FriendsOfPHP/PHP-CS-Fixer/blob/master/src/Differ/DiffConsoleFormatter.php to be
  * used as standalone class, without need to require whole package by Dariusz Rumiński <dariusz.ruminski@gmail.com>
@@ -48,8 +47,7 @@ final class ColorConsoleDiffFormatter
     }
     private function formatWithTemplate(string $diff, string $template): string
     {
-        $escapedDiff = OutputFormatter::escape(rtrim($diff));
-        $escapedDiffLines = NewLineSplitter::split($escapedDiff);
+        $escapedDiffLines = NewLineSplitter::split(rtrim($diff));
         // remove description of added + remove, obvious on diffs
         // decorize lines
         foreach ($escapedDiffLines as $key => $escapedDiffLine) {

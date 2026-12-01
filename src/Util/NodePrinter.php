@@ -3,16 +3,16 @@
 declare (strict_types=1);
 namespace Rector\Util;
 
+use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
 use RectorPrefix202612\Nette\Utils\Strings;
 use PhpParser\Node;
-use Rector\Console\Style\RectorStyle;
 use Rector\CustomRules\SimpleNodeDumper;
 final class NodePrinter
 {
     /**
      * @readonly
      */
-    private RectorStyle $rectorStyle;
+    private OutputPrinter $outputPrinter;
     /**
      * @see https://regex101.com/r/Fe8n73/1
      * @var string
@@ -23,9 +23,9 @@ final class NodePrinter
      * @var string
      */
     private const PROPERTY_KEY_REGEX = '#(?<key>[\w\d]+)\:#';
-    public function __construct(RectorStyle $rectorStyle)
+    public function __construct(OutputPrinter $outputPrinter)
     {
-        $this->rectorStyle = $rectorStyle;
+        $this->outputPrinter = $outputPrinter;
     }
     /**
      * @param Node|Node[] $nodes
@@ -35,8 +35,8 @@ final class NodePrinter
         $dumpedNodesContents = SimpleNodeDumper::dump($nodes);
         // colorize
         $colorContents = $this->addConsoleColors($dumpedNodesContents);
-        $this->rectorStyle->writeln($colorContents);
-        $this->rectorStyle->newLine();
+        $this->outputPrinter->writeln($colorContents);
+        $this->outputPrinter->newline();
     }
     private function addConsoleColors(string $contents): string
     {

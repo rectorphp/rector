@@ -3,29 +3,25 @@
 declare (strict_types=1);
 namespace Rector\Console\Command;
 
+use RectorPrefix202612\Entropy\Console\Contract\CommandInterface;
+use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
 use RectorPrefix202612\Nette\Utils\Json;
 use Rector\ChangesReporting\Output\ConsoleOutputFormatter;
 use Rector\ChangesReporting\Output\JsonOutputFormatter;
-use Rector\Configuration\Option;
 use Rector\Console\ExitCode;
-use Rector\Console\Style\RectorStyle;
 use Rector\Reporting\DeprecatedRulesReporter;
 use Rector\Reporting\MissConfigurationReporter;
 use Rector\Skipper\Skipper\Skipper;
 use Rector\ValueObject\Configuration;
-use RectorPrefix202612\Symfony\Component\Console\Command\Command;
-use RectorPrefix202612\Symfony\Component\Console\Input\InputInterface;
-use RectorPrefix202612\Symfony\Component\Console\Input\InputOption;
-use RectorPrefix202612\Symfony\Component\Console\Output\OutputInterface;
 /**
  * @see \Rector\Tests\Console\Command\ValidateConfigCommandTest
  */
-final class ValidateConfigCommand extends Command
+final class ValidateConfigCommand implements CommandInterface
 {
     /**
      * @readonly
      */
-    private RectorStyle $rectorStyle;
+    private OutputPrinter $outputPrinter;
     /**
      * @readonly
      */
@@ -38,26 +34,36 @@ final class ValidateConfigCommand extends Command
      * @readonly
      */
     private Skipper $skipper;
-    public function __construct(RectorStyle $rectorStyle, DeprecatedRulesReporter $deprecatedRulesReporter, MissConfigurationReporter $missConfigurationReporter, Skipper $skipper)
+    public function __construct(OutputPrinter $outputPrinter, DeprecatedRulesReporter $deprecatedRulesReporter, MissConfigurationReporter $missConfigurationReporter, Skipper $skipper)
     {
-        $this->rectorStyle = $rectorStyle;
+        $this->outputPrinter = $outputPrinter;
         $this->deprecatedRulesReporter = $deprecatedRulesReporter;
         $this->missConfigurationReporter = $missConfigurationReporter;
         $this->skipper = $skipper;
-        parent::__construct();
     }
-    protected function configure(): void
+    public function getName(): string
     {
-        $this->setName('validate-config');
-        $this->setDescription('Report config hygiene issues without processing any files');
-        $this->addOption(Option::OUTPUT_FORMAT, null, InputOption::VALUE_REQUIRED, sprintf('Output format: "%s" or "%s"', ConsoleOutputFormatter::NAME, JsonOutputFormatter::NAME), ConsoleOutputFormatter::NAME);
+        return 'validate-config';
     }
-    protected function execute(InputInterface $input, OutputInterface $output): int
+    public function getDescription(): string
     {
-        $isJsonOutput = $input->getOption(Option::OUTPUT_FORMAT) === JsonOutputFormatter::NAME;
+        return 'Report config hygiene issues without processing any files';
+    }
+    /**
+     * @param string $outputFormat Output format: "console" or "json"
+     *
+     * @option $outputFormat
+     *
+     * @api invoked via reflection by the Entropy console application
+     *
+     * @return ExitCode::*
+     */
+    public function run(string $outputFormat = ConsoleOutputFormatter::NAME): int
+    {
+        $isJsonOutput = $outputFormat === JsonOutputFormatter::NAME;
         // silence the human-readable warnings, so only the JSON payload lands on stdout
         if ($isJsonOutput) {
-            $this->rectorStyle->setVerbosity(OutputInterface::VERBOSITY_QUIET);
+            $this->outputPrinter->setSilent(\true);
         }
         $issueCount = 0;
         $issueCount += $this->deprecatedRulesReporter->reportDeprecatedRules();
@@ -74,10 +80,10 @@ final class ValidateConfigCommand extends Command
             return $issueCount === 0 ? ExitCode::SUCCESS : ExitCode::FAILURE;
         }
         if ($issueCount === 0) {
-            $this->rectorStyle->success('Config is valid, no issues found');
+            $this->outputPrinter->success('Config is valid, no issues found');
             return ExitCode::SUCCESS;
         }
-        $this->rectorStyle->error(sprintf('%d config %s found, see the warnings above', $issueCount, $issueCount === 1 ? 'issue' : 'issues'));
+        $this->outputPrinter->error(sprintf('%d config %s found, see the warnings above', $issueCount, $issueCount === 1 ? 'issue' : 'issues'));
         return ExitCode::FAILURE;
     }
     private function reportDeprecatedSkippedClasses(): int
@@ -86,7 +92,7 @@ final class ValidateConfigCommand extends Command
         if ($deprecatedSkippedClasses === []) {
             return 0;
         }
-        $this->rectorStyle->warning(sprintf('These rules are skipped, but are deprecated. Most likely you do not need to skip them anymore, remove them: %s%s', "\n\n", '* ' . implode("\n* ", $deprecatedSkippedClasses) . "\n"));
+        $this->outputPrinter->warning(sprintf('These rules are skipped, but are deprecated. Most likely you do not need to skip them anymore, remove them: %s%s', "\n\n", '* ' . implode("\n* ", $deprecatedSkippedClasses) . "\n"));
         return count($deprecatedSkippedClasses);
     }
     private function reportSetAndRulesDuplicatedRegistrations(): int
@@ -95,7 +101,7 @@ final class ValidateConfigCommand extends Command
         if ($setAndRulesDuplicatedRegistrations === []) {
             return 0;
         }
-        $this->rectorStyle->warning(sprintf('These rules are registered in both sets and "withRules()". Remove them from "withRules()" to avoid duplications: %s* %s', "\n\n", implode(' * ', $setAndRulesDuplicatedRegistrations) . "\n"));
+        $this->outputPrinter->warning(sprintf('These rules are registered in both sets and "withRules()". Remove them from "withRules()" to avoid duplications: %s* %s', "\n\n", implode(' * ', $setAndRulesDuplicatedRegistrations) . "\n"));
         return count($setAndRulesDuplicatedRegistrations);
     }
 }

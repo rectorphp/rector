@@ -14,7 +14,7 @@ $loader = (static function () {
     // Restore the backup and ensure the excluded files are properly marked as loaded
     $GLOBALS['__composer_autoload_files'] = \array_merge(
         $existingComposerAutoloadFiles,
-        \array_fill_keys(['9eaa6b0f3f04e58e17ae5ecb754ea313', '320cde22f66dd4f5d3fd621d3e88b98f', 'acbe0d033c55cd0a032b415e08d14f4c', '80dfc307f8b4b13bcd033cef5c977d19', '8825ede83f2f289127722d4e842cf7e8', '36dfd6ed9dd74e8062aa61f09caf8554', 'e69f7f6ee287b969198c3c9d6777bd38', '5928a00fa978807cf85d90ec3f4b0147', 'e4e9c4430b5a6c815e77a26074c8155a', '0e6d7bf4a5811bfa5cf40c5ccd6fae6a', 'a4a119a56e50fbb293281d9a48007e0e'], true)
+        \array_fill_keys(['9eaa6b0f3f04e58e17ae5ecb754ea313', '320cde22f66dd4f5d3fd621d3e88b98f', '5928a00fa978807cf85d90ec3f4b0147', 'e4e9c4430b5a6c815e77a26074c8155a', '0e6d7bf4a5811bfa5cf40c5ccd6fae6a', 'a4a119a56e50fbb293281d9a48007e0e'], true)
     );
 
     return $loader;
@@ -30,14 +30,13 @@ if (!function_exists('humbug_phpscoper_expose_class')) {
     }
 }
 humbug_phpscoper_expose_class('AutoloadIncluder', 'RectorPrefix202612\AutoloadIncluder');
-humbug_phpscoper_expose_class('ComposerAutoloaderInita026fc38ec06a00a7350301fb73a6356', 'RectorPrefix202612\ComposerAutoloaderInita026fc38ec06a00a7350301fb73a6356');
+humbug_phpscoper_expose_class('ComposerAutoloaderInit1f2442d45bcf525db1de3a253e04c9a6', 'RectorPrefix202612\ComposerAutoloaderInit1f2442d45bcf525db1de3a253e04c9a6');
 humbug_phpscoper_expose_class('SomeTest', 'RectorPrefix202612\SomeTest');
-humbug_phpscoper_expose_class('ValueError', 'RectorPrefix202612\ValueError');
-humbug_phpscoper_expose_class('Normalizer', 'RectorPrefix202612\Normalizer');
 humbug_phpscoper_expose_class('Attribute', 'RectorPrefix202612\Attribute');
 humbug_phpscoper_expose_class('PhpToken', 'RectorPrefix202612\PhpToken');
 humbug_phpscoper_expose_class('Stringable', 'RectorPrefix202612\Stringable');
 humbug_phpscoper_expose_class('UnhandledMatchError', 'RectorPrefix202612\UnhandledMatchError');
+humbug_phpscoper_expose_class('ValueError', 'RectorPrefix202612\ValueError');
 
 // Function aliases. For more information see:
 // https://github.com/humbug/php-scoper/blob/master/docs/further-reading.md#function-aliases
@@ -57,18 +56,6 @@ if (!function_exists('fdiv')) { function fdiv() { return \RectorPrefix202612\fdi
 if (!function_exists('formatErrorMessage')) { function formatErrorMessage() { return \RectorPrefix202612\formatErrorMessage(...func_get_args()); } }
 if (!function_exists('get_debug_type')) { function get_debug_type() { return \RectorPrefix202612\get_debug_type(...func_get_args()); } }
 if (!function_exists('get_resource_id')) { function get_resource_id() { return \RectorPrefix202612\get_resource_id(...func_get_args()); } }
-if (!function_exists('grapheme_extract')) { function grapheme_extract() { return \RectorPrefix202612\grapheme_extract(...func_get_args()); } }
-if (!function_exists('grapheme_levenshtein')) { function grapheme_levenshtein() { return \RectorPrefix202612\grapheme_levenshtein(...func_get_args()); } }
-if (!function_exists('grapheme_str_split')) { function grapheme_str_split() { return \RectorPrefix202612\grapheme_str_split(...func_get_args()); } }
-if (!function_exists('grapheme_stripos')) { function grapheme_stripos() { return \RectorPrefix202612\grapheme_stripos(...func_get_args()); } }
-if (!function_exists('grapheme_stristr')) { function grapheme_stristr() { return \RectorPrefix202612\grapheme_stristr(...func_get_args()); } }
-if (!function_exists('grapheme_strlen')) { function grapheme_strlen() { return \RectorPrefix202612\grapheme_strlen(...func_get_args()); } }
-if (!function_exists('grapheme_strpos')) { function grapheme_strpos() { return \RectorPrefix202612\grapheme_strpos(...func_get_args()); } }
-if (!function_exists('grapheme_strrev')) { function grapheme_strrev() { return \RectorPrefix202612\grapheme_strrev(...func_get_args()); } }
-if (!function_exists('grapheme_strripos')) { function grapheme_strripos() { return \RectorPrefix202612\grapheme_strripos(...func_get_args()); } }
-if (!function_exists('grapheme_strrpos')) { function grapheme_strrpos() { return \RectorPrefix202612\grapheme_strrpos(...func_get_args()); } }
-if (!function_exists('grapheme_strstr')) { function grapheme_strstr() { return \RectorPrefix202612\grapheme_strstr(...func_get_args()); } }
-if (!function_exists('grapheme_substr')) { function grapheme_substr() { return \RectorPrefix202612\grapheme_substr(...func_get_args()); } }
 if (!function_exists('mb_check_encoding')) { function mb_check_encoding() { return \RectorPrefix202612\mb_check_encoding(...func_get_args()); } }
 if (!function_exists('mb_chr')) { function mb_chr() { return \RectorPrefix202612\mb_chr(...func_get_args()); } }
 if (!function_exists('mb_convert_case')) { function mb_convert_case() { return \RectorPrefix202612\mb_convert_case(...func_get_args()); } }
@@ -113,12 +100,10 @@ if (!function_exists('mb_substr')) { function mb_substr() { return \RectorPrefix
 if (!function_exists('mb_substr_count')) { function mb_substr_count() { return \RectorPrefix202612\mb_substr_count(...func_get_args()); } }
 if (!function_exists('mb_trim')) { function mb_trim() { return \RectorPrefix202612\mb_trim(...func_get_args()); } }
 if (!function_exists('mb_ucfirst')) { function mb_ucfirst() { return \RectorPrefix202612\mb_ucfirst(...func_get_args()); } }
-if (!function_exists('normalizer_get_raw_decomposition')) { function normalizer_get_raw_decomposition() { return \RectorPrefix202612\normalizer_get_raw_decomposition(...func_get_args()); } }
-if (!function_exists('normalizer_is_normalized')) { function normalizer_is_normalized() { return \RectorPrefix202612\normalizer_is_normalized(...func_get_args()); } }
-if (!function_exists('normalizer_normalize')) { function normalizer_normalize() { return \RectorPrefix202612\normalizer_normalize(...func_get_args()); } }
 if (!function_exists('parseArgs')) { function parseArgs() { return \RectorPrefix202612\parseArgs(...func_get_args()); } }
 if (!function_exists('preg_last_error_msg')) { function preg_last_error_msg() { return \RectorPrefix202612\preg_last_error_msg(...func_get_args()); } }
 if (!function_exists('print_node')) { function print_node() { return \RectorPrefix202612\print_node(...func_get_args()); } }
+if (!function_exists('rector_normalize_argv')) { function rector_normalize_argv() { return \RectorPrefix202612\rector_normalize_argv(...func_get_args()); } }
 if (!function_exists('showHelp')) { function showHelp() { return \RectorPrefix202612\showHelp(...func_get_args()); } }
 if (!function_exists('str_contains')) { function str_contains() { return \RectorPrefix202612\str_contains(...func_get_args()); } }
 if (!function_exists('str_ends_with')) { function str_ends_with() { return \RectorPrefix202612\str_ends_with(...func_get_args()); } }

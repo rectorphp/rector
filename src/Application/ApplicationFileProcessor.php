@@ -3,6 +3,8 @@
 declare (strict_types=1);
 namespace Rector\Application;
 
+use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
+use RectorPrefix202612\Entropy\Console\Output\ProgressBar;
 use RectorPrefix202612\Nette\Utils\FileSystem as UtilsFileSystem;
 use PHPStan\Parser\ParserErrorsException;
 use Rector\Application\Provider\CurrentFileProvider;
@@ -10,7 +12,6 @@ use Rector\Caching\Detector\ChangedFilesDetector;
 use Rector\Caching\Detector\FileDependencyResolver;
 use Rector\Configuration\Option;
 use Rector\Configuration\Parameter\SimpleParameterProvider;
-use Rector\Console\Style\RectorStyle;
 use Rector\FileSystem\FilesFinder;
 use Rector\Parallel\Application\ParallelFileProcessor;
 use Rector\Parallel\CpuCoreCountProvider;
@@ -33,7 +34,11 @@ final class ApplicationFileProcessor
     /**
      * @readonly
      */
-    private RectorStyle $rectorStyle;
+    private OutputPrinter $outputPrinter;
+    /**
+     * @readonly
+     */
+    private ProgressBar $progressBar;
     /**
      * @readonly
      */
@@ -86,9 +91,10 @@ final class ApplicationFileProcessor
      * @var SystemError[]
      */
     private array $systemErrors = [];
-    public function __construct(RectorStyle $rectorStyle, FilesFinder $filesFinder, ParallelFileProcessor $parallelFileProcessor, ScheduleFactory $scheduleFactory, CpuCoreCountProvider $cpuCoreCountProvider, ChangedFilesDetector $changedFilesDetector, CurrentFileProvider $currentFileProvider, \Rector\Application\FileProcessor $fileProcessor, ArrayParametersMerger $arrayParametersMerger, MissConfigurationReporter $missConfigurationReporter, Skipper $skipper, FileDependencyResolver $fileDependencyResolver)
+    public function __construct(OutputPrinter $outputPrinter, ProgressBar $progressBar, FilesFinder $filesFinder, ParallelFileProcessor $parallelFileProcessor, ScheduleFactory $scheduleFactory, CpuCoreCountProvider $cpuCoreCountProvider, ChangedFilesDetector $changedFilesDetector, CurrentFileProvider $currentFileProvider, \Rector\Application\FileProcessor $fileProcessor, ArrayParametersMerger $arrayParametersMerger, MissConfigurationReporter $missConfigurationReporter, Skipper $skipper, FileDependencyResolver $fileDependencyResolver)
     {
-        $this->rectorStyle = $rectorStyle;
+        $this->outputPrinter = $outputPrinter;
+        $this->progressBar = $progressBar;
         $this->filesFinder = $filesFinder;
         $this->parallelFileProcessor = $parallelFileProcessor;
         $this->scheduleFactory = $scheduleFactory;
@@ -118,10 +124,10 @@ final class ApplicationFileProcessor
          */
         if ($configuration->shouldShowProgressBar()) {
             $fileCount = count($filePaths);
-            $this->rectorStyle->progressStart($fileCount);
-            $this->rectorStyle->progressAdvance(0);
+            $this->progressBar->start($fileCount);
+            $this->progressBar->advance(0);
             $postFileCallback = function (int $stepCount): void {
-                $this->rectorStyle->progressAdvance($stepCount);
+                $this->progressBar->advance($stepCount);
                 // running in parallel here → nothing else to do
             };
         } else {
@@ -130,7 +136,7 @@ final class ApplicationFileProcessor
         }
         if ($configuration->isDebug()) {
             $preFileCallback = function (string $filePath): void {
-                $this->rectorStyle->writeln('[file] ' . $filePath);
+                $this->outputPrinter->writeln('[file] ' . $filePath);
             };
         } else {
             $preFileCallback = null;
@@ -192,7 +198,7 @@ final class ApplicationFileProcessor
                 if (StaticPHPUnitEnvironment::isPHPUnitRun()) {
                     throw $throwable;
                 }
-                $systemErrors[] = $this->resolveSystemError($throwable, $filePath);
+                $systemErrors[] = $this->resolveSystemError($throwable, $filePath, $configuration);
             }
         }
         return new ProcessResult($systemErrors, $fileDiffs, $totalChanged, $this->skipper->provideUsedSkips(), $this->skipper->provideSkippedFilePathsByRule());
@@ -212,10 +218,10 @@ final class ApplicationFileProcessor
         }
         return $fileProcessResult;
     }
-    private function resolveSystemError(Throwable $throwable, string $filePath): SystemError
+    private function resolveSystemError(Throwable $throwable, string $filePath, Configuration $configuration): SystemError
     {
         $errorMessage = sprintf('System error: "%s"', $throwable->getMessage()) . \PHP_EOL;
-        if ($this->rectorStyle->isDebug()) {
+        if ($configuration->isDebug()) {
             $errorMessage .= \PHP_EOL . 'Stack trace:' . \PHP_EOL . $throwable->getTraceAsString();
         } else {
             $errorMessage .= 'Run Rector with "--debug" option and post the report here: https://github.com/rectorphp/rector/issues/new';

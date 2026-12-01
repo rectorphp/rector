@@ -3,24 +3,21 @@
 declare (strict_types=1);
 namespace Rector\Console\Command;
 
+use RectorPrefix202612\Entropy\Console\Contract\CommandInterface;
+use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
 use RectorPrefix202612\Nette\Utils\Json;
 use Rector\ChangesReporting\Output\ConsoleOutputFormatter;
-use Rector\Configuration\Option;
+use Rector\Console\ExitCode;
 use Rector\Console\Rule\AllRectorRulesProvider;
-use Rector\Console\Style\RectorStyle;
 use Rector\Contract\Rector\RectorInterface;
 use Rector\PostRector\Contract\Rector\PostRectorInterface;
 use Rector\Skipper\Skipper\Skipper;
-use RectorPrefix202612\Symfony\Component\Console\Command\Command;
-use RectorPrefix202612\Symfony\Component\Console\Input\InputInterface;
-use RectorPrefix202612\Symfony\Component\Console\Input\InputOption;
-use RectorPrefix202612\Symfony\Component\Console\Output\OutputInterface;
-final class ListRulesCommand extends Command
+final class ListRulesCommand implements CommandInterface
 {
     /**
      * @readonly
      */
-    private RectorStyle $rectorStyle;
+    private OutputPrinter $outputPrinter;
     /**
      * @readonly
      */
@@ -37,42 +34,49 @@ final class ListRulesCommand extends Command
     /**
      * @param RectorInterface[] $rectors
      */
-    public function __construct(RectorStyle $rectorStyle, Skipper $skipper, AllRectorRulesProvider $allRectorRulesProvider, array $rectors)
+    public function __construct(OutputPrinter $outputPrinter, Skipper $skipper, AllRectorRulesProvider $allRectorRulesProvider, array $rectors)
     {
-        $this->rectorStyle = $rectorStyle;
+        $this->outputPrinter = $outputPrinter;
         $this->skipper = $skipper;
         $this->allRectorRulesProvider = $allRectorRulesProvider;
         $this->rectors = $rectors;
-        parent::__construct();
     }
-    protected function configure(): void
+    public function getName(): string
     {
-        $this->setName('list-rules');
-        $this->setDescription('Show loaded Rectors');
-        $this->setAliases(['show-rules']);
-        $this->addOption(Option::OUTPUT_FORMAT, null, InputOption::VALUE_REQUIRED, 'Select output format', ConsoleOutputFormatter::NAME);
-        $this->addOption(Option::ONLY, null, InputOption::VALUE_REQUIRED, 'Fully qualified rule class name');
-        $this->addOption('all', null, InputOption::VALUE_NONE, 'List all existing rules in core and rector-* packages, not only the loaded ones');
+        return 'list-rules';
     }
-    protected function execute(InputInterface $input, OutputInterface $output): int
+    public function getDescription(): string
     {
-        $rectorClasses = $input->getOption('all') ? $this->allRectorRulesProvider->provide() : $this->resolveRectorClasses();
+        return 'Show loaded Rectors';
+    }
+    /**
+     * @param bool   $all          List all existing rules in core and rector-* packages, not only the loaded ones
+     * @param string $outputFormat Select output format
+     *
+     * @option $outputFormat
+     *
+     * @api invoked via reflection by the Entropy console application
+     *
+     * @return ExitCode::*
+     */
+    public function run(bool $all = \false, string $outputFormat = ConsoleOutputFormatter::NAME): int
+    {
+        $rectorClasses = $all ? $this->allRectorRulesProvider->provide() : $this->resolveRectorClasses();
         $skippedClasses = $this->getSkippedRectorClasses();
-        $outputFormat = $input->getOption(Option::OUTPUT_FORMAT);
         if ($outputFormat === 'json') {
             $data = ['rectors' => $rectorClasses, 'skipped-rectors' => $skippedClasses];
             echo Json::encode($data, \true) . \PHP_EOL;
-            return Command::SUCCESS;
+            return ExitCode::SUCCESS;
         }
-        $this->rectorStyle->title('Loaded Rector rules');
-        $this->rectorStyle->listing($rectorClasses);
+        $this->outputPrinter->title('Loaded Rector rules');
+        $this->outputPrinter->listing($rectorClasses);
         if ($skippedClasses !== []) {
-            $this->rectorStyle->title('Skipped Rector rules');
-            $this->rectorStyle->listing($skippedClasses);
+            $this->outputPrinter->title('Skipped Rector rules');
+            $this->outputPrinter->listing($skippedClasses);
         }
-        $this->rectorStyle->newLine();
-        $this->rectorStyle->note(sprintf('Loaded %d rules', count($rectorClasses)));
-        return Command::SUCCESS;
+        $this->outputPrinter->newline();
+        $this->outputPrinter->writeln(sprintf('Loaded %d rules', count($rectorClasses)));
+        return ExitCode::SUCCESS;
     }
     /**
      * @return array<class-string<RectorInterface>>

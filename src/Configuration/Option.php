@@ -25,15 +25,7 @@ final class Option
     /**
      * @var string
      */
-    public const DRY_RUN_SHORT = 'n';
-    /**
-     * @var string
-     */
     public const OUTPUT_FORMAT = 'output-format';
-    /**
-     * @var string
-     */
-    public const NO_PROGRESS_BAR = 'no-progress-bar';
     /**
      * @internal Use @see \Rector\Config\RectorConfig::phpVersion() instead
      * @var string
@@ -146,18 +138,6 @@ final class Option
     /**
      * @var string
      */
-    public const DEBUG = 'debug';
-    /**
-     * @var string
-     */
-    public const XDEBUG = 'xdebug';
-    /**
-     * @var string
-     */
-    public const MAX_CHANGES = 'max-changes';
-    /**
-     * @var string
-     */
     public const CONFIG = 'config';
     /**
      * @internal Use @see \Rector\Config\RectorConfig::phpstanConfig() instead
@@ -171,7 +151,19 @@ final class Option
     /**
      * @var string
      */
-    public const AUTOLOAD_FILE_SHORT = 'a';
+    public const DEBUG = 'debug';
+    /**
+     * @var string
+     */
+    public const XDEBUG = 'xdebug';
+    /**
+     * @var string
+     */
+    public const MAX_CHANGES = 'max-changes';
+    /**
+     * @var string
+     */
+    public const FILTER = 'filter';
     /**
      * @var string
      */
@@ -307,11 +299,6 @@ final class Option
      * @var string
      */
     public const ONLY_SUFFIX = 'only-suffix';
-    /**
-     * @internal To keep only files matching all given patterns
-     * @var string
-     */
-    public const FILTER = 'filter';
     /**
      * @internal To report overflow levels in ->with*Level() methods
      * @var string

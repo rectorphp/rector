@@ -3,22 +3,21 @@
 declare (strict_types=1);
 namespace Rector\ChangesReporting\Output;
 
+use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
 use RectorPrefix202612\Nette\Utils\Strings;
 use Rector\ChangesReporting\Contract\Output\OutputFormatterInterface;
 use Rector\Configuration\Option;
 use Rector\Configuration\Parameter\SimpleParameterProvider;
-use Rector\Console\Style\RectorStyle;
 use Rector\ValueObject\Configuration;
 use Rector\ValueObject\Error\SystemError;
 use Rector\ValueObject\ProcessResult;
 use Rector\ValueObject\Reporting\FileDiff;
-use RectorPrefix202612\Symfony\Component\Console\Formatter\OutputFormatter;
 final class ConsoleOutputFormatter implements OutputFormatterInterface
 {
     /**
      * @readonly
      */
-    private RectorStyle $rectorStyle;
+    private OutputPrinter $outputPrinter;
     /**
      * @var string
      */
@@ -28,9 +27,9 @@ final class ConsoleOutputFormatter implements OutputFormatterInterface
      * @var string
      */
     private const ON_LINE_REGEX = '# on line #';
-    public function __construct(RectorStyle $rectorStyle)
+    public function __construct(OutputPrinter $outputPrinter)
     {
-        $this->rectorStyle = $rectorStyle;
+        $this->outputPrinter = $outputPrinter;
     }
     public function report(ProcessResult $processResult, Configuration $configuration): void
     {
@@ -43,10 +42,10 @@ final class ConsoleOutputFormatter implements OutputFormatterInterface
         }
         // to keep space between progress bar and success message
         if ($configuration->shouldShowProgressBar() && $processResult->getFileDiffs() === []) {
-            $this->rectorStyle->newLine();
+            $this->outputPrinter->newline();
         }
         $message = $this->createSuccessMessage($processResult, $configuration);
-        $this->rectorStyle->success($message);
+        $this->outputPrinter->success($message);
     }
     public function getName(): string
     {
@@ -63,7 +62,7 @@ final class ConsoleOutputFormatter implements OutputFormatterInterface
         // normalize
         ksort($fileDiffs);
         $message = sprintf('%d file%s with changes', count($fileDiffs), count($fileDiffs) === 1 ? '' : 's');
-        $this->rectorStyle->title($message);
+        $this->outputPrinter->title($message);
         $i = 0;
         foreach ($fileDiffs as $fileDiff) {
             $filePath = $absoluteFilePath ? $fileDiff->getAbsoluteFilePath() ?? '' : $fileDiff->getRelativeFilePath();
@@ -74,13 +73,13 @@ final class ConsoleOutputFormatter implements OutputFormatterInterface
             }
             $filePathWithUrl = $this->addEditorUrl($filePath, $fileDiff->getAbsoluteFilePath(), $fileDiff->getRelativeFilePath(), (string) $fileDiff->getFirstLineNumber());
             $message = sprintf('<options=bold>%d) %s</>', ++$i, $filePathWithUrl);
-            $this->rectorStyle->writeln($message);
-            $this->rectorStyle->newLine();
-            $this->rectorStyle->writeln($fileDiff->getDiffConsoleFormatted());
+            $this->outputPrinter->writeln($message);
+            $this->outputPrinter->newline();
+            $this->outputPrinter->writeln($fileDiff->getDiffConsoleFormatted());
             if ($fileDiff->getRectorChanges() !== []) {
-                $this->rectorStyle->writeln('<options=underscore>Applied rules:</>');
-                $this->rectorStyle->listing($fileDiff->getRectorShortClasses());
-                $this->rectorStyle->newLine();
+                $this->outputPrinter->writeln('<options=underscore>Applied rules:</>');
+                $this->outputPrinter->listing($fileDiff->getRectorShortClasses());
+                $this->outputPrinter->newline();
             }
         }
     }
@@ -98,7 +97,7 @@ final class ConsoleOutputFormatter implements OutputFormatterInterface
             if ($error->getLine() !== null) {
                 $message .= ' On line: ' . $error->getLine();
             }
-            $this->rectorStyle->error($message);
+            $this->outputPrinter->error($message);
         }
     }
     private function normalizePathsToRelativeWithLine(string $errorMessage): string
@@ -120,7 +119,8 @@ final class ConsoleOutputFormatter implements OutputFormatterInterface
         $editorUrl = SimpleParameterProvider::provideStringParameter(Option::EDITOR_URL, '');
         if ($editorUrl !== '') {
             $editorUrl = str_replace(['%file%', '%relFile%', '%line%'], [(string) $absoluteFilePath, (string) $relativeFilePath, (string) $lineNumber], $editorUrl);
-            $filePath = '<href=' . OutputFormatter::escape($editorUrl) . '>' . $filePath . '</>';
+            // OSC-8 hyperlink keeps the path clickable without symfony/console's <href> tag
+            $filePath = sprintf("\x1b]8;;%s\x1b\\%s\x1b]8;;\x1b\\", $editorUrl, $filePath);
         }
         return $filePath;
     }

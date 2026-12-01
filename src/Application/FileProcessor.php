@@ -12,7 +12,6 @@ use Rector\Caching\Detector\ChangedFilesDetector;
 use Rector\ChangesReporting\ValueObjectFactory\ErrorFactory;
 use Rector\ChangesReporting\ValueObjectFactory\FileDiffFactory;
 use Rector\CodingStyle\ClassNameImport\UsedImportsResolver;
-use Rector\Console\Style\RectorStyle;
 use Rector\Exception\ShouldNotHappenException;
 use Rector\FileSystem\FilePathHelper;
 use Rector\NodeTypeResolver\NodeScopeAndMetadataDecorator;
@@ -38,10 +37,6 @@ final class FileProcessor
      * @readonly
      */
     private RectorNodeTraverser $rectorNodeTraverser;
-    /**
-     * @readonly
-     */
-    private RectorStyle $rectorStyle;
     /**
      * @readonly
      */
@@ -74,11 +69,10 @@ final class FileProcessor
      * @readonly
      */
     private UsedImportsResolver $usedImportsResolver;
-    public function __construct(BetterStandardPrinter $betterStandardPrinter, RectorNodeTraverser $rectorNodeTraverser, RectorStyle $rectorStyle, FileDiffFactory $fileDiffFactory, ChangedFilesDetector $changedFilesDetector, ErrorFactory $errorFactory, FilePathHelper $filePathHelper, PostFileProcessor $postFileProcessor, RectorParser $rectorParser, NodeScopeAndMetadataDecorator $nodeScopeAndMetadataDecorator, UsedImportsResolver $usedImportsResolver)
+    public function __construct(BetterStandardPrinter $betterStandardPrinter, RectorNodeTraverser $rectorNodeTraverser, FileDiffFactory $fileDiffFactory, ChangedFilesDetector $changedFilesDetector, ErrorFactory $errorFactory, FilePathHelper $filePathHelper, PostFileProcessor $postFileProcessor, RectorParser $rectorParser, NodeScopeAndMetadataDecorator $nodeScopeAndMetadataDecorator, UsedImportsResolver $usedImportsResolver)
     {
         $this->betterStandardPrinter = $betterStandardPrinter;
         $this->rectorNodeTraverser = $rectorNodeTraverser;
-        $this->rectorStyle = $rectorStyle;
         $this->fileDiffFactory = $fileDiffFactory;
         $this->changedFilesDetector = $changedFilesDetector;
         $this->errorFactory = $errorFactory;
@@ -91,7 +85,7 @@ final class FileProcessor
     public function processFile(File $file, Configuration $configuration): FileProcessResult
     {
         // 1. parse files to nodes
-        $parsingSystemError = $this->parseFileAndDecorateNodes($file);
+        $parsingSystemError = $this->parseFileAndDecorateNodes($file, $configuration);
         if ($parsingSystemError instanceof SystemError) {
             // we cannot process this file as the parsing and type resolving itself went wrong
             return new FileProcessResult([$parsingSystemError], null, \false);
@@ -152,7 +146,7 @@ final class FileProcessor
         }
         return new FileProcessResult([], $file->getFileDiff(), $file->hasChanged());
     }
-    private function parseFileAndDecorateNodes(File $file): ?SystemError
+    private function parseFileAndDecorateNodes(File $file, Configuration $configuration): ?SystemError
     {
         try {
             try {
@@ -169,7 +163,7 @@ final class FileProcessor
             }
             return $this->errorFactory->createAutoloadError($analysedCodeException, $file->getFilePath());
         } catch (Throwable $throwable) {
-            if ($this->rectorStyle->isVerbose() || StaticPHPUnitEnvironment::isPHPUnitRun()) {
+            if ($configuration->isDebug() || StaticPHPUnitEnvironment::isPHPUnitRun()) {
                 throw $throwable;
             }
             $relativeFilePath = $this->filePathHelper->relativePath($file->getFilePath());

@@ -3,13 +3,12 @@
 declare (strict_types=1);
 namespace RectorPrefix202612;
 
+use RectorPrefix202612\Entropy\Console\Output\OutputColorizer;
+use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
 use PhpParser\Node;
 use PhpParser\PrettyPrinter\Standard;
-use Rector\Console\Style\SymfonyStyleFactory;
 use Rector\PhpParser\Node\FileNode;
 use Rector\Util\NodePrinter;
-use Rector\Util\Reflection\PrivatesAccessor;
-use RectorPrefix202612\Symfony\Component\Console\Output\OutputInterface;
 if (!\function_exists('print_node')) {
     /**
      * @param Node|Node[] $node
@@ -33,13 +32,11 @@ if (!\function_exists('dump_node')) {
      */
     function dump_node($node): void
     {
-        $symfonyStyleFactory = new SymfonyStyleFactory(new PrivatesAccessor());
-        $rectorStyle = $symfonyStyleFactory->create();
-        // we turn up the verbosity so it's visible in tests overriding the
-        // default which is to be quite during tests
-        $rectorStyle->setVerbosity(OutputInterface::VERBOSITY_VERBOSE);
-        $rectorStyle->newLine();
-        $nodePrinter = new NodePrinter($rectorStyle);
+        $outputPrinter = new OutputPrinter(new OutputColorizer());
+        // print even in tests, where output is silent by default
+        $outputPrinter->setSilent(\false);
+        $outputPrinter->newline();
+        $nodePrinter = new NodePrinter($outputPrinter);
         $nodePrinter->printNodes($node);
     }
 }

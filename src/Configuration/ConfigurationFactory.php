@@ -3,13 +3,12 @@
 declare (strict_types=1);
 namespace Rector\Configuration;
 
+use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
 use Rector\Agentic\TerminalDetector;
 use Rector\ChangesReporting\Output\ConsoleOutputFormatter;
 use Rector\Configuration\Parameter\SimpleParameterProvider;
-use Rector\Console\Style\RectorStyle;
 use Rector\FileSystem\FilePathFilter;
 use Rector\ValueObject\Configuration;
-use RectorPrefix202612\Symfony\Component\Console\Input\InputInterface;
 use RectorPrefix202612\Webmozart\Assert\Assert;
 /**
  * @see \Rector\Tests\Configuration\ConfigurationFactoryTest
@@ -19,7 +18,7 @@ final class ConfigurationFactory
     /**
      * @readonly
      */
-    private RectorStyle $rectorStyle;
+    private OutputPrinter $outputPrinter;
     /**
      * @readonly
      */
@@ -28,9 +27,9 @@ final class ConfigurationFactory
      * @readonly
      */
     private FilePathFilter $filePathFilter;
-    public function __construct(RectorStyle $rectorStyle, \Rector\Configuration\OnlyRuleResolver $onlyRuleResolver, FilePathFilter $filePathFilter)
+    public function __construct(OutputPrinter $outputPrinter, \Rector\Configuration\OnlyRuleResolver $onlyRuleResolver, FilePathFilter $filePathFilter)
     {
-        $this->rectorStyle = $rectorStyle;
+        $this->outputPrinter = $outputPrinter;
         $this->onlyRuleResolver = $onlyRuleResolver;
         $this->filePathFilter = $filePathFilter;
     }
@@ -44,72 +43,60 @@ final class ConfigurationFactory
     }
     /**
      * Needs to run in the start of the life cycle, since the rest of workflow uses it.
+     *
+     * @param string[] $commandLinePaths
+     * @param string[] $onlyRuleInputs
      */
-    public function createFromInput(InputInterface $input): Configuration
+    public function create(array $commandLinePaths, bool $isDryRun, bool $shouldClearCache, bool $noProgressBar, bool $noDiffs, string $outputFormat, array $onlyRuleInputs, bool $isComposerBased, bool $isPhpOnly, ?string $onlySuffix, ?string $rawFilter, bool $isDebug, ?string $memoryLimit, string $parallelPort, string $parallelIdentifier, ?int $maxChanges): Configuration
     {
-        $isDryRun = (bool) $input->getOption(\Rector\Configuration\Option::DRY_RUN);
-        $shouldClearCache = (bool) $input->getOption(\Rector\Configuration\Option::CLEAR_CACHE);
-        $outputFormat = (string) $input->getOption(\Rector\Configuration\Option::OUTPUT_FORMAT);
-        $showProgressBar = $this->shouldShowProgressBar($input, $outputFormat);
-        $showDiffs = $this->shouldShowDiffs($input);
-        $paths = $this->resolvePaths($input);
+        $showProgressBar = $this->shouldShowProgressBar($noProgressBar, $outputFormat, $isDebug);
+        $showDiffs = $this->shouldShowDiffs($noDiffs);
+        $paths = $this->resolvePaths($commandLinePaths);
         $fileExtensions = SimpleParameterProvider::provideArrayParameter(\Rector\Configuration\Option::FILE_EXTENSIONS);
         // filter rule and path
-        /** @var string[] $onlyRuleInputs */
-        $onlyRuleInputs = (array) $input->getOption(\Rector\Configuration\Option::ONLY);
         $onlyRules = array_map(\Closure::fromCallable([$this->onlyRuleResolver, 'resolve']), $onlyRuleInputs);
-        $onlySuffix = $input->getOption(\Rector\Configuration\Option::ONLY_SUFFIX);
         if ($onlySuffix !== null) {
-            $this->rectorStyle->warning('The "--only-suffix" option is deprecated and will be removed. Use "--filter" instead, e.g. --filter="*Controller.php"');
+            $this->outputPrinter->warning('The "--only-suffix" option is deprecated and will be removed. Use "--filter" instead, e.g. --filter="*Controller.php"');
         }
-        $rawFilter = $input->getOption(\Rector\Configuration\Option::FILTER);
-        $filters = $rawFilter !== null ? $this->filePathFilter->parsePatterns((string) $rawFilter) : [];
+        $filters = $rawFilter !== null ? $this->filePathFilter->parsePatterns($rawFilter) : [];
         // "--only"/"--only-suffix"/"--filter" narrow the run, so skips outside the scope look falsely unused;
         // mark the run as narrowed to disable unused skip reporting and avoid false positives
         if ($onlyRules !== [] || $onlySuffix !== null || $filters !== []) {
             SimpleParameterProvider::setParameter(\Rector\Configuration\Option::IS_RUN_NARROWED, \true);
         }
         $isParallel = SimpleParameterProvider::provideBoolParameter(\Rector\Configuration\Option::PARALLEL);
-        $parallelPort = (string) $input->getOption(\Rector\Configuration\Option::PARALLEL_PORT);
-        $parallelIdentifier = (string) $input->getOption(\Rector\Configuration\Option::PARALLEL_IDENTIFIER);
-        $isDebug = (bool) $input->getOption(\Rector\Configuration\Option::DEBUG);
         // using debug disables parallel, so emitting exception is straightforward and easier to debug
         if ($isDebug) {
             $isParallel = \false;
         }
-        $maxChanges = $this->resolveMaxChanges($input);
+        $maxChanges = $this->resolveMaxChanges($maxChanges);
         // a global change counter cannot be shared across parallel workers, so enforce the limit in a single process
         if ($maxChanges !== null) {
             $isParallel = \false;
         }
-        $memoryLimit = $this->resolveMemoryLimit($input);
+        $memoryLimit = $this->resolveMemoryLimit($memoryLimit);
         $isReportingWithRealPath = SimpleParameterProvider::provideBoolParameter(\Rector\Configuration\Option::ABSOLUTE_FILE_PATH);
         $levelOverflows = SimpleParameterProvider::provideArrayParameter(\Rector\Configuration\Option::LEVEL_OVERFLOWS);
-        $isComposerBased = (bool) $input->getOption(\Rector\Configuration\Option::COMPOSER_BASED);
         // "--composer-based" narrows the run the same way "--only" does
         if ($isComposerBased) {
             SimpleParameterProvider::setParameter(\Rector\Configuration\Option::IS_RUN_NARROWED, \true);
         }
-        $isPhpOnly = (bool) $input->getOption(\Rector\Configuration\Option::PHP);
         // "--php" narrows the run the same way "--only" does
         if ($isPhpOnly) {
             SimpleParameterProvider::setParameter(\Rector\Configuration\Option::IS_RUN_NARROWED, \true);
         }
         return new Configuration($isDryRun, $showProgressBar, $shouldClearCache, $outputFormat, $fileExtensions, $paths, $showDiffs, $parallelPort, $parallelIdentifier, $isParallel, $memoryLimit, $isDebug, $isReportingWithRealPath, $onlyRules, $onlySuffix, $levelOverflows, $isComposerBased, $isPhpOnly, $filters, $maxChanges);
     }
-    private function resolveMaxChanges(InputInterface $input): ?int
+    private function resolveMaxChanges(?int $maxChanges): ?int
     {
-        $maxChanges = $input->getOption(\Rector\Configuration\Option::MAX_CHANGES);
         if ($maxChanges === null) {
             return null;
         }
-        $maxChanges = (int) $maxChanges;
         Assert::positiveInteger($maxChanges);
         return $maxChanges;
     }
-    private function shouldShowProgressBar(InputInterface $input, string $outputFormat): bool
+    private function shouldShowProgressBar(bool $noProgressBar, string $outputFormat, bool $isDebug): bool
     {
-        $noProgressBar = (bool) $input->getOption(\Rector\Configuration\Option::NO_PROGRESS_BAR);
         if ($noProgressBar) {
             return \false;
         }
@@ -117,14 +104,13 @@ final class ConfigurationFactory
         if (!TerminalDetector::isOutputTty()) {
             return \false;
         }
-        if ($this->rectorStyle->isVerbose()) {
+        if ($isDebug) {
             return \false;
         }
         return $outputFormat === ConsoleOutputFormatter::NAME;
     }
-    private function shouldShowDiffs(InputInterface $input): bool
+    private function shouldShowDiffs(bool $noDiffs): bool
     {
-        $noDiffs = (bool) $input->getOption(\Rector\Configuration\Option::NO_DIFFS);
         if ($noDiffs) {
             return \false;
         }
@@ -132,11 +118,11 @@ final class ConfigurationFactory
         return !SimpleParameterProvider::provideBoolParameter(\Rector\Configuration\Option::NO_DIFFS, \false);
     }
     /**
+     * @param string[] $commandLinePaths
      * @return string[]|mixed[]
      */
-    private function resolvePaths(InputInterface $input): array
+    private function resolvePaths(array $commandLinePaths): array
     {
-        $commandLinePaths = (array) $input->getArgument(\Rector\Configuration\Option::SOURCE);
         // give priority to command line
         if ($commandLinePaths !== []) {
             // mark the run as narrowed, so unused skip reporting can be disabled to avoid false positives
@@ -167,11 +153,10 @@ final class ConfigurationFactory
             }
         }
     }
-    private function resolveMemoryLimit(InputInterface $input): ?string
+    private function resolveMemoryLimit(?string $memoryLimit): ?string
     {
-        $memoryLimit = $input->getOption(\Rector\Configuration\Option::MEMORY_LIMIT);
         if ($memoryLimit !== null) {
-            return (string) $memoryLimit;
+            return $memoryLimit;
         }
         if (!SimpleParameterProvider::hasParameter(\Rector\Configuration\Option::MEMORY_LIMIT)) {
             return null;

@@ -4,6 +4,7 @@ declare (strict_types=1);
 namespace Rector\Config;
 
 use RectorPrefix202612\Composer\Semver\Semver;
+use RectorPrefix202612\Entropy\Console\Contract\CommandInterface;
 use RectorPrefix202612\Entropy\Container\Container;
 use Rector\Composer\InstalledPackageResolver;
 use Rector\Configuration\Option;
@@ -20,7 +21,6 @@ use Rector\ValueObject\Configuration\LevelOverflow;
 use Rector\ValueObject\PhpVersion;
 use Rector\ValueObject\PolyfillPackage;
 use Rector\VersionBonding\ValueObject\ComposerBoundRuleConfiguration;
-use RectorPrefix202612\Symfony\Component\Console\Command\Command;
 use RectorPrefix202612\Webmozart\Assert\Assert;
 /**
  * @api
@@ -243,7 +243,7 @@ final class RectorConfig extends Container
         }
     }
     /**
-     * @param class-string<Command> $commandClass
+     * @param class-string<CommandInterface> $commandClass
      */
     public function command(string $commandClass): void
     {
