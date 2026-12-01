@@ -17,6 +17,7 @@
         "rector\/swiss-knife": "^2.7",
         "shipmonk\/dead-code-detector": "^1.4",
         "symfony\/config": "^8.1",
+        "symfony\/console": "^7.4",
         "symfony\/dependency-injection": "^6.4",
         "symfony\/http-foundation": "^6.4 || ^7.0",
         "symfony\/http-kernel": "^7.4",
