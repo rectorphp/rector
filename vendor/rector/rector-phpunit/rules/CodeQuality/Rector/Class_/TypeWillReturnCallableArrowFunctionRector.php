@@ -161,7 +161,6 @@ CODE_SAMPLE
             }
             $methodName = $mockedMethod->getMethodName();
             $intersectionType = $mockedMethod->getCallerType();
-            $hasChanged = \false;
             $parameterTypesAndReturnType = $this->methodParametersAndReturnTypesResolver->resolveFromReflection($intersectionType, $methodName, $currentClassReflection);
             if (!$parameterTypesAndReturnType instanceof ParamTypesAndReturnType) {
                 return null;
