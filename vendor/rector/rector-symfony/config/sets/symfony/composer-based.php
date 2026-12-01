@@ -116,6 +116,7 @@ use Rector\Symfony\Symfony73\Rector\Class_\CommandDefaultNameAndDescriptionToAsC
 use Rector\Symfony\Symfony73\Rector\Class_\CommandHelpToAttributeRector;
 use Rector\Symfony\Symfony73\Rector\Class_\ConstraintOptionsToNamedArgumentsRector;
 use Rector\Symfony\Symfony73\Rector\Class_\GetFiltersAndFunctionsToAsTwigAttributeRector;
+use Rector\Symfony\Symfony73\Rector\MethodCall\CommandSetCodeClosureTypesRector;
 use Rector\Symfony\Symfony73\Rector\MethodCall\NestedOptionsSetDefaultToSetOptionsRector;
 use Rector\Symfony\Symfony80\Rector\Cast\TranslatableMessageStringCastToGetMessageRector;
 use Rector\Symfony\Symfony80\Rector\Class_\NarrowRateLimiterFactoryAutowiringTypeRector;
@@ -332,6 +333,7 @@ return RectorConfig::configure()->withRules([
     // symfony/console 7.3
     CommandDefaultNameAndDescriptionToAsCommandAttributeRector::class,
     CommandHelpToAttributeRector::class,
+    CommandSetCodeClosureTypesRector::class,
     // symfony/security-core 7.3
     AddVoteArgumentToVoteOnAttributeRector::class,
     AuthorizationCheckerToAccessDecisionManagerInVoterRector::class,
@@ -705,7 +707,14 @@ return RectorConfig::configure()->withRules([
 ], 'symfony/framework-bundle', '>=7.3')->withComposerBasedRule(ArgumentAdderRector::class, [
     // @see https://github.com/symfony/symfony/blob/8.0/UPGRADE-8.0.md#securitycore
     new ArgumentAdder('Symfony\Component\Security\Core\User\UserCheckerInterface', 'checkPostAuth', 1, 'token', null, new UnionType([new ObjectType('Symfony\Component\Security\Core\Authentication\Token\TokenInterface'), new NullType()]), ArgumentAddingScope::SCOPE_CLASS_METHOD),
-], 'symfony/security-core', '>=7.3')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Symfony\Component\Console\Application', 'add', 'addCommand')], 'symfony/console', '>=7.4')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Symfony\Bundle\FrameworkBundle\Console\Application', 'add', 'addCommand')], 'symfony/framework-bundle', '>=7.4')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'getNativeToStreamValueTransformer', 'getValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'getStreamToNativeValueTransformers', 'getValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withNativeToStreamValueTransformers', 'withValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withStreamToNativeValueTransformers', 'withValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withAdditionalNativeToStreamValueTransformer', 'withAdditionalValueTransformer'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withAdditionalStreamToNativeValueTransformer', 'withAdditionalValueTransformer')], 'symfony/json-streamer', '>=7.4')->withComposerBasedRule(RenameClassRector::class, [
+    // @see https://github.com/symfony/symfony/blob/7.4/UPGRADE-7.3.md#security
+    new ArgumentAdder('Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface', 'isGranted', 2, 'accessDecision', null, new UnionType([new ObjectType('Symfony\Component\Security\Core\Authorization\AccessDecision'), new NullType()]), ArgumentAddingScope::SCOPE_CLASS_METHOD),
+    new ArgumentAdder('Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface', 'decide', 3, 'accessDecision', null, new UnionType([new ObjectType('Symfony\Component\Security\Core\Authorization\AccessDecision'), new NullType()]), ArgumentAddingScope::SCOPE_CLASS_METHOD),
+    new ArgumentAdder('Symfony\Component\Security\Core\Authorization\Voter\VoterInterface', 'vote', 3, 'vote', null, new UnionType([new ObjectType('Symfony\Component\Security\Core\Authorization\Voter\Vote'), new NullType()]), ArgumentAddingScope::SCOPE_CLASS_METHOD),
+], 'symfony/security-core', '>=7.3')->withComposerBasedRule(ArgumentAdderRector::class, [
+    // @see https://github.com/symfony/symfony/blob/7.4/UPGRADE-7.4.md#security
+    new ArgumentAdder('Symfony\Component\Security\Core\Authorization\Strategy\AccessDecisionStrategyInterface', 'decide', 1, 'accessDecision', null, new UnionType([new ObjectType('Symfony\Component\Security\Core\Authorization\AccessDecision'), new NullType()]), ArgumentAddingScope::SCOPE_CLASS_METHOD),
+], 'symfony/security-core', '>=7.4')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Symfony\Component\Console\Application', 'add', 'addCommand')], 'symfony/console', '>=7.4')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Symfony\Bundle\FrameworkBundle\Console\Application', 'add', 'addCommand')], 'symfony/framework-bundle', '>=7.4')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'getNativeToStreamValueTransformer', 'getValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'getStreamToNativeValueTransformers', 'getValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withNativeToStreamValueTransformers', 'withValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withStreamToNativeValueTransformers', 'withValueTransformers'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withAdditionalNativeToStreamValueTransformer', 'withAdditionalValueTransformer'), new MethodCallRename('Symfony\Component\JsonStreamer\Mapping\PropertyMetadata', 'withAdditionalStreamToNativeValueTransformer', 'withAdditionalValueTransformer')], 'symfony/json-streamer', '>=7.4')->withComposerBasedRule(RenameClassRector::class, [
     // @see https://github.com/symfony/symfony/blob/7.4/UPGRADE-7.4.md#serializer
     'Symfony\Component\Serializer\Annotation\Context' => 'Symfony\Component\Serializer\Attribute\Context',
     'Symfony\Component\Serializer\Annotation\DiscriminatorMap' => 'Symfony\Component\Serializer\Attribute\DiscriminatorMap',
