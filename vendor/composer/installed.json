@@ -297,17 +297,17 @@
         },
         {
             "name": "entropy\/entropy",
-            "version": "0.4.39",
-            "version_normalized": "0.4.39.0",
+            "version": "0.4.40",
+            "version_normalized": "0.4.40.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/TomasVotruba\/entropy.git",
-                "reference": "607c17f8e3b5185865443ef4facbdbddd51a5e25"
+                "reference": "935a08f76d82c08d27831131e60305f62774f780"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/TomasVotruba\/entropy\/zipball\/607c17f8e3b5185865443ef4facbdbddd51a5e25",
-                "reference": "607c17f8e3b5185865443ef4facbdbddd51a5e25",
+                "url": "https:\/\/api.github.com\/repos\/TomasVotruba\/entropy\/zipball\/935a08f76d82c08d27831131e60305f62774f780",
+                "reference": "935a08f76d82c08d27831131e60305f62774f780",
                 "shasum": ""
             },
             "require": {
@@ -330,8 +330,8 @@
                 "tomasvotruba\/type-coverage": "^2.2",
                 "tracy\/tracy": "^2.12"
             },
-            "time": "2026-12-01T18:40:10+00:00",
-            "published-time": "2026-12-01T18:48:01+00:00",
+            "time": "2026-12-01T18:48:32+00:00",
+            "published-time": "2026-12-01T18:50:52+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -346,7 +346,7 @@
             "description": "Entropy framework",
             "support": {
                 "issues": "https:\/\/github.com\/TomasVotruba\/entropy\/issues",
-                "source": "https:\/\/github.com\/TomasVotruba\/entropy\/tree\/0.4.39"
+                "source": "https:\/\/github.com\/TomasVotruba\/entropy\/tree\/0.4.40"
             },
             "install-path": "..\/entropy\/entropy"
         },
@@ -1659,12 +1659,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-symfony.git",
-                "reference": "165f5900fa70d4b6f7f5570dc83d40fadebeb4a1"
+                "reference": "fbf79b5d0e15bc7c62592031c4d2fa8cebca2f4f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-symfony\/zipball\/165f5900fa70d4b6f7f5570dc83d40fadebeb4a1",
-                "reference": "165f5900fa70d4b6f7f5570dc83d40fadebeb4a1",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-symfony\/zipball\/fbf79b5d0e15bc7c62592031c4d2fa8cebca2f4f",
+                "reference": "fbf79b5d0e15bc7c62592031c4d2fa8cebca2f4f",
                 "shasum": ""
             },
             "require": {
@@ -1696,8 +1696,8 @@
                 "tomasvotruba\/type-coverage": "^2.5",
                 "twig\/twig": "^3.21"
             },
-            "time": "2026-12-01T18:44:58+00:00",
-            "published-time": "2026-12-01T18:45:04+00:00",
+            "time": "2026-12-01T18:59:01+00:00",
+            "published-time": "2026-12-01T18:59:07+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",

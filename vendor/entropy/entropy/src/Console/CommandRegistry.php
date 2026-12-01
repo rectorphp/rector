@@ -76,24 +76,31 @@ final class CommandRegistry
     }
     public function has(string $commandName): bool
     {
-        $commandName = $this->resolveAlias($commandName);
-        foreach ($this->commands as $command) {
-            if ($commandName === $command->getName()) {
-                return \true;
-            }
-        }
-        $matchedCommandName = FuzzyMatcher::match($commandName, $this->getCommandsNames());
-        return $matchedCommandName !== null;
+        return $this->matchCommandName($commandName) !== null;
     }
     public function get(string $commandName): CommandInterface
     {
-        $matchedCommandName = FuzzyMatcher::match($this->resolveAlias($commandName), $this->getCommandsNames());
+        $matchedCommandName = $this->matchCommandName($commandName);
         foreach ($this->commands as $command) {
             if ($command->getName() === $matchedCommandName) {
                 return $command;
             }
         }
         throw new InvalidCommandException(sprintf('Command not found: "%s". Try one of "%s"', $commandName, implode('", "', $this->getCommandsNames())));
+    }
+    /**
+     * With a default command, only exact names match, so e.g. a "composer" path is not taken for "composer-based"
+     */
+    private function matchCommandName(string $commandName): ?string
+    {
+        $commandName = $this->resolveAlias($commandName);
+        if (in_array($commandName, $this->getCommandsNames(), \true)) {
+            return $commandName;
+        }
+        if ($this->getDefault() instanceof CommandInterface) {
+            return null;
+        }
+        return FuzzyMatcher::match($commandName, $this->getCommandsNames());
     }
     private function resolveAlias(string $commandName): string
     {
