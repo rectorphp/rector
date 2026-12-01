@@ -149,6 +149,11 @@ final class AttributeKey
      */
     public const IS_CLOSURE_IN_ATTRIBUTE = 'is_closure_in_attribute';
     /**
+     * PHP 8.5 allows closures in constant expressions, but not arrow functions
+     * @var string
+     */
+    public const IS_CLOSURE_IN_CONST_EXPR = 'is_closure_in_const_expr';
+    /**
      * @var string
      */
     public const IS_STATICCALL_CLASS_NAME = 'is_staticcall_class_name';

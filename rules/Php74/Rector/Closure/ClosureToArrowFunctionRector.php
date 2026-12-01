@@ -70,6 +70,9 @@ CODE_SAMPLE
         if ($node->getAttribute(AttributeKey::IS_CLOSURE_IN_ATTRIBUTE) === \true) {
             return null;
         }
+        if ($node->getAttribute(AttributeKey::IS_CLOSURE_IN_CONST_EXPR) === \true) {
+            return null;
+        }
         // convert a directly nested closure in the same pass, so each closure node is handled once
         // instead of leaving the inner one for another traverse pass
         if ($returnExpr instanceof Closure) {
