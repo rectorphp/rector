@@ -10,6 +10,8 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
@@ -40,7 +42,7 @@ final class CriteriaOrderingConstantsDeprecationRector extends AbstractRector im
     }
     public function getRuleDefinition(): RuleDefinition
     {
-        return new RuleDefinition('Replace ASC/DESC with enum Ordering in Criteria::orderBy method call, and remove usage of Criteria::ASC and Criteria::DESC constants elsewhere', [new CodeSample(<<<'CODE_SAMPLE'
+        return new RuleDefinition('Replace ASC/DESC with enum Ordering in Criteria::orderBy method call and new Criteria() orderings, and remove usage of Criteria::ASC and Criteria::DESC constants elsewhere', [new CodeSample(<<<'CODE_SAMPLE'
 use Doctrine\Common\Collections\Criteria;
 
 $criteria = new Criteria();
@@ -69,15 +71,18 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return [MethodCall::class, ClassConstFetch::class];
+        return [MethodCall::class, New_::class, ClassConstFetch::class];
     }
     /**
-     * @param MethodCall|ClassConstFetch $node
+     * @param MethodCall|New_|ClassConstFetch $node
      */
     public function refactor(Node $node): ?Node
     {
         if ($node instanceof ClassConstFetch) {
             return $this->refactorClassConstFetch($node);
+        }
+        if ($node instanceof New_) {
+            return $this->refactorNew($node);
         }
         return $this->refactorMethodCall($node);
     }
@@ -116,16 +121,29 @@ CODE_SAMPLE
         if (count($args) < 1) {
             return null;
         }
-        $arg = $args[0];
-        if (!$arg instanceof Arg) {
+        return $this->refactorOrderingsArg($args[0]) ? $methodCall : null;
+    }
+    private function refactorNew(New_ $new): ?Node
+    {
+        if ($new->isFirstClassCallable()) {
             return null;
         }
-        if (!$arg->value instanceof Array_) {
+        if (!$this->isObjectType($new->class, $this->criteriaObjectType)) {
             return null;
+        }
+        $orderingsArg = $new->getArgs()[1] ?? null;
+        if (!$orderingsArg instanceof Arg) {
+            return null;
+        }
+        return $this->refactorOrderingsArg($orderingsArg) ? $new : null;
+    }
+    private function refactorOrderingsArg(Arg $arg): bool
+    {
+        if (!$arg->value instanceof Array_) {
+            return \false;
         }
         $nodeHasChange = \false;
         $newItems = [];
-        // we parse the array of the first argument
         foreach ($arg->value->items as $item) {
             if ($item === null) {
                 $newItems[] = $item;
@@ -137,14 +155,40 @@ CODE_SAMPLE
             } elseif ($item->value instanceof ClassConstFetch && $item->value->class instanceof Name && $this->criteriaObjectType->isSuperTypeOf(new ObjectType($item->value->class->toString())) instanceof IsSuperTypeOfResult && $item->value->name instanceof Identifier && in_array($v = strtoupper((string) $item->value->name), ['ASC', 'DESC'], \true)) {
                 $newItems[] = $this->buildArrayItem($v, $item->key);
                 $nodeHasChange = \true;
+            } elseif (($direction = $this->matchOrderEnumValue($item->value)) !== null) {
+                $newItems[] = $this->buildArrayItem($direction, $item->key);
+                $nodeHasChange = \true;
             } else {
                 $newItems[] = $item;
             }
         }
-        if ($nodeHasChange) {
-            return $this->nodeFactory->createMethodCall($methodCall->var, 'orderBy', $this->nodeFactory->createArgs([$this->nodeFactory->createArg(new Array_($newItems))]));
+        if (!$nodeHasChange) {
+            return \false;
         }
-        return null;
+        $arg->value = new Array_($newItems);
+        return \true;
+    }
+    /**
+     * Order::Ascending->value is a plain string, which collections 3 no longer accepts
+     *
+     * @return 'ASC'|'DESC'|null
+     */
+    private function matchOrderEnumValue(Expr $expr): ?string
+    {
+        if (!$expr instanceof PropertyFetch || !$this->isName($expr->name, 'value')) {
+            return null;
+        }
+        if (!$expr->var instanceof ClassConstFetch || !$this->isName($expr->var->class, DoctrineClass::ORDER)) {
+            return null;
+        }
+        switch ($this->getName($expr->var->name)) {
+            case 'Ascending':
+                return 'ASC';
+            case 'Descending':
+                return 'DESC';
+            default:
+                return null;
+        }
     }
     /**
      * @param 'ASC'|'DESC' $direction

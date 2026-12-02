@@ -8,6 +8,7 @@ use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\PropertyFetch;
 use PHPStan\Type\ObjectType;
 use Rector\Doctrine\Enum\DoctrineClass;
 use Rector\Rector\AbstractRector;
@@ -75,13 +76,15 @@ CODE_SAMPLE
         }
         $hasChanged = \false;
         foreach ($orderingsArg->value->items as $item) {
-            if (!$item->value instanceof ClassConstFetch) {
+            // Order::Ascending->value
+            $orderExpr = $item->value instanceof PropertyFetch && $this->isName($item->value->name, 'value') ? $item->value->var : $item->value;
+            if (!$orderExpr instanceof ClassConstFetch) {
                 continue;
             }
-            if (!$this->isName($item->value->class, DoctrineClass::ORDER)) {
+            if (!$this->isName($orderExpr->class, DoctrineClass::ORDER)) {
                 continue;
             }
-            $caseName = $this->getName($item->value->name);
+            $caseName = $this->getName($orderExpr->name);
             if (!in_array($caseName, ['Ascending', 'Descending'], \true)) {
                 continue;
             }
