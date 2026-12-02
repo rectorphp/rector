@@ -5,6 +5,8 @@ namespace Rector\PHPUnit\CodeQuality\Rector\MethodCall;
 
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Identifier;
@@ -107,14 +109,18 @@ CODE_SAMPLE
         if (count($uniqueArgValues) !== 1) {
             return null;
         }
-        $firstArg = $node->getArgs()[0];
         if ($this->isName($node->name, 'withConsecutive')) {
+            $args = $this->createWithArgs($firstArg->value);
+            if ($args === null) {
+                return null;
+            }
             $node->name = new Identifier('with');
         } else {
+            $args = [new Arg($firstArg->value)];
             $node->name = new Identifier('willReturn');
         }
         // use simpler with() instead
-        $node->args = [new Arg($firstArg->value)];
+        $node->args = $args;
         return $node;
     }
     /**
@@ -128,5 +134,24 @@ CODE_SAMPLE
             $printedValues[] = $printerStandard->prettyPrintExpr($arg->value);
         }
         return array_unique($printedValues);
+    }
+    /**
+     * withConsecutive() takes one array of arguments per call, with() takes the arguments themselves
+     *
+     * @return Arg[]|null
+     */
+    private function createWithArgs(Expr $argumentsExpr): ?array
+    {
+        if (!$argumentsExpr instanceof Array_) {
+            return [new Arg($argumentsExpr, \false, \true)];
+        }
+        $args = [];
+        foreach ($argumentsExpr->items as $arrayItem) {
+            if ($arrayItem->key instanceof Expr || $arrayItem->byRef) {
+                return null;
+            }
+            $args[] = new Arg($arrayItem->value, \false, $arrayItem->unpack);
+        }
+        return $args;
     }
 }

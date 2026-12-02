@@ -5,10 +5,10 @@ namespace Rector\PHPUnit\CodeQuality\Rector\MethodCall;
 
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
-use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -22,14 +22,9 @@ final class SingleWithConsecutiveToWithRector extends AbstractRector
      * @readonly
      */
     private TestsNodeAnalyzer $testsNodeAnalyzer;
-    /**
-     * @readonly
-     */
-    private BetterNodeFinder $betterNodeFinder;
-    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, BetterNodeFinder $betterNodeFinder)
+    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer)
     {
         $this->testsNodeAnalyzer = $testsNodeAnalyzer;
-        $this->betterNodeFinder = $betterNodeFinder;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -92,21 +87,18 @@ CODE_SAMPLE
         if ($firstArg->unpack) {
             return null;
         }
-        // use simpler with()/willReturn() instead
         if ($this->isName($node->name, 'withConsecutive')) {
+            $args = $this->createWithArgs($firstArg->value);
+            if ($args === null) {
+                return null;
+            }
             $node->name = new Identifier('with');
         } else {
+            $args = [new Arg($firstArg->value)];
             $node->name = new Identifier('willReturn');
         }
-        // has assert inside?
-        $hasAssertInside = (bool) $this->betterNodeFinder->findFirst($firstArg->value, function (Node $node): bool {
-            if (!$node instanceof MethodCall) {
-                return \false;
-            }
-            return $this->isNames($node->name, ['equalTo', 'instanceOf']);
-        });
         // replace $this->equalsTo() with direct value
-        $this->traverseNodesWithCallable($firstArg->value, function (Node $node): ?Node {
+        $this->traverseNodesWithCallable($args, function (Node $node): ?Node {
             if (!$node instanceof MethodCall) {
                 return null;
             }
@@ -115,12 +107,26 @@ CODE_SAMPLE
             }
             return $node->getArgs()[0]->value;
         });
-        if ($hasAssertInside && $firstArg->value instanceof Array_) {
-            $args = $this->nodeFactory->createArgs($firstArg->value->items);
-        } else {
-            $args = [new Arg($firstArg->value)];
-        }
         $node->args = $args;
         return $node;
+    }
+    /**
+     * withConsecutive() takes one array of arguments per call, with() takes the arguments themselves
+     *
+     * @return Arg[]|null
+     */
+    private function createWithArgs(Expr $argumentsExpr): ?array
+    {
+        if (!$argumentsExpr instanceof Array_) {
+            return [new Arg($argumentsExpr, \false, \true)];
+        }
+        $args = [];
+        foreach ($argumentsExpr->items as $arrayItem) {
+            if ($arrayItem->key instanceof Expr || $arrayItem->byRef) {
+                return null;
+            }
+            $args[] = new Arg($arrayItem->value, \false, $arrayItem->unpack);
+        }
+        return $args;
     }
 }
