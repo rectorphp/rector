@@ -143,6 +143,9 @@ CODE_SAMPLE
         if ($this->methodCallNodeFinder->hasByNames($node, ['willReturnMap', 'will'])) {
             return null;
         }
+        if ($this->isExistingWillReturnCallbackUnmergeable($node)) {
+            return null;
+        }
         $returnStmt = null;
         $willReturn = $this->methodCallNodeFinder->findByName($node, ConsecutiveMethodName::WILL_RETURN);
         if ($willReturn instanceof MethodCall) {
@@ -176,8 +179,8 @@ CODE_SAMPLE
             $this->methodCallRemover->removeMethodCall($node, ConsecutiveMethodName::WILL_RETURN_REFERENCE);
             $expr = $this->getFirstArgValue($willReturnReferenceArgument);
             $returnStmt = new Return_($expr);
-            // returns passed args
-            $referenceVariable = new Variable('parameters');
+            // returned by reference
+            $referenceVariable = $expr;
         }
         $expectsCall = $this->expectsMethodCallDecorator->decorate($node);
         if (!$expectsCall instanceof MethodCall && !$expectsCall instanceof StaticCall) {
@@ -216,7 +219,9 @@ CODE_SAMPLE
             throw new ShouldNotHappenException();
         }
         $callbackClosure = $callbackArg->value;
-        $callbackClosure->params[] = new Param(new Variable(ConsecutiveVariable::PARAMETERS));
+        $parametersParam = new Param(new Variable(ConsecutiveVariable::PARAMETERS));
+        $parametersParam->variadic = \true;
+        $callbackClosure->params[] = $parametersParam;
         $parametersMatch = $this->willReturnCallbackFactory->createParametersMatch($withConsecutiveMethodCall);
         $callbackClosure->stmts = array_merge($parametersMatch, $callbackClosure->stmts);
         $this->methodCallRemover->removeMethodCall($expression, ConsecutiveMethodName::WITH_CONSECUTIVE);
@@ -246,5 +251,20 @@ CODE_SAMPLE
             throw new ShouldNotHappenException();
         }
         return $firstArg->value;
+    }
+    /**
+     * only a param-less closure can take the variadic $parameters, own params would shift them
+     */
+    private function isExistingWillReturnCallbackUnmergeable(Expression $expression): bool
+    {
+        $existingWillReturnCallback = $this->methodCallNodeFinder->findByName($expression, ConsecutiveMethodName::WILL_RETURN_CALLBACK);
+        if (!$existingWillReturnCallback instanceof MethodCall) {
+            return \false;
+        }
+        $callbackArg = $existingWillReturnCallback->getArgs()[0] ?? null;
+        if (!$callbackArg instanceof Arg || !$callbackArg->value instanceof Closure) {
+            return \true;
+        }
+        return $callbackArg->value->params !== [];
     }
 }

@@ -8,6 +8,7 @@ use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\BinaryOp\Identical;
+use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\Variable;
@@ -50,8 +51,9 @@ final class ConsecutiveIfsFactory
                     if (!$assertArrayItem->value instanceof MethodCall) {
                         $parametersDimFetch = new ArrayDimFetch(new Variable('parameters'), new Int_($assertKey));
                         $args = [new Arg($assertArrayItem->value), new Arg($parametersDimFetch)];
-                        // a new instance is never identical to the passed one, compare it as withConsecutive() did
-                        $assertMethodName = $assertArrayItem->value instanceof New_ ? 'assertEquals' : 'assertSame';
+                        // a new instance or closure literal is never identical to the passed one, compare it as withConsecutive() did
+                        $isFreshInstance = $assertArrayItem->value instanceof New_ || $assertArrayItem->value instanceof Closure || $assertArrayItem->value instanceof ArrowFunction;
+                        $assertMethodName = $isFreshInstance ? 'assertEquals' : 'assertSame';
                         $ifStmts[] = new Expression(new MethodCall(new Variable('this'), $assertMethodName, $args));
                         continue;
                     }

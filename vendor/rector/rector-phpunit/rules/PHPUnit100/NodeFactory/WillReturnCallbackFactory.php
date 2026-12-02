@@ -58,7 +58,7 @@ final class WillReturnCallbackFactory
         }
         $parametersParam = new Param(new Variable(ConsecutiveVariable::PARAMETERS));
         $parametersParam->variadic = \true;
-        return new Closure(['byRef' => $this->isByRef($referenceVariable), 'uses' => $this->createClosureUses($matcherVariable, $usedVariables), 'params' => [$parametersParam], 'stmts' => $closureStmts]);
+        return new Closure(['byRef' => $this->isByRef($referenceVariable), 'uses' => $this->createClosureUses($matcherVariable, $usedVariables, $referenceVariable), 'params' => [$parametersParam], 'stmts' => $closureStmts]);
     }
     /**
      * @return Stmt[]
@@ -86,17 +86,20 @@ final class WillReturnCallbackFactory
      */
     private function isByRef($referenceVariable): bool
     {
-        return $referenceVariable instanceof Variable;
+        return $referenceVariable instanceof Expr;
     }
     /**
      * @param Variable[] $usedVariables
      * @return ClosureUse[]
+     * @param \PhpParser\Node\Expr|\PhpParser\Node\Expr\Variable|null $referenceVariable
      */
-    private function createClosureUses(Variable $matcherVariable, array $usedVariables): array
+    private function createClosureUses(Variable $matcherVariable, array $usedVariables, $referenceVariable): array
     {
         $uses = [new ClosureUse($matcherVariable)];
         foreach ($usedVariables as $usedVariable) {
-            $uses[] = new ClosureUse($usedVariable);
+            // the returned reference must point to the outer variable, not to a copy
+            $isByRef = $referenceVariable instanceof Variable && is_string($referenceVariable->name) && $referenceVariable->name === $usedVariable->name;
+            $uses[] = new ClosureUse($usedVariable, $isByRef);
         }
         return $uses;
     }
