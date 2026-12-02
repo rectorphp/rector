@@ -55,14 +55,19 @@ final class FromBinaryAndAssertExpressionsFactory
                 continue;
             }
             if ($expr instanceof Isset_) {
+                $issetAssertMethodCalls = [];
                 foreach ($expr->vars as $issetVariable) {
                     if ($issetVariable instanceof ArrayDimFetch && $issetVariable->dim instanceof Expr) {
-                        $assertMethodCalls[] = $this->createAssertMethodCall($isStaticClosure, 'assertArrayHasKey', [$issetVariable->dim, $issetVariable->var]);
+                        $issetAssertMethodCalls[] = $this->createAssertMethodCall($isStaticClosure, 'assertArrayHasKey', [$issetVariable->dim, $issetVariable->var]);
+                        // isset() is false for a null value, assertArrayHasKey() is not
+                        $issetAssertMethodCalls[] = $this->createAssertMethodCall($isStaticClosure, 'assertNotNull', [$issetVariable]);
                     } else {
                         // not supported yet
                         return [];
                     }
                 }
+                // reversed with the rest below
+                $assertMethodCalls = array_merge($assertMethodCalls, array_reverse($issetAssertMethodCalls));
                 continue;
             }
             if ($expr instanceof Instanceof_) {
