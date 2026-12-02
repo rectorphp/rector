@@ -30,13 +30,14 @@ final class ConfigDumper
      *     rules: array<array{class: string, config: mixed}>,
      *     import_names: bool,
      *     import_short_classes: bool,
-     *     remove_unused_imports: bool
+     *     remove_unused_imports: bool,
+     *     treat_classes_as_final: bool
      * }
      */
     public function dump(): array
     {
         $ruleClasses = array_values(array_unique(SimpleParameterProvider::provideArrayParameter(\Rector\Configuration\Option::REGISTERED_RECTOR_RULES)));
-        return ['php_version' => SimpleParameterProvider::hasParameter(\Rector\Configuration\Option::PHP_VERSION_FEATURES) ? SimpleParameterProvider::provideIntParameter(\Rector\Configuration\Option::PHP_VERSION_FEATURES) : null, 'paths' => array_values(SimpleParameterProvider::provideArrayParameter(\Rector\Configuration\Option::PATHS)), 'skips' => $this->dumpSkips($ruleClasses), 'rules' => $this->dumpRules($ruleClasses), 'import_names' => SimpleParameterProvider::provideBoolParameter(\Rector\Configuration\Option::AUTO_IMPORT_NAMES, \false), 'import_short_classes' => SimpleParameterProvider::provideBoolParameter(\Rector\Configuration\Option::IMPORT_SHORT_CLASSES, \true), 'remove_unused_imports' => SimpleParameterProvider::provideBoolParameter(\Rector\Configuration\Option::REMOVE_UNUSED_IMPORTS, \false)];
+        return ['php_version' => SimpleParameterProvider::hasParameter(\Rector\Configuration\Option::PHP_VERSION_FEATURES) ? SimpleParameterProvider::provideIntParameter(\Rector\Configuration\Option::PHP_VERSION_FEATURES) : null, 'paths' => array_values(SimpleParameterProvider::provideArrayParameter(\Rector\Configuration\Option::PATHS)), 'skips' => $this->dumpSkips($ruleClasses), 'rules' => $this->dumpRules($ruleClasses), 'import_names' => SimpleParameterProvider::provideBoolParameter(\Rector\Configuration\Option::AUTO_IMPORT_NAMES, \false), 'import_short_classes' => SimpleParameterProvider::provideBoolParameter(\Rector\Configuration\Option::IMPORT_SHORT_CLASSES, \true), 'remove_unused_imports' => SimpleParameterProvider::provideBoolParameter(\Rector\Configuration\Option::REMOVE_UNUSED_IMPORTS, \false), 'treat_classes_as_final' => SimpleParameterProvider::provideBoolParameter(\Rector\Configuration\Option::TREAT_CLASSES_AS_FINAL, \false)];
     }
     /**
      * @param string[] $ruleClasses
