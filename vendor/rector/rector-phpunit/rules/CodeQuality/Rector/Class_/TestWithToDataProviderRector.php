@@ -76,7 +76,7 @@ public function testSum(int $a, int $b, int $expected)
 }
 CODE_SAMPLE
 , <<<'CODE_SAMPLE'
-public function dataProviderSum()
+public static function dataProviderSum()
 {
     return [
         [0, 0, 0],
@@ -160,7 +160,7 @@ CODE_SAMPLE
             $returnValue = new Array_($arrayItemsSingleLine);
         }
         $providerMethod = new ClassMethod($dataProviderName);
-        $providerMethod->flags = Modifiers::PUBLIC;
+        $providerMethod->flags = Modifiers::PUBLIC | Modifiers::STATIC;
         $providerMethod->stmts[] = new Return_($returnValue);
         $this->classInsertManipulator->addAsFirstMethod($class, $providerMethod);
     }
