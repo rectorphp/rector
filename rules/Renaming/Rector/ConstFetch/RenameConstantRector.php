@@ -18,6 +18,7 @@ use RectorPrefix202612\Webmozart\Assert\Assert;
 final class RenameConstantRector extends AbstractRector implements ConfigurableRectorInterface
 {
     /**
+     * keyed by lowercased old constant name, so lower and upper case match the same
      * @var array<string, string>
      */
     private array $oldToNewConstants = [];
@@ -59,8 +60,7 @@ CODE_SAMPLE
         if ($constantName === null) {
             return null;
         }
-        // constant names are case-sensitive, look the rename up directly instead of scanning the map
-        $newConstant = $this->oldToNewConstants[$constantName] ?? null;
+        $newConstant = $this->oldToNewConstants[strtolower($constantName)] ?? null;
         if ($newConstant === null) {
             return null;
         }
@@ -74,11 +74,11 @@ CODE_SAMPLE
     {
         Assert::allString(array_keys($configuration));
         Assert::allString($configuration);
+        $this->oldToNewConstants = [];
         foreach ($configuration as $oldConstant => $newConstant) {
             RectorAssert::constantName($oldConstant);
             RectorAssert::constantName($newConstant);
+            $this->oldToNewConstants[strtolower($oldConstant)] = $newConstant;
         }
-        /** @var array<string, string> $configuration */
-        $this->oldToNewConstants = $configuration;
     }
 }
