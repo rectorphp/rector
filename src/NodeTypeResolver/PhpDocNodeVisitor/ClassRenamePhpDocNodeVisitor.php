@@ -73,7 +73,8 @@ final class ClassRenamePhpDocNodeVisitor extends AbstractNodeVisitor
             if (!$oldType instanceof ObjectType) {
                 continue;
             }
-            if (!$objectType->equals($oldType)) {
+            // class names are case-insensitive
+            if (strtolower($objectType->getClassName()) !== strtolower($oldType->getClassName())) {
                 continue;
             }
             $newTypeNode = $this->staticTypeMapper->mapPHPStanTypeToPHPStanPhpDocTypeNode($oldToNewType->getNewType());

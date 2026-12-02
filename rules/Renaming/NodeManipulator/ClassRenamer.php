@@ -19,6 +19,7 @@ use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\BetterPhpDocParser\PhpDocManipulator\PhpDocClassRenamer;
 use Rector\BetterPhpDocParser\ValueObject\NodeTypes;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
+use Rector\Configuration\RenamedClassesDataCollector;
 use Rector\NodeNameResolver\NodeNameResolver;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\NodeTypeResolver\PhpDoc\NodeAnalyzer\DocBlockClassRenamer;
@@ -56,6 +57,10 @@ final class ClassRenamer
      */
     private NodeNameResolver $nodeNameResolver;
     /**
+     * @readonly
+     */
+    private RenamedClassesDataCollector $renamedClassesDataCollector;
+    /**
      * @var array<string, string>
      */
     private array $oldToNewClasses = [];
@@ -63,7 +68,7 @@ final class ClassRenamer
      * @var OldToNewType[]
      */
     private array $oldToNewTypes = [];
-    public function __construct(PhpDocClassRenamer $phpDocClassRenamer, PhpDocInfoFactory $phpDocInfoFactory, DocBlockClassRenamer $docBlockClassRenamer, ReflectionProvider $reflectionProvider, DocBlockUpdater $docBlockUpdater, RenamedNameCollector $renamedNameCollector, NodeNameResolver $nodeNameResolver)
+    public function __construct(PhpDocClassRenamer $phpDocClassRenamer, PhpDocInfoFactory $phpDocInfoFactory, DocBlockClassRenamer $docBlockClassRenamer, ReflectionProvider $reflectionProvider, DocBlockUpdater $docBlockUpdater, RenamedNameCollector $renamedNameCollector, NodeNameResolver $nodeNameResolver, RenamedClassesDataCollector $renamedClassesDataCollector)
     {
         $this->phpDocClassRenamer = $phpDocClassRenamer;
         $this->phpDocInfoFactory = $phpDocInfoFactory;
@@ -72,6 +77,7 @@ final class ClassRenamer
         $this->docBlockUpdater = $docBlockUpdater;
         $this->renamedNameCollector = $renamedNameCollector;
         $this->nodeNameResolver = $nodeNameResolver;
+        $this->renamedClassesDataCollector = $renamedClassesDataCollector;
     }
     /**
      * @param array<string, string> $oldToNewClasses
@@ -81,13 +87,13 @@ final class ClassRenamer
     {
         // execute FullyQualified before Name on purpose so next Name check is pure Name node
         if ($node instanceof FullyQualified) {
-            return $this->refactorName($node, $oldToNewClasses);
+            return $this->refactorName($node);
         }
         // Name as parent of FullyQualified executed for fallback annotation to attribute rename to Name
         if ($node instanceof Name) {
             $phpAttributeName = $node->getAttribute(AttributeKey::PHP_ATTRIBUTE_NAME);
             if (is_string($phpAttributeName)) {
-                return $this->refactorName(new FullyQualified($phpAttributeName), $oldToNewClasses);
+                return $this->refactorName(new FullyQualified($phpAttributeName));
             }
             return null;
         }
@@ -103,7 +109,7 @@ final class ClassRenamer
             }
         }
         if ($node instanceof ClassLike) {
-            return $this->refactorClassLike($node, $oldToNewClasses, $scope);
+            return $this->refactorClassLike($node, $scope);
         }
         return null;
     }
@@ -135,10 +141,7 @@ final class ClassRenamer
         }
         return \false;
     }
-    /**
-     * @param array<string, string> $oldToNewClasses
-     */
-    private function refactorName(FullyQualified $fullyQualified, array $oldToNewClasses): ?FullyQualified
+    private function refactorName(FullyQualified $fullyQualified): ?FullyQualified
     {
         if ($fullyQualified->getAttribute(AttributeKey::IS_FUNCCALL_NAME) === \true) {
             return null;
@@ -148,7 +151,7 @@ final class ClassRenamer
             return null;
         }
         $stringName = $fullyQualified->toString();
-        $newName = $oldToNewClasses[$stringName] ?? null;
+        $newName = $this->renamedClassesDataCollector->matchNewClass($stringName);
         if ($newName === null) {
             return null;
         }
@@ -161,10 +164,7 @@ final class ClassRenamer
         $this->renamedNameCollector->add($stringName);
         return new FullyQualified($newName);
     }
-    /**
-     * @param array<string, string> $oldToNewClasses
-     */
-    private function refactorClassLike(ClassLike $classLike, array $oldToNewClasses, ?Scope $scope): ?Node
+    private function refactorClassLike(ClassLike $classLike, ?Scope $scope): ?Node
     {
         // rename interfaces
         if (!$classLike instanceof Class_) {
@@ -173,7 +173,7 @@ final class ClassRenamer
         $hasChanged = \false;
         if ($classLike->extends instanceof FullyQualified) {
             $extendsName = $classLike->extends->toString();
-            $newName = $oldToNewClasses[$extendsName] ?? null;
+            $newName = $this->renamedClassesDataCollector->matchNewClass($extendsName);
             // skip when the class would extend itself after rename; this might happen when you run a rename class on new child class that extends the deprecated one
             if ($newName !== null && $newName !== $this->nodeNameResolver->getName($classLike) && $this->isClassToInterfaceValidChange($classLike->extends, $newName)) {
                 $this->renamedNameCollector->add($extendsName);
@@ -185,7 +185,7 @@ final class ClassRenamer
         foreach ($classLike->implements as $key => $implementName) {
             $namespaceName = $scope instanceof Scope ? $scope->getNamespace() : null;
             $fullyQualifiedName = $namespaceName . '\\' . $implementName->toString();
-            $newName = $oldToNewClasses[$fullyQualifiedName] ?? null;
+            $newName = $this->renamedClassesDataCollector->matchNewClass($fullyQualifiedName);
             if ($newName === null) {
                 continue;
             }

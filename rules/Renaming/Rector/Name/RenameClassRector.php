@@ -98,7 +98,7 @@ CODE_SAMPLE
         if ($oldToNewClasses === []) {
             return null;
         }
-        if ($node instanceof FullyQualified && $this->shouldSkipClassConstFetchForMissingConstantName($node, $oldToNewClasses)) {
+        if ($node instanceof FullyQualified && $this->shouldSkipClassConstFetchForMissingConstantName($node)) {
             return null;
         }
         $scope = $node->getAttribute(AttributeKey::SCOPE);
@@ -118,10 +118,7 @@ CODE_SAMPLE
         }
         $this->renamedClassesDataCollector->addOldToNewClasses($configuration);
     }
-    /**
-     * @param array<string, string> $oldToNewClasses
-     */
-    private function shouldSkipClassConstFetchForMissingConstantName(FullyQualified $fullyQualified, array $oldToNewClasses): bool
+    private function shouldSkipClassConstFetchForMissingConstantName(FullyQualified $fullyQualified): bool
     {
         $oldClass = $fullyQualified->toString();
         if (!$this->reflectionProvider->hasClass($oldClass)) {
@@ -133,7 +130,7 @@ CODE_SAMPLE
             return \false;
         }
         // the node name is looked up directly, same as the rename itself does, instead of scanning the whole map
-        $newClass = $oldToNewClasses[$oldClass] ?? null;
+        $newClass = $this->renamedClassesDataCollector->matchNewClass($oldClass);
         if ($newClass === null) {
             return \false;
         }

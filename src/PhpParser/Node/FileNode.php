@@ -347,10 +347,11 @@ final class FileNode extends Stmt
      */
     private function removeUseFromUse(array $removedUses, Use_ $use): bool
     {
+        $lowercasedRemovedUses = array_map(\Closure::fromCallable('strtolower'), $removedUses);
         $hasChanged = \false;
         foreach ($use->uses as $usesKey => $useUse) {
-            $useName = $useUse->name->toString();
-            if (!in_array($useName, $removedUses, \true)) {
+            $useName = strtolower($useUse->name->toString());
+            if (!in_array($useName, $lowercasedRemovedUses, \true)) {
                 continue;
             }
             unset($use->uses[$usesKey]);
