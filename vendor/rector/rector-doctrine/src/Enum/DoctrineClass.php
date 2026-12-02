@@ -97,4 +97,8 @@ final class DoctrineClass
      * @var string
      */
     public const ORDER = 'Doctrine\Common\Collections\Order';
+    /**
+     * @var string
+     */
+    public const CONTAINER_AWARE_EVENT_MANAGER = 'Symfony\Bridge\Doctrine\ContainerAwareEventManager';
 }

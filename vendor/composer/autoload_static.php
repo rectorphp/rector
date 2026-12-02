@@ -1265,6 +1265,7 @@ class ComposerStaticInit1f2442d45bcf525db1de3a253e04c9a6
         'Rector\\Doctrine\\CodeQuality\\Rector\\Property\\TypedPropertyFromToOneRelationTypeRector' => __DIR__ . '/..' . '/rector/rector-doctrine/rules/CodeQuality/Rector/Property/TypedPropertyFromToOneRelationTypeRector.php',
         'Rector\\Doctrine\\CodeQuality\\SetterCollectionResolver' => __DIR__ . '/..' . '/rector/rector-doctrine/rules/CodeQuality/SetterCollectionResolver.php',
         'Rector\\Doctrine\\CodeQuality\\Utils\\CaseStringHelper' => __DIR__ . '/..' . '/rector/rector-doctrine/rules/CodeQuality/Utils/CaseStringHelper.php',
+        'Rector\\Doctrine\\Collection17\\Rector\\MethodCall\\CriteriaFirstResultNullToZeroRector' => __DIR__ . '/..' . '/rector/rector-doctrine/rules/Collection17/Rector/MethodCall/CriteriaFirstResultNullToZeroRector.php',
         'Rector\\Doctrine\\Collection22\\Rector\\CriteriaOrderingConstantsDeprecationRector' => __DIR__ . '/..' . '/rector/rector-doctrine/rules/Collection22/Rector/CriteriaOrderingConstantsDeprecationRector.php',
         'Rector\\Doctrine\\Collection31\\Rector\\MethodCall\\CriteriaOrderToSortDirectionRector' => __DIR__ . '/..' . '/rector/rector-doctrine/rules/Collection31/Rector/MethodCall/CriteriaOrderToSortDirectionRector.php',
         'Rector\\Doctrine\\Dbal211\\Rector\\MethodCall\\ExtractArrayArgOnQueryBuilderSelectRector' => __DIR__ . '/..' . '/rector/rector-doctrine/rules/Dbal211/Rector/MethodCall/ExtractArrayArgOnQueryBuilderSelectRector.php',

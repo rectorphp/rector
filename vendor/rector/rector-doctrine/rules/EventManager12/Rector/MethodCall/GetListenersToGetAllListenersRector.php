@@ -7,6 +7,7 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use PHPStan\Type\ObjectType;
+use Rector\Doctrine\Enum\DoctrineClass;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -14,6 +15,7 @@ use Rector\VersionBonding\Contract\ComposerPackageConstraintInterface;
 use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
 /**
  * @changelog https://github.com/doctrine/event-manager/blob/1.2.x/UPGRADE.md
+ * @see https://github.com/symfony/symfony/pull/47858
  *
  * @see \Rector\Doctrine\Tests\EventManager12\Rector\MethodCall\GetListenersToGetAllListenersRector\GetListenersToGetAllListenersRectorTest
  */
@@ -62,6 +64,10 @@ CODE_SAMPLE
             return null;
         }
         if (!$this->isObjectType($node->var, new ObjectType('Doctrine\Common\EventManager'))) {
+            return null;
+        }
+        // own getAllListeners() with lazy loading only since symfony/doctrine-bridge 4.4.48, 5.4.15 and 6.0.15
+        if ($this->isObjectType($node->var, new ObjectType(DoctrineClass::CONTAINER_AWARE_EVENT_MANAGER))) {
             return null;
         }
         $node->name = new Identifier('getAllListeners');
