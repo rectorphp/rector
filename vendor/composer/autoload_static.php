@@ -1287,7 +1287,6 @@ class ComposerStaticInit1f2442d45bcf525db1de3a253e04c9a6
         'Rector\\Doctrine\\NodeAnalyzer\\AttrinationFinder' => __DIR__ . '/..' . '/rector/rector-doctrine/src/NodeAnalyzer/AttrinationFinder.php',
         'Rector\\Doctrine\\NodeAnalyzer\\DoctrineEntityDetector' => __DIR__ . '/..' . '/rector/rector-doctrine/src/NodeAnalyzer/DoctrineEntityDetector.php',
         'Rector\\Doctrine\\NodeAnalyzer\\MethodUniqueReturnedPropertyResolver' => __DIR__ . '/..' . '/rector/rector-doctrine/src/NodeAnalyzer/MethodUniqueReturnedPropertyResolver.php',
-        'Rector\\Doctrine\\NodeAnalyzer\\SortDirectionAvailabilityResolver' => __DIR__ . '/..' . '/rector/rector-doctrine/src/NodeAnalyzer/SortDirectionAvailabilityResolver.php',
         'Rector\\Doctrine\\NodeAnalyzer\\SortDirectionResolver' => __DIR__ . '/..' . '/rector/rector-doctrine/src/NodeAnalyzer/SortDirectionResolver.php',
         'Rector\\Doctrine\\NodeAnalyzer\\TargetEntityResolver' => __DIR__ . '/..' . '/rector/rector-doctrine/src/NodeAnalyzer/TargetEntityResolver.php',
         'Rector\\Doctrine\\NodeFactory\\ArrayCollectionAssignFactory' => __DIR__ . '/..' . '/rector/rector-doctrine/src/NodeFactory/ArrayCollectionAssignFactory.php',

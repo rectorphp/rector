@@ -90,15 +90,20 @@ CODE_SAMPLE
         if (!$conditionTypeArg instanceof Arg) {
             return null;
         }
-        if (!$this->isJoinWithConstFetch($conditionTypeArg->value)) {
+        $conditionType = $conditionTypeArg->value;
+        $isWithString = $conditionType instanceof String_ && strtoupper($conditionType->value) === 'WITH';
+        if (!$isWithString && !$this->isJoinWithConstFetch($conditionType)) {
             return null;
         }
         if (!$this->isClassName($args[$joinPosition]->value)) {
             return null;
         }
-        /** @var ClassConstFetch $classConstFetch */
-        $classConstFetch = $conditionTypeArg->value;
-        $classConstFetch->name = new Identifier('ON');
+        if ($conditionType instanceof String_) {
+            $conditionTypeArg->value = new String_('ON');
+            return $node;
+        }
+        /** @var ClassConstFetch $conditionType */
+        $conditionType->name = new Identifier('ON');
         return $node;
     }
     /**
@@ -108,6 +113,10 @@ CODE_SAMPLE
     {
         if ($this->isObjectType($node, new ObjectType('Doctrine\ORM\QueryBuilder'))) {
             return \true;
+        }
+        // known other object, e.g. DBAL QueryBuilder created from ORM one
+        if ($this->getType($node)->isObject()->yes()) {
+            return \false;
         }
         if ($node instanceof MethodCall) {
             return $this->isQueryBuilder($node->var);
