@@ -66,6 +66,10 @@ CODE_SAMPLE
             if ($this->isObjectType($countArg->value, new ObjectType('Generator'))) {
                 return null;
             }
+            // assertCount() rejects a Generator, so iterator_count() value must be known not to be one
+            if ($this->isName($comparedExpr->name, 'iterator_count') && !$this->getType($countArg->value)->isSuperTypeOf(new ObjectType('Generator'))->no()) {
+                return null;
+            }
             $assertArgs[1] = new Arg($countArg->value);
             $node->args = $assertArgs;
             $this->renameMethod($node);
