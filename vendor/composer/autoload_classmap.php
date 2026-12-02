@@ -1076,6 +1076,7 @@ return array(
     'Rector\\Doctrine\\Collection31\\Rector\\MethodCall\\CriteriaOrderToSortDirectionRector' => $vendorDir . '/rector/rector-doctrine/rules/Collection31/Rector/MethodCall/CriteriaOrderToSortDirectionRector.php',
     'Rector\\Doctrine\\Dbal211\\Rector\\MethodCall\\ExtractArrayArgOnQueryBuilderSelectRector' => $vendorDir . '/rector/rector-doctrine/rules/Dbal211/Rector/MethodCall/ExtractArrayArgOnQueryBuilderSelectRector.php',
     'Rector\\Doctrine\\Dbal211\\Rector\\MethodCall\\ReplaceFetchAllMethodCallRector' => $vendorDir . '/rector/rector-doctrine/rules/Dbal211/Rector/MethodCall/ReplaceFetchAllMethodCallRector.php',
+    'Rector\\Doctrine\\Dbal213\\Rector\\MethodCall\\StatementExecuteToExecuteQueryOrExecuteStatementRector' => $vendorDir . '/rector/rector-doctrine/rules/Dbal213/Rector/MethodCall/StatementExecuteToExecuteQueryOrExecuteStatementRector.php',
     'Rector\\Doctrine\\Dbal31\\Rector\\MethodCall\\QueryBuilderExecuteToExecuteQueryOrExecuteStatementRector' => $vendorDir . '/rector/rector-doctrine/rules/Dbal31/Rector/MethodCall/QueryBuilderExecuteToExecuteQueryOrExecuteStatementRector.php',
     'Rector\\Doctrine\\Dbal32\\Rector\\Identical\\PlatformGetNameToInstanceofRector' => $vendorDir . '/rector/rector-doctrine/rules/Dbal32/Rector/Identical/PlatformGetNameToInstanceofRector.php',
     'Rector\\Doctrine\\Dbal36\\Rector\\MethodCall\\MigrateQueryBuilderResetQueryPartRector' => $vendorDir . '/rector/rector-doctrine/rules/Dbal36/Rector/MethodCall/MigrateQueryBuilderResetQueryPartRector.php',
