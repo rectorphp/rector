@@ -7,8 +7,17 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\BinaryOp;
-use PhpParser\Node\Expr\BinaryOp\Coalesce;
-use PhpParser\Node\Expr\BinaryOp\Concat;
+use PhpParser\Node\Expr\BinaryOp\BitwiseAnd;
+use PhpParser\Node\Expr\BinaryOp\BitwiseOr;
+use PhpParser\Node\Expr\BinaryOp\BitwiseXor;
+use PhpParser\Node\Expr\BinaryOp\Div;
+use PhpParser\Node\Expr\BinaryOp\Minus;
+use PhpParser\Node\Expr\BinaryOp\Mod;
+use PhpParser\Node\Expr\BinaryOp\Mul;
+use PhpParser\Node\Expr\BinaryOp\Plus;
+use PhpParser\Node\Expr\BinaryOp\Pow;
+use PhpParser\Node\Expr\BinaryOp\ShiftLeft;
+use PhpParser\Node\Expr\BinaryOp\ShiftRight;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Scalar\Float_;
@@ -68,19 +77,15 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return [BinaryOp::class];
+        // only arithmetic and bitwise operators emit the non-numeric warning;
+        // comparison and logical operators would change their result
+        return [Plus::class, Minus::class, Mul::class, Div::class, Mod::class, Pow::class, BitwiseAnd::class, BitwiseOr::class, BitwiseXor::class, ShiftLeft::class, ShiftRight::class];
     }
     /**
      * @param BinaryOp $node
      */
     public function refactor(Node $node): ?Node
     {
-        if ($node instanceof Concat) {
-            return null;
-        }
-        if ($node instanceof Coalesce) {
-            return null;
-        }
         // array element number type only comes from phpdoc array shape, never a runtime guarantee
         if ($node->left instanceof ArrayDimFetch || $node->right instanceof ArrayDimFetch) {
             return null;

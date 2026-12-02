@@ -52,7 +52,10 @@ final class ShortClassExpander
         if ($resolvedType instanceof ShortenedObjectType) {
             return $resolvedType->getFullyQualifiedName();
         }
-        // probably tested class
+        // unknown class: a short name resolves relative to the current namespace, as PHP and Doctrine do
+        if ($scope->getNamespace() !== null && strpos($targetEntity, '\\') === \false) {
+            return $namespacedTargetEntity;
+        }
         return $targetEntity;
     }
     private function getCleanedUpTargetEntity(string $targetEntity): string
