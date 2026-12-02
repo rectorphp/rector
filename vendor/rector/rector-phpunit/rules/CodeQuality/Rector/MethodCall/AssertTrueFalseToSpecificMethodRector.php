@@ -93,6 +93,10 @@ final class AssertTrueFalseToSpecificMethodRector extends AbstractRector
             if ($firstArgumentType instanceof StringType) {
                 return null;
             }
+            // with $allow_string, is_a() accepts a class-string as well, assertInstanceOf() only an object
+            if (isset($args[2]) && !$this->getType($args[2]->value)->isFalse()->yes() && !$firstArgumentType->isObject()->yes()) {
+                return null;
+            }
         }
         // the is_callable() $syntax_only and $callable_name arguments have no counterpart in assertIsCallable()
         if ($firstArgumentName === 'is_callable') {

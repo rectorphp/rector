@@ -188,7 +188,7 @@ CODE_SAMPLE
             return null;
         }
         $methodName = $classMethod->name->toString();
-        $parents = array_merge(is_array($classReflection->getParents()) ? $classReflection->getParents() : iterator_to_array($classReflection->getParents()), is_array($classReflection->getInterfaces()) ? $classReflection->getInterfaces() : iterator_to_array($classReflection->getInterfaces()));
+        $parents = array_merge(is_array($items = $classReflection->getParents()) ? $items : iterator_to_array($items), is_array($items = $classReflection->getInterfaces()) ? $items : iterator_to_array($items));
         foreach ($parents as $parent) {
             if (!$parent->hasMethod($methodName)) {
                 continue;
