@@ -18,7 +18,7 @@ final class FinderRegistry
      */
     public static function getAllVariants(): array
     {
-        return [new CgroupCpuQuotaFinder(), new CpuAffinityFinder(), new CpuInfoFinder(), new CpuInfoPhysicalFinder(), new DummyCpuCoreFinder(1), new EnvVariableFinder('NUMBER_OF_PROCESSORS'), new HwLogicalFinder(), new HwPhysicalFinder(), new LscpuLogicalFinder(), new LscpuPhysicalFinder(), new LscpuRawLogicalFinder(), new LscpuRawPhysicalFinder(), new _NProcessorFinder(), new NProcessorFinder(), new NProcFinder(\true), new NProcFinder(\false), new NullCpuCoreFinder(), SkipOnOSFamilyFinder::forWindows(new DummyCpuCoreFinder(1)), OnlyOnOSFamilyFinder::forWindows(new DummyCpuCoreFinder(1)), new CmiCmdletLogicalFinder(), new CmiCmdletPhysicalFinder(), new WindowsRegistryLogicalFinder(), new WmicPhysicalFinder(), new WmicLogicalFinder()];
+        return [new CgroupCpuQuotaFinder(), new CpuAffinityFinder(), new CpuInfoFinder(), new CpuInfoPhysicalFinder(), new DummyCpuCoreFinder(1), new EnvVariableFinder('NUMBER_OF_PROCESSORS'), new HwLogicalFinder(), new HwPhysicalFinder(), new LscpuLogicalFinder(), new LscpuPhysicalFinder(), new LscpuRawLogicalFinder(), new LscpuRawPhysicalFinder(), new _NProcessorFinder(), new NProcessorFinder(), new NProcFinder(\true), new NProcFinder(\false), new NullCpuCoreFinder(), new PosixSysconfFinder(), SkipOnOSFamilyFinder::forWindows(new DummyCpuCoreFinder(1)), OnlyOnOSFamilyFinder::forWindows(new DummyCpuCoreFinder(1)), new CmiCmdletLogicalFinder(), new CmiCmdletPhysicalFinder(), new WindowsRegistryLogicalFinder(), new WmicPhysicalFinder(), new WmicLogicalFinder()];
     }
     /**
      * @return list<CpuCoreFinder>
@@ -35,6 +35,7 @@ final class FinderRegistry
             OnlyOnOSFamilyFinder::forWindows(new EnvVariableFinder('NUMBER_OF_PROCESSORS')),
             // Keep before the finders that ignore pinned CPUs, e.g. getconf with glibc.
             new CpuAffinityFinder(),
+            OnlyOnOSFamilyFinder::forDarwin(new PosixSysconfFinder()),
             new NProcFinder(),
             new HwLogicalFinder(),
             new _NProcessorFinder(),

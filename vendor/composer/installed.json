@@ -403,17 +403,17 @@
         },
         {
             "name": "fidry\/cpu-core-counter",
-            "version": "1.4.1",
-            "version_normalized": "1.4.1.0",
+            "version": "1.5.0",
+            "version_normalized": "1.5.0.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/theofidry\/cpu-core-counter.git",
-                "reference": "d384a7d0d6e67aa497327260ca95023e92dc2032"
+                "reference": "89ae8704b52a5a762789503878ed632fc172b3cc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/theofidry\/cpu-core-counter\/zipball\/d384a7d0d6e67aa497327260ca95023e92dc2032",
-                "reference": "d384a7d0d6e67aa497327260ca95023e92dc2032",
+                "url": "https:\/\/api.github.com\/repos\/theofidry\/cpu-core-counter\/zipball\/89ae8704b52a5a762789503878ed632fc172b3cc",
+                "reference": "89ae8704b52a5a762789503878ed632fc172b3cc",
                 "shasum": ""
             },
             "require": {
@@ -431,8 +431,8 @@
                 "symfony\/polyfill-mbstring": "^1.33",
                 "webmozarts\/strict-phpunit": "^7.5"
             },
-            "time": "2026-09-29T22:11:39+00:00",
-            "published-time": "2026-09-29T22:12:43+00:00",
+            "time": "2026-12-02T09:50:32+00:00",
+            "published-time": "2026-12-02T09:53:45+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -457,7 +457,7 @@
             ],
             "support": {
                 "issues": "https:\/\/github.com\/theofidry\/cpu-core-counter\/issues",
-                "source": "https:\/\/github.com\/theofidry\/cpu-core-counter\/tree\/1.4.1"
+                "source": "https:\/\/github.com\/theofidry\/cpu-core-counter\/tree\/1.5.0"
             },
             "funding": [
                 {
@@ -1425,12 +1425,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-doctrine.git",
-                "reference": "378374b036e8f1e7649dc077e26fefe140194fe6"
+                "reference": "868f35020e93b2943985a751546ca2a5fb2d970c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-doctrine\/zipball\/378374b036e8f1e7649dc077e26fefe140194fe6",
-                "reference": "378374b036e8f1e7649dc077e26fefe140194fe6",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-doctrine\/zipball\/868f35020e93b2943985a751546ca2a5fb2d970c",
+                "reference": "868f35020e93b2943985a751546ca2a5fb2d970c",
                 "shasum": ""
             },
             "require": {
@@ -1452,8 +1452,8 @@
                 "tomasvotruba\/class-leak": "^2.3",
                 "tomasvotruba\/type-coverage": "^2.3"
             },
-            "time": "2026-11-17T16:56:21+00:00",
-            "published-time": "2026-11-17T16:56:27+00:00",
+            "time": "2026-12-02T10:57:55+00:00",
+            "published-time": "2026-12-02T10:58:01+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
