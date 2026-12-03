@@ -124,7 +124,7 @@ CODE_SAMPLE
             return \false;
         }
         $classType = $this->resolveClassNameType($instanceof->class);
-        $exprType = $this->getType($instanceof->expr);
+        $exprType = $this->getNativeType($instanceof->expr);
         if ($classType->equals($exprType)) {
             return \true;
         }
