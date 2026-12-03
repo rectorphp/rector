@@ -86,10 +86,10 @@ CODE_SAMPLE
                 $dateExpr = $timestamp->args[0]->value;
                 return $this->createCarbonParseFormat($dateExpr, $format);
             }
-            // @phpstan-ignore if.alwaysTrue
-            if ($this->getType($timestamp)->isInteger()) {
-                return $this->createCarbonFromTimestamp($timestamp, $format);
+            if (!$this->getType($timestamp)->isInteger()->yes()) {
+                return null;
             }
+            return $this->createCarbonFromTimestamp($timestamp, $format);
         }
         if ($this->isName($node->name, 'date') && isset($node->args[0])) {
             $format = $this->getArgValue($node, 0);
