@@ -181,6 +181,6 @@ CODE_SAMPLE
      */
     private function shouldSkipCoalesceFallback(Expr $callExpr): bool
     {
-        return !$this->getType($callExpr)->isNull()->no();
+        return !$this->getNativeType($callExpr)->isNull()->no();
     }
 }
