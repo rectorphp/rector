@@ -89,7 +89,7 @@ CODE_SAMPLE
         }
         // on an empty array, current/reset/end() return false, while array_key_first/last() return null
         $scope = ScopeFetcher::fetch($node);
-        if (!$scope->getType($arrayKeysArgs[0]->value)->isIterableAtLeastOnce()->yes()) {
+        if (!$scope->getNativeType($arrayKeysArgs[0]->value)->isIterableAtLeastOnce()->yes()) {
             return null;
         }
         $node->name = new Name(self::PREVIOUS_TO_NEW_FUNCTIONS[$funcName]);
