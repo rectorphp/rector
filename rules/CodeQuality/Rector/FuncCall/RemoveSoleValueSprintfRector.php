@@ -76,7 +76,7 @@ CODE_SAMPLE
             return null;
         }
         $valueArgument = $secondArg->value;
-        $valueType = $this->getType($valueArgument);
+        $valueType = $this->getNativeType($valueArgument);
         if (!$valueType->isString()->yes()) {
             return null;
         }
