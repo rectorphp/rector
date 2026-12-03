@@ -27,16 +27,11 @@ final class AssignedMocksCollector
      * @readonly
      */
     private NodeNameResolver $nodeNameResolver;
-    /**
-     * @readonly
-     */
-    private \Rector\PHPUnit\CodeQuality\NodeAnalyser\DoctrineEntityDocumentAnalyser $doctrineEntityDocumentAnalyser;
-    public function __construct(ReflectionProvider $reflectionProvider, ValueResolver $valueResolver, NodeNameResolver $nodeNameResolver, \Rector\PHPUnit\CodeQuality\NodeAnalyser\DoctrineEntityDocumentAnalyser $doctrineEntityDocumentAnalyser)
+    public function __construct(ReflectionProvider $reflectionProvider, ValueResolver $valueResolver, NodeNameResolver $nodeNameResolver)
     {
         $this->reflectionProvider = $reflectionProvider;
         $this->valueResolver = $valueResolver;
         $this->nodeNameResolver = $nodeNameResolver;
-        $this->doctrineEntityDocumentAnalyser = $doctrineEntityDocumentAnalyser;
     }
     /**
      * @return array<string, string>
@@ -77,21 +72,6 @@ final class AssignedMocksCollector
             $mockedVariablesToTypes[$mockedVariableName] = $mockedClass;
         }
         return $mockedVariablesToTypes;
-    }
-    /**
-     * @return array<string, string>
-     */
-    public function collectEntityClasses(ClassMethod $classMethod): array
-    {
-        $variableNamesToClassNames = $this->collect($classMethod);
-        $variableNamesToEntityClasses = [];
-        foreach ($variableNamesToClassNames as $variableName => $className) {
-            if (!$this->doctrineEntityDocumentAnalyser->isEntityClass($className)) {
-                continue;
-            }
-            $variableNamesToEntityClasses[$variableName] = $className;
-        }
-        return $variableNamesToEntityClasses;
     }
     public function matchCreateMockArgAssignedToVariable(Assign $assign): ?Arg
     {

@@ -8,14 +8,11 @@ use PhpParser\Node\ComplexType;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
-use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\NullableType;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Function_;
-use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\UnionType as PhpParserUnionType;
 use PHPStan\Analyser\Scope;
-use PHPStan\Type\ObjectType;
 use PHPStan\Type\UnionType;
 use Rector\Php\PhpVersionProvider;
 use Rector\PhpParser\Node\BetterNodeFinder;
@@ -148,7 +145,7 @@ CODE_SAMPLE
             return null;
         }
         if (count($returnedStrictTypes) === 1) {
-            return $this->refactorSingleReturnType($currentScopeReturns[0], $returnedStrictTypes[0], $node);
+            return $this->refactorSingleReturnType($returnedStrictTypes[0], $node);
         }
         if ($this->phpVersionProvider->isAtLeastPhpVersion(PhpVersion::PHP_80)) {
             /** @var PhpParserUnionType[] $returnedStrictTypes */
@@ -181,18 +178,6 @@ CODE_SAMPLE
         return \false;
     }
     /**
-     * @template TFunctionLike of ClassMethod|Function_|Closure
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
-     * @return TFunctionLike
-     */
-    private function processSingleUnionType($node, UnionType $unionType, NullableType $nullableType)
-    {
-        $types = $unionType->getTypes();
-        $returnType = $types[0] instanceof ObjectType && $types[1]->isNull()->yes() ? new NullableType(new FullyQualified($types[0]->getClassName())) : $nullableType;
-        $node->returnType = $returnType;
-        return $node;
-    }
-    /**
      * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
      */
     private function shouldSkip($node, Scope $scope): bool
@@ -211,18 +196,9 @@ CODE_SAMPLE
      * @return TFunctionLike
      * @param \PhpParser\Node\ComplexType|\PhpParser\Node\Identifier|\PhpParser\Node\Name|\PhpParser\Node\NullableType $returnedStrictTypeNode
      */
-    private function refactorSingleReturnType(Return_ $return, $returnedStrictTypeNode, $functionLike)
+    private function refactorSingleReturnType($returnedStrictTypeNode, $functionLike)
     {
-        $resolvedType = $this->getType($return);
-        if ($resolvedType instanceof UnionType) {
-            if (!$returnedStrictTypeNode instanceof NullableType) {
-                return $functionLike;
-            }
-            return $this->processSingleUnionType($functionLike, $resolvedType, $returnedStrictTypeNode);
-        }
-        /** @var Name $returnType */
-        $returnType = $resolvedType instanceof ObjectType ? new FullyQualified($resolvedType->getClassName()) : $returnedStrictTypeNode;
-        $functionLike->returnType = $returnType;
+        $functionLike->returnType = $returnedStrictTypeNode;
         return $functionLike;
     }
 }

@@ -1655,7 +1655,6 @@ class ComposerStaticInite5f75545066052ddba693aaec1f707e4
         'Rector\\PHPUnit\\CodeQuality\\NodeAnalyser\\AssertMethodAnalyzer' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/CodeQuality/NodeAnalyser/AssertMethodAnalyzer.php',
         'Rector\\PHPUnit\\CodeQuality\\NodeAnalyser\\AssignedMocksCollector' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/CodeQuality/NodeAnalyser/AssignedMocksCollector.php',
         'Rector\\PHPUnit\\CodeQuality\\NodeAnalyser\\ClosureUsesResolver' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/CodeQuality/NodeAnalyser/ClosureUsesResolver.php',
-        'Rector\\PHPUnit\\CodeQuality\\NodeAnalyser\\DoctrineEntityDocumentAnalyser' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/CodeQuality/NodeAnalyser/DoctrineEntityDocumentAnalyser.php',
         'Rector\\PHPUnit\\CodeQuality\\NodeAnalyser\\MockObjectExprDetector' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/CodeQuality/NodeAnalyser/MockObjectExprDetector.php',
         'Rector\\PHPUnit\\CodeQuality\\NodeAnalyser\\MockObjectPropertyDetector' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/CodeQuality/NodeAnalyser/MockObjectPropertyDetector.php',
         'Rector\\PHPUnit\\CodeQuality\\NodeAnalyser\\MockedMethodTypeResolver' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/CodeQuality/NodeAnalyser/MockedMethodTypeResolver.php',
