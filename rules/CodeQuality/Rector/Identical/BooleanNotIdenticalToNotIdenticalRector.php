@@ -82,10 +82,10 @@ CODE_SAMPLE
         if (!$identical->left instanceof BooleanNot) {
             return null;
         }
-        if (!$this->getType($identical->left->expr)->isBoolean()->yes()) {
+        if (!$this->getNativeType($identical->left->expr)->isBoolean()->yes()) {
             return null;
         }
-        if (!$this->getType($identical->right)->isBoolean()->yes()) {
+        if (!$this->getNativeType($identical->right)->isBoolean()->yes()) {
             return null;
         }
         return new NotIdentical($identical->left->expr, $identical->right);
