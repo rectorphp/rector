@@ -1536,6 +1536,63 @@
             "install-path": "..\/rector\/rector-downgrade-php"
         },
         {
+            "name": "rector\/rector-pest",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
+            "source": {
+                "type": "git",
+                "url": "https:\/\/github.com\/rectorphp\/rector-pest.git",
+                "reference": "752b83e1224788ac86e6e6d44273f1d7ce6fbb79"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-pest\/zipball\/752b83e1224788ac86e6e6d44273f1d7ce6fbb79",
+                "reference": "752b83e1224788ac86e6e6d44273f1d7ce6fbb79",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.4"
+            },
+            "conflict": {
+                "rector\/rector": "<2.0"
+            },
+            "require-dev": {
+                "phpstan\/extension-installer": "^1.4",
+                "phpstan\/phpstan": "^2.2",
+                "phpstan\/phpstan-webmozart-assert": "^2.0",
+                "phpunit\/phpunit": "^13.2",
+                "rector\/rector-src": "dev-main",
+                "rector\/swiss-knife": "^2.6",
+                "symplify\/easy-coding-standard": "^13.2",
+                "symplify\/phpstan-extensions": "^12.0",
+                "symplify\/phpstan-rules": "^14.13.1",
+                "tomasvotruba\/class-leak": "^2.1"
+            },
+            "time": "2026-12-03T18:13:35+00:00",
+            "published-time": "2026-12-03T18:18:01+00:00",
+            "default-branch": true,
+            "type": "rector-extension",
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "Rector\\Pest\\": [
+                        "src",
+                        "rules"
+                    ]
+                }
+            },
+            "notification-url": "https:\/\/packagist.org\/downloads\/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Rector upgrades rules for Pest",
+            "support": {
+                "issues": "https:\/\/github.com\/rectorphp\/rector-pest\/issues",
+                "source": "https:\/\/github.com\/rectorphp\/rector-pest\/tree\/main"
+            },
+            "install-path": "..\/rector\/rector-pest"
+        },
+        {
             "name": "rector\/rector-phpunit",
             "version": "dev-main",
             "version_normalized": "dev-main",

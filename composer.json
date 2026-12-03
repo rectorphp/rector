@@ -18,6 +18,7 @@
     },
     "conflict": {
         "rector/rector-phpunit": "*",
+        "rector/rector-pest": "*",
         "rector/rector-symfony": "*",
         "rector/rector-doctrine": "*",
         "rector/rector-downgrade-php": "*"

@@ -1,0 +1,65 @@
+<?php
+
+declare (strict_types=1);
+namespace Rector\Pest\Pest40\Rector\MethodCall;
+
+use PhpParser\Node;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\MethodCall;
+use Rector\Rector\AbstractRector;
+use Rector\RuleDoc\CodeSample\CodeSample;
+use Rector\RuleDoc\RuleDefinition;
+use Rector\VersionBonding\Contract\ComposerPackageConstraintInterface;
+use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
+/**
+ * @see \Rector\Pest\Tests\Pest40\Rector\MethodCall\RemoveCoversNothingRector\RemoveCoversNothingRectorTest
+ */
+final class RemoveCoversNothingRector extends AbstractRector implements ComposerPackageConstraintInterface
+{
+    public function provideComposerPackageConstraint(): ComposerPackageConstraint
+    {
+        return new ComposerPackageConstraint('pestphp/pest', '>=4.0');
+    }
+    public function getRuleDefinition(): RuleDefinition
+    {
+        return new RuleDefinition('Remove coversNothing() test call, removed in Pest 4 with PHPUnit 12', [new CodeSample(<<<'CODE_SAMPLE'
+it('works', function () {
+    expect(true)->toBeTrue();
+})->coversNothing();
+CODE_SAMPLE
+, <<<'CODE_SAMPLE'
+it('works', function () {
+    expect(true)->toBeTrue();
+});
+CODE_SAMPLE
+)]);
+    }
+    /**
+     * @return array<class-string<Node>>
+     */
+    public function getNodeTypes(): array
+    {
+        return [MethodCall::class];
+    }
+    /**
+     * @param MethodCall $node
+     */
+    public function refactor(Node $node): ?Expr
+    {
+        if (!$this->isName($node->name, 'coversNothing') || $node->args !== []) {
+            return null;
+        }
+        if (!$this->isRootedInTestFuncCall($node->var)) {
+            return null;
+        }
+        return $node->var;
+    }
+    private function isRootedInTestFuncCall(Expr $expr): bool
+    {
+        while ($expr instanceof MethodCall) {
+            $expr = $expr->var;
+        }
+        return $expr instanceof FuncCall && $this->isNames($expr, ['it', 'test']);
+    }
+}

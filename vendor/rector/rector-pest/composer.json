@@ -1,0 +1,63 @@
+{
+    "name": "rector\/rector-pest",
+    "type": "rector-extension",
+    "license": "MIT",
+    "description": "Rector upgrades rules for Pest",
+    "require": {
+        "php": ">=8.4"
+    },
+    "require-dev": {
+        "phpstan\/extension-installer": "^1.4",
+        "phpstan\/phpstan": "^2.2",
+        "phpstan\/phpstan-webmozart-assert": "^2.0",
+        "phpunit\/phpunit": "^13.2",
+        "rector\/rector-src": "dev-main",
+        "rector\/swiss-knife": "^2.6",
+        "symplify\/easy-coding-standard": "^13.2",
+        "symplify\/phpstan-extensions": "^12.0",
+        "symplify\/phpstan-rules": "^14.13.1",
+        "tomasvotruba\/class-leak": "^2.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Rector\\Pest\\": [
+                "src",
+                "rules"
+            ]
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Rector\\Pest\\Tests\\": [
+                "tests",
+                "rules-tests"
+            ]
+        }
+    },
+    "scripts": {
+        "complete-check": [
+            "@check-cs",
+            "@class-leak",
+            "@phpstan",
+            "@rector",
+            "phpunit"
+        ],
+        "phpstan": "vendor\/bin\/phpstan analyse --ansi",
+        "check-cs": "vendor\/bin\/ecs check --ansi",
+        "class-leak": "vendor\/bin\/class-leak check config src rules --skip-suffix \"Rector\" --skip-type \"Rector\\\\Pest\\\\Set\\\\PestSetList\"",
+        "fix-cs": "vendor\/bin\/ecs check --fix --ansi",
+        "rector": "vendor\/bin\/rector process --ansi"
+    },
+    "conflict": {
+        "rector\/rector": "<2.0"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "rector\/extension-installer": true,
+            "phpstan\/extension-installer": true
+        }
+    }
+}

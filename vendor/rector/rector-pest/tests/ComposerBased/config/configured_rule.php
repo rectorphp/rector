@@ -1,0 +1,10 @@
+<?php
+
+declare (strict_types=1);
+namespace RectorPrefix202612;
+
+use Rector\Config\RectorConfig;
+use Rector\Pest\Set\PestSetList;
+return static function (RectorConfig $rectorConfig): void {
+    $rectorConfig->sets([PestSetList::COMPOSER_BASED]);
+};

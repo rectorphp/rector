@@ -455,7 +455,8 @@ final class RectorConfigBuilder
             // waits on https://github.com/palantirnet/drupal-rector/pull/419/files#diff-c6bd4ee854830efc1363a7d99c1b6a2e7e64f2499a51e503174ab777de7e64e5
             $this->sets[] = DrupalSetList::COMPOSER_BASED;
         }
-        if ($pest && class_exists('Rector\Pest\Set\PestSetList') && constant('Rector\Pest\Set\PestSetList::COMPOSER_BASED')) {
+        if ($pest) {
+            // single set, as every rule inside is bound to the installed Pest version on its own
             $this->sets[] = PestSetList::COMPOSER_BASED;
         }
         if ($phpunit) {

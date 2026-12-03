@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit1f2442d45bcf525db1de3a253e04c9a6
+class ComposerStaticInite5f75545066052ddba693aaec1f707e4
 {
     public static $files = array (
         'ad155f8f1cf0d418fe49e248db8c661b' => __DIR__ . '/..' . '/react/promise/src/functions_include.php',
@@ -30,6 +30,7 @@ class ComposerStaticInit1f2442d45bcf525db1de3a253e04c9a6
             'Rector\\Utils\\' => 13,
             'Rector\\Symfony\\' => 15,
             'Rector\\RectorInstaller\\' => 23,
+            'Rector\\Pest\\' => 12,
             'Rector\\PHPUnit\\' => 15,
             'Rector\\Doctrine\\' => 16,
             'Rector\\' => 7,
@@ -90,6 +91,11 @@ class ComposerStaticInit1f2442d45bcf525db1de3a253e04c9a6
         'Rector\\RectorInstaller\\' =>
         array (
             0 => __DIR__ . '/..' . '/rector/extension-installer/src',
+        ),
+        'Rector\\Pest\\' =>
+        array (
+            0 => __DIR__ . '/..' . '/rector/rector-pest/src',
+            1 => __DIR__ . '/..' . '/rector/rector-pest/rules',
         ),
         'Rector\\PHPUnit\\' =>
         array (
@@ -1825,6 +1831,12 @@ class ComposerStaticInit1f2442d45bcf525db1de3a253e04c9a6
         'Rector\\Parallel\\ValueObject\\ParallelProcess' => __DIR__ . '/../..' . '/src/Parallel/ValueObject/ParallelProcess.php',
         'Rector\\Parallel\\ValueObject\\ProcessPool' => __DIR__ . '/../..' . '/src/Parallel/ValueObject/ProcessPool.php',
         'Rector\\Parallel\\ValueObject\\Schedule' => __DIR__ . '/../..' . '/src/Parallel/ValueObject/Schedule.php',
+        'Rector\\Pest\\Pest30\\Rector\\Expression\\UsesCompactToPrinterCompactRector' => __DIR__ . '/..' . '/rector/rector-pest/rules/Pest30/Rector/Expression/UsesCompactToPrinterCompactRector.php',
+        'Rector\\Pest\\Pest30\\Rector\\MethodCall\\ExpectObjectToHaveMethodToClassRector' => __DIR__ . '/..' . '/rector/rector-pest/rules/Pest30/Rector/MethodCall/ExpectObjectToHaveMethodToClassRector.php',
+        'Rector\\Pest\\Pest30\\Rector\\MethodCall\\TapToDeferRector' => __DIR__ . '/..' . '/rector/rector-pest/rules/Pest30/Rector/MethodCall/TapToDeferRector.php',
+        'Rector\\Pest\\Pest30\\Rector\\MethodCall\\ThemeToPrinterRector' => __DIR__ . '/..' . '/rector/rector-pest/rules/Pest30/Rector/MethodCall/ThemeToPrinterRector.php',
+        'Rector\\Pest\\Pest40\\Rector\\MethodCall\\RemoveCoversNothingRector' => __DIR__ . '/..' . '/rector/rector-pest/rules/Pest40/Rector/MethodCall/RemoveCoversNothingRector.php',
+        'Rector\\Pest\\Set\\PestSetList' => __DIR__ . '/..' . '/rector/rector-pest/src/Set/PestSetList.php',
         'Rector\\Php52\\Rector\\Property\\VarToPublicPropertyRector' => __DIR__ . '/../..' . '/rules/Php52/Rector/Property/VarToPublicPropertyRector.php',
         'Rector\\Php52\\Rector\\Switch_\\ContinueToBreakInSwitchRector' => __DIR__ . '/../..' . '/rules/Php52/Rector/Switch_/ContinueToBreakInSwitchRector.php',
         'Rector\\Php53\\Rector\\FuncCall\\DirNameFileConstantToDirConstantRector' => __DIR__ . '/../..' . '/rules/Php53/Rector/FuncCall/DirNameFileConstantToDirConstantRector.php',
@@ -2646,9 +2658,9 @@ class ComposerStaticInit1f2442d45bcf525db1de3a253e04c9a6
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit1f2442d45bcf525db1de3a253e04c9a6::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit1f2442d45bcf525db1de3a253e04c9a6::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit1f2442d45bcf525db1de3a253e04c9a6::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInite5f75545066052ddba693aaec1f707e4::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInite5f75545066052ddba693aaec1f707e4::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInite5f75545066052ddba693aaec1f707e4::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -30,7 +30,7 @@ if (!function_exists('humbug_phpscoper_expose_class')) {
     }
 }
 humbug_phpscoper_expose_class('AutoloadIncluder', 'RectorPrefix202612\AutoloadIncluder');
-humbug_phpscoper_expose_class('ComposerAutoloaderInit1f2442d45bcf525db1de3a253e04c9a6', 'RectorPrefix202612\ComposerAutoloaderInit1f2442d45bcf525db1de3a253e04c9a6');
+humbug_phpscoper_expose_class('ComposerAutoloaderInite5f75545066052ddba693aaec1f707e4', 'RectorPrefix202612\ComposerAutoloaderInite5f75545066052ddba693aaec1f707e4');
 humbug_phpscoper_expose_class('SomeTest', 'RectorPrefix202612\SomeTest');
 humbug_phpscoper_expose_class('Attribute', 'RectorPrefix202612\Attribute');
 humbug_phpscoper_expose_class('PhpToken', 'RectorPrefix202612\PhpToken');
