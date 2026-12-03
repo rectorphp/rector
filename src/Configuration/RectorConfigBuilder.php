@@ -23,6 +23,7 @@ use Rector\Contract\Rector\RectorInterface;
 use Rector\Doctrine\Set\DoctrineSetList;
 use Rector\Enum\Config\Defaults;
 use Rector\Exception\Configuration\InvalidConfigurationException;
+use Rector\Pest\Set\PestSetList;
 use Rector\Php\PhpVersionResolver\ComposerJsonPhpVersionResolver;
 use Rector\PHPUnit\Set\PHPUnitSetList;
 use Rector\Set\ValueObject\DowngradeLevelSetList;
@@ -442,7 +443,7 @@ final class RectorConfigBuilder
      * Call it with no argument to load the sets of every package installed in the project.
      * Any argument switches the detection off, and only the passed sets are loaded.
      */
-    public function withComposerBased(bool $twig = \false, bool $doctrine = \false, bool $phpunit = \false, bool $symfony = \false, bool $netteUtils = \false, bool $laravel = \false, bool $drupal = \false): self
+    public function withComposerBased(bool $twig = \false, bool $doctrine = \false, bool $phpunit = \false, bool $symfony = \false, bool $netteUtils = \false, bool $laravel = \false, bool $drupal = \false, bool $pest = \false): self
     {
         if (func_num_args() === 0) {
             return $this->withComposerBased(...$this->resolveInstalledComposerBasedPackages());
@@ -453,6 +454,9 @@ final class RectorConfigBuilder
         if ($drupal && class_exists('DrupalRector\Set\DrupalSetList') && constant('DrupalRector\Set\DrupalSetList::COMPOSER_BASED')) {
             // waits on https://github.com/palantirnet/drupal-rector/pull/419/files#diff-c6bd4ee854830efc1363a7d99c1b6a2e7e64f2499a51e503174ab777de7e64e5
             $this->sets[] = DrupalSetList::COMPOSER_BASED;
+        }
+        if ($pest && class_exists('Rector\Pest\Set\PestSetList') && constant('Rector\Pest\Set\PestSetList::COMPOSER_BASED')) {
+            $this->sets[] = PestSetList::COMPOSER_BASED;
         }
         if ($phpunit) {
             // single set, as every rule inside is bound to the installed PHPUnit version on its own
