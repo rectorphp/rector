@@ -65,7 +65,7 @@ CODE_SAMPLE
         if (!$node->args[1] instanceof Arg) {
             return null;
         }
-        $firstArgStaticType = $this->getType($node->args[1]->value);
+        $firstArgStaticType = $this->getNativeType($node->args[1]->value);
         if (!$firstArgStaticType instanceof ObjectType) {
             return null;
         }

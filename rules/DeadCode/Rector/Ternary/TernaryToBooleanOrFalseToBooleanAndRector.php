@@ -77,7 +77,7 @@ CODE_SAMPLE
         if ($this->valueResolver->isTrue($node->if)) {
             return null;
         }
-        $ifType = $this->getType($node->if);
+        $ifType = $this->getNativeType($node->if);
         if (!$ifType->isBoolean()->yes()) {
             return null;
         }
