@@ -7,7 +7,6 @@ use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Scalar\String_;
-use Rector\NodeTypeResolver\TypeAnalyzer\StringTypeAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -16,14 +15,6 @@ use Rector\RuleDoc\RuleDefinition;
  */
 final class ConsistentImplodeRector extends AbstractRector
 {
-    /**
-     * @readonly
-     */
-    private StringTypeAnalyzer $stringTypeAnalyzer;
-    public function __construct(StringTypeAnalyzer $stringTypeAnalyzer)
-    {
-        $this->stringTypeAnalyzer = $stringTypeAnalyzer;
-    }
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition('Changes various implode forms to consistent one', [new CodeSample(<<<'CODE_SAMPLE'
@@ -84,7 +75,7 @@ CODE_SAMPLE
             return null;
         }
         $firstArgumentValue = $firstArg->value;
-        $firstArgumentType = $this->getType($firstArgumentValue);
+        $firstArgumentType = $this->getNativeType($firstArgumentValue);
         if ($firstArgumentType->isString()->yes()) {
             return null;
         }
@@ -92,7 +83,7 @@ CODE_SAMPLE
         if (!$secondArg instanceof Arg) {
             return null;
         }
-        if ($this->stringTypeAnalyzer->isStringOrUnionStringOnlyType($secondArg->value)) {
+        if ($this->getNativeType($secondArg->value)->isString()->yes()) {
             $node->args = array_reverse($node->getArgs());
             return $node;
         }

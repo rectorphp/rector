@@ -39,7 +39,7 @@ final class ListSplitStringRector extends AbstractRector implements MinPhpVersio
         if (!$node->var instanceof List_) {
             return null;
         }
-        $exprType = $this->getType($node->expr);
+        $exprType = $this->getNativeType($node->expr);
         if (!$exprType->isString()->yes()) {
             return null;
         }
