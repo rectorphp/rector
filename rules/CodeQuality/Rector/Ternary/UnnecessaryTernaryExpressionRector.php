@@ -95,7 +95,7 @@ final class UnnecessaryTernaryExpressionRector extends AbstractRector
     }
     private function processTrueIfExpressionWithFalseElseExpression(Expr $expr): Expr
     {
-        $exprType = $this->getType($expr);
+        $exprType = $this->getNativeType($expr);
         if ($exprType->isBoolean()->yes()) {
             return $expr;
         }
@@ -104,7 +104,7 @@ final class UnnecessaryTernaryExpressionRector extends AbstractRector
     private function processFalseIfExpressionWithTrueElseExpression(Expr $expr): Expr
     {
         if ($expr instanceof BooleanNot) {
-            $negatedExprType = $this->getType($expr->expr);
+            $negatedExprType = $this->getNativeType($expr->expr);
             if ($negatedExprType->isBoolean()->yes()) {
                 return $expr->expr;
             }
