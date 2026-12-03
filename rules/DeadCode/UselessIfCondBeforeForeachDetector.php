@@ -106,7 +106,7 @@ final class UselessIfCondBeforeForeachDetector
             return \false;
         }
         // is array though?
-        $arrayType = $scope->getType($empty->expr);
+        $arrayType = $scope->getNativeType($empty->expr);
         return $arrayType->isArray()->yes();
     }
 }
