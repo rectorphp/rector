@@ -345,7 +345,12 @@ final class BetterStandardPrinter extends Standard
             }
             $arg->value->setAttribute(AttributeKey::ORIGINAL_NODE, null);
         }
-        return $this->pDereferenceLhs($methodCall->var) . "\n" . $this->resolveIndentSpaces() . '->' . $this->pObjectProperty($methodCall->name) . '(' . $this->pMaybeMultiline($methodCall->args) . ')';
+        $printedCall = $this->pDereferenceLhs($methodCall->var) . "\n" . $this->resolveIndentSpaces() . '->' . $this->pObjectProperty($methodCall->name);
+        // the call sits one level deeper than the statement, so its multi-line arguments do too
+        $this->indent();
+        $printedArgs = $this->pMaybeMultiline($methodCall->args);
+        $this->outdent();
+        return $printedCall . '(' . $printedArgs . ')';
     }
     protected function pInfixOp(string $class, Node $leftNode, string $operatorString, Node $rightNode, int $precedence, int $lhsPrecedence): string
     {
