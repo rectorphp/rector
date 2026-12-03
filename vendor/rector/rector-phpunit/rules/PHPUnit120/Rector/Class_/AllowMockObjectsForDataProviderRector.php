@@ -150,7 +150,7 @@ CODE_SAMPLE
                 continue;
             }
             // has expects-less mock objects
-            if ($this->mockObjectExprDetector->hasMethodCallWithoutExpects($classMethod)) {
+            if ($this->mockObjectExprDetector->hasMethodCallWithoutExpects($classMethod, $class)) {
                 return \true;
             }
         }
