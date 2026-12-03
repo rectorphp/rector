@@ -136,7 +136,11 @@ CODE_SAMPLE
             return null;
         }
         $expr = $explicitBoolCondition->getConditionNode();
-        $objectType = $this->nodeTypeResolver->matchNullableTypeOfSpecificType($expr, ObjectType::class);
+        $exprType = $this->nodeTypeResolver->getNativeType($expr);
+        if (!$exprType instanceof UnionType) {
+            return null;
+        }
+        $objectType = TypeCombinator::removeNull($exprType);
         if (!$objectType instanceof ObjectType) {
             return null;
         }

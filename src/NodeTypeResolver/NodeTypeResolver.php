@@ -269,24 +269,6 @@ final class NodeTypeResolver
         }
         return $nodeType->isFloat()->yes();
     }
-    /**
-     * @template TType as Type
-     *
-     * @param class-string<TType> $desiredType
-     * @return TType|null
-     */
-    public function matchNullableTypeOfSpecificType(Expr $expr, string $desiredType): ?Type
-    {
-        $nodeType = $this->getType($expr);
-        if (!$nodeType instanceof UnionType) {
-            return null;
-        }
-        $bareType = TypeCombinator::removeNull($nodeType);
-        if (!$bareType instanceof $desiredType) {
-            return null;
-        }
-        return $bareType;
-    }
     public function getFullyQualifiedClassName(TypeWithClassName $typeWithClassName): string
     {
         if ($typeWithClassName instanceof ShortenedObjectType) {
