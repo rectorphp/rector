@@ -237,7 +237,13 @@ CODE_SAMPLE
                 return \true;
             }
             // argument added and type has been changed
-            return $this->changedArgumentsDetector->isTypeChanged($param, $argumentAdder->getArgumentType());
+            if ($this->changedArgumentsDetector->isTypeChanged($param, $argumentAdder->getArgumentType())) {
+                return \true;
+            }
+            // argument already added with the same type and default value, nothing left to add
+            $hasType = $param->type instanceof Node || $argumentAdder->getArgumentType() === null;
+            $hasDefault = $argumentAdder instanceof ArgumentAdderWithoutDefaultValue || $param->default instanceof Expr;
+            return $hasType && $hasDefault;
         }
         $arguments = $node->getArgs();
         $firstNamedArgumentPosition = $this->argsAnalyzer->resolveFirstNamedArgPosition($arguments);
