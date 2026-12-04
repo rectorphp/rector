@@ -155,7 +155,7 @@ final class ReturnStrictTypeAnalyzer
     }
     private function resolveConstFetchReturnNode(ClassConstFetch $classConstFetch, Scope $scope): ?Node
     {
-        $constType = $scope->getType($classConstFetch);
+        $constType = $scope->getNativeType($classConstFetch);
         if ($constType instanceof MixedType) {
             return null;
         }
