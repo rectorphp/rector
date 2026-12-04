@@ -84,7 +84,7 @@ CODE_SAMPLE
             return null;
         }
         $firstValue = $firstArg->value;
-        $firstValueStaticType = $this->getType($firstValue);
+        $firstValueStaticType = $this->getNativeType($firstValue);
         if (!$firstValueStaticType instanceof ConstantArrayType) {
             return null;
         }
