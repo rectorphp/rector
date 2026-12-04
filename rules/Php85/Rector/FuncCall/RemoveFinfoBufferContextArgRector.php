@@ -57,7 +57,7 @@ CODE_SAMPLE
         if ($node instanceof FuncCall && !$this->isName($node->name, 'finfo_buffer')) {
             return null;
         }
-        if ($node instanceof MethodCall && (!$this->isName($node->name, 'buffer') || !$this->nodeTypeResolver->isObjectType($node->var, new ObjectType('finfo')))) {
+        if ($node instanceof MethodCall && (!$this->isName($node->name, 'buffer') || !(new ObjectType('finfo'))->isSuperTypeOf($this->getNativeType($node->var))->yes())) {
             return null;
         }
         if ($this->removeContextArg($node)) {
