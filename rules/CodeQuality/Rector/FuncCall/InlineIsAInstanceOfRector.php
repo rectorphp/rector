@@ -100,7 +100,7 @@ CODE_SAMPLE
     }
     private function isFirstObjectType(Expr $expr): bool
     {
-        $exprType = $this->getType($expr);
+        $exprType = $this->getNativeType($expr);
         if ($exprType instanceof ObjectWithoutClassType) {
             return \true;
         }

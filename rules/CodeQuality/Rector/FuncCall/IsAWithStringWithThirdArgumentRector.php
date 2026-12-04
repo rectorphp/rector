@@ -61,7 +61,7 @@ CODE_SAMPLE
         if (!$firstArg instanceof Arg) {
             return null;
         }
-        $firstArgumentStaticType = $this->getType($firstArg->value);
+        $firstArgumentStaticType = $this->getNativeType($firstArg->value);
         if (!$firstArgumentStaticType->isString()->yes()) {
             return null;
         }

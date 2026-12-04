@@ -131,7 +131,7 @@ CODE_SAMPLE
             if (!$return->expr instanceof ClassConstFetch && !$return->expr instanceof ConstFetch) {
                 return null;
             }
-            $classConstFetchTypes[] = $this->getType($return->expr);
+            $classConstFetchTypes[] = $this->getNativeType($return->expr);
         }
         return $this->typeFactory->createMixedPassedOrUnionType($classConstFetchTypes);
     }

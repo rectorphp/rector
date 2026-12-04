@@ -295,7 +295,7 @@ CODE_SAMPLE
         if (!$param->default instanceof Expr) {
             return;
         }
-        $defaultType = $this->getType($param->default);
+        $defaultType = $this->getNativeType($param->default);
         if ($this->typeComparator->isSubtype($defaultType, $paramType)) {
             return;
         }
@@ -433,7 +433,7 @@ CODE_SAMPLE
             return \false;
         }
         if ($param->default instanceof Expr) {
-            $paramType = TypeCombinator::union($paramType, $this->getType($param->default));
+            $paramType = TypeCombinator::union($paramType, $this->getNativeType($param->default));
         }
         if (!$this->typeComparator->isSubtype($paramType, $propertyType)) {
             return \true;

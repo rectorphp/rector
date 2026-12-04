@@ -112,7 +112,7 @@ final class AssignToPropertyTypeInferer
         if ($assignedExprTypes === []) {
             // not typed, never assigned, but has default value, then pull type from default value
             if (!$property->type instanceof Node && $defaultPropertyValue instanceof Expr) {
-                return $this->nodeTypeResolver->getType($defaultPropertyValue);
+                return $this->nodeTypeResolver->getNativeType($defaultPropertyValue);
             }
             return null;
         }

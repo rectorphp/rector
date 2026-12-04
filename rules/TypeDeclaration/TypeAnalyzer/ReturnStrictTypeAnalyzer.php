@@ -150,7 +150,7 @@ final class ReturnStrictTypeAnalyzer
      */
     private function resolveLiteralReturnNode($returnedExpr, Scope $scope): ?Node
     {
-        $returnType = $scope->getType($returnedExpr);
+        $returnType = $scope->getNativeType($returnedExpr);
         return $this->staticTypeMapper->mapPHPStanTypeToPhpParserNode($returnType, TypeKind::RETURN);
     }
     private function resolveConstFetchReturnNode(ClassConstFetch $classConstFetch, Scope $scope): ?Node
