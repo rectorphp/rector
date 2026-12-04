@@ -69,7 +69,7 @@ CODE_SAMPLE
         if (!$this->nodeComparator->areNodesEqual($negagedExpr->expr, $dimFetchVar)) {
             return null;
         }
-        $emptyExprType = $this->getType($negagedExpr->expr);
+        $emptyExprType = $this->getNativeType($negagedExpr->expr);
         if (!$emptyExprType->isArray()->yes()) {
             return null;
         }
