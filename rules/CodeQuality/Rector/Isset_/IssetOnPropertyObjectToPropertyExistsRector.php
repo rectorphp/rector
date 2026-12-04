@@ -189,7 +189,7 @@ CODE_SAMPLE
     }
     private function matchPropertyTypeClassReflection(PropertyFetch $propertyFetch): ?ClassReflection
     {
-        $propertyFetchVarType = $this->getType($propertyFetch->var);
+        $propertyFetchVarType = $this->getNativeType($propertyFetch->var);
         $className = ClassNameFromObjectTypeResolver::resolve($propertyFetchVarType);
         if ($className === null) {
             return null;
