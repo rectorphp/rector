@@ -73,7 +73,7 @@ CODE_SAMPLE
         if ($name === 'fputcsv' && $node->getArg('escape', 3) instanceof Arg) {
             return null;
         }
-        if (!$this->isObjectType($node->var, new ObjectType('SplFileObject'))) {
+        if (!(new ObjectType('SplFileObject'))->isSuperTypeOf($this->getNativeType($node->var))->yes()) {
             return null;
         }
         $node->args[count($node->getArgs())] = new Arg(new String_('\\'), \false, \false, [], new Identifier('escape'));
