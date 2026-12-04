@@ -4,6 +4,7 @@ declare (strict_types=1);
 namespace Rector\DeadCode\NodeManipulator;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
@@ -173,7 +174,11 @@ final class PrivateMethodParamRemover
                 return \false;
             }
             $nodeToCheck = $subNode instanceof MethodCall ? $subNode->var : $subNode->class;
-            if (!$this->nodeTypeResolver->isObjectType($nodeToCheck, $classObjectType)) {
+            if ($nodeToCheck instanceof Expr) {
+                if (!$classObjectType->isSuperTypeOf($this->nodeTypeResolver->getNativeType($nodeToCheck))->yes()) {
+                    return \false;
+                }
+            } elseif (!$this->nodeTypeResolver->isObjectType($nodeToCheck, $classObjectType)) {
                 return \false;
             }
             return $this->nodeNameResolver->isName($subNode->name, $methodName);
