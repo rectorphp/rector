@@ -106,7 +106,7 @@ CODE_SAMPLE
         if ($this->classMethodReturnTypeOverrideGuard->shouldSkipClassMethod($node, $scope)) {
             return null;
         }
-        if (!$this->isObjectType($returnExpr->var, new ObjectType('Symfony\Component\Serializer\Serializer'))) {
+        if (!(new ObjectType('Symfony\Component\Serializer\Serializer'))->isSuperTypeOf($this->getNativeType($returnExpr->var))->yes()) {
             return null;
         }
         $args = $returnExpr->getArgs();
