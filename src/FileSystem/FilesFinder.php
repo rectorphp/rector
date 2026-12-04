@@ -66,8 +66,7 @@ final class FilesFinder
             $onlySuffix .= '.php';
         }
         // filter files by specific suffix
-        if ($hasOnlySuffix) {
-            /** @var string $onlySuffix */
+        if ($onlySuffix !== null && $onlySuffix !== '') {
             $fileWithSuffixFilter = static fn(string $filePath): bool => substr_compare($filePath, $onlySuffix, -strlen($onlySuffix)) === 0;
         } elseif ($suffixes !== []) {
             $fileWithSuffixFilter = static function (string $filePath) use ($suffixes): bool {

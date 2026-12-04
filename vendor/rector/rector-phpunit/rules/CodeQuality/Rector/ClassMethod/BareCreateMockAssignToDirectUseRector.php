@@ -165,9 +165,6 @@ CODE_SAMPLE
                         if (!$this->isName($arg->value, $variableName)) {
                             continue;
                         }
-                        if (!isset($variablesToMethodCalls[$variableName])) {
-                            continue;
-                        }
                         // 2. replace variable with call-like args
                         $arg->value = $variablesToMethodCalls[$variableName];
                     }

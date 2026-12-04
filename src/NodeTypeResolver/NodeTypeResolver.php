@@ -468,7 +468,7 @@ final class NodeTypeResolver
         }
         $condType = $this->getType($ternary->cond);
         if ($this->isNullableType($ternary->cond) && $condType instanceof UnionType) {
-            $first = $condType->getTypes()[0];
+            $first = TypeCombinator::removeNull($condType);
             $second = $this->getType($ternary->else);
             if ($this->isUnionTypeable($first, $second)) {
                 return new UnionType([$first, $second]);
