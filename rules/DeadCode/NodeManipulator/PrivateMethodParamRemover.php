@@ -103,6 +103,11 @@ final class PrivateMethodParamRemover
         }
         $keysArg = array_keys($paramsToRemove);
         $classObjectType = new ObjectType((string) $this->nodeNameResolver->getName($class));
+        // a caller typed only by docblock keeps its args, so only trailing params can go without shifting them
+        $isLeadingRemoval = $keysArg !== [] && min($keysArg) !== count($classMethod->params) - count($keysArg);
+        if ($isLeadingRemoval && $this->hasDocblockOnlyCaller($class, $methodName, $classObjectType)) {
+            return \false;
+        }
         $callers = [];
         foreach ($classMethods as $currentClassMethod) {
             /** @var MethodCall[]|StaticCall[] $callers */
@@ -182,6 +187,25 @@ final class PrivateMethodParamRemover
                 return \false;
             }
             return $this->nodeNameResolver->isName($subNode->name, $methodName);
+        });
+    }
+    private function hasDocblockOnlyCaller(Class_ $class, string $methodName, ObjectType $classObjectType): bool
+    {
+        return (bool) $this->betterNodeFinder->findFirst($class, function (Node $subNode) use ($methodName, $classObjectType): bool {
+            if (!$subNode instanceof MethodCall && !$subNode instanceof StaticCall) {
+                return \false;
+            }
+            if (!$this->nodeNameResolver->isName($subNode->name, $methodName)) {
+                return \false;
+            }
+            $nodeToCheck = $subNode instanceof MethodCall ? $subNode->var : $subNode->class;
+            if (!$nodeToCheck instanceof Expr) {
+                return \false;
+            }
+            if ($classObjectType->isSuperTypeOf($this->nodeTypeResolver->getNativeType($nodeToCheck))->yes()) {
+                return \false;
+            }
+            return $this->nodeTypeResolver->isObjectType($nodeToCheck, $classObjectType);
         });
     }
     /**
