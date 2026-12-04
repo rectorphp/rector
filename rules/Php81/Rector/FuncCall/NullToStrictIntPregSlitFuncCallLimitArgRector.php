@@ -69,7 +69,7 @@ CODE_SAMPLE
             return null;
         }
         $activeArg = $args[$position];
-        if (!$this->getType($activeArg->value)->isNull()->yes()) {
+        if (!$this->getNativeType($activeArg->value)->isNull()->yes()) {
             return null;
         }
         $activeArg->value = new Int_(0);
