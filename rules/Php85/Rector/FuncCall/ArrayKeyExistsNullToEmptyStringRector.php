@@ -57,7 +57,7 @@ CODE_SAMPLE
         }
         $argPosition = $this->argsAnalyzer->resolveArgPosition($args, 'key', 0);
         $activeArg = $args[$argPosition];
-        if (!$this->getType($activeArg->value)->isNull()->yes()) {
+        if (!$this->getNativeType($activeArg->value)->isNull()->yes()) {
             return null;
         }
         $activeArg->value = new String_('');
