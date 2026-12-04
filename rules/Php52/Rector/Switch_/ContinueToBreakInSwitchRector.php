@@ -136,7 +136,7 @@ CODE_SAMPLE
      */
     private function processVariableNum(Continue_ $continue, Variable $numVariable)
     {
-        $staticType = $this->getNativeType($numVariable);
+        $staticType = $this->getType($numVariable);
         if (!$staticType->isConstantValue()->yes()) {
             return $continue;
         }
