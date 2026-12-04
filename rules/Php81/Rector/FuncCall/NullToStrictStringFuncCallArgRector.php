@@ -84,7 +84,7 @@ CODE_SAMPLE
                 continue;
             }
             $activeArg = $args[$position];
-            if (!$this->getType($activeArg->value)->isNull()->yes()) {
+            if (!$this->getNativeType($activeArg->value)->isNull()->yes()) {
                 continue;
             }
             $activeArg->value = new String_('');
