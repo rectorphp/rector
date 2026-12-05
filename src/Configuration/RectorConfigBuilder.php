@@ -424,7 +424,7 @@ final class RectorConfigBuilder
      * @param bool $if @deprecated No longer applied, use $codeQuality and $codingStyle instead, as the if rules were moved there or deprecated
      * @param bool $earlyReturn @deprecated No longer applied, use $codeQuality instead, as all early return rules were moved there
      */
-    public function withPreparedSets(bool $deadCode = \false, bool $codeQuality = \false, bool $codingStyle = \false, bool $typeDeclarations = \false, bool $typeDeclarationDocblocks = \false, bool $privatization = \false, bool $naming = \false, bool $namedArgs = \false, bool $instanceOf = \false, bool $if = \false, bool $earlyReturn = \false, bool $carbon = \false, bool $rectorPreset = \false, bool $phpunitCodeQuality = \false, bool $phpunitNarrowAsserts = \false, bool $phpunitMockToStub = \false, bool $doctrineCodeQuality = \false, bool $symfonyCodeQuality = \false, bool $symfonyConfigs = \false, bool $laravelCodeQuality = \false): self
+    public function withPreparedSets(bool $deadCode = \false, bool $codeQuality = \false, bool $codingStyle = \false, bool $typeDeclarations = \false, bool $typeDeclarationDocblocks = \false, bool $privatization = \false, bool $naming = \false, bool $namedArgs = \false, bool $instanceOf = \false, bool $if = \false, bool $earlyReturn = \false, bool $carbon = \false, bool $rectorPreset = \false, bool $phpunitCodeQuality = \false, bool $phpunitNarrowAsserts = \false, bool $phpunitMockToStub = \false, bool $doctrineCodeQuality = \false, bool $symfonyCodeQuality = \false, bool $symfonyConfigs = \false, bool $laravelCodeQuality = \false, bool $laravelCollection = \false, bool $laravelTypeDeclarations = \false, bool $laravelTesting = \false): self
     {
         Notifier::notifyNotSuitableMethodForPHP74(__METHOD__);
         if ($naming) {
@@ -443,8 +443,13 @@ final class RectorConfigBuilder
             }
         }
         // rector-laravel is not bundled, so the set exists only when installed
-        if ($laravelCodeQuality && class_exists('RectorLaravel\Set\LaravelSetList')) {
-            $this->sets[] = LaravelSetList::LARAVEL_CODE_QUALITY;
+        if (class_exists('RectorLaravel\Set\LaravelSetList')) {
+            $laravelSetMap = [LaravelSetList::LARAVEL_CODE_QUALITY => $laravelCodeQuality, LaravelSetList::LARAVEL_COLLECTION => $laravelCollection, LaravelSetList::LARAVEL_TYPE_DECLARATIONS => $laravelTypeDeclarations, LaravelSetList::LARAVEL_TESTING => $laravelTesting];
+            foreach ($laravelSetMap as $setPath => $isEnabled) {
+                if ($isEnabled) {
+                    $this->sets[] = $setPath;
+                }
+            }
         }
         return $this;
     }
