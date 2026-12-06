@@ -73,6 +73,9 @@ CODE_SAMPLE
         if (!$this->isName($funcCall, 'number_format')) {
             return \true;
         }
+        if ($funcCall->isFirstClassCallable()) {
+            return \true;
+        }
         $args = $funcCall->getArgs();
         if ($this->argsAnalyzer->hasNamedArg($args)) {
             return \true;

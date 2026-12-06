@@ -11,6 +11,7 @@ use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PHPStan\Type\ObjectType;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -24,6 +25,14 @@ use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
  */
 final class RouteCollectionBuilderToRoutingConfiguratorRector extends AbstractRector implements ComposerPackageConstraintInterface
 {
+    /**
+     * @readonly
+     */
+    private BetterNodeFinder $betterNodeFinder;
+    public function __construct(BetterNodeFinder $betterNodeFinder)
+    {
+        $this->betterNodeFinder = $betterNodeFinder;
+    }
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
         return new ComposerPackageConstraint('symfony/framework-bundle', '>=5.1');
@@ -86,6 +95,10 @@ CODE_SAMPLE
             return null;
         }
         if (!$this->isName($firstParam->type, SymfonyClass::ROUTE_COLLECTION_BUILDER)) {
+            return null;
+        }
+        // add(...) closure cannot be changed, as args differ
+        if ($this->betterNodeFinder->findFirst((array) $configureRoutesClassMethod->stmts, fn(Node $subNode): bool => $subNode instanceof MethodCall && $subNode->isFirstClassCallable() && $this->isName($subNode->name, 'add')) instanceof Node) {
             return null;
         }
         $firstParam->type = new FullyQualified(SymfonyClass::ROUTING_CONFIGURATOR);

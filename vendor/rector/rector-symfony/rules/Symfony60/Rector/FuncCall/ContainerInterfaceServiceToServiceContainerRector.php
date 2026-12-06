@@ -71,6 +71,9 @@ CODE_SAMPLE
         if (!$this->isName($node->name, SymfonyFunctionName::SERVICE)) {
             return null;
         }
+        if ($node->isFirstClassCallable()) {
+            return null;
+        }
         $firstArg = $node->args[0] ?? null;
         if (!$firstArg instanceof Arg) {
             return null;

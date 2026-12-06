@@ -57,6 +57,9 @@ CODE_SAMPLE
         if (!$this->isName($node->name, 'addViolationAt')) {
             return null;
         }
+        if ($node->isFirstClassCallable()) {
+            return null;
+        }
         $objectType = $this->nodeTypeResolver->getType($node->var);
         if (!$objectType instanceof ObjectType) {
             return null;

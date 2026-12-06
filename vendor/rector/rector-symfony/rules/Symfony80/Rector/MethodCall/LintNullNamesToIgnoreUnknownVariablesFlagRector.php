@@ -60,6 +60,9 @@ CODE_SAMPLE
         if (!$this->isName($node->name, 'lint')) {
             return null;
         }
+        if ($node->isFirstClassCallable()) {
+            return null;
+        }
         // with explicit flags, the null names would need to be merged into them
         if (count($node->args) !== 2 || !$node->args[1] instanceof Arg) {
             return null;

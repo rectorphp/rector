@@ -42,6 +42,9 @@ final class VarDumperTestTraitMethodArgsRector extends AbstractRector implements
         if (!$this->isNames($node->name, ['assertDumpEquals', 'assertDumpMatchesFormat'])) {
             return null;
         }
+        if ($node->isFirstClassCallable()) {
+            return null;
+        }
         if (count($node->args) <= 2) {
             return null;
         }

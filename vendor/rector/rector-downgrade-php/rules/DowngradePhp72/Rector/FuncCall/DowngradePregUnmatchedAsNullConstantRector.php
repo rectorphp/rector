@@ -73,6 +73,9 @@ final class DowngradePregUnmatchedAsNullConstantRector extends AbstractRector
         if (!$funcCall instanceof FuncCall) {
             return null;
         }
+        if ($funcCall->isFirstClassCallable()) {
+            return null;
+        }
         $args = $funcCall->getArgs();
         $variable = $args[2]->value;
         if (!$variable instanceof Variable) {

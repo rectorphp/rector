@@ -81,6 +81,9 @@ CODE_SAMPLE
         if (!$this->isName($node->name, 'parse')) {
             return null;
         }
+        if ($node->isFirstClassCallable()) {
+            return null;
+        }
         if (!$this->isObjectType($node->class, new ObjectType('Symfony\Component\Yaml\Yaml'))) {
             return null;
         }

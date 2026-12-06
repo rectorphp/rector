@@ -17,6 +17,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Function_;
 use PhpParser\NodeVisitor;
 use PHPStan\Type\ObjectType;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -29,6 +30,10 @@ use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
 final class AuthorizationCheckerToAccessDecisionManagerInVoterRector extends AbstractRector implements ComposerPackageConstraintInterface
 {
     /**
+     * @readonly
+     */
+    private BetterNodeFinder $betterNodeFinder;
+    /**
      * @var string
      */
     private const AUTHORIZATION_CHECKER_PROPERTY = 'authorizationChecker';
@@ -36,6 +41,10 @@ final class AuthorizationCheckerToAccessDecisionManagerInVoterRector extends Abs
      * @var string
      */
     private const ACCESS_DECISION_MANAGER_PROPERTY = 'accessDecisionManager';
+    public function __construct(BetterNodeFinder $betterNodeFinder)
+    {
+        $this->betterNodeFinder = $betterNodeFinder;
+    }
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
         return new ComposerPackageConstraint('symfony/security-core', '>=7.3');
@@ -93,6 +102,11 @@ CODE_SAMPLE
         if ($node->extends === null || !$this->isName($node->extends, SymfonyClass::VOTER_CLASS)) {
             return null;
         }
+        // isGranted(...) closure cannot be turned into decide(), as args differ
+        $voteMethod = $node->getMethod('voteOnAttribute');
+        if ($voteMethod instanceof ClassMethod && $this->betterNodeFinder->findFirst($voteMethod, fn(Node $subNode): bool => $subNode instanceof MethodCall && $subNode->isFirstClassCallable() && $this->isName($subNode->name, 'isGranted')) instanceof Node) {
+            return null;
+        }
         $hasChanged = \false;
         $renamedProperties = [];
         $objectType = new ObjectType(SymfonyClass::AUTHORIZATION_CHECKER);
@@ -126,7 +140,6 @@ CODE_SAMPLE
             }
         }
         // 3) Replace isGranted() with decide()
-        $voteMethod = $node->getMethod('voteOnAttribute');
         if ($voteMethod instanceof ClassMethod) {
             $this->traverseNodesWithCallable($voteMethod, function (Node $node) use (&$hasChanged, $voteMethod, $renamedProperties) {
                 if ($node instanceof Class_ || $node instanceof Function_) {

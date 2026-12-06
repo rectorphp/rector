@@ -62,6 +62,9 @@ CODE_SAMPLE
         if (!$this->isNames($funcCall, ['array_merge', 'array_merge_recursive'])) {
             return \false;
         }
+        if ($funcCall->isFirstClassCallable()) {
+            return \false;
+        }
         // If param is provided, do nothing
         return $funcCall->args === [];
     }

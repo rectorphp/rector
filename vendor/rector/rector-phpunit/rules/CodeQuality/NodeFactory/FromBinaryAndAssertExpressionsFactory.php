@@ -18,6 +18,7 @@ use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar\Int_;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Expression;
+use Rector\NodeAnalyzer\ExprAnalyzer;
 use Rector\NodeNameResolver\NodeNameResolver;
 use Rector\PhpParser\Node\NodeFactory;
 final class FromBinaryAndAssertExpressionsFactory
@@ -30,10 +31,15 @@ final class FromBinaryAndAssertExpressionsFactory
      * @readonly
      */
     private NodeNameResolver $nodeNameResolver;
-    public function __construct(NodeFactory $nodeFactory, NodeNameResolver $nodeNameResolver)
+    /**
+     * @readonly
+     */
+    private ExprAnalyzer $exprAnalyzer;
+    public function __construct(NodeFactory $nodeFactory, NodeNameResolver $nodeNameResolver, ExprAnalyzer $exprAnalyzer)
     {
         $this->nodeFactory = $nodeFactory;
         $this->nodeNameResolver = $nodeNameResolver;
+        $this->exprAnalyzer = $exprAnalyzer;
     }
     /**
      * @param Expr[] $exprs
@@ -92,8 +98,9 @@ final class FromBinaryAndAssertExpressionsFactory
                     // unclear, fallback to no change
                     return [];
                 }
-                // create assertSame()
-                $assertMethodCalls[] = $this->createAssertMethodCall($isStaticClosure, $expr instanceof Identical ? 'assertSame' : 'assertEquals', [$expr->right, $expr->left]);
+                // create assertSame(), with yoda literal on the left as expected value
+                $isYoda = !$this->exprAnalyzer->isDynamicExpr($expr->left) && $this->exprAnalyzer->isDynamicExpr($expr->right);
+                $assertMethodCalls[] = $this->createAssertMethodCall($isStaticClosure, $expr instanceof Identical ? 'assertSame' : 'assertEquals', $isYoda ? [$expr->left, $expr->right] : [$expr->right, $expr->left]);
             } else {
                 // not supported expr
                 return [];

@@ -107,6 +107,9 @@ CODE_SAMPLE
         if (!$this->isName($methodCall->name, 'dispatch')) {
             return \true;
         }
+        if ($methodCall->isFirstClassCallable()) {
+            return \true;
+        }
         if (!$this->isObjectType($methodCall->var, new ObjectType('Symfony\Contracts\EventDispatcher\EventDispatcherInterface'))) {
             return \true;
         }

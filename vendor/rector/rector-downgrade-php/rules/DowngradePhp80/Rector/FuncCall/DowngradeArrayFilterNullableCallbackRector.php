@@ -90,6 +90,9 @@ CODE_SAMPLE
         if (!$this->isName($node, 'array_filter')) {
             return null;
         }
+        if ($node->isFirstClassCallable()) {
+            return null;
+        }
         $args = $node->getArgs();
         if ($this->argsAnalyzer->hasNamedArg($args)) {
             return null;

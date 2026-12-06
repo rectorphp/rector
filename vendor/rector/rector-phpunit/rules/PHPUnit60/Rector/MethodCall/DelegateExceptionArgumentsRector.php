@@ -104,17 +104,19 @@ CODE_SAMPLE
             if (!$this->testsNodeAnalyzer->isPHPUnitMethodCallNames($call, $oldMethodNames)) {
                 continue;
             }
-            // add exception code method call
-            if (isset($call->args[2])) {
-                $extraCall = $this->assertCallFactory->createCallWithName($call, 'expectExceptionCode');
-                $extraCall->args[] = $call->args[2];
-                array_splice($node->stmts, $key + 1, 0, [new Expression($extraCall)]);
-                unset($call->args[2]);
-            }
-            if (isset($call->args[1])) {
-                $extraCall = $this->createFirstArgExtraMethodCall($call);
-                array_splice($node->stmts, $key + 1, 0, [new Expression($extraCall)]);
-                unset($call->args[1]);
+            if (!$call->isFirstClassCallable()) {
+                // add exception code method call
+                if (isset($call->args[2])) {
+                    $extraCall = $this->assertCallFactory->createCallWithName($call, 'expectExceptionCode');
+                    $extraCall->args[] = $call->args[2];
+                    array_splice($node->stmts, $key + 1, 0, [new Expression($extraCall)]);
+                    unset($call->args[2]);
+                }
+                if (isset($call->args[1])) {
+                    $extraCall = $this->createFirstArgExtraMethodCall($call);
+                    array_splice($node->stmts, $key + 1, 0, [new Expression($extraCall)]);
+                    unset($call->args[1]);
+                }
             }
             $hasChanged = \true;
             $call->name = new Identifier('expectException');

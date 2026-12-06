@@ -177,6 +177,9 @@ CODE_SAMPLE
         if (!$match instanceof Match_) {
             return null;
         }
+        if ($node instanceof Expression && $node->expr instanceof CallLike && $node->expr->isFirstClassCallable()) {
+            return null;
+        }
         $scope = ScopeFetcher::fetch($node);
         if (!$this->isEqualScope($match, $scope)) {
             return null;

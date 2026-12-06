@@ -78,6 +78,9 @@ CODE_SAMPLE
         if (!$this->isName($node->name, 'assertSame')) {
             return null;
         }
+        if ($node->isFirstClassCallable()) {
+            return null;
+        }
         // there cannot be any custom message
         $args = $node->getArgs();
         if (count($args) !== 2) {

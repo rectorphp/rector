@@ -187,7 +187,7 @@ CODE_SAMPLE
      */
     private function createFunctionCall(Node $node, array $arguments): Node
     {
-        if ($node instanceof FuncCall) {
+        if ($node instanceof FuncCall && $node->isFirstClassCallable()) {
             return new FuncCall($node->name, $this->nodeFactory->createArgs($arguments));
         }
         if ($node instanceof Variable) {
@@ -196,11 +196,11 @@ CODE_SAMPLE
         if ($node instanceof Closure || $node instanceof ArrowFunction) {
             return new FuncCall($node, $this->nodeFactory->createArgs($arguments));
         }
-        if ($node instanceof MethodCall) {
+        if ($node instanceof MethodCall && $node->isFirstClassCallable()) {
             $node->args = $this->nodeFactory->createArgs($arguments);
             return $node;
         }
-        if ($node instanceof StaticCall) {
+        if ($node instanceof StaticCall && $node->isFirstClassCallable()) {
             $node->args = $this->nodeFactory->createArgs($arguments);
             return $node;
         }
