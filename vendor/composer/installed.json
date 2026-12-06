@@ -1599,12 +1599,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-phpunit.git",
-                "reference": "890a955913af005b0005b6b19e68bfd2ddcf24f9"
+                "reference": "aab62d62028ecf6264c1d36f09d47ac95e33707f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-phpunit\/zipball\/890a955913af005b0005b6b19e68bfd2ddcf24f9",
-                "reference": "890a955913af005b0005b6b19e68bfd2ddcf24f9",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-phpunit\/zipball\/aab62d62028ecf6264c1d36f09d47ac95e33707f",
+                "reference": "aab62d62028ecf6264c1d36f09d47ac95e33707f",
                 "shasum": ""
             },
             "require": {
@@ -1630,8 +1630,8 @@
                 "tomasvotruba\/type-coverage": "^2.3",
                 "tracy\/tracy": "^2.12"
             },
-            "time": "2026-12-04T09:49:22+00:00",
-            "published-time": "2026-12-04T09:49:28+00:00",
+            "time": "2026-12-05T21:04:06+00:00",
+            "published-time": "2026-12-05T21:04:11+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -2115,17 +2115,17 @@
         },
         {
             "name": "symfony\/polyfill-mbstring",
-            "version": "v1.43.3",
-            "version_normalized": "1.43.3.0",
+            "version": "v1.44.1",
+            "version_normalized": "1.44.1.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/symfony\/polyfill-mbstring.git",
-                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a"
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/symfony\/polyfill-mbstring\/zipball\/122889ed24dc000165bcbfd77ec412f15cbdfc6a",
-                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a",
+                "url": "https:\/\/api.github.com\/repos\/symfony\/polyfill-mbstring\/zipball\/405fab322b57b5de45db8af1b1ef00d2190c8637",
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637",
                 "shasum": ""
             },
             "require": {
@@ -2138,8 +2138,8 @@
             "suggest": {
                 "ext-mbstring": "For best performance"
             },
-            "time": "2026-10-28T09:35:49+00:00",
-            "published-time": "2026-10-28T10:07:45+00:00",
+            "time": "2026-12-05T12:29:41+00:00",
+            "published-time": "2026-12-05T15:40:28+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -2180,7 +2180,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https:\/\/github.com\/symfony\/polyfill-mbstring\/tree\/v1.43.3"
+                "source": "https:\/\/github.com\/symfony\/polyfill-mbstring\/tree\/v1.44.1"
             },
             "funding": [
                 {

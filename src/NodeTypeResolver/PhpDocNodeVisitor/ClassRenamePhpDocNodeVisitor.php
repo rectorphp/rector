@@ -6,8 +6,10 @@ namespace Rector\NodeTypeResolver\PhpDocNodeVisitor;
 use PhpParser\Node as PhpNode;
 use PHPStan\PhpDocParser\Ast\AbstractNodeVisitor;
 use PHPStan\PhpDocParser\Ast\Node;
+use PHPStan\PhpDocParser\Ast\Type\ArrayShapeItemNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\NameNode;
+use PHPStan\PhpDocParser\Ast\Type\ObjectShapeItemNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use PHPStan\Type\Generic\TemplateObjectType;
 use PHPStan\Type\ObjectType;
@@ -59,6 +61,9 @@ final class ClassRenamePhpDocNodeVisitor extends AbstractNodeVisitor
         if (!$node instanceof IdentifierTypeNode && !$node instanceof NameNode) {
             return null;
         }
+        if ($this->isShapeKey($node)) {
+            return null;
+        }
         /** @var \PhpParser\Node $currentPhpNode */
         $currentPhpNode = $this->currentPhpNode;
         $staticType = $this->staticTypeMapper->mapPHPStanPhpDocTypeNodeToPHPStanType($node, $currentPhpNode);
@@ -99,6 +104,18 @@ final class ClassRenamePhpDocNodeVisitor extends AbstractNodeVisitor
     public function hasChanged(): bool
     {
         return $this->hasChanged;
+    }
+    /**
+     * A shape key such as "event" in array{event: string} is a name, not a class
+     * @param \PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode|\PHPStan\PhpDocParser\Ast\Type\NameNode $node
+     */
+    private function isShapeKey($node): bool
+    {
+        $parentNode = $node->getAttribute(PhpDocAttributeKey::PARENT);
+        if (!$parentNode instanceof ArrayShapeItemNode && !$parentNode instanceof ObjectShapeItemNode) {
+            return \false;
+        }
+        return $parentNode->keyName === $node;
     }
     private function ensureFQCNObject(ObjectType $objectType, string $identifierName): ObjectType
     {

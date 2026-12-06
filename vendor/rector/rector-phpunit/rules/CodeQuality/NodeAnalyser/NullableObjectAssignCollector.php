@@ -6,6 +6,7 @@ namespace Rector\PHPUnit\CodeQuality\NodeAnalyser;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Foreach_;
@@ -56,6 +57,27 @@ final class NullableObjectAssignCollector
             $variableNamesToType[] = $variableNameToType;
         }
         return new VariableNameToTypeCollection($variableNamesToType);
+    }
+    /**
+     * Re-assign replaces the previous type of the variable, so the assert is added once per assign
+     */
+    public function refreshByAssign(Stmt $stmt, VariableNameToTypeCollection $variableNameToTypeCollection): void
+    {
+        if (!$stmt instanceof Expression || !$stmt->expr instanceof Assign) {
+            return;
+        }
+        $variableName = $this->nodeNameResolver->getName($stmt->expr->var);
+        if (!$stmt->expr->var instanceof Variable || !is_string($variableName)) {
+            return;
+        }
+        $previousVariableNameToType = $variableNameToTypeCollection->matchByVariableName($variableName);
+        if ($previousVariableNameToType instanceof VariableNameToType) {
+            $variableNameToTypeCollection->remove($previousVariableNameToType);
+        }
+        $variableNameToType = $this->collectFromAssign($stmt->expr);
+        if ($variableNameToType instanceof VariableNameToType) {
+            $variableNameToTypeCollection->add($variableNameToType);
+        }
     }
     private function collectFromAssign(Assign $assign): ?VariableNameToType
     {

@@ -1456,6 +1456,7 @@ return array(
     'Rector\\PHPUnit\\CodeQuality\\NodeAnalyser\\AssertMethodAnalyzer' => $vendorDir . '/rector/rector-phpunit/rules/CodeQuality/NodeAnalyser/AssertMethodAnalyzer.php',
     'Rector\\PHPUnit\\CodeQuality\\NodeAnalyser\\AssignedMocksCollector' => $vendorDir . '/rector/rector-phpunit/rules/CodeQuality/NodeAnalyser/AssignedMocksCollector.php',
     'Rector\\PHPUnit\\CodeQuality\\NodeAnalyser\\ClosureUsesResolver' => $vendorDir . '/rector/rector-phpunit/rules/CodeQuality/NodeAnalyser/ClosureUsesResolver.php',
+    'Rector\\PHPUnit\\CodeQuality\\NodeAnalyser\\LaterAssertInstanceOfFinder' => $vendorDir . '/rector/rector-phpunit/rules/CodeQuality/NodeAnalyser/LaterAssertInstanceOfFinder.php',
     'Rector\\PHPUnit\\CodeQuality\\NodeAnalyser\\MockObjectExprDetector' => $vendorDir . '/rector/rector-phpunit/rules/CodeQuality/NodeAnalyser/MockObjectExprDetector.php',
     'Rector\\PHPUnit\\CodeQuality\\NodeAnalyser\\MockObjectPropertyDetector' => $vendorDir . '/rector/rector-phpunit/rules/CodeQuality/NodeAnalyser/MockObjectPropertyDetector.php',
     'Rector\\PHPUnit\\CodeQuality\\NodeAnalyser\\MockedMethodTypeResolver' => $vendorDir . '/rector/rector-phpunit/rules/CodeQuality/NodeAnalyser/MockedMethodTypeResolver.php',

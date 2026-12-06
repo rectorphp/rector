@@ -11,6 +11,7 @@ use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Foreach_;
+use Rector\PHPUnit\CodeQuality\NodeAnalyser\LaterAssertInstanceOfFinder;
 use Rector\PHPUnit\CodeQuality\NodeAnalyser\NullableObjectAssignCollector;
 use Rector\PHPUnit\CodeQuality\NodeFactory\AssertMethodCallFactory;
 use Rector\PHPUnit\CodeQuality\TypeAnalyzer\SimpleTypeAnalyzer;
@@ -37,11 +38,16 @@ final class AddInstanceofAssertForNullableInstanceRector extends AbstractRector
      * @readonly
      */
     private AssertMethodCallFactory $assertMethodCallFactory;
-    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, NullableObjectAssignCollector $nullableObjectAssignCollector, AssertMethodCallFactory $assertMethodCallFactory)
+    /**
+     * @readonly
+     */
+    private LaterAssertInstanceOfFinder $laterAssertInstanceOfFinder;
+    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, NullableObjectAssignCollector $nullableObjectAssignCollector, AssertMethodCallFactory $assertMethodCallFactory, LaterAssertInstanceOfFinder $laterAssertInstanceOfFinder)
     {
         $this->testsNodeAnalyzer = $testsNodeAnalyzer;
         $this->nullableObjectAssignCollector = $nullableObjectAssignCollector;
         $this->assertMethodCallFactory = $assertMethodCallFactory;
+        $this->laterAssertInstanceOfFinder = $laterAssertInstanceOfFinder;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -111,8 +117,13 @@ CODE_SAMPLE
             return null;
         }
         $hasChanged = \false;
-        $variableNameToTypeCollection = $this->nullableObjectAssignCollector->collect($node);
+        if ($this->nullableObjectAssignCollector->collect($node)->isEmpty()) {
+            return null;
+        }
+        // filled on the go, so each assign is asserted only once
+        $variableNameToTypeCollection = new VariableNameToTypeCollection([]);
         $next = 0;
+        $duplicatedAsserts = [];
         foreach ($node->stmts as $key => $stmt) {
             // already asserted, e.g. in trait, where $this is not known as TestCase so the type is not narrowed
             $assertedVariableName = $this->matchAssertInstanceOfVariableName($stmt);
@@ -126,10 +137,16 @@ CODE_SAMPLE
             // has callable on nullable variables of already collected names?
             // a single statement can use multiple nullable variables at once
             $matchedNullableVariableNameToTypes = $this->matchNullableVariableNameToTypes($stmt, $variableNameToTypeCollection);
+            $this->nullableObjectAssignCollector->refreshByAssign($stmt, $variableNameToTypeCollection);
             foreach ($matchedNullableVariableNameToTypes as $matchedNullableVariableNameToType) {
                 // adding type here + popping the variable name out
                 $assertInstanceOfExpression = $this->assertMethodCallFactory->createAssertInstanceOf($matchedNullableVariableNameToType);
                 array_splice($node->stmts, $key + $next, 0, [$assertInstanceOfExpression]);
+                // the same assert below is now redundant, e.g. added by another rule
+                $duplicatedAssert = $this->laterAssertInstanceOfFinder->find($node->stmts, $key + $next + 1, $matchedNullableVariableNameToType);
+                if ($duplicatedAssert instanceof Expression) {
+                    $duplicatedAsserts[] = $duplicatedAssert;
+                }
                 $hasChanged = \true;
                 // from now on, the variable is not nullable, remove to avoid double asserts
                 $variableNameToTypeCollection->remove($matchedNullableVariableNameToType);
@@ -138,6 +155,9 @@ CODE_SAMPLE
         }
         if (!$hasChanged) {
             return null;
+        }
+        if ($duplicatedAsserts !== []) {
+            $node->stmts = array_values(array_filter($node->stmts, fn(Stmt $stmt): bool => !in_array($stmt, $duplicatedAsserts, \true)));
         }
         return $node;
     }

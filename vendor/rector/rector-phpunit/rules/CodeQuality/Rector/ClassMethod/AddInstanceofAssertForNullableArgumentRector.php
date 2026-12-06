@@ -12,6 +12,7 @@ use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\NodeVisitor;
 use PHPStan\Type\ObjectType;
+use Rector\PHPUnit\CodeQuality\NodeAnalyser\LaterAssertInstanceOfFinder;
 use Rector\PHPUnit\CodeQuality\NodeAnalyser\NullableObjectAssignCollector;
 use Rector\PHPUnit\CodeQuality\NodeFactory\AssertMethodCallFactory;
 use Rector\PHPUnit\CodeQuality\TypeAnalyzer\MethodCallParameterTypeResolver;
@@ -43,16 +44,21 @@ final class AddInstanceofAssertForNullableArgumentRector extends AbstractRector
     /**
      * @readonly
      */
+    private LaterAssertInstanceOfFinder $laterAssertInstanceOfFinder;
+    /**
+     * @readonly
+     */
     private MethodCallParameterTypeResolver $methodCallParameterTypeResolver;
     /**
      * @readonly
      */
     private AssertCallAnalyzer $assertCallAnalyzer;
-    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, NullableObjectAssignCollector $nullableObjectAssignCollector, AssertMethodCallFactory $assertMethodCallFactory, MethodCallParameterTypeResolver $methodCallParameterTypeResolver, AssertCallAnalyzer $assertCallAnalyzer)
+    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, NullableObjectAssignCollector $nullableObjectAssignCollector, AssertMethodCallFactory $assertMethodCallFactory, LaterAssertInstanceOfFinder $laterAssertInstanceOfFinder, MethodCallParameterTypeResolver $methodCallParameterTypeResolver, AssertCallAnalyzer $assertCallAnalyzer)
     {
         $this->testsNodeAnalyzer = $testsNodeAnalyzer;
         $this->nullableObjectAssignCollector = $nullableObjectAssignCollector;
         $this->assertMethodCallFactory = $assertMethodCallFactory;
+        $this->laterAssertInstanceOfFinder = $laterAssertInstanceOfFinder;
         $this->methodCallParameterTypeResolver = $methodCallParameterTypeResolver;
         $this->assertCallAnalyzer = $assertCallAnalyzer;
     }
@@ -134,8 +140,13 @@ CODE_SAMPLE
             return null;
         }
         $hasChanged = \false;
-        $variableNameToTypeCollection = $this->nullableObjectAssignCollector->collect($node);
+        if ($this->nullableObjectAssignCollector->collect($node)->isEmpty()) {
+            return null;
+        }
+        // filled on the go, so each assign is asserted only once
+        $variableNameToTypeCollection = new VariableNameToTypeCollection([]);
         $next = 0;
+        $duplicatedAsserts = [];
         foreach ($node->stmts as $key => $stmt) {
             // already asserted in a previous run? drop the variable to keep the rule idempotent
             $assertedVariableName = $this->matchAssertInstanceOfVariableName($stmt);
@@ -148,12 +159,18 @@ CODE_SAMPLE
             }
             // has callable on nullable variable of already collected name?
             $matchedNullableVariableNameToType = $this->matchedNullableArgumentNameToType($stmt, $variableNameToTypeCollection);
+            $this->nullableObjectAssignCollector->refreshByAssign($stmt, $variableNameToTypeCollection);
             if (!$matchedNullableVariableNameToType instanceof VariableNameToType) {
                 continue;
             }
             // adding type here + popping the variable name out
             $assertInstanceOfExpression = $this->assertMethodCallFactory->createAssertInstanceOf($matchedNullableVariableNameToType);
             array_splice($node->stmts, $key + $next, 0, [$assertInstanceOfExpression]);
+            // the same assert below is now redundant, e.g. added by another rule
+            $duplicatedAssert = $this->laterAssertInstanceOfFinder->find($node->stmts, $key + $next + 1, $matchedNullableVariableNameToType);
+            if ($duplicatedAssert instanceof Expression) {
+                $duplicatedAsserts[] = $duplicatedAssert;
+            }
             // remove variable name from nullable ones
             $hasChanged = \true;
             // from now on, the variable is not nullable, remove to avoid double asserts
@@ -162,6 +179,9 @@ CODE_SAMPLE
         }
         if (!$hasChanged) {
             return null;
+        }
+        if ($duplicatedAsserts !== []) {
+            $node->stmts = array_values(array_filter($node->stmts, fn(Stmt $stmt): bool => !in_array($stmt, $duplicatedAsserts, \true)));
         }
         return $node;
     }
