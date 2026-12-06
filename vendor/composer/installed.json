@@ -1599,12 +1599,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-phpunit.git",
-                "reference": "cdd4cfe773de8b5e5514277692e482ef16dbc9fa"
+                "reference": "642cff42ba4daee7c24b0de2a738566761850ac0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-phpunit\/zipball\/cdd4cfe773de8b5e5514277692e482ef16dbc9fa",
-                "reference": "cdd4cfe773de8b5e5514277692e482ef16dbc9fa",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-phpunit\/zipball\/642cff42ba4daee7c24b0de2a738566761850ac0",
+                "reference": "642cff42ba4daee7c24b0de2a738566761850ac0",
                 "shasum": ""
             },
             "require": {
@@ -1630,8 +1630,8 @@
                 "tomasvotruba\/type-coverage": "^2.3",
                 "tracy\/tracy": "^2.12"
             },
-            "time": "2026-12-06T19:11:29+00:00",
-            "published-time": "2026-12-06T19:11:34+00:00",
+            "time": "2026-12-06T22:48:02+00:00",
+            "published-time": "2026-12-06T22:48:07+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -1660,12 +1660,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-symfony.git",
-                "reference": "7823bf310fb30da8e6d4a820fe333c8def2367ea"
+                "reference": "6e8d2bfd9b9bb72ea77c8546e18227a00a71750d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-symfony\/zipball\/7823bf310fb30da8e6d4a820fe333c8def2367ea",
-                "reference": "7823bf310fb30da8e6d4a820fe333c8def2367ea",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-symfony\/zipball\/6e8d2bfd9b9bb72ea77c8546e18227a00a71750d",
+                "reference": "6e8d2bfd9b9bb72ea77c8546e18227a00a71750d",
                 "shasum": ""
             },
             "require": {
@@ -1698,8 +1698,8 @@
                 "tomasvotruba\/type-coverage": "^2.5",
                 "twig\/twig": "^3.21"
             },
-            "time": "2026-12-06T19:11:08+00:00",
-            "published-time": "2026-12-06T19:11:13+00:00",
+            "time": "2026-12-06T21:01:06+00:00",
+            "published-time": "2026-12-06T21:01:11+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",

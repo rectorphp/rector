@@ -15,6 +15,7 @@ use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Function_;
+use PhpParser\Node\VarLikeIdentifier;
 use PhpParser\NodeVisitor;
 use PHPStan\Type\ObjectType;
 use Rector\PhpParser\Node\BetterNodeFinder;
@@ -118,7 +119,7 @@ CODE_SAMPLE
             $property->type = new FullyQualified(SymfonyClass::ACCESS_DECISION_MANAGER_INTERFACE);
             foreach ($property->props as $prop) {
                 if ($this->getName($prop) === self::AUTHORIZATION_CHECKER_PROPERTY) {
-                    $prop->name = new Identifier(self::ACCESS_DECISION_MANAGER_PROPERTY);
+                    $prop->name = new VarLikeIdentifier(self::ACCESS_DECISION_MANAGER_PROPERTY);
                     $renamedProperties[self::AUTHORIZATION_CHECKER_PROPERTY] = self::ACCESS_DECISION_MANAGER_PROPERTY;
                 }
             }
@@ -127,6 +128,7 @@ CODE_SAMPLE
         // 2) Promoted properties (constructor)
         $constructor = $node->getMethod('__construct');
         if ($constructor instanceof ClassMethod) {
+            $isParamRenamed = \false;
             foreach ($constructor->params as $param) {
                 if ($param->type === null || !$this->isName($param->type, SymfonyClass::AUTHORIZATION_CHECKER)) {
                     continue;
@@ -135,8 +137,23 @@ CODE_SAMPLE
                 if ($param->var instanceof Variable && $this->getName($param->var) === self::AUTHORIZATION_CHECKER_PROPERTY) {
                     $param->var->name = self::ACCESS_DECISION_MANAGER_PROPERTY;
                     $renamedProperties[self::AUTHORIZATION_CHECKER_PROPERTY] = self::ACCESS_DECISION_MANAGER_PROPERTY;
+                    $isParamRenamed = \true;
                 }
                 $hasChanged = \true;
+            }
+            // keep constructor body in sync with renamed param and property
+            if ($renamedProperties !== []) {
+                $this->traverseNodesWithCallable((array) $constructor->stmts, function (Node $subNode) use ($isParamRenamed): ?Node {
+                    if ($isParamRenamed && $subNode instanceof Variable && $this->isName($subNode, self::AUTHORIZATION_CHECKER_PROPERTY)) {
+                        $subNode->name = self::ACCESS_DECISION_MANAGER_PROPERTY;
+                        return $subNode;
+                    }
+                    if ($subNode instanceof PropertyFetch && $this->isName($subNode->var, 'this') && $this->isName($subNode->name, self::AUTHORIZATION_CHECKER_PROPERTY)) {
+                        $subNode->name = new Identifier(self::ACCESS_DECISION_MANAGER_PROPERTY);
+                        return $subNode;
+                    }
+                    return null;
+                });
             }
         }
         // 3) Replace isGranted() with decide()
