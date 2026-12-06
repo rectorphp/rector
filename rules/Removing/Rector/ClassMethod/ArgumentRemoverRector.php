@@ -61,6 +61,9 @@ CODE_SAMPLE
     public function refactor(Node $node)
     {
         $this->hasChanged = \false;
+        if (!$node instanceof ClassMethod && $node->isPartialFunctionApplication()) {
+            return null;
+        }
         $methodName = $this->getName($node->name);
         if ($methodName === null) {
             return null;

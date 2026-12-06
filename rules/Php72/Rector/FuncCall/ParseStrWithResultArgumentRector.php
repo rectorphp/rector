@@ -103,6 +103,9 @@ CODE_SAMPLE
         if (!$this->isName($stmt->expr, 'parse_str')) {
             return \true;
         }
+        if ($stmt->expr->isFirstClassCallable()) {
+            return \true;
+        }
         return isset($stmt->expr->args[1]);
     }
 }
