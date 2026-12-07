@@ -4,6 +4,7 @@ declare (strict_types=1);
 namespace Rector\DeadCode\Rector\Assign;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticPropertyFetch;
@@ -11,6 +12,7 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\TryCatch;
 use Rector\DeadCode\SideEffect\SideEffectNodeDetector;
+use Rector\Php\ReservedKeywordAnalyzer;
 use Rector\PhpParser\Enum\NodeGroup;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\Rector\AbstractRector;
@@ -29,10 +31,15 @@ final class RemoveDoubleAssignRector extends AbstractRector
      * @readonly
      */
     private BetterNodeFinder $betterNodeFinder;
-    public function __construct(SideEffectNodeDetector $sideEffectNodeDetector, BetterNodeFinder $betterNodeFinder)
+    /**
+     * @readonly
+     */
+    private ReservedKeywordAnalyzer $reservedKeywordAnalyzer;
+    public function __construct(SideEffectNodeDetector $sideEffectNodeDetector, BetterNodeFinder $betterNodeFinder, ReservedKeywordAnalyzer $reservedKeywordAnalyzer)
     {
         $this->sideEffectNodeDetector = $sideEffectNodeDetector;
         $this->betterNodeFinder = $betterNodeFinder;
+        $this->reservedKeywordAnalyzer = $reservedKeywordAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -100,6 +107,10 @@ CODE_SAMPLE
             if (($nextAssign->var instanceof PropertyFetch || $nextAssign->var instanceof StaticPropertyFetch) && $this->sideEffectNodeDetector->detectCallExpr($nextAssign->expr)) {
                 continue;
             }
+            // a call can read a superglobal, e.g. $_SESSION = []; $_SESSION = $app->restoreSession();
+            if ($this->isSuperglobal($nextAssign->var) && $this->sideEffectNodeDetector->detectCallExpr($nextAssign->expr)) {
+                continue;
+            }
             // side effect may throw exception, and may be handled by catch block
             if ($node instanceof TryCatch && $this->sideEffectNodeDetector->detectCallExpr($nextAssign->expr)) {
                 continue;
@@ -114,6 +125,17 @@ CODE_SAMPLE
         // update array keys to fit printer
         $node->stmts = array_values($node->stmts);
         return $node;
+    }
+    private function isSuperglobal(Expr $expr): bool
+    {
+        if (!$expr instanceof Variable) {
+            return \false;
+        }
+        $variableName = $this->getName($expr);
+        if ($variableName === null) {
+            return \false;
+        }
+        return $this->reservedKeywordAnalyzer->isNativeVariable($variableName);
     }
     private function isSelfReferencing(Assign $assign): bool
     {
