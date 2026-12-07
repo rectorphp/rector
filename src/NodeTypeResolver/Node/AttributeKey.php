@@ -84,6 +84,11 @@ final class AttributeKey
      */
     public const NEWLINED_ARRAY_PRINT = 'newlined_array_print';
     /**
+     * Prints params in newlined fashion, one param per line
+     * @var string
+     */
+    public const NEWLINED_PARAMS_PRINT = 'newlined_params_print';
+    /**
      * @var string
      */
     public const IS_ASSIGNED_TO = 'is_assigned_to';

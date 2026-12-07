@@ -27,6 +27,7 @@ use PhpParser\Node\Expr\Ternary;
 use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Expr\YieldFrom;
 use PhpParser\Node\InterpolatedStringPart;
+use PhpParser\Node\Param;
 use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
@@ -283,6 +284,20 @@ final class BetterStandardPrinter extends Standard
             return $printedArray . ($this->nl . ']');
         }
         return parent::pExpr_Array($array);
+    }
+    /**
+     * Print params one per line when newlined_params_print is set to true
+     *
+     * @param Param[] $params
+     */
+    protected function pParams(array $params): string
+    {
+        foreach ($params as $param) {
+            if ($param->getAttribute(AttributeKey::NEWLINED_PARAMS_PRINT) === \true) {
+                return $this->pCommaSeparatedMultiline($params, \true) . $this->nl;
+            }
+        }
+        return parent::pParams($params);
     }
     protected function pExpr_BinaryOp_Pipe(Pipe $node, int $precedence, int $lhsPrecedence): string
     {
