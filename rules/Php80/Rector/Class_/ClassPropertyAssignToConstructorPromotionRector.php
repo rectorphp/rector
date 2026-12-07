@@ -251,8 +251,6 @@ CODE_SAMPLE
             $param->var = new Variable($paramName);
             $param->flags = $property->flags;
             $param->hooks = $property->hooks;
-            // copy attributes of the old property
-            $param->attrGroups = array_merge($param->attrGroups, $property->attrGroups);
             $this->processUnionType($property, $param);
             $this->propertyPromotionDocBlockMerger->mergePropertyAndParamDocBlocks($property, $param, $paramTagValueNode);
             // update variable to property fetch references
@@ -359,6 +357,10 @@ CODE_SAMPLE
     }
     private function shouldSkipPropertyOrParam(Property $property, Param $param): bool
     {
+        // attributes would make the constructor signature hard to read
+        if ($property->attrGroups !== []) {
+            return \true;
+        }
         foreach ($property->hooks as $hook) {
             if (!is_array($hook->body)) {
                 continue;
