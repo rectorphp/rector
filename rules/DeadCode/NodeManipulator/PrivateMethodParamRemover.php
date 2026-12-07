@@ -121,8 +121,9 @@ final class PrivateMethodParamRemover
                 if ($arg->unpack) {
                     return \false;
                 }
+                // a named arg in its own param position behaves like a positional one
                 if ($arg->name instanceof Identifier) {
-                    if (isset($paramsToRemove[$key]) && $this->nodeNameResolver->isName($paramsToRemove[$key], (string) $this->nodeNameResolver->getName($arg->name))) {
+                    if (isset($classMethod->params[$key]) && $this->nodeNameResolver->isName($classMethod->params[$key], $arg->name->toString())) {
                         continue;
                     }
                     return \false;
