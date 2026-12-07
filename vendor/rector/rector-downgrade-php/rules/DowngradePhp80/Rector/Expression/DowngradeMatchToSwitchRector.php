@@ -10,14 +10,9 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Assign;
-use PhpParser\Node\Expr\BinaryOp;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\Match_;
-use PhpParser\Node\Expr\MethodCall;
-use PhpParser\Node\Expr\New_;
-use PhpParser\Node\Expr\NullsafeMethodCall;
-use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Throw_;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\MatchArm;
@@ -258,45 +253,42 @@ CODE_SAMPLE
      */
     private function createSwitchStmts($node, MatchArm $matchArm, bool $isInsideArrayItem): array
     {
-        $stmts = [];
         if ($isInsideArrayItem) {
-            $stmts[] = new Return_($matchArm->body);
-        } elseif ($matchArm->body instanceof Throw_) {
-            $stmts[] = new Expression($matchArm->body);
-        } elseif ($node instanceof Return_) {
-            if ($node->expr instanceof BinaryOp) {
-                $stmts[] = $this->replicateBinaryOp($node->expr, $matchArm->body);
-            } else {
-                $stmts[] = new Return_($matchArm->body);
-            }
-        } elseif ($node instanceof Echo_) {
-            $stmts[] = new Echo_([$matchArm->body]);
-            $stmts[] = new Break_();
-        } elseif ($node->expr instanceof Assign) {
-            $stmts[] = new Expression(new Assign($node->expr->var, $matchArm->body));
-            $stmts[] = new Break_();
-        } elseif ($node->expr instanceof Match_) {
-            $stmts[] = new Expression($matchArm->body);
-            $stmts[] = new Break_();
-        } elseif ($node->expr instanceof CallLike) {
-            /** @var FuncCall|MethodCall|New_|NullsafeMethodCall|StaticCall $call */
-            $call = clone $node->expr;
-            $call->args = [new Arg($matchArm->body)];
-            $stmts[] = new Expression($call);
-            $stmts[] = new Break_();
+            return [new Return_($matchArm->body)];
         }
-        return $stmts;
+        if ($matchArm->body instanceof Throw_) {
+            return [new Expression($matchArm->body)];
+        }
+        if ($node instanceof Echo_) {
+            return [new Echo_([$matchArm->body]), new Break_()];
+        }
+        $expr = $this->replaceMatchWithArmBody($node->expr, $matchArm->body);
+        if ($node instanceof Return_) {
+            return [new Return_($expr)];
+        }
+        return [new Expression($expr), new Break_()];
     }
-    private function replicateBinaryOp(BinaryOp $binaryOp, Expr $expr): Return_
+    /**
+     * Replace the match in a deep copy, so the original expr stays untouched for the next arms
+     */
+    private function replaceMatchWithArmBody(?Expr $expr, Expr $armBody): Expr
     {
-        $newExpr = clone $binaryOp;
-        // remove the match statement from the binary operation
-        $this->traverseNodesWithCallable($newExpr, static function (Node $node) use ($expr): ?Expr {
-            if ($node instanceof Match_) {
-                return $expr;
+        if (!$expr instanceof Expr || $expr instanceof Match_) {
+            return $armBody;
+        }
+        $newExpr = clone $expr;
+        $isReplaced = \false;
+        $this->traverseNodesWithCallable($newExpr, static function (Node $node) use ($newExpr, $armBody, &$isReplaced): ?Node {
+            // root is already cloned, replacing it would detach it from $newExpr
+            if ($node === $newExpr) {
+                return null;
             }
-            return null;
+            if (!$isReplaced && $node instanceof Match_) {
+                $isReplaced = \true;
+                return $armBody;
+            }
+            return clone $node;
         });
-        return new Return_($newExpr);
+        return $newExpr;
     }
 }

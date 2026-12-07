@@ -1482,12 +1482,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-downgrade-php.git",
-                "reference": "b1177faceb54704b17bb2b91066b3a20b7124198"
+                "reference": "52ab276449616e2b889f17e8d1d80dc1c6892cb7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-downgrade-php\/zipball\/b1177faceb54704b17bb2b91066b3a20b7124198",
-                "reference": "b1177faceb54704b17bb2b91066b3a20b7124198",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-downgrade-php\/zipball\/52ab276449616e2b889f17e8d1d80dc1c6892cb7",
+                "reference": "52ab276449616e2b889f17e8d1d80dc1c6892cb7",
                 "shasum": ""
             },
             "require": {
@@ -1512,8 +1512,8 @@
                 "tomasvotruba\/type-coverage": "^2.3",
                 "tracy\/tracy": "^2.12"
             },
-            "time": "2026-12-06T19:11:16+00:00",
-            "published-time": "2026-12-06T19:11:20+00:00",
+            "time": "2026-12-06T23:13:20+00:00",
+            "published-time": "2026-12-06T23:13:25+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",

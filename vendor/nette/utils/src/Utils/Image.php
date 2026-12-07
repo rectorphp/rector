@@ -270,19 +270,19 @@ class Image
         self::ensureExtension();
         switch ($type) {
             case ImageType::JPEG:
-                return \IMG_JPG;
+                return (bool) (imagetypes() & \IMG_JPG);
             case ImageType::PNG:
-                return \IMG_PNG;
+                return (bool) (imagetypes() & \IMG_PNG);
             case ImageType::GIF:
-                return \IMG_GIF;
+                return (bool) (imagetypes() & \IMG_GIF);
             case ImageType::WEBP:
-                return \IMG_WEBP;
+                return (bool) (imagetypes() & \IMG_WEBP);
             case ImageType::AVIF:
-                return \IMG_AVIF;
+                return (bool) (imagetypes() & \IMG_AVIF);
             case ImageType::BMP:
-                return \IMG_BMP;
+                return (bool) (imagetypes() & \IMG_BMP);
             default:
-                return 0;
+                return (bool) (imagetypes() & 0);
         }
     }
     /**
