@@ -19,7 +19,7 @@ final class VersionResolver
      * @api
      * @var string
      */
-    public const PACKAGE_VERSION = '3fab25a806e404d59292deb2948f9422544249ac';
+    public const PACKAGE_VERSION = '2.9.4';
     /**
      * @api
      * @var string
