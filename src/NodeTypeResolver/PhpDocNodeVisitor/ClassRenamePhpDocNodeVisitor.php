@@ -82,7 +82,12 @@ final class ClassRenamePhpDocNodeVisitor extends AbstractNodeVisitor
             if (strtolower($objectType->getClassName()) !== strtolower($oldType->getClassName())) {
                 continue;
             }
-            $newTypeNode = $this->staticTypeMapper->mapPHPStanTypeToPHPStanPhpDocTypeNode($oldToNewType->getNewType());
+            // case-only rename already applied, e.g. SqlitePlatform => SQLitePlatform
+            $newType = $oldToNewType->getNewType();
+            if ($newType instanceof ObjectType && $newType->getClassName() === $objectType->getClassName()) {
+                continue;
+            }
+            $newTypeNode = $this->staticTypeMapper->mapPHPStanTypeToPHPStanPhpDocTypeNode($newType);
             $parentType = $node->getAttribute(PhpDocAttributeKey::PARENT);
             if ($parentType instanceof TypeNode) {
                 // mirror attributes
