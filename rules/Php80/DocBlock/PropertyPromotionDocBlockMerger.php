@@ -86,6 +86,28 @@ final class PropertyPromotionDocBlockMerger
             $paramType = $this->staticTypeMapper->mapPhpParserNodePHPStanType($param->type);
         }
         $this->varTagRemover->removeVarPhpTagValueNodeIfNotComment($param, $paramType);
+        $this->moveVarTagToConstructorParamTag($classMethod, $param, $paramName);
+    }
+    /**
+     * A docblock holding only a bare @var reads better as constructor @param
+     */
+    private function moveVarTagToConstructorParamTag(ClassMethod $classMethod, Param $param, string $paramName): void
+    {
+        $paramPhpDocInfo = $this->phpDocInfoFactory->createFromNodeOrEmpty($param);
+        $varTagValueNode = $paramPhpDocInfo->getVarTagValueNode();
+        if (!$varTagValueNode instanceof VarTagValueNode || $varTagValueNode->description !== '') {
+            return;
+        }
+        if (count($paramPhpDocInfo->getPhpDocNode()->children) !== 1) {
+            return;
+        }
+        $classMethodPhpDocInfo = $this->phpDocInfoFactory->createFromNodeOrEmpty($classMethod);
+        if ($classMethodPhpDocInfo->hasInvalidTag('@param')) {
+            return;
+        }
+        $this->phpDocTypeChanger->changeParamTypeNode($classMethod, $classMethodPhpDocInfo, $param, $paramName, $varTagValueNode->type);
+        $paramPhpDocInfo->removeByType(VarTagValueNode::class);
+        $this->docBlockUpdater->updateRefactoredNodeWithPhpDocInfo($param);
     }
     /**
      * @param Comment[] $mergedComments
