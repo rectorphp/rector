@@ -46,7 +46,7 @@ CODE_SAMPLE
         if (!$this->isName($node, 'hebrevc')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $node->name = new Name('hebrev');

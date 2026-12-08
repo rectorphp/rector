@@ -54,7 +54,7 @@ CODE_SAMPLE
         if (!$this->isNames($node, ['implode', 'join'])) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if (count($node->getArgs()) === 1) {

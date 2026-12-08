@@ -64,7 +64,7 @@ CODE_SAMPLE
         if (!$this->isName($node, 'assert')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $firstArg = $node->getArg('assertion', 0);

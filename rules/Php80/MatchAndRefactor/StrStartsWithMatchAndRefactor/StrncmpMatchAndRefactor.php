@@ -78,7 +78,7 @@ final class StrncmpMatchAndRefactor implements StrStartWithMatchAndRefactorInter
     {
         $strncmpFuncCall = $strStartsWith->getFuncCall();
         $needleExpr = $strStartsWith->getNeedleExpr();
-        if ($strncmpFuncCall->isFirstClassCallable()) {
+        if ($strncmpFuncCall->isPartialFunctionApplication()) {
             return \false;
         }
         if (count($strncmpFuncCall->getArgs()) < 2) {

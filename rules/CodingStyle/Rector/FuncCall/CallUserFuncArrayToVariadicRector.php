@@ -72,7 +72,7 @@ CODE_SAMPLE
         if (!$this->isName($node, 'call_user_func_array')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $firstArg = $node->getArg('callback', 0);

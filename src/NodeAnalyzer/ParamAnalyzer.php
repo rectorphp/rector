@@ -146,7 +146,7 @@ final class ParamAnalyzer
     private function isUsedAsArg(Node $node, Param $param): bool
     {
         if ($node instanceof New_ || $node instanceof CallLike) {
-            if ($node->isFirstClassCallable()) {
+            if ($node->isPartialFunctionApplication()) {
                 return \false;
             }
             foreach ($node->getArgs() as $arg) {

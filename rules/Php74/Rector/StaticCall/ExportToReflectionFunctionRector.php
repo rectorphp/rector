@@ -65,7 +65,7 @@ CODE_SAMPLE
         if (!$this->isName($node->name, 'export')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $firstArg = $node->getArg('name', 0);

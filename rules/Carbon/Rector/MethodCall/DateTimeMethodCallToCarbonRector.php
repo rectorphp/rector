@@ -71,7 +71,7 @@ CODE_SAMPLE
         if (!$this->isName($new->class, 'DateTime') && !$this->isName($new->class, 'DateTimeImmutable')) {
             return null;
         }
-        if ($new->isFirstClassCallable()) {
+        if ($new->isPartialFunctionApplication()) {
             return null;
         }
         if (count($new->getArgs()) !== 1) {

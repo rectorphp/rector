@@ -55,7 +55,7 @@ CODE_SAMPLE
         if (!$this->isName($node, 'get_class')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if ($node->getArgs() === []) {

@@ -162,7 +162,7 @@ CODE_SAMPLE
     }
     private function resolveKeyFuncCall(Stmt $nextStmt, FuncCall $resetOrEndFuncCall): ?FuncCall
     {
-        if ($resetOrEndFuncCall->isFirstClassCallable()) {
+        if ($resetOrEndFuncCall->isPartialFunctionApplication()) {
             return null;
         }
         /** @var FuncCall|null */
@@ -173,7 +173,7 @@ CODE_SAMPLE
             if (!$this->isName($subNode, 'key')) {
                 return \false;
             }
-            if ($subNode->isFirstClassCallable()) {
+            if ($subNode->isPartialFunctionApplication()) {
                 return \false;
             }
             $resetOrEndArg = $resetOrEndFuncCall->getArg('array', 0);
@@ -200,7 +200,7 @@ CODE_SAMPLE
                 if (!$this->isNames($subNode, ['prev', 'next'])) {
                     return \false;
                 }
-                if ($subNode->isFirstClassCallable()) {
+                if ($subNode->isPartialFunctionApplication()) {
                     return \true;
                 }
                 $subNodeArg = $subNode->getArg('array', 0);

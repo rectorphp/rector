@@ -124,7 +124,7 @@ CODE_SAMPLE
             if (!$this->isName($expr, 'json_decode')) {
                 return \false;
             }
-            if ($expr->isFirstClassCallable()) {
+            if ($expr->isPartialFunctionApplication()) {
                 return \false;
             }
             $arg = $expr->getArg('associative', 1);
@@ -140,7 +140,7 @@ CODE_SAMPLE
             if (!$this->isName($expr->name, 'decode')) {
                 return \false;
             }
-            if ($expr->isFirstClassCallable()) {
+            if ($expr->isPartialFunctionApplication()) {
                 return \false;
             }
             $arg = $expr->getArg('forceArrays', 1);

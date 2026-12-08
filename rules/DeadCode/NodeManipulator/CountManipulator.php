@@ -98,7 +98,7 @@ final class CountManipulator
         if (!$this->nodeNameResolver->isName($node, 'count')) {
             return \false;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return \false;
         }
         $firstArg = $node->getArg('value', 0);

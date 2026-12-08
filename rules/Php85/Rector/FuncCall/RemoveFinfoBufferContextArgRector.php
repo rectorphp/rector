@@ -51,7 +51,7 @@ CODE_SAMPLE
     public function refactor(Node $node): ?Node
     {
         // Cannot handle variadic args
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if ($node instanceof FuncCall && !$this->isName($node->name, 'finfo_buffer')) {

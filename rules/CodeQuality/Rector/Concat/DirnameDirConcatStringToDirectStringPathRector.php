@@ -55,7 +55,7 @@ CODE_SAMPLE
             return null;
         }
         $dirnameFuncCall = $node->left;
-        if ($dirnameFuncCall->isFirstClassCallable()) {
+        if ($dirnameFuncCall->isPartialFunctionApplication()) {
             return null;
         }
         // avoid multiple dir nesting for now

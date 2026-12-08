@@ -55,7 +55,7 @@ CODE_SAMPLE
         if (!$this->isName($node, 'dirname')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if (count($node->args) !== 1) {

@@ -78,7 +78,7 @@ CODE_SAMPLE
         if (!$this->isNames($arrayDimFetch->dim, [self::ARRAY_KEY_FIRST, self::ARRAY_KEY_LAST])) {
             return null;
         }
-        if ($arrayDimFetch->dim->isFirstClassCallable()) {
+        if ($arrayDimFetch->dim->isPartialFunctionApplication()) {
             return null;
         }
         if (count($arrayDimFetch->dim->getArgs()) !== 1) {
@@ -105,7 +105,7 @@ CODE_SAMPLE
         if (!$this->isName($arrayDimFetch->var, 'array_values')) {
             return null;
         }
-        if ($arrayDimFetch->var->isFirstClassCallable()) {
+        if ($arrayDimFetch->var->isPartialFunctionApplication()) {
             return null;
         }
         if (count($arrayDimFetch->var->getArgs()) !== 1) {
@@ -129,7 +129,7 @@ CODE_SAMPLE
             if (!$this->isName($arrayDimFetch->dim->left, 'count')) {
                 return null;
             }
-            if ($arrayDimFetch->dim->left->isFirstClassCallable()) {
+            if ($arrayDimFetch->dim->left->isPartialFunctionApplication()) {
                 return null;
             }
             if (count($arrayDimFetch->dim->left->getArgs()) !== 1) {

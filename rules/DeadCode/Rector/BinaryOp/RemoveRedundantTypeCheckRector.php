@@ -166,7 +166,7 @@ CODE_SAMPLE
         if (!$expr instanceof FuncCall) {
             return null;
         }
-        if ($expr->isFirstClassCallable()) {
+        if ($expr->isPartialFunctionApplication()) {
             return null;
         }
         if (count($expr->getArgs()) !== 1) {

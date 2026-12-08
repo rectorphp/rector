@@ -70,7 +70,7 @@ CODE_SAMPLE
         if (!$this->isName($node, 'define')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $firstArg = $node->getArg('constant_name', 0);

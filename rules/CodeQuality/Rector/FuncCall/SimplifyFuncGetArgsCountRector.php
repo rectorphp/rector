@@ -33,7 +33,7 @@ final class SimplifyFuncGetArgsCountRector extends AbstractRector
         if (!$this->isName($node, 'count')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $firstArg = $node->getArg('value', 0);

@@ -22,7 +22,7 @@ final class ParametersAcceptorSelectorVariantsWrapper
         if ($node instanceof FunctionLike) {
             return ParametersAcceptorSelector::combineAcceptors($variants);
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return ParametersAcceptorSelector::combineAcceptors($variants);
         }
         return ParametersAcceptorSelector::selectFromArgs($scope, $node->getArgs(), $variants);

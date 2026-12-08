@@ -50,7 +50,7 @@ final class ArrowFunctionAndClosureFirstClassCallableGuard
      */
     public function shouldSkip($arrowFunctionOrClosure, $callLike, Scope $scope): bool
     {
-        if ($callLike->isFirstClassCallable()) {
+        if ($callLike->isPartialFunctionApplication()) {
             return \true;
         }
         // use cheap checks first

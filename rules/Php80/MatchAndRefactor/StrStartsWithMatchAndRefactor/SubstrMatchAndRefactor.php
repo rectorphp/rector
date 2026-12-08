@@ -80,7 +80,7 @@ final class SubstrMatchAndRefactor implements StrStartWithMatchAndRefactorInterf
     private function isStrlenWithNeedleExpr(StrStartsWith $strStartsWith): bool
     {
         $substrFuncCall = $strStartsWith->getFuncCall();
-        if ($substrFuncCall->isFirstClassCallable()) {
+        if ($substrFuncCall->isPartialFunctionApplication()) {
             return \false;
         }
         $firstArg = $substrFuncCall->getArg('offset', 1);
@@ -113,7 +113,7 @@ final class SubstrMatchAndRefactor implements StrStartWithMatchAndRefactorInterf
     private function isHardcodedStringWithLNumberLength(StrStartsWith $strStartsWith): bool
     {
         $substrFuncCall = $strStartsWith->getFuncCall();
-        if ($substrFuncCall->isFirstClassCallable()) {
+        if ($substrFuncCall->isPartialFunctionApplication()) {
             return \false;
         }
         $secondArg = $substrFuncCall->getArg('offset', 1);

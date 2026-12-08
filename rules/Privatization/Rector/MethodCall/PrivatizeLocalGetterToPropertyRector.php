@@ -73,7 +73,7 @@ CODE_SAMPLE
             if (!$node instanceof MethodCall) {
                 return null;
             }
-            if ($node->isFirstClassCallable()) {
+            if ($node->isPartialFunctionApplication()) {
                 return null;
             }
             if (!$node->var instanceof Variable) {

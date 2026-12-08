@@ -75,7 +75,7 @@ CODE_SAMPLE
         if (!$this->isName($funcCall, 'strlen')) {
             return null;
         }
-        if ($funcCall->isFirstClassCallable()) {
+        if ($funcCall->isPartialFunctionApplication()) {
             return null;
         }
         if (!$this->valueResolver->isValue($expr, 0)) {

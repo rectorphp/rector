@@ -55,7 +55,7 @@ CODE_SAMPLE
         if (!$this->isName($node, 'version_compare')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $operatorArg = $node->getArg('operator', 2);

@@ -55,6 +55,9 @@ CODE_SAMPLE
             return null;
         }
         $firstClassCallable = $node->isFirstClassCallable();
+        if (!$firstClassCallable && $node->isPartialFunctionApplication()) {
+            return null;
+        }
         if (!$firstClassCallable && count($node->getArgs()) !== 0) {
             return null;
         }

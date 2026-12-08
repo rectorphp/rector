@@ -37,7 +37,7 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if ($this->isName($node, 'max')) {
@@ -73,7 +73,7 @@ CODE_SAMPLE
     }
     private function createClampFuncCall(FuncCall $outerFuncCall, FuncCall $innerFuncCall, Expr $outerBoundExpr, string $expectedInnerFuncName): ?FuncCall
     {
-        if ($innerFuncCall->isFirstClassCallable()) {
+        if ($innerFuncCall->isPartialFunctionApplication()) {
             return null;
         }
         if (!$this->isName($innerFuncCall, $expectedInnerFuncName)) {

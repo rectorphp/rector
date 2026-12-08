@@ -205,7 +205,7 @@ final class PropertyFetchFinder
         if (!$node instanceof MethodCall && !$node instanceof StaticCall && !$node instanceof FuncCall) {
             return;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return;
         }
         foreach ($node->getArgs() as $key => $arg) {

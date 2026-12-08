@@ -70,7 +70,7 @@ final class MultiDirnameRector extends AbstractRector implements MinPhpVersionIn
         if (!$this->isName($funcCall, self::DIRNAME)) {
             return null;
         }
-        if ($funcCall->isFirstClassCallable()) {
+        if ($funcCall->isPartialFunctionApplication()) {
             return null;
         }
         $args = $funcCall->getArgs();

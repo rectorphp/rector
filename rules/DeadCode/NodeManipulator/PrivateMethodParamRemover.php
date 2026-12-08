@@ -114,7 +114,7 @@ final class PrivateMethodParamRemover
             $callers = array_merge($callers, $this->resolveCallers($currentClassMethod, $methodName, $classObjectType));
         }
         foreach ($callers as $caller) {
-            if ($caller->isFirstClassCallable()) {
+            if ($caller->isPartialFunctionApplication()) {
                 return \false;
             }
             foreach ($caller->getArgs() as $key => $arg) {

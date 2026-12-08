@@ -52,7 +52,7 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $funcName = $this->getName($node);
@@ -76,7 +76,7 @@ CODE_SAMPLE
         if (!$this->isName($arrayKeysFuncCall, 'array_keys')) {
             return null;
         }
-        if ($arrayKeysFuncCall->isFirstClassCallable()) {
+        if ($arrayKeysFuncCall->isPartialFunctionApplication()) {
             return null;
         }
         $arrayKeysArgs = $arrayKeysFuncCall->getArgs();

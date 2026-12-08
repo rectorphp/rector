@@ -113,7 +113,7 @@ CODE_SAMPLE
         if (!$new->class instanceof Name) {
             return null;
         }
-        if ($new->isFirstClassCallable()) {
+        if ($new->isPartialFunctionApplication()) {
             return null;
         }
         $exceptionArgumentPosition = $this->resolveExceptionArgumentPosition($new->class);

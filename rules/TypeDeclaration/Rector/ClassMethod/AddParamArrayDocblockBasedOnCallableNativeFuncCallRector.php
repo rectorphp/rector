@@ -108,7 +108,7 @@ CODE_SAMPLE
             if (!$this->isNames($subNode, array_keys(NativeFuncCallPositions::ARRAY_AND_CALLBACK_POSITIONS))) {
                 return null;
             }
-            if ($subNode->isFirstClassCallable()) {
+            if ($subNode->isPartialFunctionApplication()) {
                 return null;
             }
             $args = $subNode->getArgs();

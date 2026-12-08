@@ -84,7 +84,7 @@ CODE_SAMPLE
         if (!$funcCall instanceof FuncCall) {
             return null;
         }
-        if ($funcCall->isFirstClassCallable()) {
+        if ($funcCall->isPartialFunctionApplication()) {
             return null;
         }
         $args = $funcCall->getArgs();

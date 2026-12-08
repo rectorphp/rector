@@ -84,6 +84,6 @@ CODE_SAMPLE
         if (!$this->isName($funcCall, 'preg_split')) {
             return \true;
         }
-        return $funcCall->isFirstClassCallable();
+        return $funcCall->isPartialFunctionApplication();
     }
 }

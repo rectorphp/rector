@@ -130,7 +130,7 @@ CODE_SAMPLE
             if ($node instanceof Class_ || $node instanceof FunctionLike) {
                 return NodeVisitor::DONT_TRAVERSE_CHILDREN;
             }
-            if (!$node instanceof FuncCall || $node->isFirstClassCallable()) {
+            if (!$node instanceof FuncCall || $node->isPartialFunctionApplication()) {
                 return null;
             }
             if (!$node->name instanceof Variable || !$this->isName($node->name, $variableName)) {

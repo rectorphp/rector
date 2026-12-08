@@ -78,7 +78,7 @@ CODE_SAMPLE
         if (!$node->name instanceof Name) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $functionName = (string) $this->getName($node);

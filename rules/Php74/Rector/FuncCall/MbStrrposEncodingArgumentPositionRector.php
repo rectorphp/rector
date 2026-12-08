@@ -37,7 +37,7 @@ final class MbStrrposEncodingArgumentPositionRector extends AbstractRector imple
      */
     public function refactor(Node $node): ?Node
     {
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if (!$this->isName($node, 'mb_strrpos')) {

@@ -148,7 +148,7 @@ CODE_SAMPLE
         }
         // is_null($value)
         if ($expr instanceof FuncCall && $this->isName($expr, 'is_null')) {
-            if ($expr->isFirstClassCallable()) {
+            if ($expr->isPartialFunctionApplication()) {
                 return null;
             }
             if (count($expr->getArgs()) !== 1) {

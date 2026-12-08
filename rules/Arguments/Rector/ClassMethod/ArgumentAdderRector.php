@@ -351,7 +351,7 @@ CODE_SAMPLE
      */
     private function refactorCall($call): void
     {
-        if ($call->isFirstClassCallable()) {
+        if ($call->isPartialFunctionApplication()) {
             return;
         }
         $callName = $this->getName($call->name);

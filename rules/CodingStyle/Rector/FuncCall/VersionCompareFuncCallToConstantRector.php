@@ -67,7 +67,7 @@ CODE_SAMPLE
         if (!$this->isName($node, 'version_compare')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if (count($node->getArgs()) !== 3) {

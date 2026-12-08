@@ -86,6 +86,10 @@ final class StrictTypeSafetyChecker
         if ($callLike->isFirstClassCallable()) {
             return \true;
         }
+        // bound args of a partial application are not checked, so play it safe
+        if ($callLike->isPartialFunctionApplication()) {
+            return \false;
+        }
         $reflection = $this->reflectionResolver->resolveFunctionLikeReflectionFromCall($callLike);
         if (!$reflection instanceof FunctionReflection && !$reflection instanceof MethodReflection) {
             return \false;

@@ -62,7 +62,7 @@ final class RemoveExtraParametersRector extends AbstractRector implements MinPhp
         if ($this->shouldSkip($node)) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         // unreliable count of arguments

@@ -131,7 +131,7 @@ CODE_SAMPLE
         } else {
             return null;
         }
-        if ($substrFuncCall->isFirstClassCallable()) {
+        if ($substrFuncCall->isPartialFunctionApplication()) {
             return null;
         }
         if (count($substrFuncCall->getArgs()) < 2) {

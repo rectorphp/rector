@@ -64,7 +64,7 @@ final class AssignManipulator
             return null;
         }
         // no placeholders
-        if ($bareExpr->isFirstClassCallable()) {
+        if ($bareExpr->isPartialFunctionApplication()) {
             return null;
         }
         return new ListAndEach($assign->var, $bareExpr);

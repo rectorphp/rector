@@ -46,7 +46,7 @@ final class PowToExpRector extends AbstractRector implements MinPhpVersionInterf
         if (!$this->isName($node, 'pow')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         return $this->createPow($node);
@@ -76,7 +76,7 @@ final class PowToExpRector extends AbstractRector implements MinPhpVersionInterf
     }
     private function createPowFromNested(Expr $expr): Expr
     {
-        if ($expr instanceof FuncCall && !$expr->isFirstClassCallable() && $this->isName($expr, 'pow')) {
+        if ($expr instanceof FuncCall && !$expr->isPartialFunctionApplication() && $this->isName($expr, 'pow')) {
             $pow = $this->createPow($expr);
             if ($pow instanceof Pow) {
                 return $pow;

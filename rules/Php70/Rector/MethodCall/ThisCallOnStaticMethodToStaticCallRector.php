@@ -123,7 +123,7 @@ CODE_SAMPLE
             if ($methodName === null) {
                 return null;
             }
-            if ($subNode->isFirstClassCallable()) {
+            if ($subNode->isPartialFunctionApplication()) {
                 return null;
             }
             $isStaticMethod = $this->staticAnalyzer->isStaticMethod($classReflection, $methodName, $class);

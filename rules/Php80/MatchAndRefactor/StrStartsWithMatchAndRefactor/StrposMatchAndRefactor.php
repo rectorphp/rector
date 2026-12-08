@@ -71,7 +71,7 @@ final class StrposMatchAndRefactor implements StrStartWithMatchAndRefactorInterf
         }
         /** @var FuncCall $funcCall */
         $funcCall = $binaryOp->left;
-        if ($funcCall->isFirstClassCallable()) {
+        if ($funcCall->isPartialFunctionApplication()) {
             return null;
         }
         if (count($funcCall->getArgs()) < 2) {

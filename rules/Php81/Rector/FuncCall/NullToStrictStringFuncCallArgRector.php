@@ -139,6 +139,6 @@ CODE_SAMPLE
         if (!$this->isNames($funcCall, $functionNames)) {
             return \true;
         }
-        return $funcCall->isFirstClassCallable();
+        return $funcCall->isPartialFunctionApplication();
     }
 }

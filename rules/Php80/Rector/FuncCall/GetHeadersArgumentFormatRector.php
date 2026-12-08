@@ -50,7 +50,7 @@ CODE_SAMPLE
         if (!$this->isName($node, 'get_headers')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $formatArg = $node->getArg('associative', 1);

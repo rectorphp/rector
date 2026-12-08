@@ -75,7 +75,7 @@ final class SimplifyEmptyArrayCheckRector extends AbstractRector
                 if (!$node instanceof FuncCall) {
                     return \false;
                 }
-                if ($node->isFirstClassCallable()) {
+                if ($node->isPartialFunctionApplication()) {
                     return \false;
                 }
                 if (!$this->isName($node, 'is_array')) {

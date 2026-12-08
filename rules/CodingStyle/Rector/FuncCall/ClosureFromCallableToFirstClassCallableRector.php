@@ -100,7 +100,7 @@ final class ClosureFromCallableToFirstClassCallableRector extends AbstractRector
         if (!$staticCall->name instanceof Identifier || $staticCall->name->name !== 'fromCallable') {
             return \true;
         }
-        if ($staticCall->isFirstClassCallable()) {
+        if ($staticCall->isPartialFunctionApplication()) {
             return \true;
         }
         $args = $staticCall->getArgs();

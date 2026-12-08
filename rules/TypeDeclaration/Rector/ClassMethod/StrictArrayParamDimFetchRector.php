@@ -296,7 +296,7 @@ CODE_SAMPLE
         if (!$node->expr instanceof CallLike) {
             return \false;
         }
-        if ($node->expr->isFirstClassCallable()) {
+        if ($node->expr->isPartialFunctionApplication()) {
             return \false;
         }
         $found = \false;
@@ -349,7 +349,7 @@ CODE_SAMPLE
         $methodName = $this->getName($classMethod);
         $calls = $this->betterNodeFinder->findInstancesOf($class->getMethods(), [MethodCall::class, StaticCall::class]);
         return array_any($calls, function ($call) use ($methodName, $position): bool {
-            if ($call->isFirstClassCallable()) {
+            if ($call->isPartialFunctionApplication()) {
                 return \false;
             }
             if (!$this->isName($call->name, $methodName)) {

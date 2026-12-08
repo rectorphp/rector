@@ -33,7 +33,7 @@ final class SimplifyInArrayValuesRector extends AbstractRector
         if (!$this->isName($node, 'in_array')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if (!isset($node->args[1])) {

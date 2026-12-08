@@ -58,7 +58,7 @@ final class IsArrayAndDualCheckToAble
         if (!$this->nodeNameResolver->isName($funcCallExpr, 'is_array')) {
             return null;
         }
-        if ($funcCallExpr->isFirstClassCallable()) {
+        if ($funcCallExpr->isPartialFunctionApplication()) {
             return null;
         }
         $firstArg = $funcCallExpr->getArg('value', 0);

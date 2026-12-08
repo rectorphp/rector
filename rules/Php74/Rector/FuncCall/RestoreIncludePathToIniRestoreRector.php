@@ -48,7 +48,7 @@ CODE_SAMPLE
         if (!$this->isName($node, 'restore_include_path')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $node->name = new Name('ini_restore');

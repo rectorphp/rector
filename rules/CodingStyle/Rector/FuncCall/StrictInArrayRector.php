@@ -60,7 +60,7 @@ CODE_SAMPLE
         if (!$this->isName($node, 'in_array')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $args = $node->getArgs();

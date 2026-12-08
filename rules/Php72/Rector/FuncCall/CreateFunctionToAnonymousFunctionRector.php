@@ -101,7 +101,7 @@ CODE_SAMPLE
         if (!$this->isName($node, 'create_function')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if (count($node->getArgs()) < 2) {

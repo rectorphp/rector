@@ -126,7 +126,7 @@ CODE_SAMPLE
                 if (!$this->isName($stmt->expr->class, 'parent')) {
                     continue;
                 }
-                if ($stmt->expr->isFirstClassCallable()) {
+                if ($stmt->expr->isPartialFunctionApplication()) {
                     continue;
                 }
                 $args = $stmt->expr->getArgs();

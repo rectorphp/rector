@@ -103,7 +103,7 @@ CODE_SAMPLE
         if (!$this->isName($stmt->expr, 'parse_str')) {
             return \true;
         }
-        if ($stmt->expr->isFirstClassCallable()) {
+        if ($stmt->expr->isPartialFunctionApplication()) {
             return \true;
         }
         return isset($stmt->expr->args[1]);

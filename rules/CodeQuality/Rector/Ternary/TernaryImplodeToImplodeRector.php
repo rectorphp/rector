@@ -74,7 +74,7 @@ CODE_SAMPLE
         if (!$this->isNames($node->else, ['implode', 'join'])) {
             return null;
         }
-        if ($node->else->isFirstClassCallable()) {
+        if ($node->else->isPartialFunctionApplication()) {
             return null;
         }
         $function = $node->else;

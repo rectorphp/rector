@@ -77,7 +77,7 @@ CODE_SAMPLE
         if (!$this->isName($node, 'preg_replace')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if (count($node->getArgs()) < 2) {

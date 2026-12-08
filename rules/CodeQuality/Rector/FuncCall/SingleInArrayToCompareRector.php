@@ -81,7 +81,7 @@ CODE_SAMPLE
         if (!$this->isName($funcCall, 'in_array')) {
             return null;
         }
-        if ($funcCall->isFirstClassCallable()) {
+        if ($funcCall->isPartialFunctionApplication()) {
             return null;
         }
         if (!isset($funcCall->args[1])) {

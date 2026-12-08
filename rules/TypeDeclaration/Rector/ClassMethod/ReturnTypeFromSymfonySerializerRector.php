@@ -99,7 +99,7 @@ CODE_SAMPLE
         if (!$this->isName($returnExpr->name, 'deserialize')) {
             return null;
         }
-        if ($returnExpr->isFirstClassCallable()) {
+        if ($returnExpr->isPartialFunctionApplication()) {
             return null;
         }
         $scope = ScopeFetcher::fetch($node);

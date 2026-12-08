@@ -50,7 +50,7 @@ CODE_SAMPLE
         if (!$this->isName($funcCall, 'array_push')) {
             return null;
         }
-        if ($funcCall->isFirstClassCallable()) {
+        if ($funcCall->isPartialFunctionApplication()) {
             return null;
         }
         if ($this->hasArraySpread($funcCall)) {

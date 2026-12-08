@@ -87,7 +87,7 @@ CODE_SAMPLE
         if (!$ternary->cond instanceof FuncCall) {
             return \true;
         }
-        if ($ternary->cond->isFirstClassCallable()) {
+        if ($ternary->cond->isPartialFunctionApplication()) {
             return \true;
         }
         if (!$ternary->cond->getArg('value', 0) instanceof Arg) {
@@ -108,7 +108,7 @@ CODE_SAMPLE
         if (!$ternary->else instanceof FuncCall) {
             return \true;
         }
-        if ($ternary->else->isFirstClassCallable()) {
+        if ($ternary->else->isPartialFunctionApplication()) {
             return \true;
         }
         return !$this->isName($ternary->else, 'gettype');
@@ -124,7 +124,7 @@ CODE_SAMPLE
     {
         /** @var FuncCall $isObjectFuncCall */
         $isObjectFuncCall = $ternary->cond;
-        if ($isObjectFuncCall->isFirstClassCallable()) {
+        if ($isObjectFuncCall->isPartialFunctionApplication()) {
             return \false;
         }
         $firstArg = $isObjectFuncCall->getArg('value', 0);

@@ -207,7 +207,7 @@ CODE_SAMPLE
         if (!$expr instanceof StaticCall) {
             return null;
         }
-        if ($expr->isFirstClassCallable()) {
+        if ($expr->isPartialFunctionApplication()) {
             return null;
         }
         if (!$this->isName($expr->class, ObjectReference::PARENT)) {

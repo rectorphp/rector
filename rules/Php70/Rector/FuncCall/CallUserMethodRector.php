@@ -45,7 +45,7 @@ final class CallUserMethodRector extends AbstractRector implements MinPhpVersion
         if (!$this->isNames($node, $oldFunctionNames)) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if (!isset(self::OLD_TO_NEW_FUNCTIONS[$this->getName($node)])) {
