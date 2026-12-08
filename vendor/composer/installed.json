@@ -296,6 +296,83 @@
             "install-path": ".\/xdebug-handler"
         },
         {
+            "name": "driftingly\/rector-laravel",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
+            "source": {
+                "type": "git",
+                "url": "https:\/\/github.com\/driftingly\/rector-laravel.git",
+                "reference": "729e3262b491b3fa3aa86e6f348dc94b308a4579"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https:\/\/api.github.com\/repos\/driftingly\/rector-laravel\/zipball\/729e3262b491b3fa3aa86e6f348dc94b308a4579",
+                "reference": "729e3262b491b3fa3aa86e6f348dc94b308a4579",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.3",
+                "rector\/rector": "^2.9.3",
+                "webmozart\/assert": "^1.11 || ^2.0"
+            },
+            "require-dev": {
+                "boundwize\/structarmed": "^0.22",
+                "illuminate\/support": "^13.0",
+                "nette\/utils": "^4.0",
+                "nikic\/php-parser": "^5.6",
+                "phpstan\/extension-installer": "^1.3",
+                "phpstan\/phpstan": "^2.2",
+                "phpstan\/phpstan-deprecation-rules": "^2.0",
+                "phpstan\/phpstan-phpunit": "^2.1",
+                "phpstan\/phpstan-strict-rules": "^2.0",
+                "phpstan\/phpstan-webmozart-assert": "^2.0",
+                "phpunit\/phpunit": "^10.5",
+                "shipmonk\/dead-code-detector": "^1.5",
+                "symplify\/phpstan-rules": "^14.19",
+                "tightenco\/duster": "^3.1",
+                "tomasvotruba\/class-leak": "^2.3",
+                "tomasvotruba\/type-coverage": "^2.5",
+                "tracy\/tracy": "^2.10"
+            },
+            "suggest": {
+                "illuminate\/support": "Required by RelationTableStringToPivotClassRector, which uses Illuminate\\Support\\Str at runtime to resolve pivot models from table names (^8.0 || ^9.0 || ^10.0 || ^11.0 || ^12.0 || ^13.0)."
+            },
+            "time": "2026-12-08T15:21:42+00:00",
+            "published-time": "2026-12-08T15:21:47+00:00",
+            "default-branch": true,
+            "type": "rector-extension",
+            "extra": {
+                "rector": {
+                    "includes": [
+                        "config\/config.php"
+                    ]
+                }
+            },
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "RectorLaravel\\": "src"
+                }
+            },
+            "notification-url": "https:\/\/packagist.org\/downloads\/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Rector upgrades rules for Laravel Framework",
+            "keywords": [
+                "dev",
+                "laravel",
+                "rector",
+                "refactoring",
+                "upgrade"
+            ],
+            "support": {
+                "issues": "https:\/\/github.com\/driftingly\/rector-laravel\/issues",
+                "source": "https:\/\/github.com\/driftingly\/rector-laravel\/tree\/main"
+            },
+            "install-path": "..\/driftingly\/rector-laravel"
+        },
+        {
             "name": "entropy\/entropy",
             "version": "0.4.40",
             "version_normalized": "0.4.40.0",

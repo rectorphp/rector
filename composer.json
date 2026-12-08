@@ -19,6 +19,7 @@
     "conflict": {
         "rector/rector-phpunit": "*",
         "rector/rector-pest": "*",
+        "driftingly/rector-laravel": "*",
         "rector/rector-symfony": "*",
         "rector/rector-doctrine": "*",
         "rector/rector-downgrade-php": "*"

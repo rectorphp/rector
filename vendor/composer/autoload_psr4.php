@@ -37,6 +37,7 @@ return array(
     'RectorPrefix202612\\Composer\\Semver\\' => array($vendorDir . '/composer/semver/src'),
     'RectorPrefix202612\\Composer\\Pcre\\' => array($vendorDir . '/composer/pcre/src'),
     'RectorPrefix202612\\Clue\\React\\NDJson\\' => array($vendorDir . '/clue/ndjson-react/src'),
+    'RectorLaravel\\' => array($vendorDir . '/driftingly/rector-laravel/src'),
     'PhpParser\\' => array($vendorDir . '/nikic/php-parser/lib/PhpParser'),
     'PHPStan\\PhpDocParser\\' => array($vendorDir . '/phpstan/phpdoc-parser/src'),
 );

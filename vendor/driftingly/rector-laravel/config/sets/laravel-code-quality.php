@@ -1,0 +1,37 @@
+<?php
+
+declare (strict_types=1);
+namespace RectorPrefix202612;
+
+use Rector\Config\RectorConfig;
+use RectorLaravel\Rector\ArrayDimFetch\EnvVariableToEnvHelperRector;
+use RectorLaravel\Rector\ArrayDimFetch\RequestVariablesToRequestFacadeRector;
+use RectorLaravel\Rector\ArrayDimFetch\ServerVariableToRequestFacadeRector;
+use RectorLaravel\Rector\ArrayDimFetch\SessionVariableToSessionFacadeRector;
+use RectorLaravel\Rector\Assign\CallOnAppArrayAccessToStandaloneAssignRector;
+use RectorLaravel\Rector\Class_\AnonymousMigrationsRector;
+use RectorLaravel\Rector\Class_\RemoveDefaultAuthorizeTrueFromFormRequestRector;
+use RectorLaravel\Rector\ClassMethod\MakeModelAttributesAndScopesProtectedRector;
+use RectorLaravel\Rector\ClassMethod\RelationTableStringToPivotClassRector;
+use RectorLaravel\Rector\Coalesce\ApplyDefaultInsteadOfNullCoalesceRector;
+use RectorLaravel\Rector\Expr\AppEnvironmentComparisonToParameterRector;
+use RectorLaravel\Rector\Expr\SubStrToStartsWithOrEndsWithStaticMethodCallRector\SubStrToStartsWithOrEndsWithStaticMethodCallRector;
+use RectorLaravel\Rector\FuncCall\AppToResolveRector;
+use RectorLaravel\Rector\FuncCall\NotFilledBlankFuncCallToBlankFilledFuncCallRector;
+use RectorLaravel\Rector\FuncCall\NowFuncWithStartOfDayMethodCallToTodayFuncRector;
+use RectorLaravel\Rector\FuncCall\RemoveRedundantValueCallsRector;
+use RectorLaravel\Rector\FuncCall\RemoveRedundantWithCallsRector;
+use RectorLaravel\Rector\FuncCall\SleepFuncToSleepStaticCallRector;
+use RectorLaravel\Rector\FuncCall\ThrowIfAndThrowUnlessExceptionsToUseClassStringRector;
+use RectorLaravel\Rector\FuncCall\UnlinkFuncCallToFileFacadeDeleteRector;
+use RectorLaravel\Rector\MethodCall\EloquentOrderByToLatestOrOldestRector;
+use RectorLaravel\Rector\MethodCall\EloquentQueryToModelStaticMethodRector;
+use RectorLaravel\Rector\MethodCall\EloquentWhereIdToWhereKeyRector;
+use RectorLaravel\Rector\MethodCall\RedirectBackToBackHelperRector;
+use RectorLaravel\Rector\MethodCall\RedirectRouteToToRouteHelperRector;
+use RectorLaravel\Rector\MethodCall\ReverseConditionableMethodCallRector;
+use RectorLaravel\Rector\MethodCall\ValidationRuleArrayStringValueToArrayRector;
+use RectorLaravel\Rector\PropertyFetch\OptionalToNullsafeOperatorRector;
+use RectorLaravel\Rector\StaticCall\CarbonToDateFacadeRector;
+use RectorLaravel\Rector\StaticCall\DispatchToHelperFunctionsRector;
+return RectorConfig::configure()->withSets([__DIR__ . '/../config.php'])->withRules([CallOnAppArrayAccessToStandaloneAssignRector::class, ReverseConditionableMethodCallRector::class, ApplyDefaultInsteadOfNullCoalesceRector::class, MakeModelAttributesAndScopesProtectedRector::class, AppEnvironmentComparisonToParameterRector::class, ThrowIfAndThrowUnlessExceptionsToUseClassStringRector::class, EnvVariableToEnvHelperRector::class, RequestVariablesToRequestFacadeRector::class, ServerVariableToRequestFacadeRector::class, SessionVariableToSessionFacadeRector::class, SubStrToStartsWithOrEndsWithStaticMethodCallRector::class, NowFuncWithStartOfDayMethodCallToTodayFuncRector::class, RemoveRedundantValueCallsRector::class, RemoveRedundantWithCallsRector::class, OptionalToNullsafeOperatorRector::class, ValidationRuleArrayStringValueToArrayRector::class, RedirectBackToBackHelperRector::class, RedirectRouteToToRouteHelperRector::class, AnonymousMigrationsRector::class, SleepFuncToSleepStaticCallRector::class, CarbonToDateFacadeRector::class, DispatchToHelperFunctionsRector::class, NotFilledBlankFuncCallToBlankFilledFuncCallRector::class, EloquentOrderByToLatestOrOldestRector::class, EloquentQueryToModelStaticMethodRector::class, AppToResolveRector::class, RelationTableStringToPivotClassRector::class, UnlinkFuncCallToFileFacadeDeleteRector::class, RemoveDefaultAuthorizeTrueFromFormRequestRector::class, EloquentWhereIdToWhereKeyRector::class]);

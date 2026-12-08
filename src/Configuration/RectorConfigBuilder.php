@@ -436,19 +436,10 @@ final class RectorConfigBuilder
                 SimpleParameterProvider::addParameter(\Rector\Configuration\Option::DEPRECATED_PREPARED_SETS_ARGS, $deprecatedArgName);
             }
         }
-        $setMap = [SetList::DEAD_CODE => $deadCode, SetList::CODE_QUALITY => $codeQuality, SetList::CODING_STYLE => $codingStyle, SetList::TYPE_DECLARATION => $typeDeclarations, SetList::TYPE_DECLARATION_DOCBLOCKS => $typeDeclarationDocblocks, SetList::PRIVATIZATION => $privatization, SetList::NAMED_ARGS => $namedArgs, SetList::CARBON => $carbon, SetList::RECTOR_PRESET => $rectorPreset, PHPUnitSetList::PHPUNIT_CODE_QUALITY => $phpunitCodeQuality, PHPUnitSetList::PHPUNIT_NARROW_ASSERTS => $phpunitNarrowAsserts, PHPUnitSetList::PHPUNIT_MOCK_TO_STUB => $phpunitMockToStub, DoctrineSetList::DOCTRINE_CODE_QUALITY => $doctrineCodeQuality, SymfonySetList::SYMFONY_CODE_QUALITY => $symfonyCodeQuality, SymfonySetList::CONFIGS => $symfonyConfigs];
+        $setMap = [SetList::DEAD_CODE => $deadCode, SetList::CODE_QUALITY => $codeQuality, SetList::CODING_STYLE => $codingStyle, SetList::TYPE_DECLARATION => $typeDeclarations, SetList::TYPE_DECLARATION_DOCBLOCKS => $typeDeclarationDocblocks, SetList::PRIVATIZATION => $privatization, SetList::NAMED_ARGS => $namedArgs, SetList::CARBON => $carbon, SetList::RECTOR_PRESET => $rectorPreset, PHPUnitSetList::PHPUNIT_CODE_QUALITY => $phpunitCodeQuality, PHPUnitSetList::PHPUNIT_NARROW_ASSERTS => $phpunitNarrowAsserts, PHPUnitSetList::PHPUNIT_MOCK_TO_STUB => $phpunitMockToStub, DoctrineSetList::DOCTRINE_CODE_QUALITY => $doctrineCodeQuality, SymfonySetList::SYMFONY_CODE_QUALITY => $symfonyCodeQuality, SymfonySetList::CONFIGS => $symfonyConfigs, LaravelSetList::LARAVEL_CODE_QUALITY => $laravelCodeQuality, LaravelSetList::LARAVEL_COLLECTION => $laravelCollection, LaravelSetList::LARAVEL_TYPE_DECLARATIONS => $laravelTypeDeclarations, LaravelSetList::LARAVEL_TESTING => $laravelTesting];
         foreach ($setMap as $setPath => $isEnabled) {
             if ($isEnabled) {
                 $this->sets[] = $setPath;
-            }
-        }
-        // rector-laravel is not bundled, so the set exists only when installed
-        if (class_exists('RectorLaravel\Set\LaravelSetList')) {
-            $laravelSetMap = [LaravelSetList::LARAVEL_CODE_QUALITY => $laravelCodeQuality, LaravelSetList::LARAVEL_COLLECTION => $laravelCollection, LaravelSetList::LARAVEL_TYPE_DECLARATIONS => $laravelTypeDeclarations, LaravelSetList::LARAVEL_TESTING => $laravelTesting];
-            foreach ($laravelSetMap as $setPath => $isEnabled) {
-                if ($isEnabled) {
-                    $this->sets[] = $setPath;
-                }
             }
         }
         return $this;
@@ -462,7 +453,7 @@ final class RectorConfigBuilder
         if (func_num_args() === 0) {
             return $this->withComposerBased(...$this->resolveInstalledComposerBasedPackages());
         }
-        if ($laravel && class_exists('RectorLaravel\Set\LaravelSetList') && constant('RectorLaravel\Set\LaravelSetList::COMPOSER_BASED')) {
+        if ($laravel) {
             $this->sets[] = LaravelSetList::COMPOSER_BASED;
         }
         if ($drupal && class_exists('DrupalRector\Set\DrupalSetList') && constant('DrupalRector\Set\DrupalSetList::COMPOSER_BASED')) {
