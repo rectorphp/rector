@@ -53,6 +53,9 @@ final class SimplifyArraySearchRector extends AbstractRector
             if (!$node instanceof FuncCall) {
                 return \false;
             }
+            if ($node->isPartialFunctionApplication()) {
+                return \false;
+            }
             return $this->isName($node, 'array_search');
         }, fn(Node $node): bool => $node instanceof Expr && $this->valueResolver->isFalse($node));
         if (!$twoNodeMatch instanceof TwoNodeMatch) {

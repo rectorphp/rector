@@ -125,6 +125,10 @@ CODE_SAMPLE
     private function createNullsafeChain(Expr $expr, Expr $checkedExpr): ?Expr
     {
         if ($expr instanceof MethodCall) {
+            // nullsafe operator cannot be combined with closure creation
+            if ($expr->isPartialFunctionApplication()) {
+                return null;
+            }
             if ($this->nodeComparator->areNodesEqual($expr->var, $checkedExpr)) {
                 return new NullsafeMethodCall($expr->var, $expr->name, $expr->args);
             }
