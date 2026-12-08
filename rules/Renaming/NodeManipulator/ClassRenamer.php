@@ -146,6 +146,9 @@ final class ClassRenamer
         if ($fullyQualified->getAttribute(AttributeKey::IS_FUNCCALL_NAME) === \true) {
             return null;
         }
+        if ($fullyQualified->getAttribute(AttributeKey::IS_CONSTFETCH_NAME) === \true) {
+            return null;
+        }
         // class extends is handled on Class_ node level, to resolve self-extends without scope
         if ($fullyQualified->getAttribute(AttributeKey::IS_CLASS_EXTENDS) === \true) {
             return null;
