@@ -15,6 +15,9 @@ use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\ThisTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\UnionTypeNode;
+use PHPStan\Reflection\ClassReflection;
+use PHPStan\Type\MixedType;
+use PHPStan\Type\Type;
 use PHPStan\Type\TypeCombinator;
 use PHPStan\Type\UnionType;
 use Rector\BetterPhpDocParser\PhpDocManipulator\PhpDocTypeChanger;
@@ -24,6 +27,7 @@ use Rector\DeadCode\TypeNodeAnalyzer\GenericTypeNodeAnalyzer;
 use Rector\DeadCode\TypeNodeAnalyzer\MixedArrayTypeNodeAnalyzer;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\NodeTypeResolver\TypeComparator\TypeComparator;
+use Rector\Reflection\ReflectionResolver;
 use Rector\StaticTypeMapper\StaticTypeMapper;
 final class DeadReturnTagValueNodeAnalyzer
 {
@@ -55,7 +59,11 @@ final class DeadReturnTagValueNodeAnalyzer
      * @readonly
      */
     private TemplateTypeRemovalGuard $templateTypeRemovalGuard;
-    public function __construct(TypeComparator $typeComparator, GenericTypeNodeAnalyzer $genericTypeNodeAnalyzer, MixedArrayTypeNodeAnalyzer $mixedArrayTypeNodeAnalyzer, StandaloneTypeRemovalGuard $standaloneTypeRemovalGuard, PhpDocTypeChanger $phpDocTypeChanger, StaticTypeMapper $staticTypeMapper, TemplateTypeRemovalGuard $templateTypeRemovalGuard)
+    /**
+     * @readonly
+     */
+    private ReflectionResolver $reflectionResolver;
+    public function __construct(TypeComparator $typeComparator, GenericTypeNodeAnalyzer $genericTypeNodeAnalyzer, MixedArrayTypeNodeAnalyzer $mixedArrayTypeNodeAnalyzer, StandaloneTypeRemovalGuard $standaloneTypeRemovalGuard, PhpDocTypeChanger $phpDocTypeChanger, StaticTypeMapper $staticTypeMapper, TemplateTypeRemovalGuard $templateTypeRemovalGuard, ReflectionResolver $reflectionResolver)
     {
         $this->typeComparator = $typeComparator;
         $this->genericTypeNodeAnalyzer = $genericTypeNodeAnalyzer;
@@ -64,6 +72,7 @@ final class DeadReturnTagValueNodeAnalyzer
         $this->phpDocTypeChanger = $phpDocTypeChanger;
         $this->staticTypeMapper = $staticTypeMapper;
         $this->templateTypeRemovalGuard = $templateTypeRemovalGuard;
+        $this->reflectionResolver = $reflectionResolver;
     }
     /**
      * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
@@ -87,6 +96,9 @@ final class DeadReturnTagValueNodeAnalyzer
         if (!$this->templateTypeRemovalGuard->isLegal($docType)) {
             return \false;
         }
+        if ($functionLike instanceof ClassMethod && $this->hasAncestorReturnTagOfOtherType($functionLike, $docType)) {
+            return \false;
+        }
         $scope = $functionLike->getAttribute(AttributeKey::SCOPE);
         if ($scope instanceof Scope && $scope->isInTrait() && $returnTagValueNode->type instanceof ThisTypeNode) {
             return \false;
@@ -107,6 +119,34 @@ final class DeadReturnTagValueNodeAnalyzer
             return \false;
         }
         return !$this->hasTrueFalsePseudoType($returnTagValueNode->type);
+    }
+    /**
+     * Without own return tag, the method would inherit the one of parent class or interface
+     */
+    private function hasAncestorReturnTagOfOtherType(ClassMethod $classMethod, Type $docType): bool
+    {
+        $classReflection = $this->reflectionResolver->resolveClassReflection($classMethod);
+        if (!$classReflection instanceof ClassReflection) {
+            return \false;
+        }
+        $methodName = $classMethod->name->toString();
+        foreach ($classReflection->getAncestors() as $ancestorClassReflection) {
+            if ($ancestorClassReflection->getName() === $classReflection->getName()) {
+                continue;
+            }
+            if (!$ancestorClassReflection->hasNativeMethod($methodName)) {
+                continue;
+            }
+            $ancestorDocType = $ancestorClassReflection->getNativeMethod($methodName)->getOnlyVariant()->getPhpDocReturnType();
+            // no return tag in ancestor
+            if ($ancestorDocType instanceof MixedType) {
+                continue;
+            }
+            if (!$ancestorDocType->equals($docType)) {
+                return \true;
+            }
+        }
+        return \false;
     }
     private function isVoidReturnType(Node $node): bool
     {
