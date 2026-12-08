@@ -1492,6 +1492,7 @@ class ComposerStaticInit0ab268e1eeb542b68cccaa9967ee0e1d
         'Rector\\DowngradePhp85\\Rector\\Expression\\DowngradeVoidCastRector' => __DIR__ . '/..' . '/rector/rector-downgrade-php/rules/DowngradePhp85/Rector/Expression/DowngradeVoidCastRector.php',
         'Rector\\DowngradePhp85\\Rector\\FuncCall\\DowngradeArrayFirstLastRector' => __DIR__ . '/..' . '/rector/rector-downgrade-php/rules/DowngradePhp85/Rector/FuncCall/DowngradeArrayFirstLastRector.php',
         'Rector\\DowngradePhp85\\Rector\\StmtsAwareInterface\\DowngradePipeOperatorRector' => __DIR__ . '/..' . '/rector/rector-downgrade-php/rules/DowngradePhp85/Rector/StmtsAwareInterface/DowngradePipeOperatorRector.php',
+        'Rector\\DowngradePhp86\\Rector\\CallLike\\DowngradePartialFunctionApplicationRector' => __DIR__ . '/..' . '/rector/rector-downgrade-php/rules/DowngradePhp86/Rector/CallLike/DowngradePartialFunctionApplicationRector.php',
         'Rector\\DowngradePhp86\\Rector\\FuncCall\\DowngradeClampRector' => __DIR__ . '/..' . '/rector/rector-downgrade-php/rules/DowngradePhp86/Rector/FuncCall/DowngradeClampRector.php',
         'Rector\\DowngradePhp\\Naming\\VariableNaming' => __DIR__ . '/..' . '/rector/rector-downgrade-php/src/DowngradePhp/Naming/VariableNaming.php',
         'Rector\\EarlyReturn\\NodeTransformer\\ConditionInverter' => __DIR__ . '/../..' . '/rules/EarlyReturn/NodeTransformer/ConditionInverter.php',
