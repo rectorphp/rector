@@ -106,6 +106,19 @@ final class AssertTrueFalseToSpecificMethodRector extends AbstractRector
             }
         }
         [$functionName, $assetMethodName, $notAssertMethodName] = self::FUNCTION_NAME_WITH_ASSERT_METHOD_NAMES[$firstArgumentName];
+        // without $strict = true, in_array() and array_search() compare loosely, as assertContainsEquals() does
+        if (in_array($firstArgumentName, ['in_array', 'array_search'], \true)) {
+            /** @var FuncCall $firstArgumentValue */
+            $args = $firstArgumentValue->getArgs();
+            $isStrict = isset($args[2]) && $this->getType($args[2]->value)->isTrue()->yes();
+            if (isset($args[2]) && !$isStrict && !$this->getType($args[2]->value)->isFalse()->yes()) {
+                return null;
+            }
+            if (!$isStrict) {
+                $assetMethodName = 'assertContainsEquals';
+                $notAssertMethodName = 'assertNotContainsEquals';
+            }
+        }
         $functionNameWithAssertMethods = new FunctionNameWithAssertMethods($assetMethodName, $notAssertMethodName);
         $this->renameMethod($node, $functionNameWithAssertMethods);
         $this->moveFunctionArgumentsUp($node);
