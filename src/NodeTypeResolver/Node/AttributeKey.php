@@ -232,7 +232,7 @@ final class AttributeKey
     public const IS_CLASS_CONST_VALUE = 'is_default_class_const_value';
     /**
      * Array callable kept as data, not converted to first class callable,
-     * e.g. 'callback'/'factory' keyed array item, or Definition::setFactory() argument
+     * e.g. 'callback'/'factory' keyed array item, Definition::setFactory() argument, or event handler
      * @var string
      */
     public const IS_ARRAY_AS_STRING_CALLABLE = 'is_array_as_string_callable';

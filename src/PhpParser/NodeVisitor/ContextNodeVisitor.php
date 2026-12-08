@@ -17,11 +17,13 @@ use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\Isset_;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\PostDec;
 use PhpParser\Node\Expr\PostInc;
 use PhpParser\Node\Expr\PreDec;
 use PhpParser\Node\Expr\PreInc;
 use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\StaticPropertyFetch;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\FunctionLike;
@@ -36,6 +38,7 @@ use PhpParser\Node\StaticVar;
 use PhpParser\Node\Stmt\Break_;
 use PhpParser\Node\Stmt\Catch_;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Do_;
 use PhpParser\Node\Stmt\Else_;
 use PhpParser\Node\Stmt\ElseIf_;
@@ -49,6 +52,7 @@ use PhpParser\Node\Stmt\TryCatch;
 use PhpParser\Node\Stmt\Unset_;
 use PhpParser\Node\Stmt\While_;
 use PhpParser\Node\UnionType;
+use PhpParser\NodeFinder;
 use PhpParser\NodeVisitorAbstract;
 use Rector\Contract\PhpParser\DecoratingNodeVisitorInterface;
 use Rector\NodeTypeResolver\Node\AttributeKey;
@@ -108,6 +112,9 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements Decorating
             $this->constExprOwner = null;
             $this->processReturnTypeArray($node);
         }
+        if ($node instanceof ClassMethod) {
+            $this->processEventsMethod($node);
+        }
         if ($node instanceof Const_ || ($node instanceof Param || $node instanceof PropertyItem || $node instanceof StaticVar) && $node->default instanceof Expr) {
             $this->constExprOwner = $node;
         }
@@ -146,6 +153,11 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements Decorating
         }
         if ($node instanceof MethodCall) {
             $this->processSetFactoryArgument($node);
+            $this->processEventHandlerArgs($node);
+            return null;
+        }
+        if ($node instanceof NullsafeMethodCall || $node instanceof StaticCall) {
+            $this->processEventHandlerArgs($node);
             return null;
         }
         if ($node instanceof If_ || $node instanceof Else_ || $node instanceof ElseIf_) {
@@ -323,6 +335,38 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements Decorating
         }
         if ($firstArg->value instanceof Array_) {
             $firstArg->value->setAttribute(AttributeKey::IS_ARRAY_AS_STRING_CALLABLE, \true);
+        }
+    }
+    /**
+     * Event handlers are removed by identity, e.g. Yii's off() or Symfony's removeListener() compare with ===.
+     * An array callable is equal by value, each first class callable is a new Closure, so keep the array.
+     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\NullsafeMethodCall|\PhpParser\Node\Expr\StaticCall $call
+     */
+    private function processEventHandlerArgs($call): void
+    {
+        if (!$call->name instanceof Identifier) {
+            return;
+        }
+        if (!in_array($call->name->toLowerString(), ['on', 'off', 'addlistener', 'removelistener'], \true)) {
+            return;
+        }
+        foreach ($call->getArgs() as $arg) {
+            if ($arg->value instanceof Array_) {
+                $arg->value->setAttribute(AttributeKey::IS_ARRAY_AS_STRING_CALLABLE, \true);
+            }
+        }
+    }
+    /**
+     * Yii's Behavior::detach() calls events() again and passes each handler to off(), keep the arrays.
+     */
+    private function processEventsMethod(ClassMethod $classMethod): void
+    {
+        if ($classMethod->name->toLowerString() !== 'events' || $classMethod->stmts === null) {
+            return;
+        }
+        $arrays = (new NodeFinder())->findInstanceOf($classMethod->stmts, Array_::class);
+        foreach ($arrays as $array) {
+            $array->setAttribute(AttributeKey::IS_ARRAY_AS_STRING_CALLABLE, \true);
         }
     }
     /**
