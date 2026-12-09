@@ -4,13 +4,14 @@ declare (strict_types=1);
 namespace Rector\Php80\Rector\Catch_;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\Variable;
-use PhpParser\Node\Stmt\Finally_;
-use PhpParser\Node\Stmt\TryCatch;
+use PhpParser\Node\Stmt\Catch_;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Function_;
 use Rector\DeadCode\NodeAnalyzer\ExprUsedInNodeAnalyzer;
-use Rector\NodeManipulator\StmtsManipulator;
-use Rector\PhpParser\Enum\NodeGroup;
 use Rector\PhpParser\Node\BetterNodeFinder;
+use Rector\PhpParser\Node\FileNode;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -24,18 +25,13 @@ final class RemoveUnusedVariableInCatchRector extends AbstractRector implements 
     /**
      * @readonly
      */
-    private StmtsManipulator $stmtsManipulator;
-    /**
-     * @readonly
-     */
     private BetterNodeFinder $betterNodeFinder;
     /**
      * @readonly
      */
     private ExprUsedInNodeAnalyzer $exprUsedInNodeAnalyzer;
-    public function __construct(StmtsManipulator $stmtsManipulator, BetterNodeFinder $betterNodeFinder, ExprUsedInNodeAnalyzer $exprUsedInNodeAnalyzer)
+    public function __construct(BetterNodeFinder $betterNodeFinder, ExprUsedInNodeAnalyzer $exprUsedInNodeAnalyzer)
     {
-        $this->stmtsManipulator = $stmtsManipulator;
         $this->betterNodeFinder = $betterNodeFinder;
         $this->exprUsedInNodeAnalyzer = $exprUsedInNodeAnalyzer;
     }
@@ -70,38 +66,37 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return NodeGroup::STMTS_AWARE;
+        return [ClassMethod::class, Function_::class, Closure::class, FileNode::class];
     }
     /**
-     * @param StmtsAware $node
+     * @param ClassMethod|Function_|Closure|FileNode $node
      */
     public function refactor(Node $node): ?Node
     {
         if ($node->stmts === null) {
             return null;
         }
+        /** @var Catch_[] $catches */
+        $catches = $this->betterNodeFinder->findInstancesOfScoped($node instanceof FileNode ? $node->stmts : [$node], Catch_::class);
+        $caughtVars = [];
+        foreach ($catches as $catch) {
+            if ($catch->var instanceof Variable) {
+                $caughtVars[] = $catch->var;
+            }
+        }
         $hasChanged = \false;
-        foreach ($node->stmts as $key => $stmt) {
-            if (!$stmt instanceof TryCatch) {
+        foreach ($catches as $catch) {
+            $caughtVar = $catch->var;
+            if (!$caughtVar instanceof Variable) {
                 continue;
             }
-            foreach ($stmt->catches as $catch) {
-                $caughtVar = $catch->var;
-                if (!$caughtVar instanceof Variable) {
-                    continue;
-                }
-                /** @var string $variableName */
-                $variableName = $this->getName($caughtVar);
-                $isFoundInCatchStmts = (bool) $this->betterNodeFinder->findFirst(array_merge($catch->stmts, $stmt->finally instanceof Finally_ ? $stmt->finally->stmts : []), fn(Node $subNode): bool => $this->exprUsedInNodeAnalyzer->isUsed($subNode, $caughtVar));
-                if ($isFoundInCatchStmts) {
-                    continue;
-                }
-                if ($this->stmtsManipulator->isVariableUsedInNextStmt($node, $key + 1, $variableName)) {
-                    continue;
-                }
-                $catch->var = null;
-                $hasChanged = \true;
+            // any use in the scope counts, as try/catch can be in a loop or nested in other stmts
+            $isUsed = (bool) $this->betterNodeFinder->findFirst($node->stmts, fn(Node $subNode): bool => !in_array($subNode, $caughtVars, \true) && $this->exprUsedInNodeAnalyzer->isUsed($subNode, $caughtVar));
+            if ($isUsed) {
+                continue;
             }
+            $catch->var = null;
+            $hasChanged = \true;
         }
         if ($hasChanged) {
             return $node;
