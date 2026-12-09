@@ -9,5 +9,9 @@ use Rector\DowngradePhp86\Rector\FuncCall\DowngradeClampRector;
 use Rector\ValueObject\PhpVersion;
 return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->phpVersion(PhpVersion::PHP_85);
-    $rectorConfig->rules([DowngradePartialFunctionApplicationRector::class, DowngradeClampRector::class]);
+    $rectorConfig->rules([
+        // keep first: other rules rely on partial function application being downgraded early
+        DowngradePartialFunctionApplicationRector::class,
+        DowngradeClampRector::class,
+    ]);
 };
