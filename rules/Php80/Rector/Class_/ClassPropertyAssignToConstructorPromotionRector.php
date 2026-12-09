@@ -36,6 +36,7 @@ use Rector\NodeTypeResolver\TypeComparator\TypeComparator;
 use Rector\Php80\DocBlock\PropertyPromotionDocBlockMerger;
 use Rector\Php80\Guard\MakePropertyPromotionGuard;
 use Rector\Php80\NodeAnalyzer\PromotedPropertyCandidateResolver;
+use Rector\Php80\ValueObject\PropertyPromotionCandidate;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PhpParser\Node\Value\ValueResolver;
 use Rector\PHPStanStaticTypeMapper\Enum\TypeKind;
@@ -47,6 +48,7 @@ use Rector\StaticTypeMapper\StaticTypeMapper;
 use Rector\ValueObject\MethodName;
 use Rector\ValueObject\PhpVersion;
 use Rector\VersionBonding\Contract\MinPhpVersionInterface;
+use SplObjectStorage;
 /**
  * @see \Rector\Tests\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector\ClassPropertyAssignToConstructorPromotionRectorTest
  */
@@ -203,7 +205,7 @@ CODE_SAMPLE
             return null;
         }
         $constructorPhpDocInfo = $this->phpDocInfoFactory->createFromNodeOrEmpty($constructClassMethod);
-        $hasChanged = \false;
+        $promotableCandidates = [];
         foreach ($promotionCandidates as $promotionCandidate) {
             $param = $promotionCandidate->getParam();
             if ($this->shouldSkipParam($param)) {
@@ -237,7 +239,20 @@ CODE_SAMPLE
             if ($this->shouldSkipUntypedParentProperty($classReflection, $propertyName)) {
                 continue;
             }
-            $hasChanged = \true;
+            $promotableCandidates[] = $promotionCandidate;
+        }
+        if ($promotableCandidates === []) {
+            return null;
+        }
+        // promoted properties are declared at the constructor, so keep the property order serialize() relies on
+        if (!$this->keepsPropertyOrder($node, $constructClassMethod, $promotableCandidates)) {
+            return null;
+        }
+        foreach ($promotableCandidates as $promotionCandidate) {
+            $param = $promotionCandidate->getParam();
+            $property = $promotionCandidate->getProperty();
+            $paramName = $this->getName($param);
+            $propertyName = $this->getName($property->props[0]);
             // remove property from class
             unset($node->stmts[$promotionCandidate->getPropertyStmtPosition()]);
             // remove assign in constructor
@@ -272,14 +287,48 @@ CODE_SAMPLE
                 return new PropertyFetch(new Variable('this'), $propertyName);
             });
         }
-        if (!$hasChanged) {
-            return null;
-        }
         return $node;
     }
     public function provideMinPhpVersion(): int
     {
         return PhpVersion::PHP_80;
+    }
+    /**
+     * @param PropertyPromotionCandidate[] $promotionCandidates
+     */
+    private function keepsPropertyOrder(Class_ $class, ClassMethod $constructClassMethod, array $promotionCandidates): bool
+    {
+        $promotedPropertyNamesByParam = new SplObjectStorage();
+        $promotedStmtPositions = [];
+        foreach ($promotionCandidates as $promotionCandidate) {
+            $promotedPropertyNamesByParam[$promotionCandidate->getParam()] = $this->getName($promotionCandidate->getProperty()->props[0]);
+            $promotedStmtPositions[] = $promotionCandidate->getPropertyStmtPosition();
+        }
+        $currentOrder = [];
+        $promotedOrder = [];
+        foreach ($class->stmts as $key => $stmt) {
+            if ($stmt === $constructClassMethod) {
+                foreach ($constructClassMethod->params as $param) {
+                    if ($promotedPropertyNamesByParam->contains($param)) {
+                        $promotedOrder[] = $promotedPropertyNamesByParam[$param];
+                    } elseif ($param->isPromoted()) {
+                        $currentOrder[] = $this->getName($param);
+                        $promotedOrder[] = $this->getName($param);
+                    }
+                }
+                continue;
+            }
+            if (!$stmt instanceof Property || $stmt->isStatic()) {
+                continue;
+            }
+            foreach ($stmt->props as $propertyItem) {
+                $currentOrder[] = $this->getName($propertyItem);
+                if (!in_array($key, $promotedStmtPositions, \true)) {
+                    $promotedOrder[] = $this->getName($propertyItem);
+                }
+            }
+        }
+        return $currentOrder === $promotedOrder;
     }
     private function processUnionType(Property $property, Param $param): void
     {
