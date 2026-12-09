@@ -1,6 +1,15 @@
 Changelog
 =========
 
+## Unreleased
+
+## 2.6.0
+
+### Added
+
+- Added `isListOf` assertion.
+- Added `isNonEmptyListOf` assertion.
+
 ## 2.5.1
 
 ### Fixed

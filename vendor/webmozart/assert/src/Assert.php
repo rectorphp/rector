@@ -36,6 +36,8 @@ class Assert
      * @psalm-assert string $value
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -55,6 +57,8 @@ class Assert
      *
      * @return non-empty-string
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -70,6 +74,8 @@ class Assert
      * @psalm-assert int $value
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -87,6 +93,8 @@ class Assert
      *
      * @psalm-assert numeric $value
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @return float|int|string
@@ -109,6 +117,8 @@ class Assert
      *
      * @return positive-int
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -127,6 +137,8 @@ class Assert
      * @param string|callable():string $message
      *
      * @return non-negative-int
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -147,6 +159,8 @@ class Assert
      *
      * @return negative-int
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -166,6 +180,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -183,6 +199,8 @@ class Assert
      * @psalm-assert numeric $value
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @return float|int|string
@@ -205,6 +223,8 @@ class Assert
      *
      * @return positive-int|0
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -223,6 +243,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -240,6 +262,8 @@ class Assert
      * @psalm-assert scalar $value
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @return bool|float|int|string
@@ -260,6 +284,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -279,6 +305,8 @@ class Assert
      * @param string|callable():string $message
      *
      * @return object|class-string
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -306,6 +334,8 @@ class Assert
      *
      * @return resource
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -327,6 +357,8 @@ class Assert
      * @psalm-assert object $value
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -351,6 +383,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -369,6 +403,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -386,6 +422,8 @@ class Assert
      * @psalm-assert array|ArrayAccess $value
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @return mixed[]|\ArrayAccess
@@ -406,6 +444,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @return mixed[]|\Countable
      * @param mixed $value
@@ -424,6 +464,8 @@ class Assert
      * @psalm-assert iterable $value
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -448,6 +490,8 @@ class Assert
      *
      * @return T
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -467,6 +511,9 @@ class Assert
      *
      * @param string|callable():string $message
      * @param mixed $class
+     *
+     * @psalm-taint-specialize
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -489,6 +536,9 @@ class Assert
      * @param string|callable():string $message
      *
      * @return T
+     *
+     * @psalm-taint-specialize
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -514,6 +564,9 @@ class Assert
      * @param string|callable():string $message
      *
      * @return T
+     *
+     * @psalm-taint-specialize
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $classes
@@ -542,6 +595,8 @@ class Assert
      *
      * @return T|class-string<T>
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -565,6 +620,8 @@ class Assert
      * @param string|callable():string $message
      *
      * @return object|class-string
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $class
@@ -590,6 +647,8 @@ class Assert
      * @param string|callable():string $message
      *
      * @return T
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -615,6 +674,8 @@ class Assert
      *
      * @return empty
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -632,6 +693,8 @@ class Assert
      * @psalm-assert !empty $value
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -651,6 +714,8 @@ class Assert
      * @psalm-assert null $value
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @return null
@@ -674,6 +739,8 @@ class Assert
      * @template T
      * @param mixed $value
      * @return T
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      */
     public static function notNull($value, $message = '')
@@ -690,6 +757,8 @@ class Assert
      * @psalm-assert true $value
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @return true
@@ -709,6 +778,8 @@ class Assert
      * @psalm-assert false $value
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @return false
@@ -732,6 +803,8 @@ class Assert
      * @template T
      * @param mixed $value
      * @return T
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      */
     public static function notFalse($value, $message = '')
@@ -747,6 +820,8 @@ class Assert
      *
      * @param string|callable():string $message
      * @param mixed $value
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      */
@@ -765,6 +840,8 @@ class Assert
      * @param string|callable():string $message
      * @param mixed $value
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      */
     public static function ipv4($value, $message = ''): string
@@ -782,6 +859,8 @@ class Assert
      * @param string|callable():string $message
      * @param mixed $value
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      */
     public static function ipv6($value, $message = ''): string
@@ -798,6 +877,8 @@ class Assert
      *
      * @param string|callable():string $message
      * @param mixed $value
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      */
@@ -818,6 +899,9 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-taint-specialize
+     * @psalm-flow ($values) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $values
      */
@@ -836,6 +920,9 @@ class Assert
     /**
      * @param string|callable():string $message
      *
+     * @psalm-taint-specialize
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      * @param mixed $expect
@@ -851,6 +938,9 @@ class Assert
     }
     /**
      * @param string|callable():string $message
+     *
+     * @psalm-taint-specialize
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -870,6 +960,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      * @param mixed $expect
@@ -887,6 +979,8 @@ class Assert
      * @psalm-pure
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -906,6 +1000,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      * @param mixed $limit
@@ -923,6 +1019,8 @@ class Assert
      * @psalm-pure
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -942,6 +1040,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      * @param mixed $limit
@@ -959,6 +1059,8 @@ class Assert
      * @psalm-pure
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -980,6 +1082,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      * @param mixed $min
@@ -999,12 +1103,15 @@ class Assert
      *
      * @psalm-pure
      *
+     * @template TAllowed
+     * @param mixed $values
      * @param string|callable():string $message
+     * @return TAllowed
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
-     * @param mixed $values
-     * @return mixed
      */
     public static function oneOf($value, $values, $message = '')
     {
@@ -1016,12 +1123,15 @@ class Assert
      *
      * @psalm-pure
      *
+     * @template TAllowed
+     * @param mixed $values
      * @param string|callable():string $message
+     * @return TAllowed
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
-     * @param mixed $values
-     * @return mixed
      */
     public static function inArray($value, $values, $message = '')
     {
@@ -1038,6 +1148,8 @@ class Assert
      * @psalm-pure
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -1059,6 +1171,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      * @param mixed $values
@@ -1077,6 +1191,8 @@ class Assert
      * @psalm-pure
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -1097,6 +1213,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      * @param mixed $subString
@@ -1116,6 +1234,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -1132,6 +1252,8 @@ class Assert
      * @psalm-pure
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -1152,6 +1274,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      * @param mixed $prefix
@@ -1170,6 +1294,8 @@ class Assert
      * @psalm-pure
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -1195,6 +1321,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      * @param mixed $suffix
@@ -1213,6 +1341,8 @@ class Assert
      * @psalm-pure
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -1233,6 +1363,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      * @param mixed $pattern
@@ -1251,6 +1383,8 @@ class Assert
      * @psalm-pure
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -1271,6 +1405,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -1287,6 +1423,8 @@ class Assert
      * @psalm-pure
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -1309,6 +1447,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -1329,6 +1469,8 @@ class Assert
      * @psalm-pure
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -1355,6 +1497,8 @@ class Assert
      *
      * @return lowercase-string
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -1378,6 +1522,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -1398,6 +1544,8 @@ class Assert
      * @psalm-pure
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -1420,6 +1568,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      * @param mixed $min
@@ -1441,6 +1591,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      * @param mixed $max
@@ -1461,6 +1613,8 @@ class Assert
      * @psalm-pure
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -1484,6 +1638,9 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-taint-specialize
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -1498,6 +1655,9 @@ class Assert
     }
     /**
      * @param string|callable():string $message
+     *
+     * @psalm-taint-specialize
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -1514,6 +1674,9 @@ class Assert
     /**
      * @param string|callable():string $message
      *
+     * @psalm-taint-specialize
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -1529,6 +1692,9 @@ class Assert
     /**
      * @param string|callable():string $message
      *
+     * @psalm-taint-specialize
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -1543,6 +1709,9 @@ class Assert
     }
     /**
      * @param string|callable():string $message
+     *
+     * @psalm-taint-specialize
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -1562,6 +1731,9 @@ class Assert
      * @param string|callable():string $message
      *
      * @return class-string
+     *
+     * @psalm-taint-specialize
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -1587,6 +1759,8 @@ class Assert
      *
      * @return class-string<ExpectedType>
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -1606,6 +1780,9 @@ class Assert
      * @param string|callable():string $message
      *
      * @return class-string
+     *
+     * @psalm-taint-specialize
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -1631,6 +1808,8 @@ class Assert
      *
      * @return class-string<ExpectedType>|ExpectedType
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $value
      */
@@ -1653,6 +1832,8 @@ class Assert
      * @param string|callable():string $message
      *
      * @return T
+     * @psalm-flow ($classOrObject) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $property
      */
@@ -1673,6 +1854,8 @@ class Assert
      * @param string|callable():string $message
      *
      * @return T
+     * @psalm-flow ($classOrObject) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $property
      */
@@ -1692,6 +1875,8 @@ class Assert
      * @param string|callable():string $message
      *
      * @return T
+     * @psalm-flow ($classOrObject) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $method
      */
@@ -1712,6 +1897,8 @@ class Assert
      * @param string|callable():string $message
      *
      * @return T
+     * @psalm-flow ($classOrObject) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $method
      */
@@ -1730,6 +1917,8 @@ class Assert
      * @param string|int $key
      * @param string|callable():string $message
      *
+     * @psalm-flow ($array) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $array
      */
@@ -1747,6 +1936,8 @@ class Assert
      *
      * @param mixed $keys
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($array) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $array
@@ -1774,6 +1965,8 @@ class Assert
      * @param string|int $key
      * @param string|callable():string $message
      *
+     * @psalm-flow ($array) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $array
      */
@@ -1795,6 +1988,8 @@ class Assert
      *
      * @param string|callable():string $message
      *
+     * @psalm-flow ($value) -> return
+     *
      * @throws InvalidArgumentException
      * @return int|string
      * @param mixed $value
@@ -1810,6 +2005,9 @@ class Assert
     /**
      * @param string|callable():string $message
      *
+     * @psalm-taint-specialize
+     * @psalm-flow ($array) -> return
+     *
      * @throws InvalidArgumentException
      * @return mixed[]|\Countable
      * @param mixed $array
@@ -1824,6 +2022,9 @@ class Assert
     }
     /**
      * @param string|callable():string $message
+     *
+     * @psalm-taint-specialize
+     * @psalm-flow ($array) -> return
      *
      * @throws InvalidArgumentException
      * @return mixed[]|\Countable
@@ -1843,6 +2044,9 @@ class Assert
     /**
      * @param string|callable():string $message
      *
+     * @psalm-taint-specialize
+     * @psalm-flow ($array) -> return
+     *
      * @throws InvalidArgumentException
      * @return mixed[]|\Countable
      * @param mixed $array
@@ -1860,6 +2064,9 @@ class Assert
     }
     /**
      * @param string|callable():string $message
+     *
+     * @psalm-taint-specialize
+     * @psalm-flow ($array) -> return
      *
      * @throws InvalidArgumentException
      * @return mixed[]|\Countable
@@ -1887,6 +2094,8 @@ class Assert
      * @param string|callable():string $message
      *
      * @return list<mixed>
+     *
+     * @psalm-flow ($array) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $array
@@ -1924,12 +2133,58 @@ class Assert
      *
      * @return non-empty-list<mixed>
      *
+     * @psalm-flow ($array) -> return
+     *
      * @throws InvalidArgumentException
      * @param mixed $array
      */
     public static function isNonEmptyList($array, $message = ''): array
     {
         static::isList($array, $message);
+        static::notEmpty($array, $message);
+        return $array;
+    }
+    /**
+     * @psalm-pure
+     *
+     * @template T of object
+     *
+     * @psalm-assert list<T> $array
+     *
+     * @param mixed $class
+     * @param string|callable():string $message
+     *
+     * @return list<T>
+     *
+     * @throws InvalidArgumentException
+     * @param mixed $array
+     */
+    public static function isListOf($array, $class, $message = ''): array
+    {
+        static::isList($array, $message);
+        foreach ($array as $entry) {
+            static::isInstanceOf($entry, $class, $message);
+        }
+        return $array;
+    }
+    /**
+     * @psalm-pure
+     *
+     * @template T of object
+     *
+     * @psalm-assert non-empty-list<T> $array
+     *
+     * @param mixed $class
+     * @param string|callable():string $message
+     *
+     * @return non-empty-list<T>
+     *
+     * @throws InvalidArgumentException
+     * @param mixed $array
+     */
+    public static function isNonEmptyListOf($array, $class, $message = ''): array
+    {
+        static::isListOf($array, $class, $message);
         static::notEmpty($array, $message);
         return $array;
     }
@@ -1944,6 +2199,8 @@ class Assert
      * @param string|callable():string $message
      *
      * @return array<string, T>
+     *
+     * @psalm-flow ($array) -> return
      *
      * @throws InvalidArgumentException
      */
@@ -1978,6 +2235,9 @@ class Assert
      *
      * @return Closure|callable-string
      *
+     * @psalm-taint-specialize
+     * @psalm-flow ($callable) -> return
+     *
      * @throws InvalidArgumentException
      */
     public static function isStatic($callable, $message = '')
@@ -1996,6 +2256,9 @@ class Assert
      * @param string|callable():string $message
      *
      * @return Closure|callable-string
+     *
+     * @psalm-taint-specialize
+     * @psalm-flow ($callable) -> return
      *
      * @throws InvalidArgumentException
      */
@@ -2023,6 +2286,8 @@ class Assert
      *
      * @return non-empty-array<string, T>
      *
+     * @psalm-flow ($array) -> return
+     *
      * @throws InvalidArgumentException
      */
     public static function isNonEmptyMap($array, $message = ''): array
@@ -2035,6 +2300,8 @@ class Assert
      * @psalm-pure
      *
      * @param string|callable():string $message
+     *
+     * @psalm-flow ($value) -> return
      *
      * @throws InvalidArgumentException
      * @param mixed $value
@@ -2070,6 +2337,9 @@ class Assert
      * @param class-string<Throwable> $class
      *
      * @return T
+     *
+     * @psalm-taint-specialize
+     * @psalm-flow ($expression) -> return
      *
      * @throws InvalidArgumentException
      */
