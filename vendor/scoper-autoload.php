@@ -14,7 +14,7 @@ $loader = (static function () {
     // Restore the backup and ensure the excluded files are properly marked as loaded
     $GLOBALS['__composer_autoload_files'] = \array_merge(
         $existingComposerAutoloadFiles,
-        \array_fill_keys(['9eaa6b0f3f04e58e17ae5ecb754ea313', '320cde22f66dd4f5d3fd621d3e88b98f', '5928a00fa978807cf85d90ec3f4b0147', '0e6d7bf4a5811bfa5cf40c5ccd6fae6a', 'e4e9c4430b5a6c815e77a26074c8155a', 'a4a119a56e50fbb293281d9a48007e0e'], true)
+        \array_fill_keys(['9eaa6b0f3f04e58e17ae5ecb754ea313', '320cde22f66dd4f5d3fd621d3e88b98f', '5928a00fa978807cf85d90ec3f4b0147', 'e4e9c4430b5a6c815e77a26074c8155a', '0e6d7bf4a5811bfa5cf40c5ccd6fae6a', 'a4a119a56e50fbb293281d9a48007e0e'], true)
     );
 
     return $loader;
@@ -30,7 +30,7 @@ if (!function_exists('humbug_phpscoper_expose_class')) {
     }
 }
 humbug_phpscoper_expose_class('AutoloadIncluder', 'RectorPrefix202612\AutoloadIncluder');
-humbug_phpscoper_expose_class('ComposerAutoloaderInit54d80ae6e3ee7b9af790c2775b159cbd', 'RectorPrefix202612\ComposerAutoloaderInit54d80ae6e3ee7b9af790c2775b159cbd');
+humbug_phpscoper_expose_class('ComposerAutoloaderInit666eed0c9c2c379c4f2b771034c39020', 'RectorPrefix202612\ComposerAutoloaderInit666eed0c9c2c379c4f2b771034c39020');
 humbug_phpscoper_expose_class('SomeTest', 'RectorPrefix202612\SomeTest');
 humbug_phpscoper_expose_class('Attribute', 'RectorPrefix202612\Attribute');
 humbug_phpscoper_expose_class('PhpToken', 'RectorPrefix202612\PhpToken');

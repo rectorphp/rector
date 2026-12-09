@@ -22,17 +22,18 @@
         "phpstan\/phpstan-deprecation-rules": "^2.0",
         "phpstan\/phpstan-strict-rules": "^2.0",
         "phpstan\/phpstan-webmozart-assert": "^2.0",
-        "phpunit\/phpunit": "^10.5",
+        "phpunit\/phpunit": "^13.2",
         "tightenco\/duster": "^3.1",
         "nette\/utils": "^4.0",
         "tracy\/tracy": "^2.10",
         "boundwize\/structarmed": "^0.22",
         "illuminate\/support": "^13.0",
-        "symplify\/phpstan-rules": "^14.19",
+        "symplify\/phpstan-rules": "^14.21.1",
         "tomasvotruba\/class-leak": "^2.3",
         "shipmonk\/dead-code-detector": "^1.5",
         "phpstan\/phpstan-phpunit": "^2.1",
-        "tomasvotruba\/type-coverage": "^2.5"
+        "tomasvotruba\/type-coverage": "^2.5",
+        "rector\/rector-src": "dev-main"
     },
     "suggest": {
         "illuminate\/support": "Required by RelationTableStringToPivotClassRector, which uses Illuminate\\Support\\Str at runtime to resolve pivot models from table names (^8.0 || ^9.0 || ^10.0 || ^11.0 || ^12.0 || ^13.0)."

@@ -302,12 +302,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/driftingly\/rector-laravel.git",
-                "reference": "729e3262b491b3fa3aa86e6f348dc94b308a4579"
+                "reference": "d007f9c086e1910274eec922eeaa2f65e8ae1311"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/driftingly\/rector-laravel\/zipball\/729e3262b491b3fa3aa86e6f348dc94b308a4579",
-                "reference": "729e3262b491b3fa3aa86e6f348dc94b308a4579",
+                "url": "https:\/\/api.github.com\/repos\/driftingly\/rector-laravel\/zipball\/d007f9c086e1910274eec922eeaa2f65e8ae1311",
+                "reference": "d007f9c086e1910274eec922eeaa2f65e8ae1311",
                 "shasum": ""
             },
             "require": {
@@ -326,9 +326,10 @@
                 "phpstan\/phpstan-phpunit": "^2.1",
                 "phpstan\/phpstan-strict-rules": "^2.0",
                 "phpstan\/phpstan-webmozart-assert": "^2.0",
-                "phpunit\/phpunit": "^10.5",
+                "phpunit\/phpunit": "^13.2",
+                "rector\/rector-src": "dev-main",
                 "shipmonk\/dead-code-detector": "^1.5",
-                "symplify\/phpstan-rules": "^14.19",
+                "symplify\/phpstan-rules": "^14.21.1",
                 "tightenco\/duster": "^3.1",
                 "tomasvotruba\/class-leak": "^2.3",
                 "tomasvotruba\/type-coverage": "^2.5",
@@ -337,8 +338,8 @@
             "suggest": {
                 "illuminate\/support": "Required by RelationTableStringToPivotClassRector, which uses Illuminate\\Support\\Str at runtime to resolve pivot models from table names (^8.0 || ^9.0 || ^10.0 || ^11.0 || ^12.0 || ^13.0)."
             },
-            "time": "2026-12-08T15:21:42+00:00",
-            "published-time": "2026-12-08T15:21:47+00:00",
+            "time": "2026-12-09T11:33:29+00:00",
+            "published-time": "2026-12-09T11:33:34+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "extra": {
