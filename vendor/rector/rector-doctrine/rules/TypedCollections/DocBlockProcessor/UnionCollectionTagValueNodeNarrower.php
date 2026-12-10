@@ -65,6 +65,7 @@ final class UnionCollectionTagValueNodeNarrower
         // has collection docblock type?
         $hasCollectionType = $this->hasCollectionDocblockType($tagValueNode->type);
         $hasGenericIterableType = \false;
+        $hasCollectionContext = $hasCollectionType || $hasNativeCollectionType || $this->hasArrayCollectionType($tagValueNode->type);
         $complexTypeNode = $tagValueNode->type;
         foreach ($complexTypeNode->types as $key => $unionedTypeNode) {
             // possibly array<key, value>
@@ -96,8 +97,9 @@ final class UnionCollectionTagValueNodeNarrower
                     $hasChanged = \true;
                 }
             }
-            // narrow array collection to more generic collection
-            if ($unionedTypeNode instanceof GenericTypeNode && in_array($unionedTypeNode->type->name, ['ArrayCollection', 'iterable'], \true)) {
+            // narrow array collection to more generic collection,
+            // iterable only next to a collection, e.g. skip iterable<string>|string
+            if ($unionedTypeNode instanceof GenericTypeNode && ($unionedTypeNode->type->name === 'ArrayCollection' || $unionedTypeNode->type->name === 'iterable' && $hasCollectionContext)) {
                 $unionedTypeNode->type = new IdentifierTypeNode('\\' . DoctrineClass::COLLECTION);
                 $hasChanged = \true;
                 $hasGenericIterableType = \true;
@@ -150,6 +152,20 @@ final class UnionCollectionTagValueNodeNarrower
         $found = \false;
         foreach ($complexTypeNode->types as $typeNode) {
             if ($this->isCollectionIdentifierTypeNode($typeNode)) {
+                $found = \true;
+                break;
+            }
+        }
+        return $found;
+    }
+    /**
+     * @param \PHPStan\PhpDocParser\Ast\Type\IntersectionTypeNode|\PHPStan\PhpDocParser\Ast\Type\UnionTypeNode $complexTypeNode
+     */
+    private function hasArrayCollectionType($complexTypeNode): bool
+    {
+        $found = \false;
+        foreach ($complexTypeNode->types as $typeNode) {
+            if ($typeNode instanceof GenericTypeNode && $typeNode->type->name === 'ArrayCollection') {
                 $found = \true;
                 break;
             }
