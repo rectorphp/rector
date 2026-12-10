@@ -1959,17 +1959,17 @@
         },
         {
             "name": "symfony\/filesystem",
-            "version": "v8.2.0",
-            "version_normalized": "8.2.0.0",
+            "version": "v8.2.1",
+            "version_normalized": "8.2.1.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/symfony\/filesystem.git",
-                "reference": "3225b1890286c7f8f1b48aac013e8762b97679e7"
+                "reference": "82878b4f7289184a4b6b4fb1faa7daed492703a3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/symfony\/filesystem\/zipball\/3225b1890286c7f8f1b48aac013e8762b97679e7",
-                "reference": "3225b1890286c7f8f1b48aac013e8762b97679e7",
+                "url": "https:\/\/api.github.com\/repos\/symfony\/filesystem\/zipball\/82878b4f7289184a4b6b4fb1faa7daed492703a3",
+                "reference": "82878b4f7289184a4b6b4fb1faa7daed492703a3",
                 "shasum": ""
             },
             "require": {
@@ -1981,8 +1981,8 @@
             "require-dev": {
                 "symfony\/process": "^7.4|^8.0"
             },
-            "time": "2026-11-27T13:28:56+00:00",
-            "published-time": "2026-11-28T12:12:22+00:00",
+            "time": "2026-11-29T17:33:35+00:00",
+            "published-time": "2026-12-10T12:18:39+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -2010,7 +2010,7 @@
             "description": "Provides basic utilities for the filesystem",
             "homepage": "https:\/\/symfony.com",
             "support": {
-                "source": "https:\/\/github.com\/symfony\/filesystem\/tree\/v8.2.0"
+                "source": "https:\/\/github.com\/symfony\/filesystem\/tree\/v8.2.1"
             },
             "funding": [
                 {
@@ -2034,17 +2034,17 @@
         },
         {
             "name": "symfony\/finder",
-            "version": "v8.2.0",
-            "version_normalized": "8.2.0.0",
+            "version": "v8.2.1",
+            "version_normalized": "8.2.1.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/symfony\/finder.git",
-                "reference": "79610bbc37de349047f9a85676f6aa5ce4308e51"
+                "reference": "64c71d5d090e84ff23ee67fa64fc980be3491097"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/symfony\/finder\/zipball\/79610bbc37de349047f9a85676f6aa5ce4308e51",
-                "reference": "79610bbc37de349047f9a85676f6aa5ce4308e51",
+                "url": "https:\/\/api.github.com\/repos\/symfony\/finder\/zipball\/64c71d5d090e84ff23ee67fa64fc980be3491097",
+                "reference": "64c71d5d090e84ff23ee67fa64fc980be3491097",
                 "shasum": ""
             },
             "require": {
@@ -2053,8 +2053,8 @@
             "require-dev": {
                 "symfony\/filesystem": "^7.4|^8.0"
             },
-            "time": "2026-11-27T14:09:33+00:00",
-            "published-time": "2026-11-28T12:12:27+00:00",
+            "time": "2026-12-09T22:47:44+00:00",
+            "published-time": "2026-12-10T12:17:45+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -2082,7 +2082,7 @@
             "description": "Finds files and directories via an intuitive fluent interface",
             "homepage": "https:\/\/symfony.com",
             "support": {
-                "source": "https:\/\/github.com\/symfony\/finder\/tree\/v8.2.0"
+                "source": "https:\/\/github.com\/symfony\/finder\/tree\/v8.2.1"
             },
             "funding": [
                 {

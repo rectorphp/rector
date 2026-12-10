@@ -144,6 +144,10 @@ CODE_SAMPLE
             // reading an uninitialized typed property throws, while empty() returns true
             return $this->isInitializedProperty($phpPropertyReflection, $propertyName);
         }
+        // public and protected untyped properties can be assigned from outside the class
+        if (!$phpPropertyReflection->isPrivate()) {
+            return \false;
+        }
         $property = $this->astResolver->resolvePropertyFromPropertyReflection($phpPropertyReflection);
         /**
          * Skip property promotion mixed type for now, as:

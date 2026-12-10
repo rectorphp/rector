@@ -47,7 +47,14 @@ final class VcsIgnoredFilterIterator extends \FilterIterator
     }
     public function accept(): bool
     {
-        $path = $this->normalizePath($this->current()->getPathname());
+        return $this->acceptFile($this->current());
+    }
+    /**
+     * @internal
+     */
+    public function acceptFile(\SplFileInfo $file): bool
+    {
+        $path = $this->normalizePath($file->getPathname());
         // git matches a symlink by its own path, so only the search directory is resolved
         if (strncmp($path, $this->searchDir, strlen($this->searchDir)) === 0) {
             $path = $this->realSearchDir . substr($path, \strlen($this->searchDir));
@@ -79,7 +86,7 @@ final class VcsIgnoredFilterIterator extends \FilterIterator
                 if (null === $rules = $this->readGitignoreFile($gitignoreFile)) {
                     continue;
                 }
-                $fileRelativePath = (string) substr($path, \strlen($parentDirectory) + 1);
+                $fileRelativePath = (string) substr($path, \strlen(rtrim($parentDirectory, '/')) + 1);
                 foreach ($rules as [$regex, $isNegated, $isDirOnly]) {
                     if ($isDirOnly && !$isDir) {
                         continue;
@@ -101,7 +108,7 @@ final class VcsIgnoredFilterIterator extends \FilterIterator
         $parentDirectories = [];
         $parentDirectory = $from;
         while (\true) {
-            $newParentDirectory = \dirname($parentDirectory);
+            $newParentDirectory = $this->normalizePath(\dirname($parentDirectory));
             // dirname('/') = '/'
             if ($newParentDirectory === $parentDirectory) {
                 break;

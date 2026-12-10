@@ -554,7 +554,7 @@ final class Path
     public static function getLongestCommonBasePath(string ...$paths): ?string
     {
         [$bpRoot, $basePath] = self::split(self::canonicalize(reset($paths)));
-        for (next($paths); null !== key($paths) && '' !== $basePath; next($paths)) {
+        for (next($paths); null !== key($paths); next($paths)) {
             [$root, $path] = self::split(self::canonicalize(current($paths)));
             // If we deal with different roots (e.g. C:/ vs. D:/), it's time
             // to quit
@@ -562,7 +562,7 @@ final class Path
                 return null;
             }
             // Make the base path shorter until it fits into path
-            while (\true) {
+            while ('' !== $basePath) {
                 if ('.' === $basePath) {
                     // No more base paths
                     $basePath = '';

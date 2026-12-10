@@ -695,6 +695,11 @@ class Finder implements \IteratorAggregate, \Countable
         if (static::IGNORE_DOT_FILES === (static::IGNORE_DOT_FILES & $this->ignore)) {
             $notPaths[] = '#(^|/)\..+(/|$)#';
         }
+        $vcsIgnoredFilter = null;
+        if (static::IGNORE_VCS_IGNORED_FILES === (static::IGNORE_VCS_IGNORED_FILES & $this->ignore)) {
+            // Paths inside an ignored directory are ignored too, so ignored directories are not traversed
+            $exclude[] = $vcsIgnoredFilter = \Closure::fromCallable([new Iterator\VcsIgnoredFilterIterator(new \EmptyIterator(), $dir), 'acceptFile']);
+        }
         $minDepth = 0;
         $maxDepth = \PHP_INT_MAX;
         foreach ($this->depths as $comparator) {
@@ -751,8 +756,8 @@ class Finder implements \IteratorAggregate, \Countable
         if ($this->paths || $notPaths) {
             $iterator = new Iterator\PathFilterIterator($iterator, $this->paths, $notPaths);
         }
-        if (static::IGNORE_VCS_IGNORED_FILES === (static::IGNORE_VCS_IGNORED_FILES & $this->ignore)) {
-            $iterator = new Iterator\VcsIgnoredFilterIterator($iterator, $dir);
+        if (null !== $vcsIgnoredFilter) {
+            $iterator = new CustomFilterIterator($iterator, [$vcsIgnoredFilter]);
         }
         return $iterator;
     }
