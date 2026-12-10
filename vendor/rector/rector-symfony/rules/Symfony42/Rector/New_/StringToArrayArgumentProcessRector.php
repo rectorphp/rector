@@ -69,7 +69,7 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $expr = $node instanceof New_ ? $node->class : $node->var;

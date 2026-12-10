@@ -33,7 +33,7 @@ final class PropertyFetchUsageFinder
         $callLikes = $this->betterNodeFinder->findInstancesOfScoped($class->getMethods(), CallLike::class);
         $propertyFetchesInNewArgs = [];
         foreach ($callLikes as $callLike) {
-            if ($callLike->isFirstClassCallable()) {
+            if ($callLike->isPartialFunctionApplication()) {
                 continue;
             }
             foreach ($callLike->getArgs() as $arg) {

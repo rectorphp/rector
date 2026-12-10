@@ -111,7 +111,7 @@ CODE_SAMPLE
         if (!$this->isName($methodCall->name, 'orderBy')) {
             return null;
         }
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return null;
         }
         if (!$this->criteriaObjectType->isSuperTypeOf($this->nodeTypeResolver->getType($methodCall->var))->yes()) {
@@ -125,7 +125,7 @@ CODE_SAMPLE
     }
     private function refactorNew(New_ $new): ?Node
     {
-        if ($new->isFirstClassCallable()) {
+        if ($new->isPartialFunctionApplication()) {
             return null;
         }
         if (!$this->isObjectType($new->class, $this->criteriaObjectType)) {

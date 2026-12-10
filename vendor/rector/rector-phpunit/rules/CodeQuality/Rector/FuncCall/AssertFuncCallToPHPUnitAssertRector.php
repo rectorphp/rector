@@ -110,7 +110,7 @@ CODE_SAMPLE
                 if (!$node instanceof FuncCall) {
                     return null;
                 }
-                if ($node->isFirstClassCallable()) {
+                if ($node->isPartialFunctionApplication()) {
                     return null;
                 }
                 if (!$this->isName($node, 'assert')) {

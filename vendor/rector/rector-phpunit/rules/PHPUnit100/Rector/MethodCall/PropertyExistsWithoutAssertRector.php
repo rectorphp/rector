@@ -89,7 +89,7 @@ CODE_SAMPLE
         if (!$this->testsNodeAnalyzer->isPHPUnitMethodCallNames($node, array_keys($map))) {
             return null;
         }
-        if ($node->isFirstClassCallable() || !isset($node->getArgs()[0], $node->getArgs()[1])) {
+        if ($node->isPartialFunctionApplication() || !isset($node->getArgs()[0], $node->getArgs()[1])) {
             return null;
         }
         $firstNode = new Arg($node->getArgs()[0]->value);

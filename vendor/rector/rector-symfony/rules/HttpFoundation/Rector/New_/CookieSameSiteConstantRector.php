@@ -84,7 +84,7 @@ CODE_SAMPLE
         if ($node instanceof New_) {
             return $this->isObjectType($node->class, new ObjectType(SymfonyClass::COOKIE)) ? 8 : null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if ($node instanceof StaticCall) {

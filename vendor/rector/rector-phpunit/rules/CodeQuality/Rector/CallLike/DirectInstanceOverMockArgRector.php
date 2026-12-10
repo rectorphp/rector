@@ -92,7 +92,7 @@ CODE_SAMPLE
         if ($node instanceof ArrayItem) {
             return $this->refactorArrayItem($node);
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         foreach ($node->getArgs() as $arg) {
@@ -121,7 +121,7 @@ CODE_SAMPLE
         if (!$this->isName($methodCall->name, 'createMock')) {
             return null;
         }
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return null;
         }
         return $methodCall->getArgs()[0];

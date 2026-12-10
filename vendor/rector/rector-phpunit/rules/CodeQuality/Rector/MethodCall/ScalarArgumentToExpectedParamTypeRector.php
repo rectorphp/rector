@@ -154,7 +154,7 @@ CODE_SAMPLE
         if (!$this->isInTestClass($callLike)) {
             return \true;
         }
-        if ($callLike->isFirstClassCallable()) {
+        if ($callLike->isPartialFunctionApplication()) {
             return \true;
         }
         if ($callLike->getArgs() === []) {

@@ -112,8 +112,9 @@ CODE_SAMPLE
     private function createClassConst(Property $property, Property $stmt): ClassConst
     {
         $propertyItem = $property->props[0];
-        $const = new Const_('ERROR_NAMES', $propertyItem->default);
-        $classConst = new ClassConst([$const], $stmt->flags & ~Modifiers::STATIC);
+        // keep line positions, as required on reflection of the changed class
+        $const = new Const_('ERROR_NAMES', $propertyItem->default, ['startLine' => $propertyItem->getStartLine(), 'endLine' => $propertyItem->getEndLine()]);
+        $classConst = new ClassConst([$const], $stmt->flags & ~Modifiers::STATIC, ['startLine' => $stmt->getStartLine(), 'endLine' => $stmt->getEndLine()]);
         $classConst->setDocComment($property->getDocComment());
         return $classConst;
     }

@@ -65,7 +65,7 @@ CODE_SAMPLE
         if (!$this->isName($staticCall->class, 'Doctrine\DBAL\Types\Type')) {
             return null;
         }
-        if (!$this->isName($staticCall->name, 'getType') || $staticCall->isFirstClassCallable()) {
+        if (!$this->isName($staticCall->name, 'getType') || $staticCall->isPartialFunctionApplication()) {
             return null;
         }
         $typeNameArg = $staticCall->getArgs()[0] ?? null;

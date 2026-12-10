@@ -64,7 +64,7 @@ final class AssertTrueFalseToSpecificMethodRector extends AbstractRector
         if (!$this->testsNodeAnalyzer->isPHPUnitMethodCallNames($node, ['assertTrue', 'assertFalse', 'assertNotTrue', 'assertNotFalse'])) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $arguments = $node->getArgs();
@@ -140,7 +140,7 @@ final class AssertTrueFalseToSpecificMethodRector extends AbstractRector
      */
     private function hasUnmovableArgs(FuncCall $funcCall): bool
     {
-        if ($funcCall->isFirstClassCallable()) {
+        if ($funcCall->isPartialFunctionApplication()) {
             return \true;
         }
         foreach ($funcCall->getArgs() as $arg) {

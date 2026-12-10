@@ -59,7 +59,7 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
-        if (!$this->isNames($node->name, ['delete', 'update']) || $node->isFirstClassCallable()) {
+        if (!$this->isNames($node->name, ['delete', 'update']) || $node->isPartialFunctionApplication()) {
             return null;
         }
         if (count($node->args) !== 1) {

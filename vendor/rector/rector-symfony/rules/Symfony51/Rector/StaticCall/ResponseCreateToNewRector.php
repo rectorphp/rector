@@ -73,7 +73,7 @@ CODE_SAMPLE
         if (!$this->isNames($node->class, self::RESPONSE_CLASSES)) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         return new New_(new FullyQualified($this->getName($node->class)), $node->args);

@@ -83,7 +83,7 @@ final class AssertEqualsToSameRector extends AbstractRector
         if (!$this->isNames($node->name, $methodNames)) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $args = $node->getArgs();

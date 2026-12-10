@@ -100,7 +100,7 @@ final class AssertRegExpRector extends AbstractRector implements ComposerPackage
             if (!$this->isNames($stmt->expr->name, [self::ASSERT_SAME, self::ASSERT_EQUALS, self::ASSERT_NOT_SAME, self::ASSERT_NOT_EQUALS])) {
                 continue;
             }
-            if ($stmt->expr->isFirstClassCallable()) {
+            if ($stmt->expr->isPartialFunctionApplication()) {
                 continue;
             }
             $callArgs = $stmt->expr->getArgs();
@@ -115,7 +115,7 @@ final class AssertRegExpRector extends AbstractRector implements ComposerPackage
             if (!$this->isName($secondArgumentValue, 'preg_match')) {
                 continue;
             }
-            if ($secondArgumentValue->isFirstClassCallable()) {
+            if ($secondArgumentValue->isPartialFunctionApplication()) {
                 continue;
             }
             if (!$this->hasMovablePregMatchArgs($secondArgumentValue)) {

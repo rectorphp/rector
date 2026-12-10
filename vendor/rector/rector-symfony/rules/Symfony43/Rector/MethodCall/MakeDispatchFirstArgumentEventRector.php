@@ -107,7 +107,7 @@ CODE_SAMPLE
         if (!$this->isName($methodCall->name, 'dispatch')) {
             return \true;
         }
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return \true;
         }
         if (!$this->isObjectType($methodCall->var, new ObjectType('Symfony\Contracts\EventDispatcher\EventDispatcherInterface'))) {

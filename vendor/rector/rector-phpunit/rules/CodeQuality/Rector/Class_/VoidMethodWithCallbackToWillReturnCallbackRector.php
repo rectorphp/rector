@@ -136,7 +136,7 @@ CODE_SAMPLE
         $propertyNameToMockedTypes = $this->setUpAssignedMockTypesResolver->resolveFromClass($node);
         $hasChanged = \false;
         $this->traverseNodesWithCallable($node->getMethods(), function (Node $subNode) use (&$hasChanged, $propertyNameToMockedTypes, $currentClassReflection) {
-            if (!$subNode instanceof MethodCall || $subNode->isFirstClassCallable()) {
+            if (!$subNode instanceof MethodCall || $subNode->isPartialFunctionApplication()) {
                 return null;
             }
             if (!$this->isName($subNode->name, 'with')) {

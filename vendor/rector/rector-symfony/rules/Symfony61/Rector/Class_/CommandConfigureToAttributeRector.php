@@ -231,7 +231,7 @@ CODE_SAMPLE
             if (!$this->isName($node->name, $methodName)) {
                 return null;
             }
-            if ($node->isFirstClassCallable()) {
+            if ($node->isPartialFunctionApplication()) {
                 return null;
             }
             $argValue = $node->getArgs()[0]->value;
@@ -263,7 +263,7 @@ CODE_SAMPLE
             if (!$node instanceof MethodCall || !$this->isName($node->name, $methodName)) {
                 return null;
             }
-            if ($node->isFirstClassCallable()) {
+            if ($node->isPartialFunctionApplication()) {
                 return null;
             }
             $args = $node->getArgs();

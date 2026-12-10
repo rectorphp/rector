@@ -97,7 +97,7 @@ CODE_SAMPLE
     }
     private function processMethodCall(MethodCall $methodCall): ?\PhpParser\Node\Expr\CallLike
     {
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return null;
         }
         $methodCallName = $this->getName($methodCall->name);

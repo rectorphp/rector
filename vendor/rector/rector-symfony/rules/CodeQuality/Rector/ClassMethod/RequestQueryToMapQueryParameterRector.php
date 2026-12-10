@@ -211,7 +211,7 @@ CODE_SAMPLE
     }
     private function createParam(MethodCall $methodCall, string $variableName): ?Param
     {
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return null;
         }
         $args = $methodCall->getArgs();

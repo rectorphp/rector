@@ -130,7 +130,7 @@ CODE_SAMPLE
     }
     private function refactorMethodCall(MethodCall $methodCall): ?\PhpParser\Node
     {
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return null;
         }
         if (!$this->isNames($methodCall->name, ['setParameters'])) {

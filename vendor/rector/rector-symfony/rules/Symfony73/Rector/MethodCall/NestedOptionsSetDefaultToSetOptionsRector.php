@@ -61,7 +61,7 @@ CODE_SAMPLE
         if (!$this->isName($node->name, 'setDefault')) {
             return null;
         }
-        if ($node->isFirstClassCallable() || count($node->getArgs()) !== 2) {
+        if ($node->isPartialFunctionApplication() || count($node->getArgs()) !== 2) {
             return null;
         }
         if (!$this->isObjectType($node->var, new ObjectType(self::OPTIONS_RESOLVER_CLASS))) {

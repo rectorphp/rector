@@ -60,7 +60,7 @@ CODE_SAMPLE
         if (!$this->isName($node->name, 'lint')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         // with explicit flags, the null names would need to be merged into them

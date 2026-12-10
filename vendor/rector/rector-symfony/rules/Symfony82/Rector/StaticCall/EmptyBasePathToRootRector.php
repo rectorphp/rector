@@ -55,7 +55,7 @@ CODE_SAMPLE
         if (!$this->isName($node->name, 'isBasePath')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $firstArg = $node->getArgs()[0] ?? null;

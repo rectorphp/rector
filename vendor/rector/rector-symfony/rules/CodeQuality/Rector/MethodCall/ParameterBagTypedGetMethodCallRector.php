@@ -85,7 +85,7 @@ CODE_SAMPLE
     }
     private function refactorMethodCall(MethodCall $methodCall): ?MethodCall
     {
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return null;
         }
         // default value must be defined
@@ -116,7 +116,7 @@ CODE_SAMPLE
     }
     private function refactorFilterVarFuncCall(FuncCall $funcCall): ?MethodCall
     {
-        if ($funcCall->isFirstClassCallable()) {
+        if ($funcCall->isPartialFunctionApplication()) {
             return null;
         }
         // needs at least 2 args

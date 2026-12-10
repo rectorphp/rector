@@ -60,7 +60,7 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
-        if (!$this->isName($node->name, 'find') || $node->isFirstClassCallable()) {
+        if (!$this->isName($node->name, 'find') || $node->isPartialFunctionApplication()) {
             return null;
         }
         $args = $node->args;

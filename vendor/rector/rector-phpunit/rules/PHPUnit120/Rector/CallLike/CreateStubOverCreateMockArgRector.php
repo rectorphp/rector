@@ -131,7 +131,7 @@ CODE_SAMPLE
             return $this->refactorClassMethod($node) ?? $refactoredClassMethod;
         }
         $hasChanges = \false;
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $scope = ScopeFetcher::fetch($node);
@@ -296,7 +296,7 @@ CODE_SAMPLE
         /** @var array<MethodCall|StaticCall> $callLikes */
         $callLikes = $this->betterNodeFinder->findInstancesOfScoped((array) $classMethod->stmts, [MethodCall::class, StaticCall::class]);
         foreach ($callLikes as $callLike) {
-            if ($callLike->isFirstClassCallable() || !$this->isLocalCall($callLike)) {
+            if ($callLike->isPartialFunctionApplication() || !$this->isLocalCall($callLike)) {
                 continue;
             }
             foreach ($callLike->getArgs() as $key => $arg) {

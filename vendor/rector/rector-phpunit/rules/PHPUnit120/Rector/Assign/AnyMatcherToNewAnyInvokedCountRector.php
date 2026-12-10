@@ -82,7 +82,7 @@ CODE_SAMPLE
             return null;
         }
         $methodCall = $node->expr;
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return null;
         }
         if (!$this->isName($methodCall->name, 'any')) {

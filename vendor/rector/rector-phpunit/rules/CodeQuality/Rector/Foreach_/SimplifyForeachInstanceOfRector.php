@@ -55,7 +55,7 @@ CODE_SAMPLE
         if (!$this->isName($expr->name, 'assertInstanceOf')) {
             return null;
         }
-        if ($expr->isFirstClassCallable()) {
+        if ($expr->isPartialFunctionApplication()) {
             return null;
         }
         if (!$this->nodeComparator->areNodesEqual($node->valueVar, $expr->getArgs()[1]->value)) {

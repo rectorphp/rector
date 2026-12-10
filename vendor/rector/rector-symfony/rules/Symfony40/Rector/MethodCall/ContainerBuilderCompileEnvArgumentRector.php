@@ -51,7 +51,7 @@ CODE_SAMPLE
         if (!$this->isName($node->name, 'compile')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if (count($node->args) === 1) {

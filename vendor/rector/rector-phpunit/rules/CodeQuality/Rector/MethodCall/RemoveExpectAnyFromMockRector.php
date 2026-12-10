@@ -79,7 +79,7 @@ CODE_SAMPLE
         if (!$this->isName($node->name, 'expects')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if (count($node->args) !== 1) {

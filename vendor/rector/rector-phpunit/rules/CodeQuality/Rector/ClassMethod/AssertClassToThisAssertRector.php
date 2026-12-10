@@ -87,7 +87,7 @@ CODE_SAMPLE
             if (!$node instanceof StaticCall) {
                 return null;
             }
-            if ($node->isFirstClassCallable()) {
+            if ($node->isPartialFunctionApplication()) {
                 return null;
             }
             if (!$this->isName($node->class, PHPUnitClassName::ASSERT)) {

@@ -12,7 +12,7 @@ final class ArgumentMover
      */
     public function removeFirstArg($node): void
     {
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return;
         }
         $methodArguments = $node->getArgs();

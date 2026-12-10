@@ -80,7 +80,7 @@ CODE_SAMPLE
         if (!$this->isName($node->name, 'render') && !$this->isName($node->name, 'renderView')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $objectType = $this->nodeTypeResolver->getType($node->var);

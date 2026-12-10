@@ -58,7 +58,7 @@ CODE_SAMPLE
         if (!$this->isNames($node->name, ['select', 'addSelect', 'groupBy', 'addGroupBy'])) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $varType = $this->nodeTypeResolver->getType($node->var);

@@ -120,7 +120,7 @@ CODE_SAMPLE
             if ($constructorTypesByParameterName === null) {
                 return null;
             }
-            if ($node->isFirstClassCallable()) {
+            if ($node->isPartialFunctionApplication()) {
                 return null;
             }
             $argName = $node->getArgs()[0]->value;
@@ -165,7 +165,7 @@ CODE_SAMPLE
         if (!$methodCall instanceof MethodCall) {
             return null;
         }
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return null;
         }
         foreach ($methodCall->getArgs() as $arg) {
@@ -184,7 +184,7 @@ CODE_SAMPLE
         if (!$this->isName($serviceArgExpr->name, SymfonyFunctionName::SERVICE)) {
             return \false;
         }
-        if ($serviceArgExpr->isFirstClassCallable()) {
+        if ($serviceArgExpr->isPartialFunctionApplication()) {
             return \false;
         }
         $dependencyServiceExpr = $serviceArgExpr->getArgs()[0]->value;

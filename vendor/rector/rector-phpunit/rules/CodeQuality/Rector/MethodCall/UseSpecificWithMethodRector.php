@@ -74,7 +74,7 @@ CODE_SAMPLE
         if (!$this->isName($node->name, 'with')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $hasChanged = \false;

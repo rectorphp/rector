@@ -152,7 +152,7 @@ CODE_SAMPLE
         if (!$expr instanceof MethodCall || !$this->isName($expr->name, 'prepare')) {
             return null;
         }
-        if ($expr->isFirstClassCallable() || $expr->getArgs() === []) {
+        if ($expr->isPartialFunctionApplication() || $expr->getArgs() === []) {
             return null;
         }
         $sqlExpr = $expr->getArgs()[0]->value;

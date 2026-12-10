@@ -140,7 +140,7 @@ CODE_SAMPLE
         if (!$withConsecutiveMethodCall instanceof MethodCall) {
             return null;
         }
-        if ($withConsecutiveMethodCall->isFirstClassCallable()) {
+        if ($withConsecutiveMethodCall->isPartialFunctionApplication()) {
             return null;
         }
         if ($this->methodCallNodeFinder->hasByNames($node, ['willReturnMap', 'will'])) {

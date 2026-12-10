@@ -216,7 +216,7 @@ final class GetMethodsToAsTwigAttributeTransformer
             return null;
         }
         $new = $arrayItem->value;
-        if ($new->isFirstClassCallable()) {
+        if ($new->isPartialFunctionApplication()) {
             return null;
         }
         $argCount = count($new->getArgs());

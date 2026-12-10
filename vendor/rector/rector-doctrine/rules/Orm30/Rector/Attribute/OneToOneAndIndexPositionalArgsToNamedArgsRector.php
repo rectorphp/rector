@@ -76,7 +76,7 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
-        if ($node instanceof New_ && $node->isFirstClassCallable()) {
+        if ($node instanceof New_ && $node->isPartialFunctionApplication()) {
             return null;
         }
         /** @var Arg[] $args */

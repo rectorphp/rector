@@ -85,14 +85,14 @@ CODE_SAMPLE
         if (!$this->isName($node->name, 'dispatch')) {
             return null;
         }
-        if ($node->isFirstClassCallable() || count($node->getArgs()) !== 1) {
+        if ($node->isPartialFunctionApplication() || count($node->getArgs()) !== 1) {
             return null;
         }
         $new = $node->getArgs()[0]->value;
         if (!$new instanceof New_ || !$this->isName($new->class, self::REDISPATCH_MESSAGE_CLASS)) {
             return null;
         }
-        if ($new->isFirstClassCallable() || count($new->getArgs()) !== 2) {
+        if ($new->isPartialFunctionApplication() || count($new->getArgs()) !== 2) {
             return null;
         }
         [$messageArg, $transportNamesArg] = $new->getArgs();

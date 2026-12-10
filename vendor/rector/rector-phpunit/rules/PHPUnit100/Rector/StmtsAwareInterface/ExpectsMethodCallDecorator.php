@@ -46,7 +46,7 @@ final class ExpectsMethodCallDecorator
             if (!$this->nodeNameResolver->isName($node->name, 'expects')) {
                 return null;
             }
-            if ($node->isFirstClassCallable()) {
+            if ($node->isPartialFunctionApplication()) {
                 return null;
             }
             $firstArg = $node->getArgs()[0];

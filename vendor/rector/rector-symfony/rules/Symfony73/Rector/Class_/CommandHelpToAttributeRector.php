@@ -185,7 +185,7 @@ CODE_SAMPLE
             if (!$this->isName($node->name, 'setHelp')) {
                 return null;
             }
-            if ($node->isFirstClassCallable() || !isset($node->getArgs()[0])) {
+            if ($node->isPartialFunctionApplication() || !isset($node->getArgs()[0])) {
                 return null;
             }
             $argExpr = $node->getArgs()[0]->value;

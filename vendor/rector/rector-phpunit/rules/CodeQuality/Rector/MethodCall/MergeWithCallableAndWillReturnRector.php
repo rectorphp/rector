@@ -97,7 +97,7 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?\PhpParser\Node\Expr\MethodCall
     {
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if (!$this->testsNodeAnalyzer->isInTestClass($node)) {

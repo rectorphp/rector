@@ -52,7 +52,7 @@ final class ThisGetTypeMatcher
     }
     private function matchGetExpr(MethodCall $methodCall): ?Expr
     {
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return null;
         }
         if (!$this->nodeNameResolver->isName($methodCall->name, 'get')) {

@@ -141,7 +141,7 @@ CODE_SAMPLE
         }
         $propertyNameToMockedTypes = $this->setUpAssignedMockTypesResolver->resolveFromClass($node);
         $this->traverseNodesWithCallable($node->getMethods(), function (Node $node) use (&$hasChanged, $propertyNameToMockedTypes, $currentClassReflection) {
-            if (!$node instanceof MethodCall || $node->isFirstClassCallable()) {
+            if (!$node instanceof MethodCall || $node->isPartialFunctionApplication()) {
                 return null;
             }
             $innerClosure = $this->matchInnerClosure($node);

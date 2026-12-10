@@ -131,7 +131,7 @@ CODE_SAMPLE
         if (!$this->isObjectType($topmostCall->var, new ObjectType(PHPUnitClassName::MOCK_OBJECT))) {
             return \false;
         }
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return \false;
         }
         // count values in will map arg

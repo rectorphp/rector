@@ -68,7 +68,7 @@ CODE_SAMPLE
         if (!$this->isName($node->name, 'addMultiple')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if (!$this->nodeTypeResolver->isObjectType($node->var, new ObjectType(DoctrineClass::COMPOSITE_EXPRESSION))) {

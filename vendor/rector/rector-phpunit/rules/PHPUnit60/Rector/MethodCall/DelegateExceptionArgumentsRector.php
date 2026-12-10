@@ -104,7 +104,7 @@ CODE_SAMPLE
             if (!$this->testsNodeAnalyzer->isPHPUnitMethodCallNames($call, $oldMethodNames)) {
                 continue;
             }
-            if (!$call->isFirstClassCallable()) {
+            if (!$call->isPartialFunctionApplication()) {
                 // add exception code method call
                 if (isset($call->args[2])) {
                     $extraCall = $this->assertCallFactory->createCallWithName($call, 'expectExceptionCode');

@@ -71,7 +71,7 @@ CODE_SAMPLE
         if (!$this->isName($node->name, SymfonyFunctionName::SERVICE)) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $firstArg = $node->args[0] ?? null;

@@ -93,7 +93,7 @@ CODE_SAMPLE
         if (!$this->testsNodeAnalyzer->isInTestClass($node)) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if (!$this->isName($node->name, 'setMethods')) {
@@ -148,7 +148,7 @@ CODE_SAMPLE
      */
     private function resolveSetMethodNames(MethodCall $setMethodsMethodCall): array
     {
-        if ($setMethodsMethodCall->isFirstClassCallable()) {
+        if ($setMethodsMethodCall->isPartialFunctionApplication()) {
             return [];
         }
         $firstArg = $setMethodsMethodCall->getArgs()[0];
@@ -166,7 +166,7 @@ CODE_SAMPLE
         $parentMethodCall = $setMethodsMethodCall->var;
         while ($parentMethodCall instanceof MethodCall) {
             if ($this->isName($parentMethodCall->name, 'getMockBuilder')) {
-                if ($parentMethodCall->isFirstClassCallable()) {
+                if ($parentMethodCall->isPartialFunctionApplication()) {
                     return null;
                 }
                 // resolve mocked class name

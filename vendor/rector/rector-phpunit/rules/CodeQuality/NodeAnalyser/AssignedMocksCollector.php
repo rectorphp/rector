@@ -85,7 +85,7 @@ final class AssignedMocksCollector
         if (!$this->nodeNameResolver->isName($methodCall->name, 'createMock')) {
             return null;
         }
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return null;
         }
         return $methodCall->getArgs()[0];

@@ -62,7 +62,7 @@ final class LaterAssertInstanceOfFinder
         if (!$this->nodeNameResolver->isName($call->name, 'assertInstanceOf')) {
             return \false;
         }
-        if ($call->isFirstClassCallable()) {
+        if ($call->isPartialFunctionApplication()) {
             return \false;
         }
         $args = $call->getArgs();

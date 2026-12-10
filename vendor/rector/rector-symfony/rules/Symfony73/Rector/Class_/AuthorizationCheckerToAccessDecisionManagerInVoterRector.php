@@ -105,7 +105,7 @@ CODE_SAMPLE
         }
         // isGranted(...) closure cannot be turned into decide(), as args differ
         $voteMethod = $node->getMethod('voteOnAttribute');
-        if ($voteMethod instanceof ClassMethod && $this->betterNodeFinder->findFirst($voteMethod, fn(Node $subNode): bool => $subNode instanceof MethodCall && $subNode->isFirstClassCallable() && $this->isName($subNode->name, 'isGranted')) instanceof Node) {
+        if ($voteMethod instanceof ClassMethod && $this->betterNodeFinder->findFirst($voteMethod, fn(Node $subNode): bool => $subNode instanceof MethodCall && $subNode->isPartialFunctionApplication() && $this->isName($subNode->name, 'isGranted')) instanceof Node) {
             return null;
         }
         $hasChanged = \false;

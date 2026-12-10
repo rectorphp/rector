@@ -57,7 +57,7 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?MethodCall
     {
-        if ($node->isFirstClassCallable() || $node->args !== []) {
+        if ($node->isPartialFunctionApplication() || $node->args !== []) {
             return null;
         }
         if (!$this->isName($node->name, 'getListeners')) {

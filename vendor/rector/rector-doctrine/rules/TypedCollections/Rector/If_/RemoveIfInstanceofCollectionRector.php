@@ -188,7 +188,7 @@ CODE_SAMPLE
         if (!$expr instanceof FuncCall) {
             return \false;
         }
-        if ($expr->isFirstClassCallable()) {
+        if ($expr->isPartialFunctionApplication()) {
             return \false;
         }
         if (!$this->isName($expr->name, 'is_object')) {

@@ -160,7 +160,7 @@ CODE_SAMPLE
         /** @var array<MethodCall|StaticCall> $callLikes */
         $callLikes = $this->betterNodeFinder->findInstancesOfScoped((array) $classMethod->stmts, [MethodCall::class, StaticCall::class]);
         foreach ($callLikes as $callLike) {
-            if ($callLike->isFirstClassCallable()) {
+            if ($callLike->isPartialFunctionApplication()) {
                 continue;
             }
             foreach ($callLike->getArgs() as $argIndex => $arg) {

@@ -173,7 +173,7 @@ CODE_SAMPLE
         if (!$this->isName($call->name, 'assertInstanceOf')) {
             return null;
         }
-        if ($call->isFirstClassCallable()) {
+        if ($call->isPartialFunctionApplication()) {
             return null;
         }
         $args = $call->getArgs();

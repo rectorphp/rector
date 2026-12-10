@@ -78,7 +78,7 @@ CODE_SAMPLE
         if (!$this->isInAbstractFixture($node)) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if (count($node->getArgs()) !== 1) {

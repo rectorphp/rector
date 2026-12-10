@@ -129,7 +129,7 @@ final class MockObjectExprDetector
                 // variable is being called on, most like mocking, lets skip
                 return \true;
             }
-            if ($methodCall->isFirstClassCallable()) {
+            if ($methodCall->isPartialFunctionApplication()) {
                 continue;
             }
             // check if variable is passed as arg to a method that declares MockObject type parameter
@@ -269,7 +269,7 @@ final class MockObjectExprDetector
     }
     private function isAnyInvokedCount(MethodCall $methodCall): bool
     {
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return \false;
         }
         $firstArg = $methodCall->getArgs()[0] ?? null;

@@ -98,7 +98,7 @@ CODE_SAMPLE
             return null;
         }
         // add(...) closure cannot be changed, as args differ
-        if ($this->betterNodeFinder->findFirst((array) $configureRoutesClassMethod->stmts, fn(Node $subNode): bool => $subNode instanceof MethodCall && $subNode->isFirstClassCallable() && $this->isName($subNode->name, 'add')) instanceof Node) {
+        if ($this->betterNodeFinder->findFirst((array) $configureRoutesClassMethod->stmts, fn(Node $subNode): bool => $subNode instanceof MethodCall && $subNode->isPartialFunctionApplication() && $this->isName($subNode->name, 'add')) instanceof Node) {
             return null;
         }
         $firstParam->type = new FullyQualified(SymfonyClass::ROUTING_CONFIGURATOR);

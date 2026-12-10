@@ -84,7 +84,7 @@ CODE_SAMPLE
             if (!$node instanceof StaticCall) {
                 return null;
             }
-            if ($node->isFirstClassCallable()) {
+            if ($node->isPartialFunctionApplication()) {
                 return null;
             }
             if (!$this->assertMethodAnalyzer->detectTestCaseCall($node)) {

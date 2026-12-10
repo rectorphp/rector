@@ -83,7 +83,7 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?\PhpParser\Node
     {
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if (!$this->testsNodeAnalyzer->isPHPUnitTestCaseCall($node) || !$this->isName($node->name, 'isType')) {

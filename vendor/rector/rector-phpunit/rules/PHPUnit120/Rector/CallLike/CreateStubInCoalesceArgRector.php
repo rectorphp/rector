@@ -90,7 +90,7 @@ CODE_SAMPLE
             return $this->refactorArrayItem($node);
         }
         $hasChanges = \false;
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         foreach ($node->getArgs() as $arg) {

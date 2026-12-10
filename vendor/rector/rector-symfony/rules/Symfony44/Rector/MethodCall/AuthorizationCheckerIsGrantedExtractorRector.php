@@ -170,7 +170,7 @@ CODE_SAMPLE
      */
     private function handleIsGranted(MethodCall $methodCall)
     {
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return null;
         }
         $args = $methodCall->getArgs();

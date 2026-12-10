@@ -74,7 +74,7 @@ CODE_SAMPLE
         if (!$this->isName($node->name, 'assertSame')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         // there cannot be any custom message

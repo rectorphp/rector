@@ -106,7 +106,7 @@ CODE_SAMPLE
      */
     private function replaceExceptionWith($node, string $exceptionClass, string $explicitMethod)
     {
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         if (!isset($node->getArgs()[0])) {

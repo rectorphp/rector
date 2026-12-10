@@ -196,7 +196,7 @@ CODE_SAMPLE
             $methodCalls = $this->betterNodeFinder->findInstancesOfScoped($class->getMethods(), MethodCall::class);
             $propertyFetchesMethodCalls = [];
             foreach ($methodCalls as $methodCall) {
-                if ($methodCall->isFirstClassCallable()) {
+                if ($methodCall->isPartialFunctionApplication()) {
                     continue;
                 }
                 if (!$methodCall->var instanceof PropertyFetch) {

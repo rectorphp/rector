@@ -221,7 +221,7 @@ CODE_SAMPLE
     private function findCallLikes($node): array
     {
         $callLikes = $this->betterNodeFinder->findInstancesOfScoped([$node], [MethodCall::class, StaticCall::class, New_::class]);
-        return array_filter($callLikes, fn(CallLike $callLike): bool => !$callLike->isFirstClassCallable());
+        return array_filter($callLikes, fn(CallLike $callLike): bool => !$callLike->isPartialFunctionApplication());
     }
     /**
      * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Foreach_ $stmtsAware

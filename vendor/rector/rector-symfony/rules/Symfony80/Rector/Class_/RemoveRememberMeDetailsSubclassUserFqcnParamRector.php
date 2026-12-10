@@ -85,7 +85,7 @@ CODE_SAMPLE
         if (!$parentConstructStaticCall instanceof StaticCall) {
             return null;
         }
-        if ($parentConstructStaticCall->isFirstClassCallable()) {
+        if ($parentConstructStaticCall->isPartialFunctionApplication()) {
             return null;
         }
         array_shift($constructClassMethod->params);

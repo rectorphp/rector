@@ -77,7 +77,7 @@ CODE_SAMPLE
         if (!$this->isName($node->name, 'will')) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $firstArg = $node->getArgs()[0];

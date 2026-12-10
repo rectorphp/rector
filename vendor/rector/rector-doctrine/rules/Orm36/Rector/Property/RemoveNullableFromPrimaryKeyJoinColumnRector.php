@@ -140,7 +140,7 @@ CODE_SAMPLE
      */
     private function removeNullableArg($node): bool
     {
-        if ($node instanceof New_ && $node->isFirstClassCallable()) {
+        if ($node instanceof New_ && $node->isPartialFunctionApplication()) {
             return \false;
         }
         foreach ($node->args as $key => $arg) {

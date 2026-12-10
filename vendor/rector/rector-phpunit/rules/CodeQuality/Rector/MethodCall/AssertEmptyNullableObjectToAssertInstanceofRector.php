@@ -78,7 +78,7 @@ CODE_SAMPLE
         if (!$this->isNames($node->name, ['assertNotEmpty', 'assertNotNull'])) {
             return null;
         }
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
         $firstArg = $node->getArgs()[0] ?? null;
