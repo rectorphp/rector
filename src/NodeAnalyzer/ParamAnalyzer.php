@@ -10,6 +10,7 @@ use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\Error;
 use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\Include_;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\NullableType;
@@ -68,6 +69,11 @@ final class ParamAnalyzer
         }
         $this->simpleCallableNodeTraverser->traverseNodesWithCallable($classMethod->stmts, function (Node $node) use (&$isParamUsed, $param): ?int {
             if ($this->isVariadicFuncCall($node)) {
+                $isParamUsed = \true;
+                return NodeVisitor::STOP_TRAVERSAL;
+            }
+            // included file shares the method scope, and can read any parameter
+            if ($node instanceof Include_) {
                 $isParamUsed = \true;
                 return NodeVisitor::STOP_TRAVERSAL;
             }
