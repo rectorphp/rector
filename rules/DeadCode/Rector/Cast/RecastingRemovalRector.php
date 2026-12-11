@@ -6,6 +6,7 @@ namespace Rector\DeadCode\Rector\Cast;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrayDimFetch;
+use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\Cast;
 use PhpParser\Node\Expr\Cast\Array_;
 use PhpParser\Node\Expr\Cast\Bool_;
@@ -15,6 +16,9 @@ use PhpParser\Node\Expr\Cast\Object_;
 use PhpParser\Node\Expr\Cast\String_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Stmt\Expression;
+use PhpParser\NodeVisitor;
 use PHPStan\Reflection\Php\PhpPropertyReflection;
 use PHPStan\Type\ArrayType;
 use PHPStan\Type\BooleanType;
@@ -71,10 +75,8 @@ $array = (array) $array;
 CODE_SAMPLE
 , <<<'CODE_SAMPLE'
 $string = '';
-$string = $string;
 
 $array = [];
-$array = $array;
 CODE_SAMPLE
 )]);
     }
@@ -83,12 +85,45 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return [Cast::class];
+        return [Expression::class, Cast::class];
     }
     /**
-     * @param Cast $node
+     * @param Expression|Cast $node
+     * @return Node|NodeVisitor::REMOVE_NODE|null
      */
-    public function refactor(Node $node): ?Node
+    public function refactor(Node $node)
+    {
+        if ($node instanceof Expression) {
+            return $this->refactorSelfAssign($node);
+        }
+        return $this->refactorCast($node);
+    }
+    /**
+     * Remove "$value = (string) $value;" as a whole, instead of leaving "$value = $value;"
+     *
+     * @return NodeVisitor::REMOVE_NODE|null
+     */
+    private function refactorSelfAssign(Expression $expression): ?int
+    {
+        if (!$expression->expr instanceof Assign) {
+            return null;
+        }
+        $assign = $expression->expr;
+        if (!$assign->expr instanceof Cast) {
+            return null;
+        }
+        if (!$assign->var instanceof Variable || !$assign->expr->expr instanceof Variable) {
+            return null;
+        }
+        if (!$this->nodeComparator->areNodesEqual($assign->var, $assign->expr->expr)) {
+            return null;
+        }
+        if (!$this->refactorCast($assign->expr) instanceof Expr) {
+            return null;
+        }
+        return NodeVisitor::REMOVE_NODE;
+    }
+    private function refactorCast(Cast $node): ?Expr
     {
         $nodeClass = get_class($node);
         if (!isset(self::CAST_CLASS_TO_NODE_TYPE[$nodeClass])) {
