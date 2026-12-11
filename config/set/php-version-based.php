@@ -72,7 +72,6 @@ use Rector\Php73\Rector\FuncCall\RegexDashEscapeRector;
 use Rector\Php73\Rector\FuncCall\SensitiveDefineRector;
 use Rector\Php73\Rector\FuncCall\SetCookieRector;
 use Rector\Php73\Rector\FuncCall\StringifyStrNeedlesRector;
-use Rector\Php73\Rector\String_\SensitiveHereNowDocRector;
 use Rector\Php74\Rector\ArrayDimFetch\CurlyToSquareBracketArrayStringRector;
 use Rector\Php74\Rector\Assign\NullCoalescingOperatorRector;
 use Rector\Php74\Rector\FuncCall\ArrayKeyExistsOnPropertyRector;
@@ -226,7 +225,6 @@ return static function (RectorConfig $rectorConfig): void {
         ArrayKeysToArrayKeyFirstLastRector::class,
         SensitiveDefineRector::class,
         SensitiveConstantNameRector::class,
-        SensitiveHereNowDocRector::class,
         // PHP 7.4
         ArrayKeyExistsOnPropertyRector::class,
         FilterVarToAddSlashesRector::class,

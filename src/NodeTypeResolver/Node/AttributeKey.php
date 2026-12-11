@@ -74,6 +74,8 @@ final class AttributeKey
      */
     public const PHP_ATTRIBUTE_NAME = 'php_attribute_name';
     /**
+     * @api
+     *
      * Used internally by php-parser
      * @var string
      */
