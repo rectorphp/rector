@@ -18,8 +18,11 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Function_;
 use PhpParser\NodeVisitor;
+use PHPStan\PhpDocParser\Ast\PhpDoc\VarTagValueNode;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Type\ObjectType;
+use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
+use Rector\Comments\NodeDocBlock\DocBlockUpdater;
 use Rector\DeadCode\NodeAnalyzer\NoDiscardCallAnalyzer;
 use Rector\DeadCode\SideEffect\SideEffectNodeDetector;
 use Rector\NodeAnalyzer\VariableAnalyzer;
@@ -65,7 +68,15 @@ final class RemoveUnusedVariableAssignRector extends AbstractRector
      * @readonly
      */
     private ValueResolver $valueResolver;
-    public function __construct(ReservedKeywordAnalyzer $reservedKeywordAnalyzer, SideEffectNodeDetector $sideEffectNodeDetector, VariableAnalyzer $variableAnalyzer, BetterNodeFinder $betterNodeFinder, StmtsManipulator $stmtsManipulator, NoDiscardCallAnalyzer $noDiscardCallAnalyzer, ValueResolver $valueResolver)
+    /**
+     * @readonly
+     */
+    private PhpDocInfoFactory $phpDocInfoFactory;
+    /**
+     * @readonly
+     */
+    private DocBlockUpdater $docBlockUpdater;
+    public function __construct(ReservedKeywordAnalyzer $reservedKeywordAnalyzer, SideEffectNodeDetector $sideEffectNodeDetector, VariableAnalyzer $variableAnalyzer, BetterNodeFinder $betterNodeFinder, StmtsManipulator $stmtsManipulator, NoDiscardCallAnalyzer $noDiscardCallAnalyzer, ValueResolver $valueResolver, PhpDocInfoFactory $phpDocInfoFactory, DocBlockUpdater $docBlockUpdater)
     {
         $this->reservedKeywordAnalyzer = $reservedKeywordAnalyzer;
         $this->sideEffectNodeDetector = $sideEffectNodeDetector;
@@ -74,6 +85,8 @@ final class RemoveUnusedVariableAssignRector extends AbstractRector
         $this->stmtsManipulator = $stmtsManipulator;
         $this->noDiscardCallAnalyzer = $noDiscardCallAnalyzer;
         $this->valueResolver = $valueResolver;
+        $this->phpDocInfoFactory = $phpDocInfoFactory;
+        $this->docBlockUpdater = $docBlockUpdater;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -141,6 +154,7 @@ CODE_SAMPLE
                 $cleanAssignedExpr = $this->cleanCastedExpr($assign->expr);
                 $newExpression = new Expression($cleanAssignedExpr);
                 $this->mirrorComments($newExpression, $currentStmt);
+                $this->removeVarTagOfRemovedVariable($newExpression, $variableName);
                 $node->stmts[$stmtPosition] = $newExpression;
             } else {
                 unset($node->stmts[$stmtPosition]);
@@ -151,6 +165,22 @@ CODE_SAMPLE
             return $node;
         }
         return null;
+    }
+    private function removeVarTagOfRemovedVariable(Expression $expression, string $variableName): void
+    {
+        $phpDocInfo = $this->phpDocInfoFactory->createFromNode($expression);
+        if ($phpDocInfo === null) {
+            return;
+        }
+        $varTagValueNode = $phpDocInfo->getVarTagValueNode();
+        if (!$varTagValueNode instanceof VarTagValueNode) {
+            return;
+        }
+        if (!in_array($varTagValueNode->variableName, ['', '$' . $variableName], \true)) {
+            return;
+        }
+        $phpDocInfo->removeByType(VarTagValueNode::class, $varTagValueNode->variableName);
+        $this->docBlockUpdater->updateRefactoredNodeWithPhpDocInfo($expression);
     }
     private function isNullResetOfInternalObject(Assign $assign): bool
     {
