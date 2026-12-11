@@ -46,7 +46,7 @@ final class FactoryDefinitionRector extends AbstractRector implements Configurab
     /**
      * @var string
      */
-    public const NAMESPACE = 'namespace';
+    public const FACTORY_NAMESPACE = 'namespace';
     /**
      * @var string
      */
@@ -112,16 +112,16 @@ class UserFactory extends \Illuminate\Database\Eloquent\Factories\Factory
     }
 }
 CODE_SAMPLE
-, [self::NAMESPACE => 'RectorPrefix202612\Database\Factories', self::MODELS => ['RectorPrefix202612\App\User']])]);
+, [self::FACTORY_NAMESPACE => 'RectorPrefix202612\Database\Factories', self::MODELS => ['RectorPrefix202612\App\User']])]);
     }
     public function configure(array $configuration): void
     {
-        if (!array_key_exists(self::NAMESPACE, $configuration) && !array_key_exists(self::MODELS, $configuration)) {
+        if (!array_key_exists(self::FACTORY_NAMESPACE, $configuration) && !array_key_exists(self::MODELS, $configuration)) {
             Assert::allString($configuration);
             $this->allowList = $configuration;
             return;
         }
-        $namespace = $configuration[self::NAMESPACE] ?? null;
+        $namespace = $configuration[self::FACTORY_NAMESPACE] ?? null;
         Assert::nullOrStringNotEmpty($namespace);
         $this->namespace = $namespace;
         $models = $configuration[self::MODELS] ?? [];
