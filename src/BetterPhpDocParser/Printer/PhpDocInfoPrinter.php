@@ -86,6 +86,7 @@ final class PhpDocInfoPrinter
             return $docContent;
         }
         $originalPhpDocNode = $phpDocInfo->getOriginalPhpDocNode();
+        $phpDocNode = $this->removeEmptyLinesLeftByRemovedNodes($phpDocNode, $originalPhpDocNode);
         $phpDocNode = $this->removeTrailingEmptyLines($phpDocNode, $originalPhpDocNode);
         [$phpDocNode, $originalPhpDocNode] = $this->replaceOpaqueChildren($phpDocNode, $originalPhpDocNode, $tokenIterator);
         $docContent = $this->printer->printFormatPreserving($phpDocNode, $originalPhpDocNode, $tokenIterator);
@@ -98,6 +99,36 @@ final class PhpDocInfoPrinter
     {
         $printedPhpDocContents = $this->printFormatPreserving($phpDocInfo);
         return [new Comment($printedPhpDocContents)];
+    }
+    /**
+     * Removing a tag between two empty lines, or right below the opener, leaves an extra empty line, remove it too
+     */
+    private function removeEmptyLinesLeftByRemovedNodes(PhpDocNode $phpDocNode, PhpDocNode $originalPhpDocNode): PhpDocNode
+    {
+        $originalPositions = [];
+        foreach (array_values($originalPhpDocNode->children) as $position => $originalChildNode) {
+            $originalPositions[spl_object_id($originalChildNode)] = $position;
+        }
+        $children = [];
+        $previousPosition = -1;
+        foreach ($phpDocNode->children as $phpDocChildNode) {
+            $originalChildNode = $phpDocChildNode->getAttribute(Attribute::ORIGINAL_NODE);
+            $position = $originalChildNode instanceof Node ? $originalPositions[spl_object_id($originalChildNode)] ?? null : null;
+            $followsRemovedNode = $position !== null && $position > $previousPosition + 1;
+            $followsEmptyLineOrOpener = $children === [] || $this->isEmptyLine($children[array_key_last($children)]);
+            if ($followsRemovedNode && $followsEmptyLineOrOpener && $this->isEmptyLine($phpDocChildNode)) {
+                $previousPosition = $position;
+                continue;
+            }
+            if ($position !== null) {
+                $previousPosition = $position;
+            }
+            $children[] = $phpDocChildNode;
+        }
+        if (count($children) === count($phpDocNode->children)) {
+            return $phpDocNode;
+        }
+        return new PhpDocNode($children);
     }
     /**
      * Removing the last tag keeps the empty line above it, remove it too
