@@ -157,7 +157,7 @@ CODE_SAMPLE
             if (!$returnType instanceof Node) {
                 return null;
             }
-            $node->returnType = $unionType;
+            $node->returnType = $returnType;
             return $node;
         }
         return null;
