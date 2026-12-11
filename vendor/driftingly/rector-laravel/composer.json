@@ -26,7 +26,7 @@
         "tightenco\/duster": "^3.1",
         "nette\/utils": "^4.0",
         "tracy\/tracy": "^2.10",
-        "boundwize\/structarmed": "^0.22",
+        "boundwize\/structarmed": "^0.23",
         "illuminate\/support": "^13.0",
         "symplify\/phpstan-rules": "^14.21.1",
         "tomasvotruba\/class-leak": "^2.3",

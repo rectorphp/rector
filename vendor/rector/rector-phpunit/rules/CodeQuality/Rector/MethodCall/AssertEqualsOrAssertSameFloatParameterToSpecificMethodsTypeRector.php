@@ -4,51 +4,28 @@ declare (strict_types=1);
 namespace Rector\PHPUnit\CodeQuality\Rector\MethodCall;
 
 use PhpParser\Node;
-use PhpParser\Node\Arg;
-use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\MethodCall;
-use PhpParser\Node\Name;
-use PhpParser\Node\Scalar\Float_;
-use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
-use Rector\PHPUnit\NodeFactory\AssertCallFactory;
+use Rector\Configuration\Deprecation\Contract\DeprecatedInterface;
+use Rector\Exception\ShouldNotHappenException;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
-use Rector\ValueObject\PhpVersion;
-use Rector\VersionBonding\Contract\MinPhpVersionInterface;
 /**
- * @see  \Rector\PHPUnit\Tests\CodeQuality\Rector\MethodCall\AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector\AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRectorTest
+ * @deprecated This rule is deprecated, as PHP_FLOAT_EPSILON delta makes asserts weaker - assertSame() loses its type check, while the delta is too small to help with rounding.
  */
-final class AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector extends AbstractRector implements MinPhpVersionInterface
+final class AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector extends AbstractRector implements DeprecatedInterface
 {
-    /**
-     * @readonly
-     */
-    private AssertCallFactory $assertCallFactory;
-    /**
-     * @readonly
-     */
-    private TestsNodeAnalyzer $testsNodeAnalyzer;
-    public function __construct(AssertCallFactory $assertCallFactory, TestsNodeAnalyzer $testsNodeAnalyzer)
-    {
-        $this->assertCallFactory = $assertCallFactory;
-        $this->testsNodeAnalyzer = $testsNodeAnalyzer;
-    }
     public function getRuleDefinition(): RuleDefinition
     {
-        return new RuleDefinition('Change assertEquals()/assertSame() method using float on expected argument to new specific alternatives.', [new CodeSample(
-            // code before
-            <<<'CODE_SAMPLE'
+        return new RuleDefinition('Change assertEquals()/assertSame() method using float on expected argument to new specific alternatives.', [new CodeSample(<<<'CODE_SAMPLE'
 $this->assertSame(10.20, $value);
 $this->assertEquals(10.200, $value);
 CODE_SAMPLE
-,
-            <<<'CODE_SAMPLE'
+, <<<'CODE_SAMPLE'
 $this->assertEqualsWithDelta(10.20, $value, PHP_FLOAT_EPSILON);
 $this->assertEqualsWithDelta(10.200, $value, PHP_FLOAT_EPSILON);
 CODE_SAMPLE
-
-        )]);
+)]);
     }
     /**
      * @return array<class-string<Node>>
@@ -62,29 +39,6 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
-        if (!$this->testsNodeAnalyzer->isPHPUnitMethodCallNames($node, ['assertEquals', 'assertSame'])) {
-            return null;
-        }
-        if ($node->isPartialFunctionApplication()) {
-            return null;
-        }
-        $args = $node->getArgs();
-        $firstValue = $args[0]->value;
-        if (!$firstValue instanceof Float_) {
-            return null;
-        }
-        $customMessageArg = $args[2] ?? null;
-        $newMethodCall = $this->assertCallFactory->createCallWithName($node, 'assertEqualsWithDelta');
-        $newMethodCall->args[0] = $args[0];
-        $newMethodCall->args[1] = $args[1];
-        $newMethodCall->args[2] = new Arg(new ConstFetch(new Name('PHP_FLOAT_EPSILON')));
-        if ($customMessageArg instanceof Arg) {
-            $newMethodCall->args[] = $customMessageArg;
-        }
-        return $newMethodCall;
-    }
-    public function provideMinPhpVersion(): int
-    {
-        return PhpVersion::PHP_72;
+        throw new ShouldNotHappenException(sprintf('"%s" is deprecated, as PHP_FLOAT_EPSILON delta makes asserts weaker - assertSame() loses its type check, while the delta is too small to help with rounding.', self::class));
     }
 }

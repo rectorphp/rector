@@ -302,12 +302,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/driftingly\/rector-laravel.git",
-                "reference": "d007f9c086e1910274eec922eeaa2f65e8ae1311"
+                "reference": "a1f1ac2985b74b5046249752cb9ee5d62af41e50"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/driftingly\/rector-laravel\/zipball\/d007f9c086e1910274eec922eeaa2f65e8ae1311",
-                "reference": "d007f9c086e1910274eec922eeaa2f65e8ae1311",
+                "url": "https:\/\/api.github.com\/repos\/driftingly\/rector-laravel\/zipball\/a1f1ac2985b74b5046249752cb9ee5d62af41e50",
+                "reference": "a1f1ac2985b74b5046249752cb9ee5d62af41e50",
                 "shasum": ""
             },
             "require": {
@@ -316,7 +316,7 @@
                 "webmozart\/assert": "^1.11 || ^2.0"
             },
             "require-dev": {
-                "boundwize\/structarmed": "^0.22",
+                "boundwize\/structarmed": "^0.23",
                 "illuminate\/support": "^13.0",
                 "nette\/utils": "^4.0",
                 "nikic\/php-parser": "^5.6",
@@ -338,8 +338,8 @@
             "suggest": {
                 "illuminate\/support": "Required by RelationTableStringToPivotClassRector, which uses Illuminate\\Support\\Str at runtime to resolve pivot models from table names (^8.0 || ^9.0 || ^10.0 || ^11.0 || ^12.0 || ^13.0)."
             },
-            "time": "2026-12-09T11:33:29+00:00",
-            "published-time": "2026-12-09T11:33:34+00:00",
+            "time": "2026-12-11T14:16:47+00:00",
+            "published-time": "2026-12-11T14:16:52+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "extra": {
@@ -1677,12 +1677,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-phpunit.git",
-                "reference": "b0888c6f430cbcdd3c26a24bc9ac470ca7185252"
+                "reference": "17ce2dd54935c5ddc586f158ebde865a8ead0d68"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-phpunit\/zipball\/b0888c6f430cbcdd3c26a24bc9ac470ca7185252",
-                "reference": "b0888c6f430cbcdd3c26a24bc9ac470ca7185252",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-phpunit\/zipball\/17ce2dd54935c5ddc586f158ebde865a8ead0d68",
+                "reference": "17ce2dd54935c5ddc586f158ebde865a8ead0d68",
                 "shasum": ""
             },
             "require": {
@@ -1708,8 +1708,8 @@
                 "tomasvotruba\/type-coverage": "^2.3",
                 "tracy\/tracy": "^2.12"
             },
-            "time": "2026-12-11T11:02:58+00:00",
-            "published-time": "2026-12-11T11:03:03+00:00",
+            "time": "2026-12-11T16:50:35+00:00",
+            "published-time": "2026-12-11T16:50:40+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
