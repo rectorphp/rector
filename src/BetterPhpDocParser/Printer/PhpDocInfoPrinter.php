@@ -135,7 +135,8 @@ final class PhpDocInfoPrinter
      */
     private function removeTrailingEmptyLines(PhpDocNode $phpDocNode, PhpDocNode $originalPhpDocNode): PhpDocNode
     {
-        $lastOriginalChildNode = $originalPhpDocNode->children[array_key_last($originalPhpDocNode->children)] ?? null;
+        $originalChildren = $originalPhpDocNode->children;
+        $lastOriginalChildNode = $originalChildren === [] ? null : $originalChildren[array_key_last($originalChildren)];
         if ($this->isEmptyLine($lastOriginalChildNode)) {
             return $phpDocNode;
         }
