@@ -6,12 +6,25 @@ namespace Rector\DeadCode\Rector\Assign;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\AssignOp;
 use PhpParser\Node\Expr\AssignRef;
 use PhpParser\Node\Expr\Cast;
 use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Expr\Eval_;
+use PhpParser\Node\Expr\Exit_;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\Include_;
+use PhpParser\Node\Expr\PostDec;
+use PhpParser\Node\Expr\PostInc;
+use PhpParser\Node\Expr\PreDec;
+use PhpParser\Node\Expr\PreInc;
+use PhpParser\Node\Expr\Print_;
+use PhpParser\Node\Expr\ShellExec;
+use PhpParser\Node\Expr\Throw_;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Expr\Yield_;
+use PhpParser\Node\Expr\YieldFrom;
+use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -77,6 +90,10 @@ final class RemoveUnusedVariableAssignRector extends AbstractRector
      * @readonly
      */
     private DocBlockUpdater $docBlockUpdater;
+    /**
+     * @var array<class-string<Expr>>
+     */
+    private const SIDE_EFFECT_NODE_TYPES = [Assign::class, AssignOp::class, AssignRef::class, PreInc::class, PostInc::class, PreDec::class, PostDec::class, Yield_::class, YieldFrom::class, ShellExec::class, Print_::class, Eval_::class, Exit_::class, Throw_::class];
     public function __construct(ReservedKeywordAnalyzer $reservedKeywordAnalyzer, SideEffectNodeDetector $sideEffectNodeDetector, VariableAnalyzer $variableAnalyzer, BetterNodeFinder $betterNodeFinder, StmtsManipulator $stmtsManipulator, NoDiscardCallAnalyzer $noDiscardCallAnalyzer, ValueResolver $valueResolver, PhpDocInfoFactory $phpDocInfoFactory, DocBlockUpdater $docBlockUpdater)
     {
         $this->reservedKeywordAnalyzer = $reservedKeywordAnalyzer;
@@ -150,7 +167,7 @@ CODE_SAMPLE
             if ($this->isNullResetOfInternalObject($assign)) {
                 continue;
             }
-            if ($this->hasCallLikeInAssignExpr($assign)) {
+            if ($this->hasCallLikeInAssignExpr($assign) || $this->hasSideEffectInAssignedExpr($assign->expr)) {
                 // clean safely
                 $cleanAssignedExpr = $this->cleanCastedExpr($assign->expr);
                 $newExpression = new Expression($cleanAssignedExpr);
@@ -222,6 +239,17 @@ CODE_SAMPLE
     private function hasCallLikeInAssignExpr(Expr $expr): bool
     {
         return (bool) $this->betterNodeFinder->findFirst($expr, \Closure::fromCallable([$this->sideEffectNodeDetector, 'detectCallExpr']));
+    }
+    /**
+     * e.g. $unused = $used = 0; or $unused = $this->counter++; or $unused = yield $value;
+     */
+    private function hasSideEffectInAssignedExpr(Expr $expr): bool
+    {
+        // function body does not run on assign
+        if ($expr instanceof FunctionLike) {
+            return \false;
+        }
+        return $this->betterNodeFinder->findInstancesOfScoped([$expr], self::SIDE_EFFECT_NODE_TYPES) !== [];
     }
     /**
      * @param Stmt[] $stmts
