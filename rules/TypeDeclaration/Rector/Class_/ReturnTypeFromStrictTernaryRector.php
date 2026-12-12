@@ -9,6 +9,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Function_;
 use PHPStan\Analyser\Scope;
 use PHPStan\Type\MixedType;
+use PHPStan\Type\NeverType;
 use PHPStan\Type\TypeCombinator;
 use PHPStan\Type\UnionType;
 use Rector\NodeTypeResolver\Node\AttributeKey;
@@ -123,6 +124,10 @@ CODE_SAMPLE
             return null;
         }
         $ternaryType = $this->staticTypeMapper->mapPhpParserNodePHPStanType($ternary);
+        // never type forbids any return in the method body
+        if ($ternaryType instanceof NeverType) {
+            return null;
+        }
         $returnTypeNode = $this->staticTypeMapper->mapPHPStanTypeToPhpParserNode($ternaryType, TypeKind::RETURN);
         if (!$returnTypeNode instanceof Node) {
             return null;

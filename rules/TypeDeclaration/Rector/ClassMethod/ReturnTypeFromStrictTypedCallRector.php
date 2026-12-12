@@ -144,6 +144,12 @@ CODE_SAMPLE
         if ($returnedStrictTypes === []) {
             return null;
         }
+        // never type forbids any return in the method body
+        foreach ($returnedStrictTypes as $returnedStrictType) {
+            if ($returnedStrictType instanceof Identifier && $returnedStrictType->toLowerString() === 'never') {
+                return null;
+            }
+        }
         if (count($returnedStrictTypes) === 1) {
             return $this->refactorSingleReturnType($returnedStrictTypes[0], $node);
         }
