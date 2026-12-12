@@ -53,7 +53,11 @@ final class PromotedPropertyCandidateResolver
      * @readonly
      */
     private ClassAnnotationMatcher $classAnnotationMatcher;
-    public function __construct(NodeNameResolver $nodeNameResolver, BetterNodeFinder $betterNodeFinder, NodeComparator $nodeComparator, PropertyFetchAnalyzer $propertyFetchAnalyzer, PhpDocInfoFactory $phpDocInfoFactory, \Rector\Php80\NodeAnalyzer\PhpAttributeAnalyzer $phpAttributeAnalyzer, ClassAnnotationMatcher $classAnnotationMatcher)
+    /**
+     * @readonly
+     */
+    private \Rector\Php80\NodeAnalyzer\ChangedVariableAnalyzer $changedVariableAnalyzer;
+    public function __construct(NodeNameResolver $nodeNameResolver, BetterNodeFinder $betterNodeFinder, NodeComparator $nodeComparator, PropertyFetchAnalyzer $propertyFetchAnalyzer, PhpDocInfoFactory $phpDocInfoFactory, \Rector\Php80\NodeAnalyzer\PhpAttributeAnalyzer $phpAttributeAnalyzer, ClassAnnotationMatcher $classAnnotationMatcher, \Rector\Php80\NodeAnalyzer\ChangedVariableAnalyzer $changedVariableAnalyzer)
     {
         $this->nodeNameResolver = $nodeNameResolver;
         $this->betterNodeFinder = $betterNodeFinder;
@@ -62,6 +66,7 @@ final class PromotedPropertyCandidateResolver
         $this->phpDocInfoFactory = $phpDocInfoFactory;
         $this->phpAttributeAnalyzer = $phpAttributeAnalyzer;
         $this->classAnnotationMatcher = $classAnnotationMatcher;
+        $this->changedVariableAnalyzer = $changedVariableAnalyzer;
     }
     /**
      * @return PropertyPromotionCandidate[]
@@ -154,6 +159,12 @@ final class PromotedPropertyCandidateResolver
                 continue;
             }
             if ($this->isParamReadAfterPropertyMutation($constructClassMethod, $assignStmtPosition, $propertyName, $matchedParam)) {
+                continue;
+            }
+            // later $param writes are rewritten to $this->property too, so the stored value would change:
+            // $this->name = $name; $name = strtolower($name);
+            $followingStmts = array_slice((array) $constructClassMethod->stmts, $assignStmtPosition + 1);
+            if ($this->changedVariableAnalyzer->isChangedInStmts($followingStmts, (string) $this->nodeNameResolver->getName($matchedParam))) {
                 continue;
             }
             return new PropertyPromotionCandidate($property, $matchedParam, $propertyStmtPosition, $assignStmtPosition);
