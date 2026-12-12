@@ -4,6 +4,7 @@ declare (strict_types=1);
 namespace Rector\Php71\Rector\List_;
 
 use PhpParser\Node;
+use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\List_;
 use PhpParser\Node\Stmt\Foreach_;
@@ -83,6 +84,12 @@ CODE_SAMPLE
     }
     private function createShortList(List_ $list): List_
     {
+        // nested list() must be changed as well, as PHP does not allow to mix it with []
+        foreach ($list->items as $arrayItem) {
+            if ($arrayItem instanceof ArrayItem && $arrayItem->value instanceof List_) {
+                $arrayItem->value = $this->createShortList($arrayItem->value);
+            }
+        }
         return new List_($list->items, [AttributeKey::KIND => List_::KIND_ARRAY]);
     }
 }
