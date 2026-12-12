@@ -4,9 +4,12 @@ declare (strict_types=1);
 namespace Rector\DeadCode\Rector\Stmt;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr\Yield_;
+use PhpParser\Node\Expr\YieldFrom;
 use PhpParser\Node\Stmt;
 use Rector\NodeAnalyzer\TerminatedNodeAnalyzer;
 use Rector\PhpParser\Enum\NodeGroup;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PhpParser\Node\FileNode;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -20,9 +23,14 @@ final class RemoveUnreachableStatementRector extends AbstractRector
      * @readonly
      */
     private TerminatedNodeAnalyzer $terminatedNodeAnalyzer;
-    public function __construct(TerminatedNodeAnalyzer $terminatedNodeAnalyzer)
+    /**
+     * @readonly
+     */
+    private BetterNodeFinder $betterNodeFinder;
+    public function __construct(TerminatedNodeAnalyzer $terminatedNodeAnalyzer, BetterNodeFinder $betterNodeFinder)
     {
         $this->terminatedNodeAnalyzer = $terminatedNodeAnalyzer;
+        $this->betterNodeFinder = $betterNodeFinder;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -94,6 +102,11 @@ CODE_SAMPLE
             $previousStmt = $stmts[$key - 1];
             // unset...
             if ($this->terminatedNodeAnalyzer->isAlwaysTerminated($stmtsAware, $previousStmt, $stmt)) {
+                $unreachableStmts = array_slice($stmts, $key);
+                // yield makes the function a generator, even if it is never reached
+                if ($this->betterNodeFinder->findInstancesOfScoped($unreachableStmts, [Yield_::class, YieldFrom::class]) !== []) {
+                    return $stmts;
+                }
                 array_splice($stmts, $key);
                 return $stmts;
             }
