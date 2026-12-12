@@ -5,6 +5,7 @@ namespace RectorLaravel\Rector\MethodCall;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Identifier;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\Type;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -45,7 +46,7 @@ CODE_SAMPLE
         if ($node->isFirstClassCallable()) {
             return null;
         }
-        if (!$this->isName($node->name, 'where')) {
+        if (!$node->name instanceof Identifier || !$this->isName($node->name, 'where')) {
             return null;
         }
         if (!$this->isObjectType($node->var, new ObjectType('Illuminate\Contracts\Database\Query\Builder'))) {

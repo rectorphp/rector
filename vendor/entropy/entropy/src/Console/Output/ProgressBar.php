@@ -19,6 +19,9 @@ final class ProgressBar
     private const BAR_WIDTH = 28;
     private const COMPLETE_CHAR = '▓';
     private const REMAINING_CHAR = '░';
+    // Windows consoles default to a non-UTF-8 code page, so stick to ASCII there, same as SymfonyStyle
+    private const ASCII_COMPLETE_CHAR = '=';
+    private const ASCII_REMAINING_CHAR = '-';
     // in non-interactive output (CI) print a line only every N percent, to avoid spamming the log
     private const CI_PERCENT_STEP = 20;
     private int $current = 0;
@@ -26,8 +29,13 @@ final class ProgressBar
     private bool $isSilent;
     private bool $isDecorated;
     private int $lastPrintedPercent = -self::CI_PERCENT_STEP;
+    private string $completeChar;
+    private string $remainingChar;
     public function __construct()
     {
+        $isUnicodeSupported = \DIRECTORY_SEPARATOR !== '\\' || getenv('TERM_PROGRAM') === 'Hyper';
+        $this->completeChar = $isUnicodeSupported ? self::COMPLETE_CHAR : self::ASCII_COMPLETE_CHAR;
+        $this->remainingChar = $isUnicodeSupported ? self::REMAINING_CHAR : self::ASCII_REMAINING_CHAR;
         // avoid printing to stdout during unit tests
         $this->isSilent = defined('PHPUNIT_COMPOSER_INSTALL');
         // a non-interactive stream (CI, piped output) cannot rewrite a line, so fall back to milestone lines
@@ -65,7 +73,7 @@ final class ProgressBar
     {
         $percent = $this->resolvePercent();
         $completeWidth = (int) floor($percent * self::BAR_WIDTH);
-        $bar = str_repeat(self::COMPLETE_CHAR, $completeWidth) . str_repeat(self::REMAINING_CHAR, max(0, self::BAR_WIDTH - $completeWidth));
+        $bar = str_repeat($this->completeChar, $completeWidth) . str_repeat($this->remainingChar, max(0, self::BAR_WIDTH - $completeWidth));
         return sprintf(' %d/%d [%s] %3d%%', $this->current, $this->maxSteps, $bar, (int) round($percent * 100));
     }
     private function resolvePercent(): float

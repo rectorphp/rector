@@ -51,7 +51,7 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
-        if (!$this->isNames($node->name, ['app', 'resolve'])) {
+        if (!$this->isNames($node, ['app', 'resolve'])) {
             return null;
         }
         if (count($node->args) > 0) {

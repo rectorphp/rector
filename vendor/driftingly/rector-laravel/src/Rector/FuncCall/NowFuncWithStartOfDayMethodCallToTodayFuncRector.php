@@ -6,6 +6,7 @@ namespace RectorLaravel\Rector\FuncCall;
 use PhpParser\Node;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Identifier;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
@@ -34,7 +35,7 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?FuncCall
     {
-        if (!$this->isName($node->name, 'startOfDay')) {
+        if (!$node->name instanceof Identifier || !$this->isName($node->name, 'startOfDay')) {
             return null;
         }
         if (!$node->var instanceof FuncCall) {

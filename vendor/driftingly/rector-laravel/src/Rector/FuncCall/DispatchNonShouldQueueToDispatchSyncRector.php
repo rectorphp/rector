@@ -87,7 +87,7 @@ CODE_SAMPLE
         if (!$call instanceof FuncCall && !$call instanceof MethodCall && !$call instanceof StaticCall) {
             return null;
         }
-        if (!$this->isName($call->name, 'dispatch') || count($call->args) !== 1) {
+        if (!$this->isDispatchCall($call) || count($call->args) !== 1) {
             return null;
         }
         if ($call instanceof MethodCall && !$this->isDispatchablesCall($call) && !$this->isCallOnDispatcherContract($call)) {
@@ -100,6 +100,16 @@ CODE_SAMPLE
             return null;
         }
         return $node;
+    }
+    /**
+     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     */
+    private function isDispatchCall($call): bool
+    {
+        if ($call instanceof FuncCall) {
+            return $this->isName($call, 'dispatch');
+        }
+        return $call->name instanceof Identifier && $this->isName($call->name, 'dispatch');
     }
     /**
      * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call

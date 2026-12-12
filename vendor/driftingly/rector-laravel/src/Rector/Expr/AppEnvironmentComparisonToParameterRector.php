@@ -76,7 +76,7 @@ CODE_SAMPLE
     /** @return array{0: MethodCall|StaticCall|null, 1: Expr|null} */
     private function handleFuncCall(FuncCall $funcCall): array
     {
-        if (!$this->isName($funcCall->name, 'in_array')) {
+        if (!$this->isName($funcCall, 'in_array')) {
             return [null, null];
         }
         $methodCall = $funcCall->getArg('needle', 0);
@@ -99,7 +99,7 @@ CODE_SAMPLE
         if (!$node instanceof MethodCall && !$node instanceof StaticCall) {
             return \false;
         }
-        if (!$this->isName($node->name, 'environment')) {
+        if (!$node->name instanceof Identifier || !$this->isName($node->name, 'environment')) {
             return \false;
         }
         if ($node->isFirstClassCallable()) {

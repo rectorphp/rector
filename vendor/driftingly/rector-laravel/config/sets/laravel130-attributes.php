@@ -24,6 +24,7 @@ use RectorLaravel\Rector\Class_\HelpPropertyToHelpAttributeRector;
 use RectorLaravel\Rector\Class_\HiddenPropertyToHiddenAttributeRector;
 use RectorLaravel\Rector\Class_\JobConnectionPropertyToJobConnectionAttributeRector;
 use RectorLaravel\Rector\Class_\MaxExceptionsPropertyToMaxExceptionsAttributeRector;
+use RectorLaravel\Rector\Class_\NewEloquentBuilderMethodToUseEloquentBuilderAttributeRector;
 use RectorLaravel\Rector\Class_\NewFactoryMethodToUseFactoryAttributeRector;
 use RectorLaravel\Rector\Class_\PreserveKeysPropertyToPreserveKeysAttributeRector;
 use RectorLaravel\Rector\Class_\QueuePropertyToQueueAttributeRector;
@@ -54,6 +55,7 @@ return RectorConfig::configure()->withSets([__DIR__ . '/../config.php'])->withRu
     FillablePropertyToFillableAttributeRector::class,
     GuardedPropertyToGuardedAttributeRector::class,
     HiddenPropertyToHiddenAttributeRector::class,
+    NewEloquentBuilderMethodToUseEloquentBuilderAttributeRector::class,
     NewFactoryMethodToUseFactoryAttributeRector::class,
     RouteKeyMethodToRouteKeyAttributeRector::class,
     TablePropertyToTableAttributeRector::class,

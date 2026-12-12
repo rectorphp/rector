@@ -57,7 +57,7 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
-        if (!$this->isName($node->name, self::FACTORY)) {
+        if (!$this->isName($node, self::FACTORY)) {
             return null;
         }
         if (!isset($node->args[0])) {

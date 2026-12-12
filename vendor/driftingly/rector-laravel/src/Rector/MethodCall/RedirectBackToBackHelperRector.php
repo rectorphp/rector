@@ -7,6 +7,7 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -72,7 +73,7 @@ CODE_SAMPLE
     }
     private function updateRedirectHelperCall(MethodCall $methodCall): ?FuncCall
     {
-        if (!$this->isName($methodCall->name, 'back')) {
+        if (!$methodCall->name instanceof Identifier || !$this->isName($methodCall->name, 'back')) {
             return null;
         }
         if ($methodCall->isFirstClassCallable()) {
@@ -84,7 +85,7 @@ CODE_SAMPLE
         if ($methodCall->var->getArgs() !== []) {
             return null;
         }
-        if (!$this->isName($methodCall->var->name, 'redirect')) {
+        if (!$this->isName($methodCall->var, 'redirect')) {
             return null;
         }
         $methodCall->var->name = new Name('back');
@@ -96,7 +97,7 @@ CODE_SAMPLE
         if (!$this->isName($staticCall->class, 'Illuminate\Support\Facades\Redirect')) {
             return null;
         }
-        if (!$this->isName($staticCall->name, 'back')) {
+        if (!$staticCall->name instanceof Identifier || !$this->isName($staticCall->name, 'back')) {
             return null;
         }
         return new FuncCall(new Name('back'), $staticCall->args);

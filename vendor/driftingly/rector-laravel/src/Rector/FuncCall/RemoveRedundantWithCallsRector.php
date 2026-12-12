@@ -4,7 +4,6 @@ namespace RectorLaravel\Rector\FuncCall;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr\FuncCall;
-use PhpParser\Node\Name;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
@@ -27,10 +26,7 @@ final class RemoveRedundantWithCallsRector extends AbstractRector
      */
     public function refactor(Node $node): ?Node
     {
-        if (!$node->name instanceof Name) {
-            return null;
-        }
-        if (!$this->isName($node->name, 'with')) {
+        if (!$this->isName($node, 'with')) {
             return null;
         }
         $args = $node->getArgs();

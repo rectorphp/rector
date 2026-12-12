@@ -57,7 +57,7 @@ CODE_SAMPLE
             return null;
         }
         $funcCall = $node->expr;
-        if (!$this->isName($funcCall->name, 'config')) {
+        if (!$this->isName($funcCall, 'config')) {
             return null;
         }
         if (count($funcCall->args) !== 1) {
