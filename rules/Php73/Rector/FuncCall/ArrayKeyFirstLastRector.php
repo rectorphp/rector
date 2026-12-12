@@ -193,6 +193,10 @@ CODE_SAMPLE
             if (!isset($stmtsAware->stmts[$key])) {
                 continue;
             }
+            // pointer is moved again, later calls do not depend on the removed one
+            if ($this->isPointerResetOrEnd($stmtsAware->stmts[$key], $funcCall)) {
+                return \false;
+            }
             $hasPointerCallNext = (bool) $this->betterNodeFinder->findFirst($stmtsAware->stmts[$key], function (Node $subNode) use ($funcCall): bool {
                 if (!$subNode instanceof FuncCall) {
                     return \false;
@@ -215,6 +219,24 @@ CODE_SAMPLE
             }
         }
         return \false;
+    }
+    private function isPointerResetOrEnd(Stmt $stmt, FuncCall $funcCall): bool
+    {
+        if (!$stmt instanceof Expression || !$stmt->expr instanceof FuncCall) {
+            return \false;
+        }
+        if (!$this->isNames($stmt->expr, ['reset', 'end'])) {
+            return \false;
+        }
+        if ($stmt->expr->isPartialFunctionApplication()) {
+            return \false;
+        }
+        $stmtArg = $stmt->expr->getArg('array', 0);
+        $funcCallArg = $funcCall->getArg('array', 0);
+        if (!$stmtArg instanceof Arg || !$funcCallArg instanceof Arg) {
+            return \false;
+        }
+        return $this->nodeComparator->areNodesEqual($stmtArg->value, $funcCallArg->value);
     }
     private function shouldSkip(Expression $expression): bool
     {
