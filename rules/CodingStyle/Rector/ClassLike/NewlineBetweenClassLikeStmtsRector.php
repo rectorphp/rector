@@ -5,26 +5,16 @@ namespace Rector\CodingStyle\Rector\ClassLike;
 
 use PhpParser\Node;
 use PhpParser\Node\Stmt\ClassLike;
-use PhpParser\Node\Stmt\EnumCase;
-use PhpParser\Node\Stmt\Nop;
-use PhpParser\Node\Stmt\TraitUse;
-use Rector\Comments\CommentResolver;
+use Rector\Configuration\Deprecation\Contract\DeprecatedInterface;
+use Rector\Exception\ShouldNotHappenException;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 /**
- * @see \Rector\Tests\CodingStyle\Rector\ClassLike\NewlineBetweenClassLikeStmtsRector\NewlineBetweenClassLikeStmtsRectorTest
+ * @deprecated This rule is deprecated, as adding empty lines is a coding standard job, out of Rector scope. Use a coding standard tool instead.
  */
-final class NewlineBetweenClassLikeStmtsRector extends AbstractRector
+final class NewlineBetweenClassLikeStmtsRector extends AbstractRector implements DeprecatedInterface
 {
-    /**
-     * @readonly
-     */
-    private CommentResolver $commentResolver;
-    public function __construct(CommentResolver $commentResolver)
-    {
-        $this->commentResolver = $commentResolver;
-    }
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition('Add new line space between class constants, properties and class methods to make it more readable', [new CodeSample(<<<'CODE_SAMPLE'
@@ -67,40 +57,6 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?ClassLike
     {
-        return $this->processAddNewLine($node, \false);
-    }
-    private function processAddNewLine(ClassLike $classLike, bool $hasChanged, int $jumpToKey = 0): ?\PhpParser\Node\Stmt\ClassLike
-    {
-        $totalKeys = array_key_last($classLike->stmts);
-        for ($key = $jumpToKey; $key < $totalKeys; ++$key) {
-            if (!isset($classLike->stmts[$key], $classLike->stmts[$key + 1])) {
-                break;
-            }
-            $stmt = $classLike->stmts[$key];
-            $nextStmt = $classLike->stmts[$key + 1];
-            if ($stmt instanceof TraitUse && $nextStmt instanceof TraitUse) {
-                continue;
-            }
-            if ($stmt instanceof EnumCase && $nextStmt instanceof EnumCase) {
-                continue;
-            }
-            $endLine = $stmt->getEndLine();
-            $rangeLine = $nextStmt->getStartLine() - $endLine;
-            if ($rangeLine > 1) {
-                $rangeLine = $this->commentResolver->resolveRangeLineFromComment($rangeLine, $endLine, $nextStmt);
-            }
-            // skip same line or < 0 that cause infinite loop or crash
-            if ($rangeLine !== 1) {
-                continue;
-            }
-            array_splice($classLike->stmts, $key + 1, 0, [new Nop()]);
-            $hasChanged = \true;
-            // iterate next
-            return $this->processAddNewLine($classLike, $hasChanged, $key + 2);
-        }
-        if ($hasChanged) {
-            return $classLike;
-        }
-        return null;
+        throw new ShouldNotHappenException(sprintf('"%s" rule is deprecated, as adding empty lines is a coding standard job, out of Rector scope. Use a coding standard tool instead', self::class));
     }
 }
