@@ -122,7 +122,7 @@ CODE_SAMPLE
             if (!$keyFuncCall instanceof FuncCall) {
                 continue;
             }
-            if ($this->hasInternalPointerChangeNext($stmtsAware, $key + 1, $totalKeys, $keyFuncCall)) {
+            if ($this->hasInternalPointerUsedNext($stmtsAware, $key + 1, $totalKeys, $keyFuncCall)) {
                 continue;
             }
             if (!isset(self::PREVIOUS_TO_NEW_FUNCTIONS[$this->getName($stmt->expr)])) {
@@ -187,17 +187,17 @@ CODE_SAMPLE
     /**
      * @param StmtsAware $stmtsAware
      */
-    private function hasInternalPointerChangeNext(Node $stmtsAware, int $nextKey, int $totalKeys, FuncCall $funcCall): bool
+    private function hasInternalPointerUsedNext(Node $stmtsAware, int $nextKey, int $totalKeys, FuncCall $funcCall): bool
     {
         for ($key = $nextKey; $key <= $totalKeys; ++$key) {
             if (!isset($stmtsAware->stmts[$key])) {
                 continue;
             }
-            $hasPrevCallNext = (bool) $this->betterNodeFinder->findFirst($stmtsAware->stmts[$key], function (Node $subNode) use ($funcCall): bool {
+            $hasPointerCallNext = (bool) $this->betterNodeFinder->findFirst($stmtsAware->stmts[$key], function (Node $subNode) use ($funcCall): bool {
                 if (!$subNode instanceof FuncCall) {
                     return \false;
                 }
-                if (!$this->isNames($subNode, ['prev', 'next'])) {
+                if (!$this->isNames($subNode, ['prev', 'next', 'current', 'pos'])) {
                     return \false;
                 }
                 if ($subNode->isPartialFunctionApplication()) {
@@ -210,7 +210,7 @@ CODE_SAMPLE
                 }
                 return $this->nodeComparator->areNodesEqual($subNodeArg->value, $funcCallArg->value);
             });
-            if ($hasPrevCallNext) {
+            if ($hasPointerCallNext) {
                 return \true;
             }
         }
