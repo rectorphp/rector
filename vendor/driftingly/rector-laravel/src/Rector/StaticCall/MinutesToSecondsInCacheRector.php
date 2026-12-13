@@ -97,7 +97,7 @@ CODE_SAMPLE
             $argValue = $node->args[$typeToTimeMethodAndPosition->getPosition()]->value;
             return $this->processArgumentOnPosition($node, $argValue, $typeToTimeMethodAndPosition->getPosition());
         }
-        return $node;
+        return null;
     }
     /**
      * @template TCall of StaticCall|MethodCall
