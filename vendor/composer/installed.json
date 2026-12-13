@@ -1503,12 +1503,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-doctrine.git",
-                "reference": "216d2a5735fcae6d738eb13dc56077cb27e765c2"
+                "reference": "3b2c90a464b728a2513ccaecf0318716c9da0a45"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-doctrine\/zipball\/216d2a5735fcae6d738eb13dc56077cb27e765c2",
-                "reference": "216d2a5735fcae6d738eb13dc56077cb27e765c2",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-doctrine\/zipball\/3b2c90a464b728a2513ccaecf0318716c9da0a45",
+                "reference": "3b2c90a464b728a2513ccaecf0318716c9da0a45",
                 "shasum": ""
             },
             "require": {
@@ -1530,8 +1530,8 @@
                 "tomasvotruba\/class-leak": "^2.3",
                 "tomasvotruba\/type-coverage": "^2.3"
             },
-            "time": "2026-12-10T09:56:35+00:00",
-            "published-time": "2026-12-10T09:56:40+00:00",
+            "time": "2026-12-13T14:29:33+00:00",
+            "published-time": "2026-12-13T14:29:37+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -1677,12 +1677,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-phpunit.git",
-                "reference": "17ce2dd54935c5ddc586f158ebde865a8ead0d68"
+                "reference": "7df7685286c408c44d44ef18ca9dec2a95aa5178"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-phpunit\/zipball\/17ce2dd54935c5ddc586f158ebde865a8ead0d68",
-                "reference": "17ce2dd54935c5ddc586f158ebde865a8ead0d68",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-phpunit\/zipball\/7df7685286c408c44d44ef18ca9dec2a95aa5178",
+                "reference": "7df7685286c408c44d44ef18ca9dec2a95aa5178",
                 "shasum": ""
             },
             "require": {
@@ -1708,8 +1708,8 @@
                 "tomasvotruba\/type-coverage": "^2.3",
                 "tracy\/tracy": "^2.12"
             },
-            "time": "2026-12-11T16:50:35+00:00",
-            "published-time": "2026-12-11T16:50:40+00:00",
+            "time": "2026-12-13T14:29:37+00:00",
+            "published-time": "2026-12-13T14:29:42+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -1738,12 +1738,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-symfony.git",
-                "reference": "f103be873dfc46eb71aa589681a0badcfcc3b728"
+                "reference": "b06acb8f02fded29df1209ecdc32757ba2b2bfee"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-symfony\/zipball\/f103be873dfc46eb71aa589681a0badcfcc3b728",
-                "reference": "f103be873dfc46eb71aa589681a0badcfcc3b728",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-symfony\/zipball\/b06acb8f02fded29df1209ecdc32757ba2b2bfee",
+                "reference": "b06acb8f02fded29df1209ecdc32757ba2b2bfee",
                 "shasum": ""
             },
             "require": {
@@ -1776,8 +1776,8 @@
                 "tomasvotruba\/type-coverage": "^2.5",
                 "twig\/twig": "^3.21"
             },
-            "time": "2026-12-10T09:56:31+00:00",
-            "published-time": "2026-12-10T09:56:36+00:00",
+            "time": "2026-12-13T14:29:40+00:00",
+            "published-time": "2026-12-13T14:29:45+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",

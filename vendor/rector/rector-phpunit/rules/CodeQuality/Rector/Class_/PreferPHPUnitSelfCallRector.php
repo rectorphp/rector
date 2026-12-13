@@ -87,7 +87,7 @@ CODE_SAMPLE
                 return null;
             }
             $hasChanged = \true;
-            return $this->nodeFactory->createStaticCall('self', $methodName, $node->getArgs());
+            return $this->nodeFactory->createStaticCall('self', $methodName, $node->getRawArgs());
         });
         if ($hasChanged) {
             return $node;

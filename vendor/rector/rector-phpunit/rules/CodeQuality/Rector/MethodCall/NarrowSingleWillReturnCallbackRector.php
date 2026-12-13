@@ -89,7 +89,7 @@ CODE_SAMPLE
         if ($node->isPartialFunctionApplication()) {
             return null;
         }
-        if (count($node->getArgs()) !== 1) {
+        if (count($node->getRawArgs()) !== 1) {
             return null;
         }
         $firstArg = $node->getArgs()[0];

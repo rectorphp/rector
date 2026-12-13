@@ -70,7 +70,7 @@ CODE_SAMPLE
         if (!$this->isName($node->class, DoctrineClass::ARRAY_COLLECTION)) {
             return null;
         }
-        if ($node->getArgs() === []) {
+        if ($node->getRawArgs() === []) {
             return null;
         }
         $firstArg = $node->getArgs()[0];

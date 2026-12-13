@@ -62,7 +62,7 @@ CODE_SAMPLE
             return null;
         }
         // skip if there is a custom message included; it might be per item
-        if (count($expr->getArgs()) === 3) {
+        if (count($expr->getRawArgs()) === 3) {
             return null;
         }
         $newArgs = [$expr->getArgs()[0], new Arg($node->expr)];

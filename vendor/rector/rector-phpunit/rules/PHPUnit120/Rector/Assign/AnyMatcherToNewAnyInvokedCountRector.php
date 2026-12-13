@@ -88,7 +88,7 @@ CODE_SAMPLE
         if (!$this->isName($methodCall->name, 'any')) {
             return null;
         }
-        if ($methodCall->getArgs() !== []) {
+        if ($methodCall->getRawArgs() !== []) {
             return null;
         }
         if (!$this->testsNodeAnalyzer->isPHPUnitTestCaseCall($methodCall)) {

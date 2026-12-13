@@ -107,7 +107,7 @@ CODE_SAMPLE
         if (!$this->isFlipNeeded($firstArg->value, $secondArg->value)) {
             return null;
         }
-        $oldArgs = $node->getArgs();
+        $oldArgs = $node->getRawArgs();
         // flip args
         [$oldArgs[0], $oldArgs[1]] = [$oldArgs[1], $oldArgs[0]];
         $node->args = $oldArgs;

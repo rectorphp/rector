@@ -89,7 +89,7 @@ CODE_SAMPLE
         if (!$this->testsNodeAnalyzer->isPHPUnitTestCaseCall($node) || !$this->isName($node->name, 'isType')) {
             return null;
         }
-        if (count($node->getArgs()) !== 1) {
+        if (count($node->getRawArgs()) !== 1) {
             return null;
         }
         $arg = $node->getArg('type', 0);

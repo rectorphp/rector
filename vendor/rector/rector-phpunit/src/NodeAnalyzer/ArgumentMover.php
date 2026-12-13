@@ -15,7 +15,7 @@ final class ArgumentMover
         if ($node->isPartialFunctionApplication()) {
             return;
         }
-        $methodArguments = $node->getArgs();
+        $methodArguments = $node->getRawArgs();
         array_shift($methodArguments);
         $node->args = $methodArguments;
     }

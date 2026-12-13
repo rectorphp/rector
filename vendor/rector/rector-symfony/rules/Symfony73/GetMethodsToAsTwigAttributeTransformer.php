@@ -219,7 +219,7 @@ final class GetMethodsToAsTwigAttributeTransformer
         if ($new->isPartialFunctionApplication()) {
             return null;
         }
-        $argCount = count($new->getArgs());
+        $argCount = count($new->getRawArgs());
         if ($argCount > 3 || $argCount < 2) {
             return null;
         }

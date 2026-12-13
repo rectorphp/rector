@@ -89,7 +89,7 @@ CODE_SAMPLE
         if ($node->isPartialFunctionApplication()) {
             return null;
         }
-        if (count($node->getArgs()) < 2) {
+        if (count($node->getRawArgs()) < 2) {
             return null;
         }
         // when second argument is string: do nothing

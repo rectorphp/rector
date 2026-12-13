@@ -157,7 +157,7 @@ CODE_SAMPLE
         if ($callLike->isPartialFunctionApplication()) {
             return \true;
         }
-        if ($callLike->getArgs() === []) {
+        if ($callLike->getRawArgs() === []) {
             return \true;
         }
         return !$this->hasStringOrNumberArguments($callLike);

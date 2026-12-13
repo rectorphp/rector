@@ -61,7 +61,7 @@ final class ThisGetTypeMatcher
         if (!$this->isValidContainerCall($methodCall)) {
             return null;
         }
-        if (count($methodCall->getArgs()) !== 1) {
+        if (count($methodCall->getRawArgs()) !== 1) {
             return null;
         }
         $firstArg = $methodCall->getArgs()[0];

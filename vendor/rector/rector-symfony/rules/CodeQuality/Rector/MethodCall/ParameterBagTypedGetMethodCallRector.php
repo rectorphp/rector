@@ -89,7 +89,7 @@ CODE_SAMPLE
             return null;
         }
         // default value must be defined
-        if (count($methodCall->getArgs()) !== 2) {
+        if (count($methodCall->getRawArgs()) !== 2) {
             return null;
         }
         if (!$this->isName($methodCall->name, 'get')) {
@@ -120,7 +120,7 @@ CODE_SAMPLE
             return null;
         }
         // needs at least 2 args
-        if (count($funcCall->getArgs()) < 2) {
+        if (count($funcCall->getRawArgs()) < 2) {
             return null;
         }
         $flagArg = $funcCall->getArgs()[1];
