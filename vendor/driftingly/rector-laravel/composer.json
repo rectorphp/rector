@@ -36,6 +36,9 @@
     "suggest": {
         "illuminate\/support": "Required by RelationTableStringToPivotClassRector, which uses Illuminate\\Support\\Str at runtime to resolve pivot models from table names (^8.0 || ^9.0 || ^10.0 || ^11.0 || ^12.0 || ^13.0)."
     },
+    "conflict": {
+        "rector\/rector": "<2.9.5"
+    },
     "autoload": {
         "psr-4": {
             "RectorLaravel\\": "src"
@@ -78,13 +81,6 @@
             "rector\/extension-installer": true,
             "phpstan\/extension-installer": true,
             "cweagans\/composer-patches": false
-        }
-    },
-    "extra": {
-        "rector": {
-            "includes": [
-                "config\/config.php"
-            ]
         }
     }
 }
