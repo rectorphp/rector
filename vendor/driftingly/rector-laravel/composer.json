@@ -11,9 +11,7 @@
         "dev"
     ],
     "require": {
-        "php": ">=8.3",
-        "rector\/rector": "^2.9.3",
-        "webmozart\/assert": "^1.11 || ^2.0"
+        "php": ">=8.4"
     },
     "require-dev": {
         "nikic\/php-parser": "^5.6",

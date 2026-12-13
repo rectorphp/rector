@@ -131,12 +131,13 @@ CODE_SAMPLE
         if ($prototypeClassReflection->getName() !== $classReflection->getName()) {
             return \true;
         }
-        // trait methods are copied into the class, so they are not part of the prototype chain
+        $found = \false;
         foreach ($classReflection->getTraits(\true) as $traitReflection) {
             if ($traitReflection->hasNativeMethod(self::AUTHORIZE)) {
-                return \true;
+                $found = \true;
+                break;
             }
         }
-        return \false;
+        return $found;
     }
 }

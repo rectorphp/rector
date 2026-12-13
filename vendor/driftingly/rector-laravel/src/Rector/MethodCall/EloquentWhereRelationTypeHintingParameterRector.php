@@ -104,12 +104,14 @@ CODE_SAMPLE
      */
     private function expectedObjectTypeAndMethodCall($node): bool
     {
+        $found = \false;
         foreach (self::METHODS as $method) {
             if ($this->queryBuilderAnalyzer->isMatchingCall($node, $method)) {
-                return \true;
+                $found = \true;
+                break;
             }
         }
-        return \false;
+        return $found;
     }
     /**
      * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node

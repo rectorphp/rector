@@ -17,11 +17,24 @@ This package is a [Rector](https://github.com/rectorphp/rector) extension develo
 
 Rules for additional first party packages are included as well e.g. Cashier and Livewire.
 
-Install as a dev dependency:
+This package is already part of [rector/rector](https://github.com/rectorphp/rector) package, so it works out of the box.
+
+All you need to do is install the main package, and you're good to go:
 
 ```bash
-composer require --dev driftingly/rector-laravel
+composer require rector/rector --dev
 ```
+
+### Upgrading from standalone `driftingly/rector-laravel`
+
+`rector/rector` now ships this package and conflicts with the standalone one. Remove it before upgrading Rector:
+
+```bash
+composer remove driftingly/rector-laravel
+composer update rector/rector
+```
+
+No change in `rector.php` is needed - the rules, sets and `withComposerBased(laravel: true)` stay the same.
 
 ## Automate Laravel Upgrades
 

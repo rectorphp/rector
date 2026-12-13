@@ -54,13 +54,32 @@ use Rector\PhpParser\NodeVisitor\PhpVersionConditionNodeVisitor;
 use Rector\PhpParser\NodeVisitor\ReboundClosureNodeVisitor;
 use Rector\PostRector\Application\PostFileProcessor;
 use Rector\Rector\AbstractRector;
+use RectorLaravel\NodeVisitor\ArrayDimFetchContextNodeVisitor;
+use RectorLaravel\NodeVisitor\ArrGetSkipNodeVisitor;
+use RectorLaravel\NodeVisitor\RandomEnumContextNodeVisitor;
+use RectorLaravel\NodeVisitor\RouteGroupNamespaceNodeVisitor;
 use RectorPrefix202612\Webmozart\Assert\Assert;
 final class LazyContainerFactory
 {
     /**
      * @var array<class-string<DecoratingNodeVisitorInterface>>
      */
-    private const DECORATING_NODE_VISITOR_CLASSES = [CallLikeReflectionNodeVisitor::class, PhpVersionConditionNodeVisitor::class, AssignedToNodeVisitor::class, ByRefNodeVisitor::class, ContextNodeVisitor::class, LocalVariableScopeNodeVisitor::class, NameAndArgNodeVisitor::class, DefaultValueNodeVisitor::class, ReboundClosureNodeVisitor::class];
+    private const DECORATING_NODE_VISITOR_CLASSES = [
+        CallLikeReflectionNodeVisitor::class,
+        PhpVersionConditionNodeVisitor::class,
+        AssignedToNodeVisitor::class,
+        ByRefNodeVisitor::class,
+        ContextNodeVisitor::class,
+        LocalVariableScopeNodeVisitor::class,
+        NameAndArgNodeVisitor::class,
+        DefaultValueNodeVisitor::class,
+        ReboundClosureNodeVisitor::class,
+        // rector-laravel registers these via extension-installer, that can be shadowed by the project one
+        ArrayDimFetchContextNodeVisitor::class,
+        ArrGetSkipNodeVisitor::class,
+        RandomEnumContextNodeVisitor::class,
+        RouteGroupNamespaceNodeVisitor::class,
+    ];
     /**
      * @var array<class-string>
      */

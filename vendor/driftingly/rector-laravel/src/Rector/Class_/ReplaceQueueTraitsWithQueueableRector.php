@@ -147,11 +147,13 @@ CODE_SAMPLE
     }
     private function isQueueTrait(Name $name): bool
     {
+        $found = \false;
         foreach (self::TRAITS_TO_REPLACE as $traitToReplace) {
             if ($this->isName($name, $traitToReplace)) {
-                return \true;
+                $found = \true;
+                break;
             }
         }
-        return \false;
+        return $found;
     }
 }

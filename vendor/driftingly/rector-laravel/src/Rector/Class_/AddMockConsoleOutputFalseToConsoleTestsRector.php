@@ -181,12 +181,14 @@ CODE_SAMPLE
         foreach ($this->betterNodeFinder->findInstanceOf($class->stmts, Expression::class) as $expression) {
             $bareArtisanCalls[] = $expression->expr;
         }
+        $found = \false;
         foreach ($artisanCalls as $artisanCall) {
             if (!in_array($artisanCall, $bareArtisanCalls, \true)) {
-                return \true;
+                $found = \true;
+                break;
             }
         }
-        return \false;
+        return $found;
     }
     private function isArtisanCall(Node $node): bool
     {

@@ -629,12 +629,14 @@ CODE_SAMPLE
     }
     private function isWriteContext(Node $node): bool
     {
+        $found = \false;
         foreach (self::WRITE_CONTEXT_ATTRIBUTES as $attribute) {
             if ($node->getAttribute($attribute) === \true) {
-                return \true;
+                $found = \true;
+                break;
             }
         }
-        return \false;
+        return $found;
     }
     /**
      * Removes the items one by one, so the rest of a grouped declaration stays.

@@ -132,11 +132,13 @@ CODE_SAMPLE
     }
     private function shouldSkipFirstArg(Expr $expr): bool
     {
+        $found = \false;
         foreach (self::SKIP_VALUE_TYPES as $type) {
             if ($expr instanceof $type) {
-                return \true;
+                $found = \true;
+                break;
             }
         }
-        return \false;
+        return $found;
     }
 }
