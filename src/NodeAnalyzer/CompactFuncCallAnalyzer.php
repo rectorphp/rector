@@ -9,6 +9,7 @@ use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\VariadicPlaceholder;
 use Rector\NodeNameResolver\NodeNameResolver;
@@ -24,6 +25,10 @@ final class CompactFuncCallAnalyzer
     }
     public function isInCompact(FuncCall $funcCall, Variable $variable): bool
     {
+        // fast path, avoid function reflection lookup in name resolver
+        if ($funcCall->name instanceof Name && strcasecmp($funcCall->name->getLast(), 'compact') !== 0) {
+            return \false;
+        }
         if (!$this->nodeNameResolver->isName($funcCall, 'compact')) {
             return \false;
         }

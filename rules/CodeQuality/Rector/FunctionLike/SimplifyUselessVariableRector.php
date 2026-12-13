@@ -9,13 +9,17 @@ use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\Finally_;
 use PhpParser\Node\Stmt\Return_;
+use PhpParser\Node\Stmt\TryCatch;
 use PHPStan\Type\MixedType;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
+use Rector\DeadCode\NodeAnalyzer\ExprUsedInNodeAnalyzer;
 use Rector\NodeAnalyzer\CallAnalyzer;
 use Rector\NodeAnalyzer\VariableAnalyzer;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\PhpParser\Enum\NodeGroup;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -36,11 +40,21 @@ final class SimplifyUselessVariableRector extends AbstractRector
      * @readonly
      */
     private PhpDocInfoFactory $phpDocInfoFactory;
-    public function __construct(VariableAnalyzer $variableAnalyzer, CallAnalyzer $callAnalyzer, PhpDocInfoFactory $phpDocInfoFactory)
+    /**
+     * @readonly
+     */
+    private BetterNodeFinder $betterNodeFinder;
+    /**
+     * @readonly
+     */
+    private ExprUsedInNodeAnalyzer $exprUsedInNodeAnalyzer;
+    public function __construct(VariableAnalyzer $variableAnalyzer, CallAnalyzer $callAnalyzer, PhpDocInfoFactory $phpDocInfoFactory, BetterNodeFinder $betterNodeFinder, ExprUsedInNodeAnalyzer $exprUsedInNodeAnalyzer)
     {
         $this->variableAnalyzer = $variableAnalyzer;
         $this->callAnalyzer = $callAnalyzer;
         $this->phpDocInfoFactory = $phpDocInfoFactory;
+        $this->betterNodeFinder = $betterNodeFinder;
+        $this->exprUsedInNodeAnalyzer = $exprUsedInNodeAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -95,6 +109,10 @@ CODE_SAMPLE
             if ($this->isReturnWithVarAnnotation($stmt)) {
                 return null;
             }
+            // finally runs after the return expr, and can still read the variable
+            if ($this->isUsedInFinally($node, $stmt)) {
+                return null;
+            }
             if (!$previousStmt instanceof Expression) {
                 return null;
             }
@@ -138,6 +156,17 @@ CODE_SAMPLE
             return \true;
         }
         return $this->variableAnalyzer->isUsedByReference($variable);
+    }
+    private function isUsedInFinally(Node $node, Return_ $return): bool
+    {
+        if (!$node instanceof TryCatch || !$node->finally instanceof Finally_) {
+            return \false;
+        }
+        $variable = $return->expr;
+        if (!$variable instanceof Variable) {
+            return \false;
+        }
+        return (bool) $this->betterNodeFinder->findFirst($node->finally->stmts, fn(Node $subNode): bool => $this->exprUsedInNodeAnalyzer->isUsed($subNode, $variable));
     }
     private function isVariableMentionedInComment(Return_ $return): bool
     {
