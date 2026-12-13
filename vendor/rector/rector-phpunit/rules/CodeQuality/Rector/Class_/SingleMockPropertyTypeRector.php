@@ -4,7 +4,6 @@ declare (strict_types=1);
 namespace Rector\PHPUnit\CodeQuality\Rector\Class_;
 
 use PhpParser\Node;
-use PhpParser\Node\IntersectionType;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\UnionType;
 use RectorPrefix202612\PHPUnit\Framework\MockObject\MockObject;
@@ -33,7 +32,7 @@ final class SingleMockPropertyTypeRector extends AbstractRector implements Compo
     }
     public function getRuleDefinition(): RuleDefinition
     {
-        return new RuleDefinition('Make properties in tests with intersection mock object either object type or mock type', [new CodeSample(<<<'CODE_SAMPLE'
+        return new RuleDefinition('Make properties in tests with union mock object type a mock type', [new CodeSample(<<<'CODE_SAMPLE'
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\MockObject\MockObject;
 
@@ -80,16 +79,17 @@ CODE_SAMPLE
         }
         $hasChanged = \false;
         foreach ($node->getProperties() as $property) {
-            if (!$property->type instanceof IntersectionType && !$property->type instanceof UnionType) {
+            // intersection type is already precise, keep it
+            if (!$property->type instanceof UnionType) {
                 continue;
             }
-            $complexType = $property->type;
-            if (count($complexType->types) !== 2) {
+            $unionType = $property->type;
+            if (count($unionType->types) !== 2) {
                 continue;
             }
-            foreach ($complexType->types as $intersectionType) {
-                if ($this->isName($intersectionType, MockObject::class)) {
-                    $property->type = $intersectionType;
+            foreach ($unionType->types as $unionedType) {
+                if ($this->isName($unionedType, MockObject::class)) {
+                    $property->type = $unionedType;
                     $hasChanged = \true;
                     break;
                 }
