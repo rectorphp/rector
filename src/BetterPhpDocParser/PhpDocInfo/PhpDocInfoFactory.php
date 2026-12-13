@@ -82,7 +82,7 @@ final class PhpDocInfoFactory
         $objectId = spl_object_id($node);
         $phpDocInfo = ($nullsafeVariable1 = $this->phpDocInfosByObjectId[$objectId] ?? null) ? $nullsafeVariable1->get() : null;
         // the object id is reused once a node is freed, so make sure it is the same node
-        if ($phpDocInfo instanceof \Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfo && $phpDocInfo->getNode() === $node) {
+        if ($phpDocInfo instanceof \Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfo && $phpDocInfo->isForNode($node)) {
             return $phpDocInfo;
         }
         $docComment = $node->getDocComment();
