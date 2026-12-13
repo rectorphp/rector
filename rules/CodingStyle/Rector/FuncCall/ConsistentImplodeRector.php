@@ -57,7 +57,7 @@ CODE_SAMPLE
         if ($node->isPartialFunctionApplication()) {
             return null;
         }
-        if (count($node->getArgs()) === 1) {
+        if (count($node->getRawArgs()) === 1) {
             $arrayArg = $node->getArg('array', 0);
             if (!$arrayArg instanceof Arg) {
                 return null;
@@ -67,7 +67,7 @@ CODE_SAMPLE
             $node->args[0] = new Arg(new String_(''));
             return $node;
         }
-        if (count($node->getArgs()) !== 2) {
+        if (count($node->getRawArgs()) !== 2) {
             return null;
         }
         $firstArg = $node->getArg('separator', 0);

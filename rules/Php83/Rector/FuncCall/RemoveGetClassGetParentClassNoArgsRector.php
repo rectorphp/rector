@@ -61,7 +61,7 @@ NEW_CODE_SAMPLE
         if ($node->isPartialFunctionApplication()) {
             return null;
         }
-        if (count($node->getArgs()) !== 0) {
+        if (count($node->getRawArgs()) !== 0) {
             return null;
         }
         $target = null;

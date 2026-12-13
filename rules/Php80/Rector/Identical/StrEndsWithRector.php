@@ -134,7 +134,7 @@ CODE_SAMPLE
         if ($substrFuncCall->isPartialFunctionApplication()) {
             return null;
         }
-        if (count($substrFuncCall->getArgs()) < 2) {
+        if (count($substrFuncCall->getRawArgs()) < 2) {
             return null;
         }
         $offsetArg = $substrFuncCall->getArg('offset', 1);

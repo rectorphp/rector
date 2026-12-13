@@ -43,7 +43,7 @@ CODE_SAMPLE
         if (!$this->isName($node, 'sprintf')) {
             return null;
         }
-        if (count($node->getArgs()) !== 1) {
+        if (count($node->getRawArgs()) !== 1) {
             return null;
         }
         // unpacked argument is not resolved by getArg()

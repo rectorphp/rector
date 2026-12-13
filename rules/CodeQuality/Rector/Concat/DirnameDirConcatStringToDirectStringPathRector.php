@@ -59,7 +59,7 @@ CODE_SAMPLE
             return null;
         }
         // avoid multiple dir nesting for now
-        if (count($dirnameFuncCall->getArgs()) !== 1) {
+        if (count($dirnameFuncCall->getRawArgs()) !== 1) {
             return null;
         }
         $firstArg = $dirnameFuncCall->getArg('path', 0);

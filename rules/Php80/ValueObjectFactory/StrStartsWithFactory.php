@@ -13,7 +13,7 @@ final class StrStartsWithFactory
         if ($funcCall->isPartialFunctionApplication()) {
             return null;
         }
-        if (count($funcCall->getArgs()) < 2) {
+        if (count($funcCall->getRawArgs()) < 2) {
             return null;
         }
         $firstArg = $funcCall->getArg('string1', 0);

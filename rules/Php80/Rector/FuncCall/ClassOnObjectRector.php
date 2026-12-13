@@ -58,7 +58,7 @@ CODE_SAMPLE
         if ($node->isPartialFunctionApplication()) {
             return null;
         }
-        if ($node->getArgs() === []) {
+        if ($node->getRawArgs() === []) {
             return new ClassConstFetch(new Name('self'), 'class');
         }
         $firstArg = $node->getArg('object', 0);

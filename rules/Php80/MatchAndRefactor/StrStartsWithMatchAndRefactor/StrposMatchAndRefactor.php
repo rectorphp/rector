@@ -74,7 +74,7 @@ final class StrposMatchAndRefactor implements StrStartWithMatchAndRefactorInterf
         if ($funcCall->isPartialFunctionApplication()) {
             return null;
         }
-        if (count($funcCall->getArgs()) < 2) {
+        if (count($funcCall->getRawArgs()) < 2) {
             return null;
         }
         $haystackArg = $funcCall->getArg('haystack', 0);

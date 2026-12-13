@@ -81,7 +81,7 @@ final class StrncmpMatchAndRefactor implements StrStartWithMatchAndRefactorInter
         if ($strncmpFuncCall->isPartialFunctionApplication()) {
             return \false;
         }
-        if (count($strncmpFuncCall->getArgs()) < 2) {
+        if (count($strncmpFuncCall->getRawArgs()) < 2) {
             return \false;
         }
         $thirdArg = $strncmpFuncCall->getArg('length', 2);

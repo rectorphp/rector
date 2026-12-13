@@ -151,7 +151,7 @@ CODE_SAMPLE
             if ($expr->isPartialFunctionApplication()) {
                 return null;
             }
-            if (count($expr->getArgs()) !== 1) {
+            if (count($expr->getRawArgs()) !== 1) {
                 return null;
             }
             return ($nullsafeVariable1 = $expr->getArg('value', 0)) ? $nullsafeVariable1->value : null;

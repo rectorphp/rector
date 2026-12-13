@@ -58,7 +58,7 @@ CODE_SAMPLE
         if (!$firstClassCallable && $node->isPartialFunctionApplication()) {
             return null;
         }
-        if (!$firstClassCallable && count($node->getArgs()) !== 0) {
+        if (!$firstClassCallable && count($node->getRawArgs()) !== 0) {
             return null;
         }
         // create now and format()
