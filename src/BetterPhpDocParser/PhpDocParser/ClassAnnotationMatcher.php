@@ -13,6 +13,7 @@ use Rector\CodingStyle\NodeAnalyzer\UseImportNameMatcher;
 use Rector\Exception\ShouldNotHappenException;
 use Rector\Naming\Naming\UseImportsResolver;
 use Rector\NodeTypeResolver\Node\AttributeKey;
+use WeakReference;
 /**
  * Matches "@ORM\Entity" to FQN names based on use imports in the file
  */
@@ -31,9 +32,12 @@ final class ClassAnnotationMatcher
      */
     private ReflectionProvider $reflectionProvider;
     /**
-     * @var array<non-empty-string, non-empty-string>
+     * Keyed by node object id. The id is reused once a node is freed, so the node is kept as a weak
+     * reference to verify the cached names still belong to it.
+     *
+     * @var array<int, array{WeakReference<Node>, array<string, non-empty-string>}>
      */
-    private array $fullyQualifiedNameByHash = [];
+    private array $fullyQualifiedNamesByObjectId = [];
     public function __construct(UseImportNameMatcher $useImportNameMatcher, UseImportsResolver $useImportsResolver, ReflectionProvider $reflectionProvider)
     {
         $this->useImportNameMatcher = $useImportNameMatcher;
@@ -45,10 +49,15 @@ final class ClassAnnotationMatcher
      */
     public function resolveTagFullyQualifiedName(string $tag, Node $node): string
     {
-        $uniqueId = $tag . spl_object_id($node);
-        if (isset($this->fullyQualifiedNameByHash[$uniqueId])) {
-            return $this->fullyQualifiedNameByHash[$uniqueId];
+        $objectId = spl_object_id($node);
+        [$nodeReference, $fullyQualifiedNames] = $this->fullyQualifiedNamesByObjectId[$objectId] ?? [null, []];
+        if ((($nullsafeVariable1 = $nodeReference) ? $nullsafeVariable1->get() : null) !== $node) {
+            $fullyQualifiedNames = [];
         }
+        if (isset($fullyQualifiedNames[$tag])) {
+            return $fullyQualifiedNames[$tag];
+        }
+        $originalTag = $tag;
         $tag = ltrim($tag, '@');
         if ($tag === '') {
             throw new ShouldNotHappenException();
@@ -56,7 +65,8 @@ final class ClassAnnotationMatcher
         $uses = $this->useImportsResolver->resolve();
         $fullyQualifiedClass = $this->resolveFullyQualifiedClass($uses, $node, $tag);
         $fullyQualifiedClass ??= $tag;
-        $this->fullyQualifiedNameByHash[$uniqueId] = $fullyQualifiedClass;
+        $fullyQualifiedNames[$originalTag] = $fullyQualifiedClass;
+        $this->fullyQualifiedNamesByObjectId[$objectId] = [WeakReference::create($node), $fullyQualifiedNames];
         return $fullyQualifiedClass;
     }
     /**

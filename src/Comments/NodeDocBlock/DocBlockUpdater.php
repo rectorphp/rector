@@ -26,6 +26,7 @@ final class DocBlockUpdater
         if (!$phpDocInfo instanceof PhpDocInfo) {
             return;
         }
+        $phpDocInfo->changeNodeIfFreed($node);
         $phpDocNode = $phpDocInfo->getPhpDocNode();
         if ($phpDocNode->children === []) {
             $this->setCommentsAttribute($node);
