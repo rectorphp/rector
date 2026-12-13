@@ -178,13 +178,18 @@ CODE_SAMPLE
      * Guards the "?? $fallback" rewrite.
      *
      * The ternary and the coalesce only agree while the call itself cannot return null,
-     * so "mixed" and untyped calls are skipped too:
+     * so "mixed", "void" and untyped calls are skipped too:
      *
      *     null !== $a ? $a->find() : ''   // $a->find() returning null yields null
      *     $a?->find() ?? ''               // $a->find() returning null yields ''
      */
     private function shouldSkipCoalesceFallback(Expr $callExpr): bool
     {
-        return !$this->getNativeType($callExpr)->isNull()->no();
+        $nativeType = $this->getNativeType($callExpr);
+        // a void call yields null, so "??" would run the fallback as well
+        if (!$nativeType->isVoid()->no()) {
+            return \true;
+        }
+        return !$nativeType->isNull()->no();
     }
 }
