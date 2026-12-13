@@ -19,12 +19,21 @@ use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
+use RectorLaravel\NodeAnalyzer\EagerArgumentAnalyzer;
 use RectorLaravel\Tests\Rector\If_\ReportIfRector\ReportIfRectorTest;
 /**
  * @see ReportIfRectorTest
  */
 final class ReportIfRector extends AbstractRector
 {
+    /**
+     * @readonly
+     */
+    private EagerArgumentAnalyzer $eagerArgumentAnalyzer;
+    public function __construct(EagerArgumentAnalyzer $eagerArgumentAnalyzer)
+    {
+        $this->eagerArgumentAnalyzer = $eagerArgumentAnalyzer;
+    }
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition('Change if report to report_if', [new CodeSample(<<<'CODE_SAMPLE'
@@ -58,6 +67,9 @@ CODE_SAMPLE
         if (count($ifStmts) === 1 && $ifStmts[0] instanceof Expression && $ifStmts[0]->expr instanceof FuncCall && $ifStmts[0]->expr->name instanceof Name && $this->isName($ifStmts[0]->expr, 'report')) {
             $condition = $node->cond;
             $abortCall = $ifStmts[0]->expr;
+            if ($this->eagerArgumentAnalyzer->hasUnsafeArgument($abortCall)) {
+                return null;
+            }
             if ($this->exceptionUsesVariablesAssignedByCondition($abortCall, $condition)) {
                 return null;
             }

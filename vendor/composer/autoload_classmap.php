@@ -377,6 +377,7 @@ return array(
     'RectorLaravel\\AbstractRector' => $vendorDir . '/driftingly/rector-laravel/src/AbstractRector.php',
     'RectorLaravel\\Contract\\ValueObject\\ArgumentFuncCallToMethodCallInterface' => $vendorDir . '/driftingly/rector-laravel/src/Contract/ValueObject/ArgumentFuncCallToMethodCallInterface.php',
     'RectorLaravel\\NodeAnalyzer\\CallUserFuncAnalyzer' => $vendorDir . '/driftingly/rector-laravel/src/NodeAnalyzer/CallUserFuncAnalyzer.php',
+    'RectorLaravel\\NodeAnalyzer\\EagerArgumentAnalyzer' => $vendorDir . '/driftingly/rector-laravel/src/NodeAnalyzer/EagerArgumentAnalyzer.php',
     'RectorLaravel\\NodeAnalyzer\\ExpectedClassMethodAnalyzer' => $vendorDir . '/driftingly/rector-laravel/src/NodeAnalyzer/ExpectedClassMethodAnalyzer.php',
     'RectorLaravel\\NodeAnalyzer\\FacadeAssertionAnalyzer' => $vendorDir . '/driftingly/rector-laravel/src/NodeAnalyzer/FacadeAssertionAnalyzer.php',
     'RectorLaravel\\NodeAnalyzer\\FinalParentConstructorAnalyzer' => $vendorDir . '/driftingly/rector-laravel/src/NodeAnalyzer/FinalParentConstructorAnalyzer.php',

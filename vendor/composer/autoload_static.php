@@ -581,6 +581,7 @@ class ComposerStaticInit666eed0c9c2c379c4f2b771034c39020
         'RectorLaravel\\AbstractRector' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/AbstractRector.php',
         'RectorLaravel\\Contract\\ValueObject\\ArgumentFuncCallToMethodCallInterface' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/Contract/ValueObject/ArgumentFuncCallToMethodCallInterface.php',
         'RectorLaravel\\NodeAnalyzer\\CallUserFuncAnalyzer' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/NodeAnalyzer/CallUserFuncAnalyzer.php',
+        'RectorLaravel\\NodeAnalyzer\\EagerArgumentAnalyzer' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/NodeAnalyzer/EagerArgumentAnalyzer.php',
         'RectorLaravel\\NodeAnalyzer\\ExpectedClassMethodAnalyzer' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/NodeAnalyzer/ExpectedClassMethodAnalyzer.php',
         'RectorLaravel\\NodeAnalyzer\\FacadeAssertionAnalyzer' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/NodeAnalyzer/FacadeAssertionAnalyzer.php',
         'RectorLaravel\\NodeAnalyzer\\FinalParentConstructorAnalyzer' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/NodeAnalyzer/FinalParentConstructorAnalyzer.php',
