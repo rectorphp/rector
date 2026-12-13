@@ -6,6 +6,7 @@ namespace Rector\DeadCode\Rector\BooleanAnd;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
+use PhpParser\Node\Expr\Cast\Bool_;
 use Rector\PhpParser\Node\Value\ValueResolver;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -58,12 +59,22 @@ CODE_SAMPLE
     public function refactor(Node $node): ?Node
     {
         if ($this->isTrueOrBooleanAndTrues($node->left)) {
-            return $node->right;
+            return $this->ensureBool($node->right);
         }
         if ($this->isTrueOrBooleanAndTrues($node->right)) {
-            return $node->left;
+            return $this->ensureBool($node->left);
         }
         return null;
+    }
+    /**
+     * The result of "&&" is always bool, e.g. "return $id && true;"
+     */
+    private function ensureBool(Expr $expr): Expr
+    {
+        if ($this->getType($expr)->isBoolean()->yes()) {
+            return $expr;
+        }
+        return new Bool_($expr);
     }
     private function isTrueOrBooleanAndTrues(Expr $expr): bool
     {
