@@ -95,7 +95,7 @@ CODE_SAMPLE
             }
             // detect call expression has side effect
             // no calls on right, could hide e.g. array_pop()|array_shift()
-            if ($this->sideEffectNodeDetector->detectCallExpr($stmt->expr->expr)) {
+            if ($this->sideEffectNodeDetector->detect($stmt->expr->expr)) {
                 continue;
             }
             // the assignment target itself may contain a call with side effects,
@@ -104,15 +104,15 @@ CODE_SAMPLE
                 continue;
             }
             // next stmts can have side effect as well
-            if (($nextAssign->var instanceof PropertyFetch || $nextAssign->var instanceof StaticPropertyFetch) && $this->sideEffectNodeDetector->detectCallExpr($nextAssign->expr)) {
+            if (($nextAssign->var instanceof PropertyFetch || $nextAssign->var instanceof StaticPropertyFetch) && $this->sideEffectNodeDetector->detect($nextAssign->expr)) {
                 continue;
             }
             // a call can read a superglobal, e.g. $_SESSION = []; $_SESSION = $app->restoreSession();
-            if ($this->isSuperglobal($nextAssign->var) && $this->sideEffectNodeDetector->detectCallExpr($nextAssign->expr)) {
+            if ($this->isSuperglobal($nextAssign->var) && $this->sideEffectNodeDetector->detect($nextAssign->expr)) {
                 continue;
             }
             // side effect may throw exception, and may be handled by catch block
-            if ($node instanceof TryCatch && $this->sideEffectNodeDetector->detectCallExpr($nextAssign->expr)) {
+            if ($node instanceof TryCatch && $this->sideEffectNodeDetector->detect($nextAssign->expr)) {
                 continue;
             }
             // remove current Stmt if will be overridden in next stmt
