@@ -302,12 +302,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/driftingly\/rector-laravel.git",
-                "reference": "c343e23dbd83d01bcb22b216714ffe747edaf098"
+                "reference": "537d96f5b746d5d209b54e8dc520f1cc9a808c17"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/driftingly\/rector-laravel\/zipball\/c343e23dbd83d01bcb22b216714ffe747edaf098",
-                "reference": "c343e23dbd83d01bcb22b216714ffe747edaf098",
+                "url": "https:\/\/api.github.com\/repos\/driftingly\/rector-laravel\/zipball\/537d96f5b746d5d209b54e8dc520f1cc9a808c17",
+                "reference": "537d96f5b746d5d209b54e8dc520f1cc9a808c17",
                 "shasum": ""
             },
             "require": {
@@ -338,8 +338,8 @@
             "suggest": {
                 "illuminate\/support": "Required by RelationTableStringToPivotClassRector, which uses Illuminate\\Support\\Str at runtime to resolve pivot models from table names (^8.0 || ^9.0 || ^10.0 || ^11.0 || ^12.0 || ^13.0)."
             },
-            "time": "2026-12-13T15:38:29+00:00",
-            "published-time": "2026-12-13T15:38:34+00:00",
+            "time": "2026-12-13T15:54:58+00:00",
+            "published-time": "2026-12-13T15:55:02+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "extra": {

@@ -25,7 +25,7 @@ final class ConfigToTypedConfigMethodCallRector extends AbstractRector
 {
     public function getRuleDefinition(): RuleDefinition
     {
-        return new RuleDefinition('Refactor config() calls to use type-specific methods when the expected type is known', [new CodeSample(<<<'CODE_SAMPLE'
+        return new RuleDefinition('Refactor config() calls to use type-specific methods when the expected type is known. Note: unlike the cast, the typed method does not convert the value - it throws InvalidArgumentException when the value has another type, e.g. a string from env(), so such config values need a cast in the config file first', [new CodeSample(<<<'CODE_SAMPLE'
 $name = (string) config('app.name');
 $lifetime = (int) config('session.lifetime');
 $debug = (bool) config('app.debug');
