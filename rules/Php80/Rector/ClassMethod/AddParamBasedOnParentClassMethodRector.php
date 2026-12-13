@@ -149,6 +149,11 @@ CODE_SAMPLE
             if ($countCurrentClassMethodParams === $countParentClassMethodParams) {
                 continue;
             }
+            // variadic param accepts all params of the parent method, and nothing can be added after it
+            $lastParam = $currentClassMethodParams[$countCurrentClassMethodParams - 1] ?? null;
+            if ($lastParam instanceof Param && $lastParam->variadic) {
+                continue;
+            }
             if ($countCurrentClassMethodParams < $countParentClassMethodParams) {
                 $hasClassMethodChanged = $this->processReplaceClassMethodParams($classMethod, $currentClassMethodParams, $parentClassMethodParams, $parentParameterReflections);
                 if ($hasClassMethodChanged) {
