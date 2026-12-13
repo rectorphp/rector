@@ -10,7 +10,6 @@ use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\PreDec;
 use PhpParser\Node\Expr\PreInc;
 use PhpParser\Node\Expr\Variable;
-use Rector\DeadCode\SideEffect\SideEffectNodeDetector;
 use Rector\NodeAnalyzer\ExprAnalyzer;
 use Rector\PhpParser\Printer\BetterStandardPrinter;
 use Rector\Rector\AbstractRector;
@@ -29,15 +28,10 @@ final class RemoveDuplicatedArrayKeyRector extends AbstractRector
      * @readonly
      */
     private ExprAnalyzer $exprAnalyzer;
-    /**
-     * @readonly
-     */
-    private SideEffectNodeDetector $sideEffectNodeDetector;
-    public function __construct(BetterStandardPrinter $betterStandardPrinter, ExprAnalyzer $exprAnalyzer, SideEffectNodeDetector $sideEffectNodeDetector)
+    public function __construct(BetterStandardPrinter $betterStandardPrinter, ExprAnalyzer $exprAnalyzer)
     {
         $this->betterStandardPrinter = $betterStandardPrinter;
         $this->exprAnalyzer = $exprAnalyzer;
-        $this->sideEffectNodeDetector = $sideEffectNodeDetector;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -66,27 +60,28 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
-        $duplicatedArrayItemsGroups = $this->resolveDuplicatedArrayItemsGroups($node);
-        if ($duplicatedArrayItemsGroups === []) {
+        $duplicatedKeysArrayItems = $this->resolveDuplicateKeysArrayItems($node);
+        if ($duplicatedKeysArrayItems === []) {
             return null;
         }
-        foreach ($duplicatedArrayItemsGroups as $duplicatedArrayItems) {
-            $keys = array_keys($duplicatedArrayItems);
-            // the last value wins, but the key stays at its first position
-            $node->items[$keys[0]] = $duplicatedArrayItems[$keys[count($keys) - 1]];
-            foreach (array_slice($keys, 1) as $key) {
-                unset($node->items[$key]);
+        foreach ($node->items as $key => $arrayItem) {
+            if (!$arrayItem instanceof ArrayItem) {
+                continue;
             }
+            if (!$this->isArrayItemDuplicated($duplicatedKeysArrayItems, $arrayItem)) {
+                continue;
+            }
+            unset($node->items[$key]);
         }
         return $node;
     }
     /**
-     * @return array<array<int, ArrayItem>> items with the same key, by their position in the array
+     * @return ArrayItem[]
      */
-    private function resolveDuplicatedArrayItemsGroups(Array_ $array): array
+    private function resolveDuplicateKeysArrayItems(Array_ $array): array
     {
         $arrayItemsByKeys = [];
-        foreach ($array->items as $position => $arrayItem) {
+        foreach ($array->items as $arrayItem) {
             if (!$arrayItem instanceof ArrayItem) {
                 continue;
             }
@@ -98,32 +93,41 @@ CODE_SAMPLE
                 continue;
             }
             $keyValue = $this->betterStandardPrinter->print($arrayItem->key);
-            $arrayItemsByKeys[$keyValue][$position] = $arrayItem;
+            $arrayItemsByKeys[$keyValue][] = $arrayItem;
         }
         return $this->filterItemsWithSameKey($arrayItemsByKeys);
     }
     /**
-     * @param array<string, array<int, ArrayItem>> $arrayItemsByKeys
-     * @return array<array<int, ArrayItem>>
+     * @param array<mixed, ArrayItem[]> $arrayItemsByKeys
+     * @return array<ArrayItem>
      */
     private function filterItemsWithSameKey(array $arrayItemsByKeys): array
     {
-        return array_filter($arrayItemsByKeys, function (array $arrayItems): bool {
+        $duplicatedArrayItems = [];
+        foreach ($arrayItemsByKeys as $arrayItems) {
             if (count($arrayItems) <= 1) {
-                return \false;
+                continue;
             }
-            $firstKey = current($arrayItems)->key;
-            if ($firstKey instanceof PreInc || $firstKey instanceof PreDec) {
-                return \false;
+            $currentArrayItem = current($arrayItems);
+            /** @var Expr $currentArrayItemKey */
+            $currentArrayItemKey = $currentArrayItem->key;
+            if ($currentArrayItemKey instanceof PreInc) {
+                continue;
             }
-            $found = \true;
-            foreach ($arrayItems as $arrayItem) {
-                if (!!$this->sideEffectNodeDetector->detect($arrayItem->value)) {
-                    $found = \false;
-                    break;
-                }
+            if ($currentArrayItemKey instanceof PreDec) {
+                continue;
             }
-            return $found;
-        });
+            // keep last one
+            array_pop($arrayItems);
+            $duplicatedArrayItems = array_merge($duplicatedArrayItems, $arrayItems);
+        }
+        return $duplicatedArrayItems;
+    }
+    /**
+     * @param ArrayItem[] $duplicatedKeysArrayItems
+     */
+    private function isArrayItemDuplicated(array $duplicatedKeysArrayItems, ArrayItem $arrayItem): bool
+    {
+        return in_array($arrayItem, $duplicatedKeysArrayItems, \true);
     }
 }
