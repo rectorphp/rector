@@ -4,8 +4,17 @@ declare (strict_types=1);
 namespace Rector\Php71\Rector\FuncCall;
 
 use PhpParser\Node;
+use PhpParser\Node\Arg;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\AssignOp;
+use PhpParser\Node\Expr\AssignRef;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\PostDec;
+use PhpParser\Node\Expr\PostInc;
+use PhpParser\Node\Expr\PreDec;
+use PhpParser\Node\Expr\PreInc;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
 use PHPStan\Reflection\Annotations\AnnotationMethodReflection;
@@ -13,8 +22,10 @@ use PHPStan\Reflection\FunctionReflection;
 use PHPStan\Reflection\MethodReflection;
 use PHPStan\Reflection\Php\PhpMethodReflection;
 use PHPStan\Reflection\Type\UnionTypeMethodReflection;
+use Rector\DeadCode\SideEffect\SideEffectNodeDetector;
 use Rector\Enum\ObjectReference;
 use Rector\NodeAnalyzer\VariadicAnalyzer;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\Rector\AbstractRector;
 use Rector\Reflection\ReflectionResolver;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -34,10 +45,20 @@ final class RemoveExtraParametersRector extends AbstractRector implements MinPhp
      * @readonly
      */
     private ReflectionResolver $reflectionResolver;
-    public function __construct(VariadicAnalyzer $variadicAnalyzer, ReflectionResolver $reflectionResolver)
+    /**
+     * @readonly
+     */
+    private SideEffectNodeDetector $sideEffectNodeDetector;
+    /**
+     * @readonly
+     */
+    private BetterNodeFinder $betterNodeFinder;
+    public function __construct(VariadicAnalyzer $variadicAnalyzer, ReflectionResolver $reflectionResolver, SideEffectNodeDetector $sideEffectNodeDetector, BetterNodeFinder $betterNodeFinder)
     {
         $this->variadicAnalyzer = $variadicAnalyzer;
         $this->reflectionResolver = $reflectionResolver;
+        $this->sideEffectNodeDetector = $sideEffectNodeDetector;
+        $this->betterNodeFinder = $betterNodeFinder;
     }
     public function provideMinPhpVersion(): int
     {
@@ -94,10 +115,23 @@ final class RemoveExtraParametersRector extends AbstractRector implements MinPhp
         if ($numberOfArguments <= $maximumAllowedParameterCount) {
             return null;
         }
+        // the arg would not be evaluated anymore, e.g. array_shift($items)
+        foreach (array_slice($node->getRawArgs(), $maximumAllowedParameterCount) as $extraArg) {
+            if ($extraArg instanceof Arg && $this->hasSideEffect($extraArg->value)) {
+                return null;
+            }
+        }
         for ($i = $maximumAllowedParameterCount; $i <= $numberOfArguments; ++$i) {
             unset($node->args[$i]);
         }
         return $node;
+    }
+    private function hasSideEffect(Expr $expr): bool
+    {
+        if ($this->sideEffectNodeDetector->detect($expr)) {
+            return \true;
+        }
+        return $this->betterNodeFinder->hasInstancesOf($expr, [Assign::class, AssignOp::class, AssignRef::class, PreInc::class, PostInc::class, PreDec::class, PostDec::class]);
     }
     /**
      * @param \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection $reflection
