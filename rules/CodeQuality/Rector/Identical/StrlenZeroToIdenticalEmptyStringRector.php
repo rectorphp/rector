@@ -11,8 +11,8 @@ use PhpParser\Node\Expr\BinaryOp\Identical;
 use PhpParser\Node\Expr\BinaryOp\NotIdentical;
 use PhpParser\Node\Expr\BinaryOp\Smaller;
 use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Scalar\Int_;
 use PhpParser\Node\Scalar\String_;
-use Rector\PhpParser\Node\Value\ValueResolver;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -21,14 +21,6 @@ use Rector\RuleDoc\RuleDefinition;
  */
 final class StrlenZeroToIdenticalEmptyStringRector extends AbstractRector
 {
-    /**
-     * @readonly
-     */
-    private ValueResolver $valueResolver;
-    public function __construct(ValueResolver $valueResolver)
-    {
-        $this->valueResolver = $valueResolver;
-    }
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition('Changes strlen comparison to 0 to direct empty string compare', [new CodeSample(<<<'CODE_SAMPLE'
@@ -78,7 +70,8 @@ CODE_SAMPLE
         if ($funcCall->isPartialFunctionApplication()) {
             return null;
         }
-        if (!$this->valueResolver->isValue($expr, 0)) {
+        // literal 0 only, a variable inferred as 0 can change, e.g. by reference
+        if (!$expr instanceof Int_ || $expr->value !== 0) {
             return null;
         }
         if ($node instanceof Greater && $node->right instanceof FuncCall || $node instanceof Smaller && $node->left instanceof FuncCall) {
