@@ -116,12 +116,17 @@ CODE_SAMPLE
             return \false;
         }
         if ($expr instanceof String_) {
-            return !is_numeric($expr->value);
+            return $this->isZeroInMath($expr->value);
         }
         $exprStaticType = $this->getNativeType($expr);
         if ($exprStaticType instanceof ConstantStringType) {
-            return !is_numeric($exprStaticType->getValue());
+            return $this->isZeroInMath($exprStaticType->getValue());
         }
         return \false;
+    }
+    private function isZeroInMath(string $value): bool
+    {
+        // "100px" is used as 100
+        return !is_numeric($value) && (float) $value === 0.0;
     }
 }
