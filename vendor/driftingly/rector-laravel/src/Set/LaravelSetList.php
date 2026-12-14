@@ -101,7 +101,8 @@ final class LaravelSetList
      */
     public const LARAVEL_130 = __DIR__ . '/../../config/sets/laravel130.php';
     /**
-     * @deprecated Use RectorConfig::configure()->withComposerBased(laravel: true) instead.
+     * @deprecated Use RectorConfig::configure()->withComposerBased(laravel: true) instead. It includes attribute rules, embrace them,
+     * or skip particular ones via ->withSkip([FillablePropertyToFillableAttributeRector::class, ...]).
      * @var string
      */
     public const LARAVEL_130_WITHOUT_ATTRIBUTES = __DIR__ . '/../../config/sets/laravel130-without-attributes.php';

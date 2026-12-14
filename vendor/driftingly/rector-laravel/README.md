@@ -17,21 +17,21 @@ This package is a [Rector](https://github.com/rectorphp/rector) extension develo
 
 Rules for additional first party packages are included as well e.g. Cashier and Livewire.
 
-This package is already part of [rector/rector](https://github.com/rectorphp/rector) package, so it works out of the box.
+Since [Rector 2.9.5](https://github.com/rectorphp/rector/releases/tag/2.9.5), this package is part of [rector/rector](https://github.com/rectorphp/rector), so it works out of the box.
 
 All you need to do is install the main package, and you're good to go:
 
 ```bash
-composer require rector/rector --dev
+composer require rector/rector:^2.9.5 --dev
 ```
 
 ### Upgrading from standalone `driftingly/rector-laravel`
 
-`rector/rector` now ships this package and conflicts with the standalone one. Remove it before upgrading Rector:
+`rector/rector` 2.9.5+ ships this package and conflicts with the standalone one. Remove it before upgrading Rector:
 
 ```bash
 composer remove driftingly/rector-laravel
-composer update rector/rector
+composer require rector/rector:^2.9.5 --dev
 ```
 
 No change in `rector.php` is needed - the rules, sets and `withComposerBased(laravel: true)` stay the same.
@@ -50,28 +50,6 @@ return RectorConfig::configure()
 ```
 
 This registers `RectorLaravel\Set\LaravelSetList::COMPOSER_BASED`, which applies the version sets of Laravel (and of Faker, Livewire, and Cashier, when installed) up to the installed version.
-
-### Manual Configuration (deprecated)
-
-> **Deprecated:** the version set lists below are deprecated in favor of `withComposerBased(laravel: true)` above, which detects the installed version for you. They will be removed in a future major version.
-
-To manually add a version set to your config, use `RectorLaravel\Set\LaravelLevelSetList` and pick the constant that matches your target version.
-Sets for higher versions include sets for lower versions.
-
-```php
-<?php declare(strict_types=1);
-
-use Rector\Config\RectorConfig;
-use RectorLaravel\Set\LaravelLevelSetList;
-
-return RectorConfig::configure()
-    ->withSets([
-        LaravelLevelSetList::UP_TO_LARAVEL_130,
-    ]);
-```
-
-The version sets in `RectorLaravel\Set\LaravelSetList` only contain changes related to a specific version upgrade.
-For example, the rules in `LaravelSetList::LARAVEL_130` apply when upgrading from Laravel 12 to Laravel 13.
 
 ## Additional Sets
 

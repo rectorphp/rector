@@ -350,6 +350,9 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements Decorating
         if (!in_array($call->name->toLowerString(), ['on', 'off', 'addlistener', 'removelistener'], \true)) {
             return;
         }
+        if ($call->isPartialFunctionApplication()) {
+            return;
+        }
         foreach ($call->getArgs() as $arg) {
             if ($arg->value instanceof Array_) {
                 $arg->value->setAttribute(AttributeKey::IS_ARRAY_AS_STRING_CALLABLE, \true);

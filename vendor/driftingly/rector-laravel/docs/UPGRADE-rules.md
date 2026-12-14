@@ -118,4 +118,4 @@ Also in the set, but not in the guide:
 
 Also in the set, but not in the guide:
 
-* `LaravelSetList::LARAVEL_130` includes property-to-attribute rules, e.g. `FillablePropertyToFillableAttributeRector`, `TablePropertyToTableAttributeRector`. Use `LARAVEL_130_WITHOUT_ATTRIBUTES` to skip them.
+* `LaravelSetList::LARAVEL_130` includes property-to-attribute rules, e.g. `FillablePropertyToFillableAttributeRector`, `TablePropertyToTableAttributeRector`. Embrace them, or skip particular ones via `->withSkip([FillablePropertyToFillableAttributeRector::class])`.

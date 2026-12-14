@@ -90,7 +90,8 @@ final class LaravelLevelSetList
      */
     public const UP_TO_LARAVEL_130 = __DIR__ . '/../../config/sets/level/up-to-laravel-130.php';
     /**
-     * @deprecated Use RectorConfig::configure()->withComposerBased(laravel: true) instead.
+     * @deprecated Use RectorConfig::configure()->withComposerBased(laravel: true) instead. It includes attribute rules, embrace them,
+     * or skip particular ones via ->withSkip([FillablePropertyToFillableAttributeRector::class, ...]).
      * @var string
      */
     public const UP_TO_LARAVEL_130_WITHOUT_ATTRIBUTES = __DIR__ . '/../../config/sets/level/up-to-laravel-130-without-attributes.php';
