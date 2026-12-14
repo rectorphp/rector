@@ -1164,7 +1164,6 @@ return array(
     'Rector\\DeadCode\\ConditionResolver' => $baseDir . '/rules/DeadCode/ConditionResolver.php',
     'Rector\\DeadCode\\Contract\\ConditionInterface' => $baseDir . '/rules/DeadCode/Contract/ConditionInterface.php',
     'Rector\\DeadCode\\NodeAnalyzer\\CallCollectionAnalyzer' => $baseDir . '/rules/DeadCode/NodeAnalyzer/CallCollectionAnalyzer.php',
-    'Rector\\DeadCode\\NodeAnalyzer\\CallLikeParamDefaultResolver' => $baseDir . '/rules/DeadCode/NodeAnalyzer/CallLikeParamDefaultResolver.php',
     'Rector\\DeadCode\\NodeAnalyzer\\ExprUsedInNodeAnalyzer' => $baseDir . '/rules/DeadCode/NodeAnalyzer/ExprUsedInNodeAnalyzer.php',
     'Rector\\DeadCode\\NodeAnalyzer\\IsClassMethodUsedAnalyzer' => $baseDir . '/rules/DeadCode/NodeAnalyzer/IsClassMethodUsedAnalyzer.php',
     'Rector\\DeadCode\\NodeAnalyzer\\NoDiscardCallAnalyzer' => $baseDir . '/rules/DeadCode/NodeAnalyzer/NoDiscardCallAnalyzer.php',
