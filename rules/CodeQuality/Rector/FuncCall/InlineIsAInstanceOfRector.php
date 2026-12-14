@@ -78,11 +78,16 @@ CODE_SAMPLE
         if ($secondArgValue instanceof Variable) {
             return new Instanceof_($firstArgValue, $secondArgValue);
         }
+        $isClassConstant = $this->isName($secondArgValue->name, 'class');
+        // static::SOME_CONST is late-bound, child classes can override it
+        if (!$isClassConstant && $this->isName($secondArgValue->class, 'static')) {
+            return null;
+        }
         $className = $this->resolveClassName($secondArgValue);
         if ($className === null) {
             return null;
         }
-        if ($secondArgValue->class instanceof Name) {
+        if ($isClassConstant && $secondArgValue->class instanceof Name) {
             return new Instanceof_($firstArgValue, $secondArgValue->class);
         }
         return new Instanceof_($firstArgValue, new FullyQualified($className));
