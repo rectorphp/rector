@@ -13,6 +13,7 @@ use PhpParser\Node\Expr\BinaryOp\NotEqual;
 use PhpParser\Node\Expr\BinaryOp\NotIdentical;
 use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\FuncCall;
+use Rector\PhpParser\Node\Value\ValueResolver;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -22,6 +23,14 @@ use RectorPrefix202612\Webmozart\Assert\Assert;
  */
 final class SingleInArrayToCompareRector extends AbstractRector
 {
+    /**
+     * @readonly
+     */
+    private ValueResolver $valueResolver;
+    public function __construct(ValueResolver $valueResolver)
+    {
+        $this->valueResolver = $valueResolver;
+    }
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition('Changes in_array() with single element to ===', [new CodeSample(<<<'CODE_SAMPLE'
@@ -109,13 +118,20 @@ CODE_SAMPLE
         }
         return $firstArrayItem;
     }
-    private function processCompare(ArrayItem $firstArrayItem, FuncCall $funcCall, bool $isNegated = \false): Node
+    private function processCompare(ArrayItem $firstArrayItem, FuncCall $funcCall, bool $isNegated = \false): ?Node
     {
         $firstArrayItemValue = $firstArrayItem->value;
         $firstArg = $funcCall->getArg('needle', 0);
         Assert::isInstanceOf($firstArg, Arg::class);
-        // strict
-        if ($funcCall->getArg('strict', 2) instanceof Arg) {
+        $strictArg = $funcCall->getArg('strict', 2);
+        if (isset($funcCall->args[2]) && !$strictArg instanceof Arg) {
+            // Unpacked arguments may supply strictness at runtime.
+            return null;
+        }
+        if ($strictArg instanceof Arg && !$this->valueResolver->isTrueOrFalse($strictArg->value)) {
+            return null;
+        }
+        if ($strictArg instanceof Arg && $this->valueResolver->isTrue($strictArg->value)) {
             return $isNegated ? new NotIdentical($firstArg->value, $firstArrayItemValue) : new Identical($firstArg->value, $firstArrayItemValue);
         }
         return $isNegated ? new NotEqual($firstArg->value, $firstArrayItemValue) : new Equal($firstArg->value, $firstArrayItemValue);
