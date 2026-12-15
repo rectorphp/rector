@@ -17,7 +17,7 @@ final class RectorContainerFactory
         $mainConfigFile = $bootstrapConfigs->getMainConfigFile();
         // only the main process clears the cache and checks the configuration: the parallel workers share its
         // cache directory, and a worker that clears the cache would delete files the other workers are writing
-        if (!$this->isWorkerRun()) {
+        if (!self::isWorkerRun()) {
             /** @var ChangedFilesDetector $changedFilesDetector */
             $changedFilesDetector = $rectorConfig->make(ChangedFilesDetector::class);
             // clear before the console application and its rules are built: a rule may store data in the cache
@@ -50,7 +50,7 @@ final class RectorContainerFactory
     /**
      * The parallel workers are launched with "worker" as the first CLI argument.
      */
-    private function isWorkerRun(): bool
+    public static function isWorkerRun(): bool
     {
         foreach (array_slice($_SERVER['argv'] ?? [], 1) as $arg) {
             if (!is_string($arg) || strncmp($arg, '-', strlen('-')) === 0) {

@@ -10,6 +10,7 @@ use Rector\Composer\InstalledPackageResolver;
 use Rector\Configuration\Option;
 use Rector\Configuration\Parameter\SimpleParameterProvider;
 use Rector\Configuration\RectorConfigBuilder;
+use Rector\Console\Notifier;
 use Rector\Contract\Rector\ConfigurableRectorInterface;
 use Rector\Contract\Rector\RectorInterface;
 use Rector\Enum\Config\Defaults;
@@ -99,6 +100,10 @@ final class RectorConfig extends Container
         Assert::allString($sets);
         foreach ($sets as $set) {
             Assert::fileExists($set);
+            // all LevelSetList constants lead to this empty set
+            if (substr_compare($set, '/config/set/deprecated-level-set.php', -strlen('/config/set/deprecated-level-set.php')) === 0) {
+                Notifier::notifyDeprecatedLevelSetList();
+            }
             $this->import($set);
         }
         // for cache invalidation in case of sets change
