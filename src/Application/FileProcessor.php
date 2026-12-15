@@ -9,6 +9,7 @@ use PhpParser\NodeVisitor\NameResolver;
 use PHPStan\AnalysedCodeException;
 use PHPStan\Parser\ParserErrorsException;
 use Rector\Caching\Detector\ChangedFilesDetector;
+use Rector\ChangesReporting\ValueObject\RectorWithLineChange;
 use Rector\ChangesReporting\ValueObjectFactory\ErrorFactory;
 use Rector\ChangesReporting\ValueObjectFactory\FileDiffFactory;
 use Rector\CodingStyle\ClassNameImport\UsedImportsResolver;
@@ -82,7 +83,10 @@ final class FileProcessor
         $this->nodeScopeAndMetadataDecorator = $nodeScopeAndMetadataDecorator;
         $this->usedImportsResolver = $usedImportsResolver;
     }
-    public function processFile(File $file, Configuration $configuration): FileProcessResult
+    /**
+     * @param string|null $stopOnRectorClass stop as soon as this rule changes the file, without waiting for a fixed point
+     */
+    public function processFile(File $file, Configuration $configuration, ?string $stopOnRectorClass = null): FileProcessResult
     {
         // 1. parse files to nodes
         $parsingSystemError = $this->parseFileAndDecorateNodes($file, $configuration);
@@ -103,6 +107,10 @@ final class FileProcessor
             } else {
                 $newStmts = $this->rectorNodeTraverser->traverse($file->getNewStmts(), $file);
                 $rulesReachedFixedPoint = count($file->getRectorWithLineChanges()) === $changeCountBeforePass;
+            }
+            if ($stopOnRectorClass !== null && $this->isChangedByRector($file, $stopOnRectorClass)) {
+                $fileHasChanged = \true;
+                break;
             }
             // 2. apply post rectors after the rules: a rule in a next pass would resolve
             // a short name they import against the global namespace
@@ -145,6 +153,17 @@ final class FileProcessor
             $file->setFileDiff($currentFileDiff);
         }
         return new FileProcessResult([], $file->getFileDiff(), $file->hasChanged());
+    }
+    private function isChangedByRector(File $file, string $rectorClass): bool
+    {
+        $found = \false;
+        foreach ($file->getRectorWithLineChanges() as $rectorWithLineChange) {
+            if ($rectorWithLineChange->getRectorClass() === $rectorClass) {
+                $found = \true;
+                break;
+            }
+        }
+        return $found;
     }
     private function parseFileAndDecorateNodes(File $file, Configuration $configuration): ?SystemError
     {

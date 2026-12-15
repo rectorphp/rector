@@ -83,7 +83,8 @@ final class NeededSkipVerifier
         try {
             $file = new File($filePath, FileSystem::read($filePath));
             $this->currentFileProvider->setFile($file);
-            $fileProcessResult = $this->fileProcessor->processFile($file, $configuration);
+            // the first change proves the skip is needed; the rule may be skipped because it never reaches a fixed point
+            $fileProcessResult = $this->fileProcessor->processFile($file, $configuration, $rectorClass);
         } finally {
             $this->skipper->stopVerifyingSkip();
         }
