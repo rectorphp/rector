@@ -33,9 +33,12 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Declare_;
 use PhpParser\Node\Stmt\Enum_;
+use PhpParser\Node\Stmt\GroupUse;
 use PhpParser\Node\Stmt\InlineHTML;
 use PhpParser\Node\Stmt\Interface_;
+use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\Nop;
+use PhpParser\Node\Stmt\Use_;
 use PhpParser\PrettyPrinter\Standard;
 use PhpParser\Token;
 use Rector\Configuration\Option;
@@ -76,6 +79,7 @@ final class BetterStandardPrinter extends Standard
      * @var array<string, int>
      */
     private const EMPTIED_LIST_KEYWORD_TOKENS = [Class_::class . '->implements' => \T_IMPLEMENTS, Enum_::class . '->implements' => \T_IMPLEMENTS, Interface_::class . '->extends' => \T_EXTENDS];
+    private ?Use_ $useBeforeBlankLine = null;
     public function __construct(ExprAnalyzer $exprAnalyzer, PrivatesAccessor $privatesAccessor)
     {
         $this->exprAnalyzer = $exprAnalyzer;
@@ -200,6 +204,10 @@ final class BetterStandardPrinter extends Standard
     protected function pArray(array $nodes, array $origNodes, int &$pos, int $indentAdjustment, string $parentNodeClass, string $subNodeName, ?int $fixup): ?string
     {
         $startPos = $pos;
+        // only the top level lists hold use imports
+        if ($subNodeName === 'stmts' && in_array($parentNodeClass, ['File', Namespace_::class], \true)) {
+            $this->useBeforeBlankLine = $this->matchUseWithLostBlankLine($nodes, $origNodes);
+        }
         $content = parent::pArray($nodes, $origNodes, $pos, $indentAdjustment, $parentNodeClass, $subNodeName, $fixup);
         if ($content === null) {
             $cutToPos = $this->resolveEmptiedNodeListEndPos($nodes, $origNodes, $startPos, $parentNodeClass, $subNodeName);
@@ -216,6 +224,41 @@ final class BetterStandardPrinter extends Standard
             return $content;
         }
         return Strings::replace($content, self::EXTRA_SPACE_BEFORE_NOP_REGEX);
+    }
+    protected function pStmt_Use(Use_ $use): string
+    {
+        $content = parent::pStmt_Use($use);
+        return $use === $this->useBeforeBlankLine ? $content . $this->nl : $content;
+    }
+    /**
+     * When all the original use imports are removed, php-parser drops the blank line after them as well.
+     * Returns the last new use import, that should be followed by it.
+     *
+     * @param mixed[] $nodes
+     * @param mixed[] $origNodes
+     */
+    private function matchUseWithLostBlankLine(array $nodes, array $origNodes): ?Use_
+    {
+        $previousNode = null;
+        foreach (array_values($nodes) as $position => $node) {
+            if (!$node instanceof Node) {
+                return null;
+            }
+            $origPosition = array_search($node->getAttribute(AttributeKey::ORIGINAL_NODE), $origNodes, \true);
+            if ($origPosition === \false) {
+                $previousNode = $node;
+                continue;
+            }
+            // same count of removed and added nodes is printed as a replace, that keeps the blank line
+            if ($origPosition === 0 || $origPosition === $position) {
+                return null;
+            }
+            if ($node instanceof Use_ || $node instanceof GroupUse) {
+                return null;
+            }
+            return $previousNode instanceof Use_ ? $previousNode : null;
+        }
+        return null;
     }
     /**
      * php-parser bails on emptying a node list, which forces the parent node to be fully reprinted

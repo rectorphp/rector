@@ -88,6 +88,10 @@ final class RectorConfigBuilder
     private bool $importNames = \false;
     private bool $importDocBlockNames = \false;
     private bool $importShortClasses = \true;
+    /**
+     * @var string[]
+     */
+    private array $partialImports = [];
     private bool $removeUnusedImports = \false;
     private bool $noDiffs = \false;
     private ?string $memoryLimit = null;
@@ -202,7 +206,7 @@ final class RectorConfigBuilder
             $rectorConfig->containerCacheDirectory($this->containerCacheDirectory);
         }
         if ($this->importNames || $this->importDocBlockNames) {
-            $rectorConfig->importNames($this->importNames, $this->importDocBlockNames);
+            $rectorConfig->importNames($this->importNames, $this->importDocBlockNames, $this->partialImports);
             $rectorConfig->importShortClasses($this->importShortClasses);
         }
         if ($this->removeUnusedImports) {
@@ -546,12 +550,17 @@ final class RectorConfigBuilder
         $this->parallel = \false;
         return $this;
     }
-    public function withImportNames(bool $importNames = \true, bool $importDocBlockNames = \true, bool $importShortClasses = \true, bool $removeUnusedImports = \true): self
+    /**
+     * @param string[] $partialImports [experimental] Namespaces to import instead of their classes, e.g. with "PhpParser\Node":
+     * use PhpParser\Node; ... new Node\Expr\Assign()
+     */
+    public function withImportNames(bool $importNames = \true, bool $importDocBlockNames = \true, bool $importShortClasses = \true, bool $removeUnusedImports = \true, array $partialImports = []): self
     {
         $this->importNames = $importNames;
         $this->importDocBlockNames = $importDocBlockNames;
         $this->importShortClasses = $importShortClasses;
         $this->removeUnusedImports = $removeUnusedImports;
+        $this->partialImports = $partialImports;
         return $this;
     }
     public function withNoDiffs(): self

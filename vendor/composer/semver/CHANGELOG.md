@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+### [3.6.2] 2026-12-15
+
+  * Fixed `Intervals::haveIntersections()` returning true for a `MatchAllConstraint` (`*`) against a `MatchNoneConstraint`, which has nothing to intersect with (#199)
+
+### [3.6.1] 2026-12-14
+
+  * Fixed `Intervals::isSubsetOf()` wrongly returning false for constraints excluding branches, e.g. `!= dev-foo, != dev-foo, != dev-bar` is now correctly a subset of `!= dev-foo` (#197)
+
 ### [3.6.0] 2026-10-29
 
   * Improved `Intervals::compactConstraint()` performance by caching results per constraint string, which speeds up callers that compact the same constraints repeatedly like Composer's pool optimizer, `Intervals::clear()` frees the cache (#194)
@@ -214,6 +222,8 @@ This project adheres to [Semantic Versioning](http://semver.org/).
     - Namespace: `Composer\Test\Package\LinkConstraint` -> `Composer\Test\Semver\Constraint`
   * Changed: code style using php-cs-fixer.
 
+[3.6.2]: https://github.com/composer/semver/compare/3.6.1...3.6.2
+[3.6.1]: https://github.com/composer/semver/compare/3.6.0...3.6.1
 [3.6.0]: https://github.com/composer/semver/compare/3.5.2...3.6.0
 [3.5.2]: https://github.com/composer/semver/compare/3.5.1...3.5.2
 [3.5.1]: https://github.com/composer/semver/compare/3.5.0...3.5.1

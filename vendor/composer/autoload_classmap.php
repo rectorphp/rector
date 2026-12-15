@@ -1080,6 +1080,7 @@ return array(
     'Rector\\CodingStyle\\ClassNameImport\\ClassNameImportContext' => $baseDir . '/rules/CodingStyle/ClassNameImport/ClassNameImportContext.php',
     'Rector\\CodingStyle\\ClassNameImport\\ClassNameImportSkipper' => $baseDir . '/rules/CodingStyle/ClassNameImport/ClassNameImportSkipper.php',
     'Rector\\CodingStyle\\ClassNameImport\\NamespaceBeforeClassNameResolver' => $baseDir . '/rules/CodingStyle/ClassNameImport/NamespaceBeforeClassNameResolver.php',
+    'Rector\\CodingStyle\\ClassNameImport\\PartialNameImporter' => $baseDir . '/rules/CodingStyle/ClassNameImport/PartialNameImporter.php',
     'Rector\\CodingStyle\\ClassNameImport\\ShortNameResolver' => $baseDir . '/rules/CodingStyle/ClassNameImport/ShortNameResolver.php',
     'Rector\\CodingStyle\\ClassNameImport\\UseImportsTraverser' => $baseDir . '/rules/CodingStyle/ClassNameImport/UseImportsTraverser.php',
     'Rector\\CodingStyle\\ClassNameImport\\UsedImportsResolver' => $baseDir . '/rules/CodingStyle/ClassNameImport/UsedImportsResolver.php',

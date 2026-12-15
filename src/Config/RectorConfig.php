@@ -150,10 +150,16 @@ final class RectorConfig extends Container
     {
         SimpleParameterProvider::setParameter(Option::REMOVE_UNUSED_IMPORTS, $removeUnusedImports);
     }
-    public function importNames(bool $importNames = \true, bool $importDocBlockNames = \true): void
+    /**
+     * @param string[] $partialImports [experimental] Namespaces to import instead of their classes, e.g. "PhpParser\Node"
+     */
+    public function importNames(bool $importNames = \true, bool $importDocBlockNames = \true, array $partialImports = []): void
     {
+        Assert::allStringNotEmpty($partialImports);
         SimpleParameterProvider::setParameter(Option::AUTO_IMPORT_NAMES, $importNames);
         SimpleParameterProvider::setParameter(Option::AUTO_IMPORT_DOC_BLOCK_NAMES, $importDocBlockNames);
+        $partialImports = array_map(static fn(string $namespace): string => trim($namespace, '\\'), $partialImports);
+        SimpleParameterProvider::setParameter(Option::PARTIAL_IMPORTS, $partialImports);
     }
     public function importShortClasses(bool $importShortClasses = \true): void
     {

@@ -94,17 +94,17 @@ class Intervals
         return \true;
     }
     /**
-     * Checks whether $a and $b have any intersection, equivalent to $a->matches($b)
+     * Checks whether $a and $b have any intersection
      *
      * @return bool
      */
     public static function haveIntersections(ConstraintInterface $a, ConstraintInterface $b)
     {
-        if ($a instanceof MatchAllConstraint || $b instanceof MatchAllConstraint) {
-            return \true;
-        }
         if ($a instanceof MatchNoneConstraint || $b instanceof MatchNoneConstraint) {
             return \false;
+        }
+        if ($a instanceof MatchAllConstraint || $b instanceof MatchAllConstraint) {
+            return \true;
         }
         $intersectionIntervals = self::generateIntervals(new MultiConstraint(array($a, $b), \true), \true);
         return \count($intersectionIntervals['numeric']) > 0 || $intersectionIntervals['branches']['exclude'] || \count($intersectionIntervals['branches']['names']) > 0;

@@ -60,6 +60,11 @@ final class Option
      */
     public const IMPORT_SHORT_CLASSES = 'import_short_classes';
     /**
+     * @internal Use @see \Rector\Config\RectorConfig::importNames() instead
+     * @var string
+     */
+    public const PARTIAL_IMPORTS = 'partial_imports';
+    /**
      * @internal Use @see \Rector\Config\RectorConfig::symfonyContainerXml() instead
      * @var string
      */

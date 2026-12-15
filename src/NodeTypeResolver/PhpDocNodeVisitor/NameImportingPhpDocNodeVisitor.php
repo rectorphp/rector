@@ -17,6 +17,7 @@ use Rector\BetterPhpDocParser\PhpDoc\DoctrineAnnotationTagValueNode;
 use Rector\BetterPhpDocParser\PhpDoc\SpacelessPhpDocTagNode;
 use Rector\BetterPhpDocParser\ValueObject\PhpDocAttributeKey;
 use Rector\CodingStyle\ClassNameImport\ClassNameImportSkipper;
+use Rector\CodingStyle\ClassNameImport\PartialNameImporter;
 use Rector\Exception\ShouldNotHappenException;
 use Rector\PhpParser\Node\FileNode;
 use Rector\StaticTypeMapper\PhpDocParser\IdentifierPhpDocTypeMapper;
@@ -42,14 +43,19 @@ final class NameImportingPhpDocNodeVisitor extends AbstractNodeVisitor
      * @readonly
      */
     private IdentifierPhpDocTypeMapper $identifierPhpDocTypeMapper;
+    /**
+     * @readonly
+     */
+    private PartialNameImporter $partialNameImporter;
     private ?PhpParserNode $currentPhpParserNode = null;
     private bool $hasChanged = \false;
-    public function __construct(ClassNameImportSkipper $classNameImportSkipper, CurrentFileProvider $currentFileProvider, ReflectionProvider $reflectionProvider, IdentifierPhpDocTypeMapper $identifierPhpDocTypeMapper)
+    public function __construct(ClassNameImportSkipper $classNameImportSkipper, CurrentFileProvider $currentFileProvider, ReflectionProvider $reflectionProvider, IdentifierPhpDocTypeMapper $identifierPhpDocTypeMapper, PartialNameImporter $partialNameImporter)
     {
         $this->classNameImportSkipper = $classNameImportSkipper;
         $this->currentFileProvider = $currentFileProvider;
         $this->reflectionProvider = $reflectionProvider;
         $this->identifierPhpDocTypeMapper = $identifierPhpDocTypeMapper;
+        $this->partialNameImporter = $partialNameImporter;
     }
     public function beforeTraverse(array $nodes): ?array
     {
@@ -80,12 +86,19 @@ final class NameImportingPhpDocNodeVisitor extends AbstractNodeVisitor
             throw new ShouldNotHappenException();
         }
         // no \, skip early
-        if (strpos($node->name, '\\') === \false) {
+        $isShortName = strpos($node->name, '\\') === \false;
+        if ($isShortName && !$this->partialNameImporter->isEnabled()) {
             return null;
         }
         $staticType = $this->identifierPhpDocTypeMapper->mapIdentifierTypeNode($node, $this->currentPhpParserNode);
+        $isAliased = $staticType instanceof AliasedObjectType;
         $staticType = $this->resolveFullyQualified($staticType);
         if (!$staticType instanceof FullyQualifiedObjectType) {
+            return null;
+        }
+        $isPartialImport = $this->partialNameImporter->isPartialImport($staticType->getClassName());
+        // only a partial import can change a short name; explicit alias is kept
+        if ($isPartialImport ? $isAliased : $isShortName) {
             return null;
         }
         $file = $this->currentFileProvider->getFile();
@@ -123,6 +136,15 @@ final class NameImportingPhpDocNodeVisitor extends AbstractNodeVisitor
         // standardize to FQN
         if (strncmp($fullyQualifiedObjectType->getClassName(), '@', strlen('@')) === 0) {
             $fullyQualifiedObjectType = new FullyQualifiedObjectType(ltrim($fullyQualifiedObjectType->getClassName(), '@'));
+        }
+        $className = $fullyQualifiedObjectType->getClassName();
+        if ($this->partialNameImporter->isPartialImport($className)) {
+            $partialName = $this->partialNameImporter->importName($file, $className, ltrim($identifierTypeNode->name, '@'));
+            if ($partialName === null) {
+                return null;
+            }
+            $this->hasChanged = \true;
+            return new IdentifierTypeNode($partialName);
         }
         if ($this->classNameImportSkipper->shouldSkipNameForFullyQualifiedObjectType($file, $phpParserNode, $fullyQualifiedObjectType)) {
             return null;

@@ -103,7 +103,7 @@ use Composer\Semver\Intervals;
 // Checks whether $candidate is a subset of $constraint
 Intervals::isSubsetOf(ConstraintInterface $candidate, ConstraintInterface $constraint);
 
-// Checks whether $a and $b have any intersection, equivalent to $a->matches($b)
+// Checks whether $a and $b have any intersection
 Intervals::haveIntersections(ConstraintInterface $a, ConstraintInterface $b);
 
 // Optimizes a complex multi constraint by merging all intervals down to the smallest

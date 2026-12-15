@@ -1284,6 +1284,7 @@ class ComposerStaticInit666eed0c9c2c379c4f2b771034c39020
         'Rector\\CodingStyle\\ClassNameImport\\ClassNameImportContext' => __DIR__ . '/../..' . '/rules/CodingStyle/ClassNameImport/ClassNameImportContext.php',
         'Rector\\CodingStyle\\ClassNameImport\\ClassNameImportSkipper' => __DIR__ . '/../..' . '/rules/CodingStyle/ClassNameImport/ClassNameImportSkipper.php',
         'Rector\\CodingStyle\\ClassNameImport\\NamespaceBeforeClassNameResolver' => __DIR__ . '/../..' . '/rules/CodingStyle/ClassNameImport/NamespaceBeforeClassNameResolver.php',
+        'Rector\\CodingStyle\\ClassNameImport\\PartialNameImporter' => __DIR__ . '/../..' . '/rules/CodingStyle/ClassNameImport/PartialNameImporter.php',
         'Rector\\CodingStyle\\ClassNameImport\\ShortNameResolver' => __DIR__ . '/../..' . '/rules/CodingStyle/ClassNameImport/ShortNameResolver.php',
         'Rector\\CodingStyle\\ClassNameImport\\UseImportsTraverser' => __DIR__ . '/../..' . '/rules/CodingStyle/ClassNameImport/UseImportsTraverser.php',
         'Rector\\CodingStyle\\ClassNameImport\\UsedImportsResolver' => __DIR__ . '/../..' . '/rules/CodingStyle/ClassNameImport/UsedImportsResolver.php',
