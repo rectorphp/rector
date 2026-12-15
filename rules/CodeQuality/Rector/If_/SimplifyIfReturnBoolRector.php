@@ -5,6 +5,8 @@ namespace Rector\CodeQuality\Rector\If_;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
+use PhpParser\Node\Expr\BinaryOp\BooleanOr;
 use PhpParser\Node\Expr\BinaryOp\Equal;
 use PhpParser\Node\Expr\BinaryOp\Identical;
 use PhpParser\Node\Expr\BinaryOp\NotEqual;
@@ -134,6 +136,10 @@ CODE_SAMPLE
         // negate + negate → skip for now
         if (!$this->valueResolver->isFalse($returnedExpr)) {
             return !$this->valueResolver->isTrueOrFalse($return->expr);
+        }
+        // negated complex condition is harder to read than the early return
+        if ($if->cond instanceof BooleanAnd || $if->cond instanceof BooleanOr) {
+            return \true;
         }
         $condString = $this->betterStandardPrinter->print($if->cond);
         if (strpos($condString, '!=') === \false) {
