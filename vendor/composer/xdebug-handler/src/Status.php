@@ -53,7 +53,7 @@ class Status
             $this->loaded = '(' . $version . ')' . ((string) $mode !== '' ? ' xdebug.mode=' . $mode : '');
         }
         $this->modeOff = $mode === 'off';
-        $this->pid = (int) getmypid();
+        $this->pid = function_exists('getmypid') ? (int) getmypid() : 0;
     }
     /**
      * Activates status message output to a PSR3 logger

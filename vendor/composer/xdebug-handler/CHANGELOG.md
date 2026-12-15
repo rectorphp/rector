@@ -1,5 +1,8 @@
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-15
+  * Fixed: check that `getmypid` function has not been disabled.
+
 ## [3.1.0] - 2026-11-25
   * Added: protected methods `outputError` and `outputInfo` for extending classes.
   * Added: the extending class name to logger/debug output, if applicable.
@@ -119,7 +122,8 @@
   * Break: the following class was renamed:
     - `Composer\XdebugHandler` -> `Composer\XdebugHandler\XdebugHandler`
 
-[Unreleased]: https://github.com/composer/xdebug-handler/compare/3.1.0...HEAD
+[Unreleased]: https://github.com/composer/xdebug-handler/compare/3.1.1...HEAD
+[3.1.1]: https://github.com/composer/xdebug-handler/compare/3.1.0...3.1.1
 [3.1.0]: https://github.com/composer/xdebug-handler/compare/3.0.5...3.1.0
 [3.0.5]: https://github.com/composer/xdebug-handler/compare/3.0.4...3.0.5
 [3.0.4]: https://github.com/composer/xdebug-handler/compare/3.0.3...3.0.4
