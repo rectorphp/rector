@@ -4,7 +4,6 @@ declare (strict_types=1);
 namespace Rector\Configuration;
 
 use DrupalRector\Set\DrupalSetList;
-use RectorPrefix202612\Nette\Utils\Strings;
 use PhpParser\NodeVisitor;
 use Rector\Bridge\SetRectorsResolver;
 use Rector\Caching\Contract\ValueObject\Storage\CacheStorageInterface;
@@ -45,11 +44,6 @@ final class RectorConfigBuilder
      * @var int
      */
     private const MAX_LEVEL_GAP = 10;
-    /**
-     * Matches the deprecated per-version PHP set files, e.g. .../config/set/php82.php
-     * @var string
-     */
-    private const DEPRECATED_PHP_SET_REGEX = '#/config/set/php\d+\.php$#';
     /**
      * A level method and the set that contains the very same rules,
      * so they are never enabled both at once
@@ -311,12 +305,6 @@ final class RectorConfigBuilder
      */
     public function withSets(array $sets): self
     {
-        foreach ($sets as $set) {
-            if (Strings::match($set, self::DEPRECATED_PHP_SET_REGEX) === null) {
-                continue;
-            }
-            Notifier::notifyDeprecatedPhpSet($set);
-        }
         $this->sets = array_merge($this->sets, $sets);
         return $this;
     }

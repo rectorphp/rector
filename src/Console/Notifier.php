@@ -21,7 +21,11 @@ final class Notifier
     }
     public static function notifyDeprecatedPhpSet(string $set): void
     {
-        $message = sprintf('The per-version PHP set "%s" is deprecated. Remove it from "withSets()" and use "withPhpSets()" with no arguments instead. ' . 'It picks only the rules safe for the PHP version in your composer.json "require.php".', $set);
+        // every parallel worker loads the config again, notify only once
+        if (RectorContainerFactory::isWorkerRun()) {
+            return;
+        }
+        $message = sprintf('The per-version PHP set "%s" is deprecated. Remove it from your config and use "withPhpSets()" with no arguments instead. ' . 'It picks only the rules safe for the PHP version in your composer.json "require.php".', $set);
         $outputPrinter = new OutputPrinter(new OutputColorizer());
         $outputPrinter->warning($message);
     }
