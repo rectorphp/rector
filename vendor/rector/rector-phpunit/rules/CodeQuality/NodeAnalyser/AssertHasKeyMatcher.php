@@ -6,7 +6,6 @@ namespace Rector\PHPUnit\CodeQuality\NodeAnalyser;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
-use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Expression;
 use Rector\PHPUnit\CodeQuality\ValueObject\VariableAndDimFetch;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
@@ -30,15 +29,11 @@ final class AssertHasKeyMatcher
         }
         $assertHasKeyCall = $expression->expr;
         $assertedArg = $assertHasKeyCall->getArgs()[0];
-        $assertedExpr = $assertedArg->value;
-        if (!$assertedExpr instanceof String_) {
-            return null;
-        }
         $variableArg = $assertHasKeyCall->getArgs()[1];
         $variableExpr = $variableArg->value;
         if (!$variableExpr instanceof Variable) {
             return null;
         }
-        return new VariableAndDimFetch($variableExpr, $assertedExpr);
+        return new VariableAndDimFetch($variableExpr, $assertedArg->value);
     }
 }
