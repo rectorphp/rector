@@ -4,13 +4,16 @@ declare (strict_types=1);
 namespace Rector\TypeDeclaration\Rector\Closure;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Closure;
 use PHPStan\Type\NeverType;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPStanStaticTypeMapper\Enum\TypeKind;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use Rector\StaticTypeMapper\StaticTypeMapper;
+use Rector\TypeDeclaration\TypeAnalyzer\TooWideReturnTypeAnalyzer;
 use Rector\TypeDeclaration\TypeInferer\ReturnTypeInferer;
 use Rector\ValueObject\PhpVersion;
 use Rector\VersionBonding\Contract\MinPhpVersionInterface;
@@ -27,10 +30,20 @@ final class ClosureReturnTypeRector extends AbstractRector implements MinPhpVers
      * @readonly
      */
     private StaticTypeMapper $staticTypeMapper;
-    public function __construct(ReturnTypeInferer $returnTypeInferer, StaticTypeMapper $staticTypeMapper)
+    /**
+     * @readonly
+     */
+    private BetterNodeFinder $betterNodeFinder;
+    /**
+     * @readonly
+     */
+    private TooWideReturnTypeAnalyzer $tooWideReturnTypeAnalyzer;
+    public function __construct(ReturnTypeInferer $returnTypeInferer, StaticTypeMapper $staticTypeMapper, BetterNodeFinder $betterNodeFinder, TooWideReturnTypeAnalyzer $tooWideReturnTypeAnalyzer)
     {
         $this->returnTypeInferer = $returnTypeInferer;
         $this->staticTypeMapper = $staticTypeMapper;
+        $this->betterNodeFinder = $betterNodeFinder;
+        $this->tooWideReturnTypeAnalyzer = $tooWideReturnTypeAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -65,6 +78,15 @@ CODE_SAMPLE
         $closureReturnType = $this->returnTypeInferer->inferFunctionLike($node);
         // handled by other rules
         if ($closureReturnType instanceof NeverType) {
+            return null;
+        }
+        $returnedExprs = [];
+        foreach ($this->betterNodeFinder->findReturnsScoped($node) as $return) {
+            if ($return->expr instanceof Expr) {
+                $returnedExprs[] = $return->expr;
+            }
+        }
+        if ($this->tooWideReturnTypeAnalyzer->isTooWide($closureReturnType, $returnedExprs)) {
             return null;
         }
         $returnTypeNode = $this->staticTypeMapper->mapPHPStanTypeToPhpParserNode($closureReturnType, TypeKind::RETURN);

@@ -12,6 +12,7 @@ use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use Rector\StaticTypeMapper\StaticTypeMapper;
+use Rector\TypeDeclaration\TypeAnalyzer\TooWideReturnTypeAnalyzer;
 use Rector\ValueObject\PhpVersion;
 use Rector\VersionBonding\Contract\MinPhpVersionInterface;
 /**
@@ -23,9 +24,14 @@ final class AddArrowFunctionReturnTypeRector extends AbstractRector implements M
      * @readonly
      */
     private StaticTypeMapper $staticTypeMapper;
-    public function __construct(StaticTypeMapper $staticTypeMapper)
+    /**
+     * @readonly
+     */
+    private TooWideReturnTypeAnalyzer $tooWideReturnTypeAnalyzer;
+    public function __construct(StaticTypeMapper $staticTypeMapper, TooWideReturnTypeAnalyzer $tooWideReturnTypeAnalyzer)
     {
         $this->staticTypeMapper = $staticTypeMapper;
+        $this->tooWideReturnTypeAnalyzer = $tooWideReturnTypeAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -59,6 +65,9 @@ CODE_SAMPLE
         }
         $docblockType = $this->getType($node->expr);
         if ($type instanceof MixedType && $docblockType instanceof NullType) {
+            return null;
+        }
+        if ($this->tooWideReturnTypeAnalyzer->isTooWide($type, [$node->expr])) {
             return null;
         }
         $returnTypeNode = $this->staticTypeMapper->mapPHPStanTypeToPhpParserNode($type, TypeKind::RETURN);
