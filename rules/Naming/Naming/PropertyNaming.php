@@ -10,6 +10,7 @@ use PHPStan\Type\ThisType;
 use Rector\Exception\ShouldNotHappenException;
 use Rector\Util\StringUtils;
 /**
+ * @api used by rector-symfony and rector-laravel
  * @see \Rector\Tests\Naming\Naming\PropertyNamingTest
  */
 final class PropertyNaming
