@@ -52,6 +52,22 @@ final class SymfonyClass
     /**
      * @var string
      */
+    public const CONTEXTUAL_VALIDATOR_INTERFACE = 'Symfony\Component\Validator\Validator\ContextualValidatorInterface';
+    /**
+     * @var string
+     */
+    public const CONSTRAINT_VALIDATOR = 'Symfony\Component\Validator\ConstraintValidator';
+    /**
+     * @var string
+     */
+    public const CONSTRAINT_VALIDATOR_INTERFACE = 'Symfony\Component\Validator\ConstraintValidatorInterface';
+    /**
+     * @var string
+     */
+    public const CONSTRAINT_VALIDATOR_TEST_CASE = 'Symfony\Component\Validator\Test\ConstraintValidatorTestCase';
+    /**
+     * @var string
+     */
     public const LOGGER_INTERFACE = 'Psr\Log\LoggerInterface';
     /**
      * @var string

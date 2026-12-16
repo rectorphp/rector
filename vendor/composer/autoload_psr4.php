@@ -33,6 +33,7 @@ return array(
     'RectorPrefix202612\\Fidry\\CpuCoreCounter\\' => array($vendorDir . '/fidry/cpu-core-counter/src'),
     'RectorPrefix202612\\Evenement\\' => array($vendorDir . '/evenement/evenement/src'),
     'RectorPrefix202612\\Entropy\\' => array($vendorDir . '/entropy/entropy/src'),
+    'RectorPrefix202612\\Doctrine\\Inflector\\' => array($vendorDir . '/doctrine/inflector/src'),
     'RectorPrefix202612\\Composer\\XdebugHandler\\' => array($vendorDir . '/composer/xdebug-handler/src'),
     'RectorPrefix202612\\Composer\\Semver\\' => array($vendorDir . '/composer/semver/src'),
     'RectorPrefix202612\\Composer\\Pcre\\' => array($vendorDir . '/composer/pcre/src'),

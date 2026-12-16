@@ -18,10 +18,9 @@ use Rector\PhpParser\NodeTransformer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
-use Rector\Util\Reflection\PrivatesAccessor;
+use Rector\Symfony\Symfony42\ProcessCommandTokenizer;
 use Rector\VersionBonding\Contract\ComposerPackageConstraintInterface;
 use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
-use RectorPrefix202612\Symfony\Component\Console\Input\StringInput;
 /**
  * @changelog https://github.com/symfony/symfony/pull/27821/files
  *
@@ -34,12 +33,17 @@ final class StringToArrayArgumentProcessRector extends AbstractRector implements
      */
     private NodeTransformer $nodeTransformer;
     /**
+     * @readonly
+     */
+    private ProcessCommandTokenizer $processCommandTokenizer;
+    /**
      * @var string[]
      */
     private const EXCLUDED_PROCESS_METHOD_CALLS = ['setWorkingDirectory', 'addOutput', 'addErrorOutput', 'setInput'];
-    public function __construct(NodeTransformer $nodeTransformer)
+    public function __construct(NodeTransformer $nodeTransformer, ProcessCommandTokenizer $processCommandTokenizer)
     {
         $this->nodeTransformer = $nodeTransformer;
+        $this->processCommandTokenizer = $processCommandTokenizer;
     }
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
@@ -137,18 +141,10 @@ CODE_SAMPLE
                 $hasChanged = \true;
             }
         } elseif ($firstArgumentExpr instanceof String_) {
-            $parts = $this->splitProcessCommandToItems($firstArgumentExpr->value);
+            $parts = $this->processCommandTokenizer->tokenize($firstArgumentExpr->value);
             $args[$argumentPosition]->value = $this->nodeFactory->createArray($parts);
             $hasChanged = \true;
         }
         return $hasChanged;
-    }
-    /**
-     * @return string[]
-     */
-    private function splitProcessCommandToItems(string $process): array
-    {
-        $privatesAccessor = new PrivatesAccessor();
-        return $privatesAccessor->callPrivateMethod(new StringInput(''), 'tokenize', [$process]);
     }
 }

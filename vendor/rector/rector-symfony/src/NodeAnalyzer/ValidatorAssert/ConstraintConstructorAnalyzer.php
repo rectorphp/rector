@@ -4,7 +4,7 @@ declare (strict_types=1);
 namespace Rector\Symfony\NodeAnalyzer\ValidatorAssert;
 
 use PHPStan\Reflection\ReflectionProvider;
-use RectorPrefix202612\Symfony\Component\Validator\Constraint;
+use Rector\Symfony\Enum\SymfonyClass;
 /**
  * A constraint that adds no constructor of its own inherits the one from Symfony\Component\Validator\Constraint,
  * which takes the options array as a whole. Its options are plain properties, so there are no named arguments to
@@ -30,6 +30,6 @@ final class ConstraintConstructorAnalyzer
             return \false;
         }
         $extendedMethodReflection = $classReflection->getConstructor();
-        return $extendedMethodReflection->getDeclaringClass()->getName() !== Constraint::class;
+        return $extendedMethodReflection->getDeclaringClass()->getName() !== SymfonyClass::VALIDATOR_CONSTRAINT;
     }
 }

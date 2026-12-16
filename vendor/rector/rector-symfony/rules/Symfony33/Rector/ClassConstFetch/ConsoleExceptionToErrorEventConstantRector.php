@@ -12,7 +12,6 @@ use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use Rector\VersionBonding\Contract\ComposerPackageConstraintInterface;
 use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
-use RectorPrefix202612\Symfony\Component\Console\ConsoleEvents;
 /**
  * Covers:
  * - https://github.com/symfony/symfony/pull/22441/files
@@ -36,7 +35,19 @@ final class ConsoleExceptionToErrorEventConstantRector extends AbstractRector im
     }
     public function getRuleDefinition(): RuleDefinition
     {
-        return new RuleDefinition('Turns old event name with EXCEPTION to ERROR constant in Console in Symfony', [new CodeSample('"console.exception"', ConsoleEvents::class . '::ERROR'), new CodeSample(ConsoleEvents::class . '::EXCEPTION', ConsoleEvents::class . '::ERROR')]);
+        return new RuleDefinition('Turns old event name with EXCEPTION to ERROR constant in Console in Symfony', [new CodeSample(<<<'CODE_SAMPLE'
+$eventDispatcher->addListener('console.exception', $listener);
+CODE_SAMPLE
+, <<<'CODE_SAMPLE'
+$eventDispatcher->addListener(\Symfony\Component\Console\ConsoleEvents::ERROR, $listener);
+CODE_SAMPLE
+), new CodeSample(<<<'CODE_SAMPLE'
+$eventDispatcher->addListener(\Symfony\Component\Console\ConsoleEvents::EXCEPTION, $listener);
+CODE_SAMPLE
+, <<<'CODE_SAMPLE'
+$eventDispatcher->addListener(\Symfony\Component\Console\ConsoleEvents::ERROR, $listener);
+CODE_SAMPLE
+)]);
     }
     /**
      * @return array<class-string<Node>>

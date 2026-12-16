@@ -17,13 +17,9 @@ use Rector\PHPStan\ScopeFetcher;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
+use Rector\Symfony\Enum\SymfonyClass;
 use Rector\VersionBonding\Contract\ComposerPackageConstraintInterface;
 use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
-use RectorPrefix202612\Symfony\Component\Validator\ConstraintValidator;
-use RectorPrefix202612\Symfony\Component\Validator\ConstraintValidatorInterface;
-use RectorPrefix202612\Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
-use RectorPrefix202612\Symfony\Component\Validator\Validator\ContextualValidatorInterface;
-use RectorPrefix202612\Symfony\Component\Validator\Validator\ValidatorInterface;
 /**
  * @changelog https://github.com/symfony/symfony/blob/8.1/CHANGELOG.md#validator
  * @see https://symfony.com/blog/new-in-symfony-8-1-validator-improvements
@@ -88,13 +84,13 @@ CODE_SAMPLE
         if (!$this->isThisValidatorPropertyFetch($node->var)) {
             return null;
         }
-        if ($this->isObjectType($node->var, new ObjectType(ContextualValidatorInterface::class))) {
+        if ($this->isObjectType($node->var, new ObjectType(SymfonyClass::CONTEXTUAL_VALIDATOR_INTERFACE))) {
             return null;
         }
-        if ($this->isObjectType($node->var, new ObjectType(ValidatorInterface::class))) {
+        if ($this->isObjectType($node->var, new ObjectType(SymfonyClass::VALIDATOR_INTERFACE))) {
             return null;
         }
-        if (!$this->isObjectType($node->var, new ObjectType(ConstraintValidatorInterface::class))) {
+        if (!$this->isObjectType($node->var, new ObjectType(SymfonyClass::CONSTRAINT_VALIDATOR_INTERFACE))) {
             return null;
         }
         if ($this->isInsideConstraintValidatorTestCase($node)) {
@@ -143,11 +139,11 @@ CODE_SAMPLE
     }
     private function isInsideConstraintValidatorTestCase(MethodCall $methodCall): bool
     {
-        return $this->isInsideClassSubclassOf($methodCall, ConstraintValidatorTestCase::class);
+        return $this->isInsideClassSubclassOf($methodCall, SymfonyClass::CONSTRAINT_VALIDATOR_TEST_CASE);
     }
     private function isInsideConstraintValidator(MethodCall $methodCall): bool
     {
-        return $this->isInsideClassSubclassOf($methodCall, ConstraintValidator::class);
+        return $this->isInsideClassSubclassOf($methodCall, SymfonyClass::CONSTRAINT_VALIDATOR);
     }
     private function isInsideClassSubclassOf(MethodCall $methodCall, string $className): bool
     {
