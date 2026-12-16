@@ -91,7 +91,7 @@ CODE_SAMPLE
         }
         $uses = [];
         foreach ($use->uses as $singleUse) {
-            $uses[] = new Use_([$singleUse]);
+            $uses[] = new Use_([$singleUse], $use->type);
         }
         return $uses;
     }
