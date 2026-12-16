@@ -165,7 +165,8 @@ final class VcsIgnoredFilterIterator extends \FilterIterator
             throw new \RuntimeException("The \"ignoreVCSIgnored\" option cannot be used by the Finder as the \"{$path}\" file is not readable.");
         }
         $rules = [];
-        foreach (preg_split('~\r\n?|\n~', file_get_contents($path)) as $line) {
+        // git skips a UTF-8 BOM at the start of the file
+        foreach (preg_split('~^\xEF\xBB\xBF|\r\n?|\n~', file_get_contents($path)) as $line) {
             // only a line starting with "#" is a comment, and only trailing spaces are stripped
             if (strncmp($line, '#', strlen('#')) === 0) {
                 continue;
@@ -180,8 +181,8 @@ final class VcsIgnoredFilterIterator extends \FilterIterator
             if ('' === $line) {
                 continue;
             }
-            if (strncmp($line, '#', strlen('#')) === 0) {
-                // the leading "!" is already stripped, so a "#" here starts a pattern, not a comment
+            if (strncmp($line, '#', strlen('#')) === 0 || strncmp($line, "﻿", strlen("﻿")) === 0) {
+                // the leading "!" and BOM are already stripped, so a "#" or a BOM here starts a pattern
                 $line = '\\' . $line;
             }
             $rules[] = [Gitignore::toRegex($line), $isNegated, $isDirOnly];
