@@ -4,17 +4,23 @@
     "license": "MIT",
     "description": "Rector upgrades rules for PHPUnit",
     "require": {
-        "php": ">=8.4"
+        "php": ">=8.4",
+        "ext-ctype": "*",
+        "nette\/utils": "^4.1.5",
+        "nikic\/php-parser": "^5.10",
+        "phpstan\/phpdoc-parser": "^2.6",
+        "phpstan\/phpstan": "^2.2",
+        "webmozart\/assert": "^2.5"
     },
     "require-dev": {
         "phpstan\/extension-installer": "^1.4",
-        "phpstan\/phpstan": "^2.2",
         "phpstan\/phpstan-deprecation-rules": "^2.0",
         "phpstan\/phpstan-webmozart-assert": "^2.0",
         "phpunit\/phpunit": "^13.2",
         "rector\/jack": "^1.0",
         "rector\/rector-src": "dev-main",
         "rector\/swiss-knife": "^2.6",
+        "shipmonk\/composer-dependency-analyser": "^1.8",
         "shipmonk\/dead-code-detector": "^1.4",
         "symplify\/easy-coding-standard": "^13.2",
         "symplify\/phpstan-extensions": "^12.0",

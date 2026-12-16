@@ -12,10 +12,10 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTagNode;
-use RectorPrefix202612\PHPUnit\Framework\Attributes\Depends;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfo;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\Doctrine\NodeAnalyzer\AttrinationFinder;
+use Rector\PHPUnit\Enum\PHPUnitAttribute;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -141,7 +141,7 @@ CODE_SAMPLE
     }
     private function resolveDependsAnnotationOrAttributeMethod(ClassMethod $classMethod): ?string
     {
-        $dependsAttribute = $this->attrinationFinder->getByOne($classMethod, Depends::class);
+        $dependsAttribute = $this->attrinationFinder->getByOne($classMethod, PHPUnitAttribute::DEPENDS);
         if ($dependsAttribute instanceof Attribute) {
             $firstArg = $dependsAttribute->args[0];
             if ($firstArg->value instanceof String_) {

@@ -58,6 +58,10 @@ final class PHPUnitAttribute
     /**
      * @var string
      */
+    public const DEPENDS = 'PHPUnit\Framework\Attributes\Depends';
+    /**
+     * @var string
+     */
     public const BEFORE = 'PHPUnit\Framework\Attributes\Before';
     /**
      * @var string

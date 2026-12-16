@@ -1766,29 +1766,35 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-phpunit.git",
-                "reference": "9694d837bcd8729338d7f385a4152700795a607e"
+                "reference": "f7f20d81aad43370742fae66ff619a5684eec6c4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-phpunit\/zipball\/9694d837bcd8729338d7f385a4152700795a607e",
-                "reference": "9694d837bcd8729338d7f385a4152700795a607e",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-phpunit\/zipball\/f7f20d81aad43370742fae66ff619a5684eec6c4",
+                "reference": "f7f20d81aad43370742fae66ff619a5684eec6c4",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.4"
+                "ext-ctype": "*",
+                "nette\/utils": "^4.1.5",
+                "nikic\/php-parser": "^5.10",
+                "php": ">=8.4",
+                "phpstan\/phpdoc-parser": "^2.6",
+                "phpstan\/phpstan": "^2.2",
+                "webmozart\/assert": "^2.5"
             },
             "conflict": {
                 "rector\/rector": "<2.0"
             },
             "require-dev": {
                 "phpstan\/extension-installer": "^1.4",
-                "phpstan\/phpstan": "^2.2",
                 "phpstan\/phpstan-deprecation-rules": "^2.0",
                 "phpstan\/phpstan-webmozart-assert": "^2.0",
                 "phpunit\/phpunit": "^13.2",
                 "rector\/jack": "^1.0",
                 "rector\/rector-src": "dev-main",
                 "rector\/swiss-knife": "^2.6",
+                "shipmonk\/composer-dependency-analyser": "^1.8",
                 "shipmonk\/dead-code-detector": "^1.4",
                 "symplify\/easy-coding-standard": "^13.2",
                 "symplify\/phpstan-extensions": "^12.0",
@@ -1797,8 +1803,8 @@
                 "tomasvotruba\/type-coverage": "^2.3",
                 "tracy\/tracy": "^2.12"
             },
-            "time": "2026-12-15T08:54:59+00:00",
-            "published-time": "2026-12-15T08:55:04+00:00",
+            "time": "2026-12-16T18:54:59+00:00",
+            "published-time": "2026-12-16T18:55:04+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
