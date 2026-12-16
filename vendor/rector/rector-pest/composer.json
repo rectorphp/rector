@@ -4,7 +4,8 @@
     "license": "MIT",
     "description": "Rector upgrades rules for Pest",
     "require": {
-        "php": ">=8.4"
+        "php": ">=8.4",
+        "nikic\/php-parser": "^5.10"
     },
     "require-dev": {
         "phpstan\/extension-installer": "^1.4",
@@ -13,6 +14,7 @@
         "phpunit\/phpunit": "^13.2",
         "rector\/rector-src": "dev-main",
         "rector\/swiss-knife": "^2.6",
+        "shipmonk\/composer-dependency-analyser": "^1.8",
         "symplify\/easy-coding-standard": "^13.2",
         "symplify\/phpstan-extensions": "^12.0",
         "symplify\/phpstan-rules": "^14.13.1",

@@ -4,17 +4,22 @@
     "license": "MIT",
     "description": "Rector downgrade PHP rules",
     "require": {
-        "php": ">=8.4"
+        "php": ">=8.4",
+        "ext-tokenizer": "*",
+        "nikic\/php-parser": "^5.10",
+        "phpstan\/phpdoc-parser": "^2.6",
+        "phpstan\/phpstan": "^2.2",
+        "webmozart\/assert": "^2.5"
     },
     "require-dev": {
         "boundwize\/structarmed": "^0.14",
         "phpstan\/extension-installer": "^1.4",
-        "phpstan\/phpstan": "^2.2",
         "phpstan\/phpstan-webmozart-assert": "^2.0",
         "phpunit\/phpunit": "^13.2",
         "rector\/jack": "^1.0",
         "rector\/rector-src": "dev-main",
         "rector\/swiss-knife": "^2.4",
+        "shipmonk\/composer-dependency-analyser": "^1.8",
         "shipmonk\/dead-code-detector": "^1.4",
         "symfony\/service-contracts": "^3.6",
         "symplify\/easy-coding-standard": "^13.2",
