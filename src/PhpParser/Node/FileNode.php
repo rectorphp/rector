@@ -142,6 +142,31 @@ final class FileNode extends Stmt
         return $objectTypes;
     }
     /**
+     * Is the name written under an imported namespace, e.g. "Node\Expr\Assign" with "use PhpParser\Node;"?
+     */
+    public function isPartiallyImported(string $writtenName, string $className): bool
+    {
+        $separatorPosition = strpos($writtenName, '\\');
+        if ($separatorPosition === \false || $separatorPosition === 0) {
+            return \false;
+        }
+        $importedName = (string) substr($writtenName, 0, $separatorPosition);
+        $nestedName = (string) substr($writtenName, $separatorPosition);
+        foreach ($this->resolveUsedImportTypes() as $usedImportType) {
+            if ($usedImportType instanceof AliasedObjectType) {
+                $shortName = $usedImportType->getClassName();
+                $namespace = $usedImportType->getFullyQualifiedName();
+            } else {
+                $shortName = $usedImportType->getShortName();
+                $namespace = $usedImportType->getClassName();
+            }
+            if ($shortName === $importedName && $namespace . $nestedName === $className) {
+                return \true;
+            }
+        }
+        return \false;
+    }
+    /**
      * Removes the given use imports from the file/namespace
      *
      * @param string[] $removedUses

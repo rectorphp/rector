@@ -49,6 +49,9 @@ final class NameImporter
         if ($this->isPartialImport($fullyQualified)) {
             return $this->importPartialName($fullyQualified, $file);
         }
+        if ($this->isWrittenPartially($fullyQualified, $file)) {
+            return null;
+        }
         if ($this->classNameImportSkipper->shouldSkipName($fullyQualified, $currentUses)) {
             return null;
         }
@@ -57,6 +60,20 @@ final class NameImporter
             return null;
         }
         return $this->importNameAndCollectNewUseStatement($file, $fullyQualified, $staticType, $currentUses);
+    }
+    /**
+     * Keep names written under an imported namespace, e.g. "Node\Expr\Assign" with "use PhpParser\Node;"
+     */
+    private function isWrittenPartially(FullyQualified $fullyQualified, File $file): bool
+    {
+        $fileNode = $file->getFileNode();
+        if (!$fileNode instanceof FileNode) {
+            return \false;
+        }
+        // the original name cannot be used here, as nodes copied from another file keep it
+        $oldTokens = $file->getOldTokens();
+        $writtenName = ($nullsafeVariable1 = $oldTokens[$fullyQualified->getStartTokenPos()] ?? null) ? $nullsafeVariable1->text : null;
+        return $writtenName !== null && $fileNode->isPartiallyImported($writtenName, $fullyQualified->toString());
     }
     private function isPartialImport(FullyQualified $fullyQualified): bool
     {
@@ -75,7 +92,7 @@ final class NameImporter
         }
         // the original name cannot be used here, as nodes copied from another file keep it
         $oldTokens = $file->getOldTokens();
-        $writtenName = ($nullsafeVariable1 = $oldTokens[$fullyQualified->getStartTokenPos()] ?? null) ? $nullsafeVariable1->text : null;
+        $writtenName = ($nullsafeVariable2 = $oldTokens[$fullyQualified->getStartTokenPos()] ?? null) ? $nullsafeVariable2->text : null;
         if ($writtenName === null || substr_compare('\\' . $fullyQualified->toString(), '\\' . $writtenName, -strlen('\\' . $writtenName)) !== 0) {
             $writtenName = $fullyQualified->toCodeString();
         }
