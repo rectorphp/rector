@@ -10,6 +10,7 @@ use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\Ternary;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;
@@ -29,6 +30,7 @@ use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfo;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\BetterPhpDocParser\PhpDocManipulator\PhpDocTypeChanger;
 use Rector\Composer\ComposerJsonPackageVersionResolver;
+use Rector\NodeAnalyzer\VariableAnalyzer;
 use Rector\NodeTypeResolver\PHPStan\Type\TypeFactory;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPStanStaticTypeMapper\Enum\TypeKind;
@@ -77,7 +79,11 @@ final class NarrowWideUnionReturnTypeRector extends AbstractRector implements Mi
      * @readonly
      */
     private ComposerJsonPackageVersionResolver $composerJsonPackageVersionResolver;
-    public function __construct(BetterNodeFinder $betterNodeFinder, StaticTypeMapper $staticTypeMapper, ReflectionResolver $reflectionResolver, SilentVoidResolver $silentVoidResolver, PhpDocTypeChanger $phpDocTypeChanger, PhpDocInfoFactory $phpDocInfoFactory, TypeFactory $typeFactory, ComposerJsonPackageVersionResolver $composerJsonPackageVersionResolver)
+    /**
+     * @readonly
+     */
+    private VariableAnalyzer $variableAnalyzer;
+    public function __construct(BetterNodeFinder $betterNodeFinder, StaticTypeMapper $staticTypeMapper, ReflectionResolver $reflectionResolver, SilentVoidResolver $silentVoidResolver, PhpDocTypeChanger $phpDocTypeChanger, PhpDocInfoFactory $phpDocInfoFactory, TypeFactory $typeFactory, ComposerJsonPackageVersionResolver $composerJsonPackageVersionResolver, VariableAnalyzer $variableAnalyzer)
     {
         $this->betterNodeFinder = $betterNodeFinder;
         $this->staticTypeMapper = $staticTypeMapper;
@@ -87,6 +93,7 @@ final class NarrowWideUnionReturnTypeRector extends AbstractRector implements Mi
         $this->phpDocInfoFactory = $phpDocInfoFactory;
         $this->typeFactory = $typeFactory;
         $this->composerJsonPackageVersionResolver = $composerJsonPackageVersionResolver;
+        $this->variableAnalyzer = $variableAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -142,6 +149,10 @@ CODE_SAMPLE
         }
         $returnStatements = $this->betterNodeFinder->findReturnsScoped($node);
         if ($returnStatements === []) {
+            return null;
+        }
+        // value can be changed from outside, e.g. after a closure is created
+        if ($this->hasByRefVariable($returnStatements)) {
             return null;
         }
         $hasImplicitNullReturn = $this->silentVoidResolver->hasSilentVoid($node) || $this->hasImplicitNullReturn($returnStatements);
@@ -223,6 +234,13 @@ CODE_SAMPLE
             return \true;
         }
         return !$classReflection->isFinalByKeyword();
+    }
+    /**
+     * @param Return_[] $returnStatements
+     */
+    private function hasByRefVariable(array $returnStatements): bool
+    {
+        return (bool) $this->betterNodeFinder->findFirst($returnStatements, fn(Node $node): bool => $node instanceof Variable && $this->variableAnalyzer->isUsedByReference($node));
     }
     /**
      * @param Return_[] $returnStatements

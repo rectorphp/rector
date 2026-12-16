@@ -23,6 +23,7 @@ use PHPStan\Reflection\ClassReflection;
 use PHPStan\Type\IntersectionType;
 use Rector\DeadCode\NodeAnalyzer\SafeLeftTypeBooleanAndOrAnalyzer;
 use Rector\NodeAnalyzer\ExprAnalyzer;
+use Rector\NodeAnalyzer\VariableAnalyzer;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPStan\ScopeFetcher;
@@ -47,6 +48,10 @@ final class RemoveAlwaysTrueIfConditionRector extends AbstractRector
      */
     private SafeLeftTypeBooleanAndOrAnalyzer $safeLeftTypeBooleanAndOrAnalyzer;
     /**
+     * @readonly
+     */
+    private VariableAnalyzer $variableAnalyzer;
+    /**
      * Functions that depend on runtime state (autoloading, eval(), loaded extensions).
      * PHPStan may narrow their result to a constant true, but it can change at runtime,
      * so the condition must not be treated as always true.
@@ -54,11 +59,12 @@ final class RemoveAlwaysTrueIfConditionRector extends AbstractRector
      * @var string[]
      */
     private const RUNTIME_STATE_FUNCTIONS = ['class_exists', 'interface_exists', 'trait_exists', 'enum_exists', 'function_exists', 'method_exists', 'property_exists', 'defined', 'extension_loaded'];
-    public function __construct(ExprAnalyzer $exprAnalyzer, BetterNodeFinder $betterNodeFinder, SafeLeftTypeBooleanAndOrAnalyzer $safeLeftTypeBooleanAndOrAnalyzer)
+    public function __construct(ExprAnalyzer $exprAnalyzer, BetterNodeFinder $betterNodeFinder, SafeLeftTypeBooleanAndOrAnalyzer $safeLeftTypeBooleanAndOrAnalyzer, VariableAnalyzer $variableAnalyzer)
     {
         $this->exprAnalyzer = $exprAnalyzer;
         $this->betterNodeFinder = $betterNodeFinder;
         $this->safeLeftTypeBooleanAndOrAnalyzer = $safeLeftTypeBooleanAndOrAnalyzer;
+        $this->variableAnalyzer = $variableAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -117,6 +123,10 @@ CODE_SAMPLE
         if ($classReflection instanceof ClassReflection && $classReflection->isTrait()) {
             return null;
         }
+        // value can be changed from outside, e.g. after a closure is created
+        if ($this->hasByRefVariable($node->cond)) {
+            return null;
+        }
         if ($node->cond instanceof BooleanAnd) {
             return $this->refactorIfWithBooleanAnd($node);
         }
@@ -146,6 +156,10 @@ CODE_SAMPLE
             $node->stmts[0]->setAttribute(AttributeKey::COMMENTS, array_merge($node->getComments(), $node->stmts[0]->getComments()));
         }
         return $node->stmts;
+    }
+    private function hasByRefVariable(Expr $expr): bool
+    {
+        return (bool) $this->betterNodeFinder->findFirst($expr, fn(Node $node): bool => $node instanceof Variable && $this->variableAnalyzer->isUsedByReference($node));
     }
     private function shouldSkipFromVariable(Expr $expr, Scope $scope): bool
     {
