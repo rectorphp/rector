@@ -12,6 +12,7 @@ use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\Instanceof_;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticPropertyFetch;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Expression;
@@ -20,6 +21,7 @@ use PhpParser\NodeVisitor;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Type\MixedType;
 use PHPStan\Type\ObjectType;
+use Rector\NodeAnalyzer\VariableAnalyzer;
 use Rector\NodeManipulator\IfManipulator;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\Rector\AbstractRector;
@@ -39,10 +41,15 @@ final class RemoveDeadInstanceOfRector extends AbstractRector
      * @readonly
      */
     private ReflectionResolver $reflectionResolver;
-    public function __construct(IfManipulator $ifManipulator, ReflectionResolver $reflectionResolver)
+    /**
+     * @readonly
+     */
+    private VariableAnalyzer $variableAnalyzer;
+    public function __construct(IfManipulator $ifManipulator, ReflectionResolver $reflectionResolver, VariableAnalyzer $variableAnalyzer)
     {
         $this->ifManipulator = $ifManipulator;
         $this->reflectionResolver = $reflectionResolver;
+        $this->variableAnalyzer = $variableAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -135,6 +142,10 @@ CODE_SAMPLE
         }
         // handled in another rule
         if ($this->isPropertyFetch($instanceof->expr) || $instanceof->expr instanceof CallLike) {
+            return null;
+        }
+        // value can be changed from outside, e.g. after a closure is created
+        if ($instanceof->expr instanceof Variable && $this->variableAnalyzer->isUsedByReference($instanceof->expr)) {
             return null;
         }
         $exprType = $this->nodeTypeResolver->getNativeType($instanceof->expr);

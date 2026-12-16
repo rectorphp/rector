@@ -6,7 +6,9 @@ namespace Rector\TypeDeclaration\Rector\Closure;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Expr\Variable;
 use PHPStan\Type\NeverType;
+use Rector\NodeAnalyzer\VariableAnalyzer;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPStanStaticTypeMapper\Enum\TypeKind;
 use Rector\Rector\AbstractRector;
@@ -38,12 +40,17 @@ final class ClosureReturnTypeRector extends AbstractRector implements MinPhpVers
      * @readonly
      */
     private TooWideReturnTypeAnalyzer $tooWideReturnTypeAnalyzer;
-    public function __construct(ReturnTypeInferer $returnTypeInferer, StaticTypeMapper $staticTypeMapper, BetterNodeFinder $betterNodeFinder, TooWideReturnTypeAnalyzer $tooWideReturnTypeAnalyzer)
+    /**
+     * @readonly
+     */
+    private VariableAnalyzer $variableAnalyzer;
+    public function __construct(ReturnTypeInferer $returnTypeInferer, StaticTypeMapper $staticTypeMapper, BetterNodeFinder $betterNodeFinder, TooWideReturnTypeAnalyzer $tooWideReturnTypeAnalyzer, VariableAnalyzer $variableAnalyzer)
     {
         $this->returnTypeInferer = $returnTypeInferer;
         $this->staticTypeMapper = $staticTypeMapper;
         $this->betterNodeFinder = $betterNodeFinder;
         $this->tooWideReturnTypeAnalyzer = $tooWideReturnTypeAnalyzer;
+        $this->variableAnalyzer = $variableAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -85,6 +92,11 @@ CODE_SAMPLE
             if ($return->expr instanceof Expr) {
                 $returnedExprs[] = $return->expr;
             }
+        }
+        // value can be changed from outside, e.g. after a closure is created
+        $byRefVariable = $this->betterNodeFinder->findFirst($returnedExprs, fn(Node $node): bool => $node instanceof Variable && $this->variableAnalyzer->isUsedByReference($node));
+        if ($byRefVariable instanceof Node) {
+            return null;
         }
         if ($this->tooWideReturnTypeAnalyzer->isTooWide($closureReturnType, $returnedExprs)) {
             return null;
