@@ -23,7 +23,6 @@ use PhpParser\Node\Stmt\Switch_;
 use PhpParser\Node\Stmt\While_;
 use PHPStan\PhpDocParser\Ast\PhpDoc\VarTagValueNode;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
-use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\NameNode;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
@@ -141,9 +140,6 @@ CODE_SAMPLE
             $phpDocInfo = $this->phpDocInfoFactory->createFromNodeOrEmpty($stmt);
             $varTagValueNodes = $phpDocInfo->getPhpDocNode()->getVarTagValues();
             foreach ($varTagValueNodes as $varTagValueNode) {
-                if ($this->isObjectShapePseudoType($varTagValueNode)) {
-                    continue;
-                }
                 $variableName = ltrim($varTagValueNode->variableName, '$');
                 if ($variableName === '' && $this->isAllowedEmptyVariableName($stmt, $varTagValueNode)) {
                     continue;
@@ -203,23 +199,6 @@ CODE_SAMPLE
             }
             return $this->isName($node, $variableName);
         });
-    }
-    /**
-     * This is a hack,
-     * that waits on phpdoc-parser to get merged - https://github.com/phpstan/phpdoc-parser/pull/145
-     */
-    private function isObjectShapePseudoType(VarTagValueNode $varTagValueNode): bool
-    {
-        if (!$varTagValueNode->type instanceof IdentifierTypeNode) {
-            return \false;
-        }
-        if ($varTagValueNode->type->name !== 'object') {
-            return \false;
-        }
-        if (strncmp($varTagValueNode->description, '{', strlen('{')) !== 0) {
-            return \false;
-        }
-        return strpos($varTagValueNode->description, '}') !== \false;
     }
     private function isAllowedEmptyVariableName(Stmt $stmt, VarTagValueNode $varTagValueNode): bool
     {
