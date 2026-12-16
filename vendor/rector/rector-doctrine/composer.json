@@ -4,20 +4,27 @@
     "license": "MIT",
     "description": "Rector upgrades rules for Doctrine",
     "require": {
-        "php": ">=8.4"
+        "php": ">=8.4",
+        "nette\/utils": "^4.1.5",
+        "nikic\/php-parser": "^5.10",
+        "phpstan\/phpdoc-parser": "^2.6",
+        "phpstan\/phpstan": "^2.3"
     },
     "require-dev": {
+        "doctrine\/collections": "^3.1",
+        "doctrine\/dbal": "^4.6",
         "doctrine\/doctrine-bundle": "^3.3",
         "doctrine\/orm": "^3.7",
-        "symplify\/easy-coding-standard": "^13.2",
+        "doctrine\/persistence": "^4.2",
         "phpstan\/extension-installer": "^1.4",
-        "phpstan\/phpstan": "^2.3",
         "phpstan\/phpstan-deprecation-rules": "^2.0",
         "phpstan\/phpstan-webmozart-assert": "^2.0",
         "phpunit\/phpunit": "^13.3",
         "rector\/jack": "^1.1",
         "rector\/rector-src": "dev-main",
         "rector\/swiss-knife": "^2.7",
+        "shipmonk\/composer-dependency-analyser": "^1.8",
+        "symplify\/easy-coding-standard": "^13.2",
         "symplify\/phpstan-rules": "^14.13",
         "tomasvotruba\/class-leak": "^2.3",
         "tomasvotruba\/type-coverage": "^2.3"
