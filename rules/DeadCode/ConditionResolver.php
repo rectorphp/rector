@@ -9,6 +9,7 @@ use PhpParser\Node\Expr\BinaryOp\Equal;
 use PhpParser\Node\Expr\BinaryOp\Identical;
 use PhpParser\Node\Expr\BinaryOp\NotEqual;
 use PhpParser\Node\Expr\BinaryOp\NotIdentical;
+use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use Rector\DeadCode\Contract\ConditionInterface;
 use Rector\DeadCode\ValueObject\BinaryToVersionCompareCondition;
@@ -73,6 +74,10 @@ final class ConditionResolver
     }
     private function resolveVersionCompareConditionForFuncCall(FuncCall $funcCall): ?VersionCompareCondition
     {
+        // only PHP version is known, a library version depends on the installed package
+        if (!$this->isPhpVersionArg($funcCall, 0) && !$this->isPhpVersionArg($funcCall, 1)) {
+            return null;
+        }
         $firstVersion = $this->resolveArgumentValue($funcCall, 0);
         if ($firstVersion === null) {
             return null;
@@ -96,6 +101,14 @@ final class ConditionResolver
         }
         $expectedValue = $this->valueResolver->getValue($expr);
         return new BinaryToVersionCompareCondition($versionCompareCondition, $binaryClass, $expectedValue);
+    }
+    private function isPhpVersionArg(FuncCall $funcCall, int $argumentPosition): bool
+    {
+        $arg = $funcCall->args[$argumentPosition] ?? null;
+        if (!$arg instanceof Arg || !$arg->value instanceof ConstFetch) {
+            return \false;
+        }
+        return $this->nodeNameResolver->isNames($arg->value, ['PHP_VERSION', 'PHP_VERSION_ID']);
     }
     private function resolveArgumentValue(FuncCall $funcCall, int $argumentPosition): ?int
     {
