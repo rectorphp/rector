@@ -135,6 +135,10 @@ CODE_SAMPLE
         if (!$parentMethodReflection instanceof ExtendedMethodReflection) {
             return \false;
         }
+        // attributes are not inherited, removing the override would expose the parent ones
+        if ($parentMethodReflection->getAttributes() !== []) {
+            return \false;
+        }
         return $this->isSignatureMatching($classMethod, $parentMethodReflection);
     }
     private function hasRefiningDocblock(ClassMethod $classMethod): bool
