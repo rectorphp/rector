@@ -311,12 +311,12 @@ CODE_SAMPLE
         if (!$node->expr instanceof CallLike) {
             return \false;
         }
-        if ($node->expr->isPartialFunctionApplication()) {
-            return \false;
-        }
+        // the param can be passed to a nested call, e.g. $text = explode(' ', trim($text));
+        /** @var CallLike[] $callLikes */
+        $callLikes = $this->betterNodeFinder->findInstanceOf($node->expr, CallLike::class);
         $found = \false;
-        foreach ($node->expr->getArgs() as $arg) {
-            if ($arg->value instanceof Variable && $this->isName($arg->value, $paramName)) {
+        foreach ($callLikes as $callLike) {
+            if (!$callLike->isPartialFunctionApplication() && array_any($callLike->getArgs(), fn(Arg $arg): bool => $arg->value instanceof Variable && $this->isName($arg->value, $paramName))) {
                 $found = \true;
                 break;
             }
@@ -366,7 +366,7 @@ CODE_SAMPLE
         return $paramTagValueNode instanceof ParamTagValueNode && $paramTagValueNode->type instanceof IdentifierTypeNode && strtolower($paramTagValueNode->type->name) === 'mixed';
     }
     /**
-     * Closure in an array is called by unknown code, assigned closure can be called with a non-array value
+     * Closure held in an array is called by unknown code, assigned closure can be called with a non-array value
      */
     private function isClosureWithUnknownArg(Closure $closure, int $position): bool
     {
@@ -385,7 +385,14 @@ CODE_SAMPLE
                 break;
             }
         }
-        if (!$closureAssign instanceof Assign || !$closureAssign->var instanceof Variable) {
+        if (!$closureAssign instanceof Assign) {
+            return \false;
+        }
+        // e.g. $container['service'] = function ($container) { ... };
+        if ($closureAssign->var instanceof ArrayDimFetch) {
+            return \true;
+        }
+        if (!$closureAssign->var instanceof Variable) {
             return \false;
         }
         $variableName = $this->getName($closureAssign->var);
