@@ -3,6 +3,7 @@
 declare (strict_types=1);
 namespace Rector\DeadCode\Rector\Assign;
 
+use PhpParser\Comment;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
@@ -24,6 +25,7 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Expr\YieldFrom;
 use PhpParser\Node\FunctionLike;
+use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\TryCatch;
 use Rector\DeadCode\SideEffect\SideEffectNodeDetector;
@@ -108,6 +110,9 @@ CODE_SAMPLE
             if (!$stmt->expr->var instanceof Variable && !$stmt->expr->var instanceof PropertyFetch && !$stmt->expr->var instanceof StaticPropertyFetch) {
                 continue;
             }
+            if ($this->hasTrailingComment($stmt, $nextStmt)) {
+                continue;
+            }
             // early check self referencing, ensure that variable not re-used
             if ($this->isSelfReferencing($nextAssign)) {
                 continue;
@@ -148,6 +153,14 @@ CODE_SAMPLE
         // update array keys to fit printer
         $node->stmts = array_values($node->stmts);
         return $node;
+    }
+    /**
+     * The parser attaches a comment behind the assign to the next stmt, e.g. $url = '...'; // rss 2.0
+     */
+    private function hasTrailingComment(Stmt $stmt, Stmt $nextStmt): bool
+    {
+        $firstComment = $nextStmt->getComments()[0] ?? null;
+        return $firstComment instanceof Comment && $firstComment->getStartLine() === $stmt->getEndLine();
     }
     private function isSuperglobal(Expr $expr): bool
     {
