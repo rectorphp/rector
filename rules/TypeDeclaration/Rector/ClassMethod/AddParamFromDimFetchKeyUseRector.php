@@ -106,6 +106,10 @@ CODE_SAMPLE
                 if ($dimFetches === []) {
                     continue;
                 }
+                // the param is read by offset itself, e.g. numeric string in $items[$key[0]]
+                if ($this->arrayDimFetchFinder->findByVariableName($classMethod, $paramName) !== []) {
+                    continue;
+                }
                 if (!$this->paramTypeAddGuard->isLegal($param, $classMethod)) {
                     continue;
                 }
