@@ -279,4 +279,9 @@ final class AttributeKey
      * @var string
      */
     public const IS_REBOUND_CLOSURE = 'is_rebound_closure';
+    /**
+     * Arrow function passed as preg_replace_callback() callback, that must return string
+     * @var string
+     */
+    public const IS_STRING_CALLBACK = 'is_string_callback';
 }

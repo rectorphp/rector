@@ -52,6 +52,7 @@ use Rector\PhpParser\NodeVisitor\LocalVariableScopeNodeVisitor;
 use Rector\PhpParser\NodeVisitor\NameAndArgNodeVisitor;
 use Rector\PhpParser\NodeVisitor\PhpVersionConditionNodeVisitor;
 use Rector\PhpParser\NodeVisitor\ReboundClosureNodeVisitor;
+use Rector\PhpParser\NodeVisitor\StringCallbackNodeVisitor;
 use Rector\PostRector\Application\PostFileProcessor;
 use Rector\Rector\AbstractRector;
 use RectorLaravel\NodeVisitor\ArrayDimFetchContextNodeVisitor;
@@ -74,6 +75,7 @@ final class LazyContainerFactory
         NameAndArgNodeVisitor::class,
         DefaultValueNodeVisitor::class,
         ReboundClosureNodeVisitor::class,
+        StringCallbackNodeVisitor::class,
         // rector-laravel registers these via extension-installer, that can be shadowed by the project one
         ArrayDimFetchContextNodeVisitor::class,
         ArrGetSkipNodeVisitor::class,

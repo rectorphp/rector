@@ -7,6 +7,7 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\ArrowFunction;
 use PHPStan\Type\MixedType;
 use PHPStan\Type\NullType;
+use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\PHPStanStaticTypeMapper\Enum\TypeKind;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -68,6 +69,9 @@ CODE_SAMPLE
             return null;
         }
         if ($this->tooWideReturnTypeAnalyzer->isTooWide($type, [$node->expr])) {
+            return null;
+        }
+        if ($node->getAttribute(AttributeKey::IS_STRING_CALLBACK) === \true && !$type->isString()->yes()) {
             return null;
         }
         $returnTypeNode = $this->staticTypeMapper->mapPHPStanTypeToPhpParserNode($type, TypeKind::RETURN);

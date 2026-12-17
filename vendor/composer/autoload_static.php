@@ -2336,6 +2336,7 @@ class ComposerStaticInit666eed0c9c2c379c4f2b771034c39020
         'Rector\\PhpParser\\NodeVisitor\\NameAndArgNodeVisitor' => __DIR__ . '/../..' . '/src/PhpParser/NodeVisitor/NameAndArgNodeVisitor.php',
         'Rector\\PhpParser\\NodeVisitor\\PhpVersionConditionNodeVisitor' => __DIR__ . '/../..' . '/src/PhpParser/NodeVisitor/PhpVersionConditionNodeVisitor.php',
         'Rector\\PhpParser\\NodeVisitor\\ReboundClosureNodeVisitor' => __DIR__ . '/../..' . '/src/PhpParser/NodeVisitor/ReboundClosureNodeVisitor.php',
+        'Rector\\PhpParser\\NodeVisitor\\StringCallbackNodeVisitor' => __DIR__ . '/../..' . '/src/PhpParser/NodeVisitor/StringCallbackNodeVisitor.php',
         'Rector\\PhpParser\\Node\\AssignAndBinaryMap' => __DIR__ . '/../..' . '/src/PhpParser/Node/AssignAndBinaryMap.php',
         'Rector\\PhpParser\\Node\\BetterNodeFinder' => __DIR__ . '/../..' . '/src/PhpParser/Node/BetterNodeFinder.php',
         'Rector\\PhpParser\\Node\\FileNode' => __DIR__ . '/../..' . '/src/PhpParser/Node/FileNode.php',
