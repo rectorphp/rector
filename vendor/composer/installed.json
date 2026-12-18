@@ -24,6 +24,7 @@
                 "react\/event-loop": "^1.2"
             },
             "time": "2022-12-23T10:58:28+00:00",
+            "published-time": "2022-12-23T10:59:43+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -95,6 +96,7 @@
                 "phpunit\/phpunit": "^9"
             },
             "time": "2026-06-07T11:47:49+00:00",
+            "published-time": "2026-06-11T12:12:37+00:00",
             "type": "library",
             "extra": {
                 "phpstan": {
@@ -169,6 +171,7 @@
                 "symfony\/phpunit-bridge": "^3 || ^7"
             },
             "time": "2026-12-15T21:34:37+00:00",
+            "published-time": "2026-12-15T21:35:17+00:00",
             "type": "library",
             "extra": {
                 "branch-alias": {
@@ -252,6 +255,7 @@
                 "phpunit\/phpunit": "^8.5 || ^9.6 || ^10.5"
             },
             "time": "2026-12-15T11:02:00+00:00",
+            "published-time": "2026-12-15T11:27:50+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -317,6 +321,7 @@
                 "phpunit\/phpunit": "^8.5 || ^12.2"
             },
             "time": "2026-10-26T08:14:14+00:00",
+            "published-time": "2026-10-26T20:06:59+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -430,6 +435,7 @@
                 "tracy\/tracy": "^2.10"
             },
             "time": "2026-12-16T14:56:46+00:00",
+            "published-time": "2026-12-16T14:56:52+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -492,6 +498,7 @@
                 "tracy\/tracy": "^2.12"
             },
             "time": "2026-12-11T22:22:58+00:00",
+            "published-time": "2026-12-11T22:23:21+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -532,6 +539,7 @@
                 "phpunit\/phpunit": "^9 || ^6"
             },
             "time": "2023-08-08T05:53:35+00:00",
+            "published-time": "2023-08-08T08:34:49+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -591,6 +599,7 @@
                 "webmozarts\/strict-phpunit": "^7.5"
             },
             "time": "2026-12-02T09:50:32+00:00",
+            "published-time": "2026-12-02T09:53:45+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -664,6 +673,7 @@
                 "ext-tokenizer": "to use Nette\\Utils\\Reflection::getUseStatements()"
             },
             "time": "2026-10-20T17:07:56+00:00",
+            "published-time": "2026-10-20T17:48:30+00:00",
             "type": "library",
             "extra": {
                 "branch-alias": {
@@ -744,6 +754,7 @@
                 "phpunit\/phpunit": "^9.0"
             },
             "time": "2026-11-28T17:47:43+00:00",
+            "published-time": "2026-11-28T17:48:41+00:00",
             "bin": [
                 "bin\/php-parse"
             ],
@@ -807,6 +818,7 @@
                 "phpunit\/phpunit": "^9.6.13"
             },
             "time": "2024-03-12T13:22:30+00:00",
+            "published-time": "2024-03-12T13:23:38+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -890,6 +902,7 @@
                 "symfony\/process": "^5.2"
             },
             "time": "2026-12-03T16:54:54+00:00",
+            "published-time": "2026-12-03T17:01:37+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -929,6 +942,7 @@
                 "php": ">=8.0.0"
             },
             "time": "2024-09-11T13:17:53+00:00",
+            "published-time": "2024-09-11T13:21:14+00:00",
             "type": "library",
             "extra": {
                 "branch-alias": {
@@ -986,6 +1000,7 @@
                 "phpunit\/phpunit": "^9.5 || ^5.7 || ^4.8.35"
             },
             "time": "2022-11-30T15:59:55+00:00",
+            "published-time": "2022-11-30T16:03:35+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1065,6 +1080,7 @@
                 "sebastian\/environment": "^5.0 || ^3.0 || ^2.0 || ^1.0"
             },
             "time": "2025-12-23T15:25:20+00:00",
+            "published-time": "2025-12-23T15:25:57+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1143,6 +1159,7 @@
                 "react\/promise-timer": "^1.11"
             },
             "time": "2025-11-18T19:34:28+00:00",
+            "published-time": "2025-11-18T19:35:06+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1220,6 +1237,7 @@
                 "ext-pcntl": "For signal handling support when using the StreamSelectLoop"
             },
             "time": "2025-11-17T20:46:25+00:00",
+            "published-time": "2025-11-17T20:47:32+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1293,6 +1311,7 @@
                 "phpunit\/phpunit": "^9.6 || ^7.5"
             },
             "time": "2025-08-19T18:57:03+00:00",
+            "published-time": "2025-08-19T19:13:36+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1376,6 +1395,7 @@
                 "react\/promise-timer": "^1.11"
             },
             "time": "2025-11-19T20:47:34+00:00",
+            "published-time": "2025-11-19T20:48:23+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1454,6 +1474,7 @@
                 "phpunit\/phpunit": "^9.6 || ^5.7 || ^4.8.36"
             },
             "time": "2024-06-11T12:45:25+00:00",
+            "published-time": "2024-06-11T12:48:34+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1539,6 +1560,7 @@
                 "symplify\/phpstan-extensions": "^10.0"
             },
             "time": "2022-01-19T00:29:14+00:00",
+            "published-time": "2022-01-19T00:31:19+00:00",
             "type": "composer-plugin",
             "extra": {
                 "class": "Rector\\RectorInstaller\\Plugin",
@@ -1605,6 +1627,7 @@
                 "tomasvotruba\/type-coverage": "^2.3"
             },
             "time": "2026-12-16T20:41:38+00:00",
+            "published-time": "2026-12-16T20:41:43+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -1669,6 +1692,7 @@
                 "tracy\/tracy": "^2.12"
             },
             "time": "2026-12-16T18:58:54+00:00",
+            "published-time": "2026-12-16T18:59:00+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -1726,6 +1750,7 @@
                 "tomasvotruba\/class-leak": "^2.1"
             },
             "time": "2026-12-16T18:58:34+00:00",
+            "published-time": "2026-12-16T18:58:39+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -1793,6 +1818,7 @@
                 "tracy\/tracy": "^2.12"
             },
             "time": "2026-12-18T12:34:46+00:00",
+            "published-time": "2026-12-18T12:34:51+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -1868,6 +1894,7 @@
                 "twig\/twig": "^3.21"
             },
             "time": "2026-12-18T10:56:53+00:00",
+            "published-time": "2026-12-18T10:56:58+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -1912,6 +1939,7 @@
                 "symfony\/process": "^7.4.17"
             },
             "time": "2026-08-25T15:38:55+00:00",
+            "published-time": "2026-08-25T15:39:44+00:00",
             "type": "library",
             "extra": {
                 "branch-alias": {
@@ -1990,6 +2018,7 @@
                 "php": ">=8.1"
             },
             "time": "2026-09-16T14:15:10+00:00",
+            "published-time": "2026-11-04T11:25:34+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -2070,6 +2099,7 @@
                 "symfony\/process": "^7.4|^8.0"
             },
             "time": "2026-12-15T14:03:18+00:00",
+            "published-time": "2026-12-16T08:39:34+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -2141,6 +2171,7 @@
                 "symfony\/filesystem": "^7.4|^8.0"
             },
             "time": "2026-12-14T11:32:11+00:00",
+            "published-time": "2026-12-16T08:38:22+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -2215,6 +2246,7 @@
                 "ext-ctype": "For best performance"
             },
             "time": "2026-04-10T16:19:22+00:00",
+            "published-time": "2026-04-26T14:44:50+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -2302,6 +2334,7 @@
                 "ext-mbstring": "For best performance"
             },
             "time": "2026-12-05T12:29:41+00:00",
+            "published-time": "2026-12-05T15:40:28+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -2383,6 +2416,7 @@
                 "php": ">=7.2"
             },
             "time": "2026-09-25T15:50:05+00:00",
+            "published-time": "2026-09-30T10:23:35+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -2478,6 +2512,7 @@
                 "ext-spl": ""
             },
             "time": "2026-12-09T11:00:09+00:00",
+            "published-time": "2026-12-09T11:00:28+00:00",
             "type": "library",
             "extra": {
                 "psalm": {
