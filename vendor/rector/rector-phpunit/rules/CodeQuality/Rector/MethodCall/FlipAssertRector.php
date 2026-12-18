@@ -25,6 +25,7 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar;
+use PhpParser\Node\Scalar\InterpolatedString;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -197,6 +198,10 @@ CODE_SAMPLE
     {
         if ($expr instanceof UnaryMinus) {
             return $this->isScalarValue($expr->expr);
+        }
+        // a string with a variable, e.g. "$result", can be the actual value
+        if ($expr instanceof InterpolatedString) {
+            return \false;
         }
         return $expr instanceof Scalar || $expr instanceof ConstFetch || $expr instanceof ClassConstFetch;
     }
