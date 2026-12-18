@@ -7,6 +7,8 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\BinaryOp;
+use PhpParser\Node\Expr\BinaryOp\BitwiseAnd;
+use PhpParser\Node\Expr\BinaryOp\BitwiseOr;
 use PhpParser\Node\Expr\BinaryOp\BitwiseXor;
 use Rector\PhpParser\Node\AssignAndBinaryMap;
 use Rector\Rector\AbstractRector;
@@ -48,7 +50,7 @@ final class CombinedAssignRector extends AbstractRector
         if (!$this->nodeComparator->areNodesEqual($node->var, $binaryNode->left)) {
             return null;
         }
-        if ($binaryNode->left instanceof ArrayDimFetch && $node->expr instanceof BitwiseXor) {
+        if ($binaryNode->left instanceof ArrayDimFetch && $this->isPossibleStringOffset($binaryNode->left, $binaryNode)) {
             return null;
         }
         $assignClass = $this->assignAndBinaryMap->getAlternative($binaryNode);
@@ -56,5 +58,16 @@ final class CombinedAssignRector extends AbstractRector
             return null;
         }
         return new $assignClass($node->var, $binaryNode->right);
+    }
+    /**
+     * Combined assign on a string offset, e.g. $string[0] &= "\x7F", throws a fatal error
+     */
+    private function isPossibleStringOffset(ArrayDimFetch $arrayDimFetch, BinaryOp $binaryOp): bool
+    {
+        // bytes of a string are changed by bitwise operators, the type is often not known there
+        if ($binaryOp instanceof BitwiseAnd || $binaryOp instanceof BitwiseOr || $binaryOp instanceof BitwiseXor) {
+            return \true;
+        }
+        return $this->getType($arrayDimFetch->var)->isString()->yes();
     }
 }
