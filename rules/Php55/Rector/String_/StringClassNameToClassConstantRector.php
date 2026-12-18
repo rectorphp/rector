@@ -176,11 +176,7 @@ CODE_SAMPLE
      */
     private function refactorMethodReference(String_ $string): ?Concat
     {
-        // ::class has no leading slash, the string value would change, e.g. for a router
-        if (strncmp($string->value, '\\', strlen('\\')) === 0) {
-            return null;
-        }
-        $parts = explode('::', $string->value);
+        $parts = explode('::', ltrim($string->value, '\\'));
         if (count($parts) !== 2) {
             return null;
         }
@@ -198,10 +194,7 @@ CODE_SAMPLE
         if (!$concat->left instanceof String_) {
             return null;
         }
-        $value = $concat->left->value;
-        if (strncmp($value, '\\', strlen('\\')) === 0) {
-            return null;
-        }
+        $value = ltrim($concat->left->value, '\\');
         if (substr_compare($value, '::', -strlen('::')) !== 0 || substr_count($value, '::') !== 1) {
             return null;
         }
