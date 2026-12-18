@@ -295,6 +295,10 @@ CODE_SAMPLE
         if ($this->isInstanceofParam($node, $paramName)) {
             return \true;
         }
+        // array cannot be an array key
+        if ($node instanceof ArrayDimFetch && $node->dim instanceof Variable && $this->isName($node->dim, $paramName)) {
+            return \true;
+        }
         return $this->isReassignAndUseAsArg($node, $paramName);
     }
     private function isReassignAndUseAsArg(Node $node, string $paramName): bool
