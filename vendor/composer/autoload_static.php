@@ -1361,6 +1361,7 @@ class ComposerStaticInit666eed0c9c2c379c4f2b771034c39020
         'Rector\\CodingStyle\\Rector\\Closure\\ClosureDelegatingCallToFirstClassCallableRector' => __DIR__ . '/../..' . '/rules/CodingStyle/Rector/Closure/ClosureDelegatingCallToFirstClassCallableRector.php',
         'Rector\\CodingStyle\\Rector\\FuncCall\\CallUserFuncArrayToVariadicRector' => __DIR__ . '/../..' . '/rules/CodingStyle/Rector/FuncCall/CallUserFuncArrayToVariadicRector.php',
         'Rector\\CodingStyle\\Rector\\FuncCall\\CallUserFuncToMethodCallRector' => __DIR__ . '/../..' . '/rules/CodingStyle/Rector/FuncCall/CallUserFuncToMethodCallRector.php',
+        'Rector\\CodingStyle\\Rector\\FuncCall\\CanonicalHeaderNameRector' => __DIR__ . '/../..' . '/rules/CodingStyle/Rector/FuncCall/CanonicalHeaderNameRector.php',
         'Rector\\CodingStyle\\Rector\\FuncCall\\ClosureFromCallableToFirstClassCallableRector' => __DIR__ . '/../..' . '/rules/CodingStyle/Rector/FuncCall/ClosureFromCallableToFirstClassCallableRector.php',
         'Rector\\CodingStyle\\Rector\\FuncCall\\ConsistentImplodeRector' => __DIR__ . '/../..' . '/rules/CodingStyle/Rector/FuncCall/ConsistentImplodeRector.php',
         'Rector\\CodingStyle\\Rector\\FuncCall\\FunctionFirstClassCallableRector' => __DIR__ . '/../..' . '/rules/CodingStyle/Rector/FuncCall/FunctionFirstClassCallableRector.php',
