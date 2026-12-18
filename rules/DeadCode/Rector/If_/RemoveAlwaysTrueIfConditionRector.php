@@ -8,6 +8,7 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
+use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
@@ -191,6 +192,10 @@ CODE_SAMPLE
             if ($node instanceof PropertyFetch || $node instanceof StaticPropertyFetch || $node instanceof ArrayDimFetch || $node instanceof MethodCall || $node instanceof StaticCall) {
                 return \true;
             }
+            // global constant value can differ per environment, e.g. APP_DEBUG
+            if ($node instanceof ConstFetch && !$this->isNames($node, ['true', 'false', 'null'])) {
+                return \true;
+            }
             return $node instanceof FuncCall && $this->isNames($node, self::RUNTIME_STATE_FUNCTIONS);
         }) instanceof Node;
     }
@@ -200,6 +205,9 @@ CODE_SAMPLE
             return null;
         }
         $booleanAnd = $if->cond;
+        if ($this->shouldSkipExpr($booleanAnd->left)) {
+            return null;
+        }
         $leftType = $this->getNativeType($booleanAnd->left);
         if (!$leftType->isTrue()->yes()) {
             return null;
