@@ -2279,6 +2279,7 @@ return array(
     'Rector\\Symfony\\CodeQuality\\Rector\\Class_\\LoadValidatorMetadataToAttributeRector' => $vendorDir . '/rector/rector-symfony/rules/CodeQuality/Rector/Class_/LoadValidatorMetadataToAttributeRector.php',
     'Rector\\Symfony\\CodeQuality\\Rector\\Class_\\SplitAndSecurityAttributeToIsGrantedRector' => $vendorDir . '/rector/rector-symfony/rules/CodeQuality/Rector/Class_/SplitAndSecurityAttributeToIsGrantedRector.php',
     'Rector\\Symfony\\CodeQuality\\Rector\\MethodCall\\AssertSameResponseCodeWithDebugContentsRector' => $vendorDir . '/rector/rector-symfony/rules/CodeQuality/Rector/MethodCall/AssertSameResponseCodeWithDebugContentsRector.php',
+    'Rector\\Symfony\\CodeQuality\\Rector\\MethodCall\\CanonicalResponseHeaderNameRector' => $vendorDir . '/rector/rector-symfony/rules/CodeQuality/Rector/MethodCall/CanonicalResponseHeaderNameRector.php',
     'Rector\\Symfony\\CodeQuality\\Rector\\MethodCall\\ParameterBagTypedGetMethodCallRector' => $vendorDir . '/rector/rector-symfony/rules/CodeQuality/Rector/MethodCall/ParameterBagTypedGetMethodCallRector.php',
     'Rector\\Symfony\\CodeQuality\\Rector\\MethodCall\\StringCastDebugResponseRector' => $vendorDir . '/rector/rector-symfony/rules/CodeQuality/Rector/MethodCall/StringCastDebugResponseRector.php',
     'Rector\\Symfony\\Configs\\NodeDecorator\\ServiceDefaultsCallClosureDecorator' => $vendorDir . '/rector/rector-symfony/rules/Configs/NodeDecorator/ServiceDefaultsCallClosureDecorator.php',

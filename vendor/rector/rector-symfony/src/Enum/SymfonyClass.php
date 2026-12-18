@@ -140,6 +140,10 @@ final class SymfonyClass
     /**
      * @var string
      */
+    public const RESPONSE_HEADER_BAG = 'Symfony\Component\HttpFoundation\ResponseHeaderBag';
+    /**
+     * @var string
+     */
     public const SYMFONY_STYLE = 'Symfony\Component\Console\Style\SymfonyStyle';
     /**
      * @var string

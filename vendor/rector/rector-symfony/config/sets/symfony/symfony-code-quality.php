@@ -12,6 +12,7 @@ use Rector\Symfony\CodeQuality\Rector\ClassMethod\ParamTypeFromRouteRequiredRege
 use Rector\Symfony\CodeQuality\Rector\ClassMethod\RemoveUnusedRequestParamRector;
 use Rector\Symfony\CodeQuality\Rector\ClassMethod\ResponseReturnTypeControllerActionRector;
 use Rector\Symfony\CodeQuality\Rector\MethodCall\AssertSameResponseCodeWithDebugContentsRector;
+use Rector\Symfony\CodeQuality\Rector\MethodCall\CanonicalResponseHeaderNameRector;
 use Rector\Symfony\CodeQuality\Rector\MethodCall\StringCastDebugResponseRector;
 return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->rules([
@@ -20,6 +21,7 @@ return static function (RectorConfig $rectorConfig): void {
         EventSubscriberMethodReturnVoidRector::class,
         // int and string literals to const fetches
         ResponseStatusCodeRector::class,
+        CanonicalResponseHeaderNameRector::class,
         RemoveUnusedRequestParamRector::class,
         ParamTypeFromRouteRequiredRegexRector::class,
         // controller
