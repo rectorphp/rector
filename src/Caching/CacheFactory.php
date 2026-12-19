@@ -20,6 +20,7 @@ final class CacheFactory
     public function create(): \Rector\Caching\Cache
     {
         $cacheDirectory = SimpleParameterProvider::provideStringParameter(Option::CACHE_DIR);
+        \Rector\Caching\DefaultCacheDirectory::ensureIsPrivate($cacheDirectory);
         // ensure cache directory exists
         if (!$this->fileSystem->exists($cacheDirectory)) {
             $this->fileSystem->mkdir($cacheDirectory);

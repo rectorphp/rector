@@ -4,7 +4,10 @@ declare (strict_types=1);
 namespace RectorPrefix202612;
 
 use Rector\Bootstrap\ExtensionConfigResolver;
+use Rector\Caching\DefaultCacheDirectory;
 use Rector\Config\RectorConfig;
+use Rector\Configuration\Option;
+use Rector\Configuration\Parameter\SimpleParameterProvider;
 return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->paths([]);
     $rectorConfig->skip([]);
@@ -17,8 +20,10 @@ return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->importShortClasses();
     $rectorConfig->indent(' ', 4);
     $rectorConfig->fileExtensions(['php']);
-    $rectorConfig->cacheDirectory(\sys_get_temp_dir() . '/rector_cached_files');
-    $rectorConfig->containerCacheDirectory(\sys_get_temp_dir());
+    // created and verified on first use, so a custom directory can still replace it
+    $defaultCacheDirectory = DefaultCacheDirectory::getPath();
+    $rectorConfig->cacheDirectory($defaultCacheDirectory . '/cached_files');
+    SimpleParameterProvider::setParameter(Option::CONTAINER_CACHE_DIRECTORY, $defaultCacheDirectory);
     // load internal rector-* extension configs
     $extensionConfigResolver = new ExtensionConfigResolver();
     foreach ($extensionConfigResolver->provide() as $extensionConfigFile) {
