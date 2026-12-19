@@ -59,6 +59,12 @@ use Rector\NodeTypeResolver\Node\AttributeKey;
 final class ContextNodeVisitor extends NodeVisitorAbstract implements DecoratingNodeVisitorInterface
 {
     /**
+     * PHPUnit, Mockery and Laravel doubles
+     *
+     * @var string[]
+     */
+    private const MOCK_EXPECTATION_METHODS = ['method', 'expects', 'allows', 'received', 'shouldreceive', 'shouldnotreceive', 'shouldhavereceived', 'shouldnothavereceived'];
+    /**
      * Context is tracked by depth during the main traversal, instead of traversing
      * the loop, try and attribute children again on every enter
      */
@@ -154,6 +160,7 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements Decorating
         if ($node instanceof MethodCall) {
             $this->processSetFactoryArgument($node);
             $this->processEventHandlerArgs($node);
+            $this->processMockWithArgs($node);
             return null;
         }
         if ($node instanceof NullsafeMethodCall || $node instanceof StaticCall) {
@@ -358,6 +365,34 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements Decorating
                 $arg->value->setAttribute(AttributeKey::IS_ARRAY_AS_STRING_CALLABLE, \true);
             }
         }
+    }
+    /**
+     * Mock compares with() args with the passed ones, e.g. $mock->expects('call')->with([$object, 'run']).
+     * A first class callable is never equal to the array, so keep the array.
+     */
+    private function processMockWithArgs(MethodCall $methodCall): void
+    {
+        if (!$methodCall->name instanceof Identifier || $methodCall->name->toLowerString() !== 'with') {
+            return;
+        }
+        if ($methodCall->isPartialFunctionApplication() || !$this->isMockExpectation($methodCall->var)) {
+            return;
+        }
+        foreach ($methodCall->getArgs() as $arg) {
+            if ($arg->value instanceof Array_) {
+                $arg->value->setAttribute(AttributeKey::IS_ARRAY_AS_STRING_CALLABLE, \true);
+            }
+        }
+    }
+    private function isMockExpectation(Expr $expr): bool
+    {
+        while ($expr instanceof MethodCall) {
+            if ($expr->name instanceof Identifier && in_array($expr->name->toLowerString(), self::MOCK_EXPECTATION_METHODS, \true)) {
+                return \true;
+            }
+            $expr = $expr->var;
+        }
+        return \false;
     }
     /**
      * Yii's Behavior::detach() calls events() again and passes each handler to off(), keep the arrays.
