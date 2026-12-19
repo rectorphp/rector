@@ -4,13 +4,17 @@ declare (strict_types=1);
 namespace Rector\TypeDeclaration\Rector\ClassMethod;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
 use Rector\Php\PhpVersionProvider;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
+use Rector\TypeDeclaration\TypeInferer\SilentVoidResolver;
 use Rector\ValueObject\MethodName;
 use Rector\ValueObject\PhpVersion;
 use Rector\VendorLocker\ParentClassMethodTypeOverrideGuard;
@@ -30,10 +34,20 @@ final class KnownMagicClassMethodTypeRector extends AbstractRector implements Mi
      * @readonly
      */
     private PhpVersionProvider $phpVersionProvider;
-    public function __construct(ParentClassMethodTypeOverrideGuard $parentClassMethodTypeOverrideGuard, PhpVersionProvider $phpVersionProvider)
+    /**
+     * @readonly
+     */
+    private SilentVoidResolver $silentVoidResolver;
+    /**
+     * @readonly
+     */
+    private BetterNodeFinder $betterNodeFinder;
+    public function __construct(ParentClassMethodTypeOverrideGuard $parentClassMethodTypeOverrideGuard, PhpVersionProvider $phpVersionProvider, SilentVoidResolver $silentVoidResolver, BetterNodeFinder $betterNodeFinder)
     {
         $this->parentClassMethodTypeOverrideGuard = $parentClassMethodTypeOverrideGuard;
         $this->phpVersionProvider = $phpVersionProvider;
+        $this->silentVoidResolver = $silentVoidResolver;
+        $this->betterNodeFinder = $betterNodeFinder;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -91,7 +105,7 @@ CODE_SAMPLE
                 $firstParam->type = new Identifier('string');
                 $hasChanged = \true;
             }
-            if ($this->isName($classMethod, MethodName::__GET) && $this->phpVersionProvider->isAtLeastPhpVersion(PhpVersion::PHP_80) && !$classMethod->returnType instanceof Node) {
+            if ($this->isName($classMethod, MethodName::__GET) && $this->shouldAddMixedReturnType($classMethod)) {
                 $classMethod->returnType = new Identifier('mixed');
                 $hasChanged = \true;
             }
@@ -111,5 +125,25 @@ CODE_SAMPLE
     public function provideMinPhpVersion(): int
     {
         return PhpVersion::PHP_70;
+    }
+    private function shouldAddMixedReturnType(ClassMethod $classMethod): bool
+    {
+        if ($classMethod->returnType instanceof Node) {
+            return \false;
+        }
+        if (!$this->phpVersionProvider->isAtLeastPhpVersion(PhpVersion::PHP_80)) {
+            return \false;
+        }
+        if ($classMethod->stmts === null) {
+            return \true;
+        }
+        // bare "return;" is a compile error with mixed return type
+        foreach ($this->betterNodeFinder->findReturnsScoped($classMethod) as $return) {
+            if (!$return->expr instanceof Expr) {
+                return \false;
+            }
+        }
+        // mixed requires a returned value, so the method must not end without one
+        return !$this->silentVoidResolver->hasSilentVoid($classMethod);
     }
 }
