@@ -63,7 +63,7 @@ CODE_SAMPLE
         $node->props = [$firstPropertyProperty];
         $nextProperties = [];
         foreach ($allProperties as $allProperty) {
-            $nextProperties[] = new Property($node->flags, [$allProperty], $node->getAttributes());
+            $nextProperties[] = new Property($node->flags, [$allProperty], $node->getAttributes(), $node->type, $node->attrGroups);
         }
         return array_merge([$node], $nextProperties);
     }
