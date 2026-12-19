@@ -396,12 +396,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/driftingly\/rector-laravel.git",
-                "reference": "3997ae8ea22ce3cc03a6ed6d9e31b4c0d50e24e7"
+                "reference": "3194fd82036db6c864ec6b07932e732c6b4ef867"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/driftingly\/rector-laravel\/zipball\/3997ae8ea22ce3cc03a6ed6d9e31b4c0d50e24e7",
-                "reference": "3997ae8ea22ce3cc03a6ed6d9e31b4c0d50e24e7",
+                "url": "https:\/\/api.github.com\/repos\/driftingly\/rector-laravel\/zipball\/3194fd82036db6c864ec6b07932e732c6b4ef867",
+                "reference": "3194fd82036db6c864ec6b07932e732c6b4ef867",
                 "shasum": ""
             },
             "require": {
@@ -416,7 +416,7 @@
                 "rector\/rector": "<2.9.5"
             },
             "require-dev": {
-                "boundwize\/structarmed": "^0.23",
+                "boundwize\/structarmed": "^0.24",
                 "illuminate\/support": "^13.0",
                 "nette\/utils": "^4.0",
                 "phpstan\/extension-installer": "^1.3",
@@ -434,8 +434,8 @@
                 "tomasvotruba\/type-coverage": "^2.5",
                 "tracy\/tracy": "^2.10"
             },
-            "time": "2026-12-16T14:56:46+00:00",
-            "published-time": "2026-12-16T14:56:52+00:00",
+            "time": "2026-12-19T05:58:00+00:00",
+            "published-time": "2026-12-19T05:58:04+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
