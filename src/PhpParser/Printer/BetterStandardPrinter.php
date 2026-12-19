@@ -31,6 +31,7 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Declare_;
 use PhpParser\Node\Stmt\Enum_;
 use PhpParser\Node\Stmt\GroupUse;
@@ -208,6 +209,15 @@ final class BetterStandardPrinter extends Standard
         if ($subNodeName === 'stmts' && in_array($parentNodeClass, ['File', Namespace_::class], \true)) {
             $this->useBeforeBlankLine = $this->matchUseWithLostBlankLine($nodes, $origNodes);
         }
+        if ($subNodeName === 'params' && $this->origTokens instanceof TokenStream) {
+            /** @var Param[] $nodes */
+            $bodyStartPos = $this->resolveNewlinedParamsBodyStartPos($this->origTokens, $nodes, $origNodes);
+            if ($bodyStartPos !== null) {
+                $openParenthesisPos = $this->origTokens->findRight($startPos, '(');
+                $pos = $bodyStartPos;
+                return $this->origTokens->getTokenCode($startPos, $openParenthesisPos + 1, $indentAdjustment) . $this->pCommaSeparatedMultiline($nodes, \true) . $this->nl . ') ';
+            }
+        }
         $content = parent::pArray($nodes, $origNodes, $pos, $indentAdjustment, $parentNodeClass, $subNodeName, $fixup);
         if ($content === null) {
             $cutToPos = $this->resolveEmptiedNodeListEndPos($nodes, $origNodes, $startPos, $parentNodeClass, $subNodeName);
@@ -329,16 +339,25 @@ final class BetterStandardPrinter extends Standard
         return parent::pExpr_Array($array);
     }
     /**
+     * Keep opening brace next to the closing parenthesis when newlined_params_print is set to true
+     * @see https://www.php-fig.org/psr/psr-12/#44-methods-and-functions
+     */
+    protected function pStmt_ClassMethod(ClassMethod $classMethod): string
+    {
+        if ($classMethod->stmts === null || !$this->hasNewlinedParams($classMethod->params)) {
+            return parent::pStmt_ClassMethod($classMethod);
+        }
+        return $this->pAttrGroups($classMethod->attrGroups) . $this->pModifiers($classMethod->flags) . 'function ' . ($classMethod->byRef ? '&' : '') . $classMethod->name . '(' . $this->pParams($classMethod->params) . ')' . ($classMethod->returnType instanceof Node ? ': ' . $this->p($classMethod->returnType) : '') . ' {' . $this->pStmts($classMethod->stmts) . $this->nl . '}';
+    }
+    /**
      * Print params one per line when newlined_params_print is set to true
      *
      * @param Param[] $params
      */
     protected function pParams(array $params): string
     {
-        foreach ($params as $param) {
-            if ($param->getAttribute(AttributeKey::NEWLINED_PARAMS_PRINT) === \true) {
-                return $this->pCommaSeparatedMultiline($params, \true) . $this->nl;
-            }
+        if ($this->hasNewlinedParams($params)) {
+            return $this->pCommaSeparatedMultiline($params, \true) . $this->nl;
         }
         return parent::pParams($params);
     }
@@ -615,5 +634,47 @@ final class BetterStandardPrinter extends Standard
             }
         }
         return $hasNop;
+    }
+    /**
+     * php-parser keeps the original line of changed params, so a docblock moved to a param would end up inside it.
+     * Params with a docblock are printed one per line instead, up to the opening brace of the method body.
+     *
+     * Returns the token position of the brace, or null when the params keep their original line.
+     *
+     * @param Param[] $params
+     * @param mixed[] $origParams
+     */
+    private function resolveNewlinedParamsBodyStartPos(TokenStream $tokenStream, array $params, array $origParams): ?int
+    {
+        if (!$this->hasNewlinedParams($params) || !$this->hasNodeWithComments($params)) {
+            return null;
+        }
+        $lastOrigParam = $origParams[array_key_last($origParams)] ?? null;
+        if (!$lastOrigParam instanceof Param) {
+            return null;
+        }
+        $afterParamsPos = $lastOrigParam->getEndTokenPos() + 1;
+        $bodyStartPos = $tokenStream->findRight($afterParamsPos, '{');
+        // a comment after the last param would get lost
+        foreach ([\T_COMMENT, \T_DOC_COMMENT] as $commentToken) {
+            if ($tokenStream->haveTokenInRange($afterParamsPos, $bodyStartPos, $commentToken)) {
+                return null;
+            }
+        }
+        return $bodyStartPos;
+    }
+    /**
+     * @param Param[] $params
+     */
+    private function hasNewlinedParams(array $params): bool
+    {
+        $found = \false;
+        foreach ($params as $param) {
+            if ($param->getAttribute(AttributeKey::NEWLINED_PARAMS_PRINT) === \true) {
+                $found = \true;
+                break;
+            }
+        }
+        return $found;
     }
 }
