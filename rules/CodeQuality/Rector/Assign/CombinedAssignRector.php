@@ -6,11 +6,19 @@ namespace Rector\CodeQuality\Rector\Assign;
 use PhpParser\Node;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\AssignOp;
+use PhpParser\Node\Expr\AssignRef;
 use PhpParser\Node\Expr\BinaryOp;
 use PhpParser\Node\Expr\BinaryOp\BitwiseAnd;
 use PhpParser\Node\Expr\BinaryOp\BitwiseOr;
 use PhpParser\Node\Expr\BinaryOp\BitwiseXor;
+use PhpParser\Node\Expr\CallLike;
+use PhpParser\Node\Expr\PostDec;
+use PhpParser\Node\Expr\PostInc;
+use PhpParser\Node\Expr\PreDec;
+use PhpParser\Node\Expr\PreInc;
 use Rector\PhpParser\Node\AssignAndBinaryMap;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -23,9 +31,14 @@ final class CombinedAssignRector extends AbstractRector
      * @readonly
      */
     private AssignAndBinaryMap $assignAndBinaryMap;
-    public function __construct(AssignAndBinaryMap $assignAndBinaryMap)
+    /**
+     * @readonly
+     */
+    private BetterNodeFinder $betterNodeFinder;
+    public function __construct(AssignAndBinaryMap $assignAndBinaryMap, BetterNodeFinder $betterNodeFinder)
     {
         $this->assignAndBinaryMap = $assignAndBinaryMap;
+        $this->betterNodeFinder = $betterNodeFinder;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -48,6 +61,10 @@ final class CombinedAssignRector extends AbstractRector
         }
         $binaryNode = $node->expr;
         if (!$this->nodeComparator->areNodesEqual($node->var, $binaryNode->left)) {
+            return null;
+        }
+        // combined assign evaluates the variable once, e.g. $items[$i++] = $items[$i++] + 1 evaluates it twice
+        if ($this->betterNodeFinder->hasInstancesOf($node->var, [CallLike::class, Assign::class, AssignOp::class, AssignRef::class, PreInc::class, PostInc::class, PreDec::class, PostDec::class])) {
             return null;
         }
         if ($binaryNode->left instanceof ArrayDimFetch && $this->isPossibleStringOffset($binaryNode->left, $binaryNode)) {
