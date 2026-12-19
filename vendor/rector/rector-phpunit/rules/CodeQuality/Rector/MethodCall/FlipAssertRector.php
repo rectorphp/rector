@@ -120,11 +120,28 @@ CODE_SAMPLE
         if ($this->isExpectedValue($firstExpr)) {
             return \false;
         }
+        // e.g. assertSame($expectedKeys, SomeClass::KEYS)
+        if ($this->isNamedExpected($firstExpr)) {
+            return \false;
+        }
         if ($this->isExpectedValue($secondExpr)) {
             return \true;
         }
         // e.g. assertSame($obj->getValues(), [$a, $b])
         return $secondExpr instanceof Array_ && $this->isComputedExpr($firstExpr) && $this->isLiteralArray($secondExpr, \true);
+    }
+    /**
+     * e.g. $expected, $expectedKeys['id'], $this->expectedIds
+     */
+    private function isNamedExpected(Expr $expr): bool
+    {
+        while ($expr instanceof ArrayDimFetch) {
+            $expr = $expr->var;
+        }
+        if (!$expr instanceof Variable && !$expr instanceof PropertyFetch && !$expr instanceof StaticPropertyFetch) {
+            return \false;
+        }
+        return strncmp((string) $this->getName($expr), 'expected', strlen('expected')) === 0;
     }
     /**
      * @param bool $allowVariables accept variables as array keys and values, not inside concat or new
