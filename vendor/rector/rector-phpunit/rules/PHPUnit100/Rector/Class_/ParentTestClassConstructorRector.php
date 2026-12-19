@@ -12,6 +12,7 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\TraitUse;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -89,8 +90,21 @@ CODE_SAMPLE
         $constructorClassMethod = new ClassMethod(MethodName::CONSTRUCT);
         $constructorClassMethod->flags |= Modifiers::PUBLIC;
         $constructorClassMethod->stmts[] = new Expression($this->createParentConstructorCall());
-        $node->stmts = array_merge([$constructorClassMethod], $node->stmts);
+        array_splice($node->stmts, $this->resolveConstructorPosition($node), 0, [$constructorClassMethod]);
         return $node;
+    }
+    /**
+     * Right after the last trait use, or first
+     */
+    private function resolveConstructorPosition(Class_ $class): int
+    {
+        $position = 0;
+        foreach ($class->stmts as $key => $stmt) {
+            if ($stmt instanceof TraitUse) {
+                $position = $key + 1;
+            }
+        }
+        return $position;
     }
     private function createParentConstructorCall(): StaticCall
     {
@@ -111,6 +125,10 @@ CODE_SAMPLE
             return \true;
         }
         if (substr_compare((string) $className, 'TestCase', -strlen('TestCase')) === 0) {
+            return \true;
+        }
+        // PHPUnit passes the test method name to the constructor
+        if (array_any($class->getMethods(), fn(ClassMethod $classMethod): bool => $this->testsNodeAnalyzer->isTestClassMethod($classMethod))) {
             return \true;
         }
         return (bool) $class->getAttribute('hasRemovedFinalConstruct');
