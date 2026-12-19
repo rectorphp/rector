@@ -7,7 +7,14 @@ use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\AssignOp;
+use PhpParser\Node\Expr\AssignRef;
 use PhpParser\Node\Expr\Cast;
+use PhpParser\Node\Expr\PostDec;
+use PhpParser\Node\Expr\PostInc;
+use PhpParser\Node\Expr\PreDec;
+use PhpParser\Node\Expr\PreInc;
+use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
@@ -20,6 +27,7 @@ use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfo;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\DeadCode\NodeAnalyzer\PropertyWriteonlyAnalyzer;
 use Rector\DeadCode\SideEffect\SideEffectNodeDetector;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PhpParser\NodeFinder\PropertyFetchFinder;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -45,12 +53,17 @@ final class RemoveUnusedPrivatePropertyRector extends AbstractRector
      * @readonly
      */
     private SideEffectNodeDetector $sideEffectNodeDetector;
-    public function __construct(PropertyFetchFinder $propertyFetchFinder, PropertyWriteonlyAnalyzer $propertyWriteonlyAnalyzer, PhpDocInfoFactory $phpDocInfoFactory, SideEffectNodeDetector $sideEffectNodeDetector)
+    /**
+     * @readonly
+     */
+    private BetterNodeFinder $betterNodeFinder;
+    public function __construct(PropertyFetchFinder $propertyFetchFinder, PropertyWriteonlyAnalyzer $propertyWriteonlyAnalyzer, PhpDocInfoFactory $phpDocInfoFactory, SideEffectNodeDetector $sideEffectNodeDetector, BetterNodeFinder $betterNodeFinder)
     {
         $this->propertyFetchFinder = $propertyFetchFinder;
         $this->propertyWriteonlyAnalyzer = $propertyWriteonlyAnalyzer;
         $this->phpDocInfoFactory = $phpDocInfoFactory;
         $this->sideEffectNodeDetector = $sideEffectNodeDetector;
+        $this->betterNodeFinder = $betterNodeFinder;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -184,7 +197,7 @@ CODE_SAMPLE
             if ($node instanceof Expression) {
                 // keep the side effect of the assigned value, e.g. a "new" or a call
                 $assignedExpr = $this->cleanCastedExpr($assign->expr);
-                if ($this->sideEffectNodeDetector->detect($assignedExpr)) {
+                if ($this->hasSideEffect($assignedExpr)) {
                     $node->expr = $assignedExpr;
                     return $node;
                 }
@@ -193,6 +206,17 @@ CODE_SAMPLE
             $node->expr = $node->expr->expr;
             return $node;
         });
+    }
+    private function hasSideEffect(Expr $expr): bool
+    {
+        // function body does not run on assign
+        if ($expr instanceof FunctionLike) {
+            return \false;
+        }
+        if ($this->sideEffectNodeDetector->detect($expr)) {
+            return \true;
+        }
+        return $this->betterNodeFinder->hasInstancesOf($expr, [Assign::class, AssignOp::class, AssignRef::class, PreInc::class, PostInc::class, PreDec::class, PostDec::class]);
     }
     private function cleanCastedExpr(Expr $expr): Expr
     {
