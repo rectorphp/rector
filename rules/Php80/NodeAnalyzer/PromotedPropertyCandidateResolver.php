@@ -9,10 +9,12 @@ use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Param;
+use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Property;
+use PhpParser\Node\Stmt\Return_;
 use PHPStan\PhpDocParser\Ast\PhpDoc\InvalidTagValueNode;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfo;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
@@ -158,6 +160,10 @@ final class PromotedPropertyCandidateResolver
             if ($this->shouldSkipParam($matchedParam, $assignedExpr, $firstParamAsVariable)) {
                 continue;
             }
+            $previousStmts = array_slice((array) $constructClassMethod->stmts, 0, $assignStmtPosition);
+            if ($this->isPropertyUsedOrReturned($previousStmts, $propertyName)) {
+                continue;
+            }
             if ($this->isParamReadAfterPropertyMutation($constructClassMethod, $assignStmtPosition, $propertyName, $matchedParam)) {
                 continue;
             }
@@ -213,6 +219,21 @@ final class PromotedPropertyCandidateResolver
             return \false;
         }
         return $firstVariablePosition < $variable->getStartTokenPos();
+    }
+    /**
+     * Promoted property is set before the constructor body runs, so these would see or leave a different value:
+     * $this->name = 'default'; $this->name = $name;
+     * if ($skip) { return; } $this->name = $name;
+     *
+     * @param Stmt[] $stmts
+     */
+    private function isPropertyUsedOrReturned(array $stmts, string $propertyName): bool
+    {
+        $propertyFetch = $this->betterNodeFinder->findFirst($stmts, fn(Node $node): bool => $this->propertyFetchAnalyzer->isLocalPropertyFetchName($node, $propertyName));
+        if ($propertyFetch instanceof Node) {
+            return \true;
+        }
+        return $this->betterNodeFinder->findInstancesOfScoped($stmts, Return_::class) !== [];
     }
     /**
      * The rule rewrites later $param reads to $this->property. That is only safe while $this->property still
