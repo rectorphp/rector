@@ -14,6 +14,7 @@ use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\Isset_;
 use PhpParser\Node\Expr\Ternary;
+use PhpParser\Node\Expr\Variable;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\PhpParser\Node\Value\ValueResolver;
 use Rector\Rector\AbstractRector;
@@ -130,6 +131,10 @@ final class TernaryToNullCoalescingRector extends AbstractRector implements MinP
         }
         // none or multiple isset values cannot be handled here
         if (count($isset->vars) > 1) {
+            return null;
+        }
+        // isset($this) is false in a closure called without an object, where $this ?? ... throws an Error
+        if ($ternary->if instanceof Variable && $this->isName($ternary->if, 'this')) {
             return null;
         }
         if (!$this->nodeComparator->areNodesEqual($ternary->if, $isset->vars[0])) {
