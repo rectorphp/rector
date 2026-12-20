@@ -12,9 +12,12 @@ use PhpParser\Node\Expr\Instanceof_;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticPropertyFetch;
 use PhpParser\Node\Expr\Variable;
+use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Type\MixedType;
 use Rector\NodeAnalyzer\ExprAnalyzer;
+use Rector\NodeNameResolver\NodeNameResolver;
+use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\NodeTypeResolver\NodeTypeResolver;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\Reflection\ReflectionResolver;
@@ -36,12 +39,17 @@ final class SafeLeftTypeBooleanAndOrAnalyzer
      * @readonly
      */
     private NodeTypeResolver $nodeTypeResolver;
-    public function __construct(BetterNodeFinder $betterNodeFinder, ExprAnalyzer $exprAnalyzer, ReflectionResolver $reflectionResolver, NodeTypeResolver $nodeTypeResolver)
+    /**
+     * @readonly
+     */
+    private NodeNameResolver $nodeNameResolver;
+    public function __construct(BetterNodeFinder $betterNodeFinder, ExprAnalyzer $exprAnalyzer, ReflectionResolver $reflectionResolver, NodeTypeResolver $nodeTypeResolver, NodeNameResolver $nodeNameResolver)
     {
         $this->betterNodeFinder = $betterNodeFinder;
         $this->exprAnalyzer = $exprAnalyzer;
         $this->reflectionResolver = $reflectionResolver;
         $this->nodeTypeResolver = $nodeTypeResolver;
+        $this->nodeNameResolver = $nodeNameResolver;
     }
     /**
      * @param \PhpParser\Node\Expr\BinaryOp\BooleanAnd|\PhpParser\Node\Expr\BinaryOp\BooleanOr $booleanAnd
@@ -62,6 +70,10 @@ final class SafeLeftTypeBooleanAndOrAnalyzer
         if ($classReflection instanceof ClassReflection && $classReflection->isTrait()) {
             return !$booleanAnd->left instanceof Instanceof_;
         }
+        // skip this in a closure, which can be bound to another object
+        if ($this->isThisInstanceofInClosure($booleanAnd)) {
+            return \false;
+        }
         return !(bool) $this->betterNodeFinder->findFirst($booleanAnd->left, function (Node $node): bool {
             if (!$node instanceof CallLike) {
                 return \false;
@@ -69,5 +81,16 @@ final class SafeLeftTypeBooleanAndOrAnalyzer
             $nativeType = $this->nodeTypeResolver->getNativeType($node);
             return $nativeType instanceof MixedType && !$nativeType->isExplicitMixed();
         });
+    }
+    /**
+     * @param \PhpParser\Node\Expr\BinaryOp\BooleanAnd|\PhpParser\Node\Expr\BinaryOp\BooleanOr $booleanAnd
+     */
+    private function isThisInstanceofInClosure($booleanAnd): bool
+    {
+        $scope = $booleanAnd->getAttribute(AttributeKey::SCOPE);
+        if (!$scope instanceof Scope || !$scope->isInAnonymousFunction()) {
+            return \false;
+        }
+        return (bool) $this->betterNodeFinder->findFirst($booleanAnd->left, fn(Node $node): bool => $node instanceof Instanceof_ && $node->expr instanceof Variable && $this->nodeNameResolver->isName($node->expr, 'this'));
     }
 }
