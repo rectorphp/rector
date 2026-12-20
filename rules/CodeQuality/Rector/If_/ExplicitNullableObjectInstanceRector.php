@@ -141,7 +141,7 @@ CODE_SAMPLE
             return null;
         }
         $objectType = TypeCombinator::removeNull($exprType);
-        if (!$objectType instanceof ObjectType) {
+        if (!$objectType instanceof ObjectType || $this->mayBeFalse($objectType)) {
             return null;
         }
         $node->cond = $this->nullableObjectToInstanceofFactory->create($expr, $objectType, $explicitBoolCondition->isNegated());
@@ -188,7 +188,7 @@ CODE_SAMPLE
             return null;
         }
         $exprType = TypeCombinator::removeNull($exprType);
-        if (!$exprType instanceof ObjectType) {
+        if (!$exprType instanceof ObjectType || $this->mayBeFalse($exprType)) {
             return null;
         }
         return $this->nullableObjectToInstanceofFactory->create($empty->expr, $exprType, !$isNegated);
@@ -208,7 +208,7 @@ CODE_SAMPLE
             return null;
         }
         $condNullableObjectType = $this->nullableTypeAnalyzer->resolveNullableObjectType($node->cond);
-        if (!$condNullableObjectType instanceof ObjectType) {
+        if (!$condNullableObjectType instanceof ObjectType || $this->mayBeFalse($condNullableObjectType)) {
             return null;
         }
         $node->cond = $this->nullableObjectToInstanceofFactory->create($node->cond, $condNullableObjectType, \false);
@@ -292,7 +292,24 @@ CODE_SAMPLE
         if ($this->isNeverNullableObject($expr)) {
             return null;
         }
-        return $this->nullableTypeAnalyzer->resolveNullableObjectType($expr);
+        $nullableObjectType = $this->nullableTypeAnalyzer->resolveNullableObjectType($expr);
+        if ($nullableObjectType instanceof ObjectType && $this->mayBeFalse($nullableObjectType)) {
+            return null;
+        }
+        return $nullableObjectType;
+    }
+    /**
+     * An empty SimpleXMLElement and a GMP or BcMath\Number of 0 are false, so their truthiness is not the same as not being null
+     */
+    private function mayBeFalse(ObjectType $objectType): bool
+    {
+        foreach (['SimpleXMLElement', 'GMP', 'BcMath\Number'] as $className) {
+            $classObjectType = new ObjectType($className);
+            if ($classObjectType->isSuperTypeOf($objectType)->yes()) {
+                return \true;
+            }
+        }
+        return \false;
     }
     private function isNeverNullableObject(Expr $expr): bool
     {
