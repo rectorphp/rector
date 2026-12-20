@@ -6,11 +6,9 @@ namespace Rector\Php71\Rector\FuncCall;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
-use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\AssignOp;
 use PhpParser\Node\Expr\AssignRef;
-use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PostDec;
@@ -20,7 +18,6 @@ use PhpParser\Node\Expr\PreInc;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
-use PhpParser\Node\Stmt\ClassMethod;
 use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\Annotations\AnnotationMethodReflection;
 use PHPStan\Reflection\FunctionReflection;
@@ -30,9 +27,9 @@ use PHPStan\Reflection\Type\UnionTypeMethodReflection;
 use PHPStan\Type\ObjectType;
 use Rector\DeadCode\SideEffect\SideEffectNodeDetector;
 use Rector\Enum\ObjectReference;
+use Rector\NodeAnalyzer\MixinClosureAnalyzer;
 use Rector\NodeAnalyzer\VariadicAnalyzer;
 use Rector\NodeTypeResolver\Node\AttributeKey;
-use Rector\PhpParser\AstResolver;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\Rector\AbstractRector;
 use Rector\Reflection\ReflectionResolver;
@@ -64,14 +61,14 @@ final class RemoveExtraParametersRector extends AbstractRector implements MinPhp
     /**
      * @readonly
      */
-    private AstResolver $astResolver;
-    public function __construct(VariadicAnalyzer $variadicAnalyzer, ReflectionResolver $reflectionResolver, SideEffectNodeDetector $sideEffectNodeDetector, BetterNodeFinder $betterNodeFinder, AstResolver $astResolver)
+    private MixinClosureAnalyzer $mixinClosureAnalyzer;
+    public function __construct(VariadicAnalyzer $variadicAnalyzer, ReflectionResolver $reflectionResolver, SideEffectNodeDetector $sideEffectNodeDetector, BetterNodeFinder $betterNodeFinder, MixinClosureAnalyzer $mixinClosureAnalyzer)
     {
         $this->variadicAnalyzer = $variadicAnalyzer;
         $this->reflectionResolver = $reflectionResolver;
         $this->sideEffectNodeDetector = $sideEffectNodeDetector;
         $this->betterNodeFinder = $betterNodeFinder;
-        $this->astResolver = $astResolver;
+        $this->mixinClosureAnalyzer = $mixinClosureAnalyzer;
     }
     public function provideMinPhpVersion(): int
     {
@@ -190,22 +187,7 @@ final class RemoveExtraParametersRector extends AbstractRector implements MinPhp
         if ($this->isObjectType($call, new ObjectType('Closure'))) {
             return \true;
         }
-        $classMethod = $this->astResolver->resolveClassMethodFromMethodReflection($functionLikeReflection);
-        if (!$classMethod instanceof ClassMethod) {
-            return \false;
-        }
-        $returns = $this->betterNodeFinder->findReturnsScoped($classMethod);
-        if ($returns === []) {
-            return \false;
-        }
-        $found = \true;
-        foreach ($returns as $return) {
-            if (!($return->expr instanceof Closure || $return->expr instanceof ArrowFunction)) {
-                $found = \false;
-                break;
-            }
-        }
-        return $found;
+        return $this->mixinClosureAnalyzer->returnsOnlyClosures($functionLikeReflection);
     }
     /**
      * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call

@@ -1602,6 +1602,7 @@ return array(
     'Rector\\NodeAnalyzer\\ExprAnalyzer' => $baseDir . '/src/NodeAnalyzer/ExprAnalyzer.php',
     'Rector\\NodeAnalyzer\\ExprInTopStmtMatcher' => $vendorDir . '/rector/rector-downgrade-php/src/NodeAnalyzer/ExprInTopStmtMatcher.php',
     'Rector\\NodeAnalyzer\\MagicClassMethodAnalyzer' => $baseDir . '/src/NodeAnalyzer/MagicClassMethodAnalyzer.php',
+    'Rector\\NodeAnalyzer\\MixinClosureAnalyzer' => $baseDir . '/src/NodeAnalyzer/MixinClosureAnalyzer.php',
     'Rector\\NodeAnalyzer\\ParamAnalyzer' => $baseDir . '/src/NodeAnalyzer/ParamAnalyzer.php',
     'Rector\\NodeAnalyzer\\PowOperandAnalyzer' => $baseDir . '/src/NodeAnalyzer/PowOperandAnalyzer.php',
     'Rector\\NodeAnalyzer\\PropertyAnalyzer' => $baseDir . '/src/NodeAnalyzer/PropertyAnalyzer.php',

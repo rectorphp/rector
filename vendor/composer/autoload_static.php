@@ -1811,6 +1811,7 @@ class ComposerStaticInit666eed0c9c2c379c4f2b771034c39020
         'Rector\\NodeAnalyzer\\ExprAnalyzer' => __DIR__ . '/../..' . '/src/NodeAnalyzer/ExprAnalyzer.php',
         'Rector\\NodeAnalyzer\\ExprInTopStmtMatcher' => __DIR__ . '/..' . '/rector/rector-downgrade-php/src/NodeAnalyzer/ExprInTopStmtMatcher.php',
         'Rector\\NodeAnalyzer\\MagicClassMethodAnalyzer' => __DIR__ . '/../..' . '/src/NodeAnalyzer/MagicClassMethodAnalyzer.php',
+        'Rector\\NodeAnalyzer\\MixinClosureAnalyzer' => __DIR__ . '/../..' . '/src/NodeAnalyzer/MixinClosureAnalyzer.php',
         'Rector\\NodeAnalyzer\\ParamAnalyzer' => __DIR__ . '/../..' . '/src/NodeAnalyzer/ParamAnalyzer.php',
         'Rector\\NodeAnalyzer\\PowOperandAnalyzer' => __DIR__ . '/../..' . '/src/NodeAnalyzer/PowOperandAnalyzer.php',
         'Rector\\NodeAnalyzer\\PropertyAnalyzer' => __DIR__ . '/../..' . '/src/NodeAnalyzer/PropertyAnalyzer.php',
