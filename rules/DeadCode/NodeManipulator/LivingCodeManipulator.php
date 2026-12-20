@@ -10,12 +10,14 @@ use PhpParser\Node\Expr\BinaryOp;
 use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
 use PhpParser\Node\Expr\BinaryOp\BooleanOr;
 use PhpParser\Node\Expr\BinaryOp\Coalesce;
+use PhpParser\Node\Expr\BinaryOp\Concat;
 use PhpParser\Node\Expr\BinaryOp\LogicalAnd;
 use PhpParser\Node\Expr\BinaryOp\LogicalOr;
 use PhpParser\Node\Expr\BinaryOp\Pipe;
 use PhpParser\Node\Expr\BitwiseNot;
 use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\Cast;
+use PhpParser\Node\Expr\Cast\String_;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\Clone_;
 use PhpParser\Node\Expr\Closure;
@@ -28,7 +30,9 @@ use PhpParser\Node\Expr\StaticPropertyFetch;
 use PhpParser\Node\Expr\UnaryMinus;
 use PhpParser\Node\Expr\UnaryPlus;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar;
+use PhpParser\Node\Scalar\InterpolatedString;
 use PHPStan\Type\ObjectType;
 use Rector\NodeTypeResolver\NodeTypeResolver;
 final class LivingCodeManipulator
@@ -49,6 +53,12 @@ final class LivingCodeManipulator
     {
         if (!$expr instanceof Expr) {
             return [];
+        }
+        if ($expr instanceof InterpolatedString) {
+            return $this->processInterpolatedString($expr);
+        }
+        if ($expr instanceof String_ && $this->isMaybeObject($expr->expr)) {
+            return [$expr];
         }
         if ($expr instanceof Closure || $expr instanceof Scalar || $expr instanceof ConstFetch) {
             return [];
@@ -108,7 +118,12 @@ final class LivingCodeManipulator
      */
     private function processBinary(BinaryOp $binaryOp): array
     {
-        return array_merge($this->keepLivingCodeFromExpr($binaryOp->left), $this->keepLivingCodeFromExpr($binaryOp->right));
+        $leftLivingCode = $this->keepLivingCodeFromExpr($binaryOp->left);
+        $rightLivingCode = $this->keepLivingCodeFromExpr($binaryOp->right);
+        if ($binaryOp instanceof Concat && ($leftLivingCode === [] && $this->isMaybeObject($binaryOp->left) || $rightLivingCode === [] && $this->isMaybeObject($binaryOp->right))) {
+            return [$binaryOp];
+        }
+        return array_merge($leftLivingCode, $rightLivingCode);
     }
     /**
      * @return mixed[]
@@ -120,5 +135,29 @@ final class LivingCodeManipulator
             $livingExprs = array_merge($livingExprs, $this->keepLivingCodeFromExpr($expr));
         }
         return $livingExprs;
+    }
+    /**
+     * @return Expr[]
+     */
+    private function processInterpolatedString(InterpolatedString $interpolatedString): array
+    {
+        $livingCode = [];
+        foreach ($interpolatedString->parts as $part) {
+            if ($part instanceof InterpolatedStringPart) {
+                continue;
+            }
+            if ($this->isMaybeObject($part)) {
+                return [$interpolatedString];
+            }
+            $livingCode = array_merge($livingCode, $this->keepLivingCodeFromExpr($part));
+        }
+        return $livingCode;
+    }
+    /**
+     * Converting an object to string runs __toString(), so it can have side effects
+     */
+    private function isMaybeObject(Expr $expr): bool
+    {
+        return !$this->nodeTypeResolver->getType($expr)->isObject()->no();
     }
 }
