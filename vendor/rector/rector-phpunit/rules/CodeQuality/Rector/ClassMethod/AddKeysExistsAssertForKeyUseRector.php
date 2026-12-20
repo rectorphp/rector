@@ -6,6 +6,7 @@ namespace Rector\PHPUnit\CodeQuality\Rector\ClassMethod;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrayDimFetch;
+use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
@@ -112,6 +113,12 @@ CODE_SAMPLE
             if (!$stmt instanceof Expression) {
                 continue;
             }
+            // a new value needs its keys checked again
+            if ($stmt->expr instanceof Assign && $stmt->expr->var instanceof Variable) {
+                $assignedVariable = $stmt->expr->var;
+                $knownVariableDimFetches = array_filter($knownVariableDimFetches, fn(VariableAndDimFetch $knownVariableDimFetch): bool => !$this->nodeComparator->areNodesEqual($knownVariableDimFetch->getVariable(), $assignedVariable));
+                continue;
+            }
             $variableAndDimFetch = $this->assertHasKeyMatcher->match($stmt);
             if ($variableAndDimFetch instanceof VariableAndDimFetch) {
                 $knownVariableDimFetches[] = $variableAndDimFetch;
@@ -133,6 +140,10 @@ CODE_SAMPLE
             if (!$assertedExpr->dim instanceof Expr) {
                 continue;
             }
+            // a missing list item, e.g. $items[0], is clear from the failed assert itself
+            if (!$this->getType($assertedExpr->dim)->isString()->yes()) {
+                continue;
+            }
             $dimFetchVariableName = $this->getName($assertedExpr->var);
             if ($dimFetchVariableName === null) {
                 continue;
@@ -144,6 +155,7 @@ CODE_SAMPLE
             $scope = ScopeFetcher::fetch($node);
             $callExpression = $this->assertArrayHasKeyCallFactory->create($assertedExpr->var, $assertedExpr->dim, $scope);
             array_splice($node->stmts, $key + $next, 0, [$callExpression]);
+            $knownVariableDimFetches[] = new VariableAndDimFetch($assertedExpr->var, $assertedExpr->dim);
             ++$next;
             $hasChanged = \true;
         }
