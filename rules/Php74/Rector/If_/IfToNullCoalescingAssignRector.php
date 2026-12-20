@@ -5,14 +5,28 @@ namespace Rector\Php74\Rector\If_;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\AssignOp;
 use PhpParser\Node\Expr\AssignOp\Coalesce as AssignCoalesce;
+use PhpParser\Node\Expr\AssignRef;
 use PhpParser\Node\Expr\BinaryOp\Identical;
 use PhpParser\Node\Expr\BooleanNot;
+use PhpParser\Node\Expr\CallLike;
+use PhpParser\Node\Expr\Eval_;
 use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\Include_;
 use PhpParser\Node\Expr\Isset_;
+use PhpParser\Node\Expr\PostDec;
+use PhpParser\Node\Expr\PostInc;
+use PhpParser\Node\Expr\PreDec;
+use PhpParser\Node\Expr\PreInc;
+use PhpParser\Node\Expr\Print_;
 use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\ShellExec;
 use PhpParser\Node\Expr\StaticPropertyFetch;
+use PhpParser\Node\Expr\Yield_;
+use PhpParser\Node\Expr\YieldFrom;
 use PhpParser\Node\Stmt\Else_;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\If_;
@@ -49,6 +63,10 @@ final class IfToNullCoalescingAssignRector extends AbstractRector implements Min
      * @readonly
      */
     private CommentsMerger $commentsMerger;
+    /**
+     * @var array<class-string<Node>>
+     */
+    private const SIDE_EFFECT_NODE_TYPES = [CallLike::class, Assign::class, AssignOp::class, AssignRef::class, PreInc::class, PostInc::class, PreDec::class, PostDec::class, Yield_::class, YieldFrom::class, Include_::class, Eval_::class, Print_::class, ShellExec::class];
     public function __construct(BetterNodeFinder $betterNodeFinder, ValueResolver $valueResolver, ReflectionResolver $reflectionResolver, CommentsMerger $commentsMerger)
     {
         $this->betterNodeFinder = $betterNodeFinder;
@@ -104,6 +122,13 @@ CODE_SAMPLE
         if (!$this->nodeComparator->areNodesEqual($assign->var, $testedExpr)) {
             return null;
         }
+        // the if evaluates the target twice, ??= only once, e.g. $items[$i++]
+        if ($this->betterNodeFinder->hasInstancesOf($testedExpr, self::SIDE_EFFECT_NODE_TYPES)) {
+            return null;
+        }
+        if ($this->isPossibleArrayAccess($testedExpr)) {
+            return null;
+        }
         // a typed non-nullable property can never be null on the left of ??=
         if ($this->isNonNullableProperty($testedExpr)) {
             return null;
@@ -121,6 +146,23 @@ CODE_SAMPLE
     public function provideMinPhpVersion(): int
     {
         return PhpVersion::PHP_74;
+    }
+    /**
+     * On ArrayAccess, isset() calls only offsetExists() and === null only offsetGet(), but ??= calls both
+     */
+    private function isPossibleArrayAccess(Expr $expr): bool
+    {
+        while ($expr instanceof ArrayDimFetch || $expr instanceof PropertyFetch) {
+            if ($expr instanceof ArrayDimFetch) {
+                // null is safe, as both the if and ??= create the array
+                $nativeType = TypeCombinator::removeNull($this->getNativeType($expr->var));
+                if (!$nativeType->isArray()->yes()) {
+                    return \true;
+                }
+            }
+            $expr = $expr->var;
+        }
+        return \false;
     }
     private function isNonNullableProperty(Expr $expr): bool
     {
