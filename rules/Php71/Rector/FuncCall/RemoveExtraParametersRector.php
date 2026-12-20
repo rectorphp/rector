@@ -198,12 +198,14 @@ final class RemoveExtraParametersRector extends AbstractRector implements MinPhp
         if ($returns === []) {
             return \false;
         }
+        $found = \true;
         foreach ($returns as $return) {
-            if (!$return->expr instanceof Closure && !$return->expr instanceof ArrowFunction) {
-                return \false;
+            if (!($return->expr instanceof Closure || $return->expr instanceof ArrowFunction)) {
+                $found = \false;
+                break;
             }
         }
-        return \true;
+        return $found;
     }
     /**
      * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call

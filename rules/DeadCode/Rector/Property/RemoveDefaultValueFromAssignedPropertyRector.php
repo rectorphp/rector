@@ -3,6 +3,8 @@
 declare (strict_types=1);
 namespace Rector\DeadCode\Rector\Property;
 
+use PhpParser\Node\VariadicPlaceholder;
+use PhpParser\Node\ArgPlaceholder;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
@@ -206,12 +208,14 @@ CODE_SAMPLE
             if ($subNode instanceof StaticCall && $this->isNames($subNode->class, ['parent', 'self', 'static'])) {
                 return \true;
             }
+            $found = \false;
             foreach ($subNode->getRawArgs() as $arg) {
                 if ($arg instanceof Arg && $this->isName($arg->value, 'this')) {
-                    return \true;
+                    $found = \true;
+                    break;
                 }
             }
-            return \false;
+            return $found;
         });
     }
     private function isAssignedViaArrayDimFetch(Class_ $class, string $propertyName): bool

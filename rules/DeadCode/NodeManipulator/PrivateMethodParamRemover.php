@@ -4,6 +4,7 @@ declare (strict_types=1);
 namespace Rector\DeadCode\NodeManipulator;
 
 use PhpParser\Node;
+use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ArrowFunction;
@@ -28,6 +29,7 @@ use PhpParser\NodeVisitor;
 use PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode;
 use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Type\ObjectType;
+use PHPStan\Type\TypeCombinator;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\BetterPhpDocParser\PhpDocManipulator\PhpDocTagRemover;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
@@ -39,6 +41,7 @@ use Rector\NodeNameResolver\NodeNameResolver;
 use Rector\NodeTypeResolver\NodeTypeResolver;
 use Rector\PhpDocParser\NodeTraverser\SimpleCallableNodeTraverser;
 use Rector\PhpParser\Node\BetterNodeFinder;
+use Rector\PhpParser\Node\Value\ValueResolver;
 use Rector\PHPStan\ScopeFetcher;
 final class PrivateMethodParamRemover
 {
@@ -82,7 +85,11 @@ final class PrivateMethodParamRemover
      * @readonly
      */
     private ReflectionProvider $reflectionProvider;
-    public function __construct(PhpDocTagRemover $phpDocTagRemover, DocBlockUpdater $docBlockUpdater, PhpDocInfoFactory $phpDocInfoFactory, BetterNodeFinder $betterNodeFinder, NodeNameResolver $nodeNameResolver, NodeTypeResolver $nodeTypeResolver, ArrayCallableMethodMatcher $arrayCallableMethodMatcher, SideEffectNodeDetector $sideEffectNodeDetector, SimpleCallableNodeTraverser $simpleCallableNodeTraverser, ReflectionProvider $reflectionProvider)
+    /**
+     * @readonly
+     */
+    private ValueResolver $valueResolver;
+    public function __construct(PhpDocTagRemover $phpDocTagRemover, DocBlockUpdater $docBlockUpdater, PhpDocInfoFactory $phpDocInfoFactory, BetterNodeFinder $betterNodeFinder, NodeNameResolver $nodeNameResolver, NodeTypeResolver $nodeTypeResolver, ArrayCallableMethodMatcher $arrayCallableMethodMatcher, SideEffectNodeDetector $sideEffectNodeDetector, SimpleCallableNodeTraverser $simpleCallableNodeTraverser, ReflectionProvider $reflectionProvider, ValueResolver $valueResolver)
     {
         $this->phpDocTagRemover = $phpDocTagRemover;
         $this->docBlockUpdater = $docBlockUpdater;
@@ -94,6 +101,7 @@ final class PrivateMethodParamRemover
         $this->sideEffectNodeDetector = $sideEffectNodeDetector;
         $this->simpleCallableNodeTraverser = $simpleCallableNodeTraverser;
         $this->reflectionProvider = $reflectionProvider;
+        $this->valueResolver = $valueResolver;
     }
     /**
      * @param array<int, Param> $paramsToRemove
@@ -248,6 +256,9 @@ final class PrivateMethodParamRemover
                 return \true;
             }
             if (!$arrayCallable instanceof ArrayCallable) {
+                if ($this->isArrayCallableOnPossibleClass($class, $array, $methodName)) {
+                    return \true;
+                }
                 continue;
             }
             if ($this->nodeNameResolver->isName($class, $arrayCallable->getClass()) && $this->nodeNameResolver->isName($classMethod, $arrayCallable->getMethod())) {
@@ -255,6 +266,29 @@ final class PrivateMethodParamRemover
             }
         }
         return \false;
+    }
+    /**
+     * The caller type has more class names, e.g. $this narrowed to SomeClass&SomeInterface
+     */
+    private function isArrayCallableOnPossibleClass(Class_ $class, Array_ $array, string $methodName): bool
+    {
+        if (count($array->items) !== 2) {
+            return \false;
+        }
+        [$callerItem, $methodItem] = $array->items;
+        if (!$callerItem instanceof ArrayItem || !$methodItem instanceof ArrayItem) {
+            return \false;
+        }
+        if ($callerItem->key instanceof Expr || $methodItem->key instanceof Expr) {
+            return \false;
+        }
+        $callableMethodName = $this->valueResolver->getValue($methodItem->value);
+        // null means a dynamic method name, that can be any method
+        if ($callableMethodName !== null && (!is_string($callableMethodName) || strcasecmp($callableMethodName, $methodName) !== 0)) {
+            return \false;
+        }
+        $callerType = TypeCombinator::removeNull($this->nodeTypeResolver->getType($callerItem->value));
+        return in_array((string) $this->nodeNameResolver->getName($class), $callerType->getObjectClassNames(), \true);
     }
     /**
      * @param int[] $keysArg
