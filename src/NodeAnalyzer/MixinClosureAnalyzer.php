@@ -12,6 +12,7 @@ use Rector\PhpParser\Node\BetterNodeFinder;
 /**
  * A mixin method returns only closures, e.g. for Builder::mixin() of Laravel,
  * which binds them to another object
+ * @see \Rector\Tests\NodeAnalyzer\MixinClosureAnalyzerTest
  */
 final class MixinClosureAnalyzer
 {
