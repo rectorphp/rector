@@ -11,6 +11,7 @@ use PhpParser\Node\Expr\AssignRef;
 use PhpParser\Node\Expr\Clone_;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -27,6 +28,7 @@ use Rector\NodeAnalyzer\ExprAnalyzer;
 use Rector\NodeAnalyzer\ParamAnalyzer;
 use Rector\NodeManipulator\PropertyFetchAssignManipulator;
 use Rector\NodeManipulator\PropertyManipulator;
+use Rector\NodeNestingScope\ContextAnalyzer;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPStan\ScopeFetcher;
 use Rector\Privatization\NodeManipulator\VisibilityManipulator;
@@ -74,7 +76,11 @@ final class ReadOnlyPropertyRector extends AbstractRector implements MinPhpVersi
      * @readonly
      */
     private ExprAnalyzer $exprAnalyzer;
-    public function __construct(PropertyManipulator $propertyManipulator, PropertyFetchAssignManipulator $propertyFetchAssignManipulator, ParamAnalyzer $paramAnalyzer, VisibilityManipulator $visibilityManipulator, BetterNodeFinder $betterNodeFinder, PhpDocInfoFactory $phpDocInfoFactory, DocBlockUpdater $docBlockUpdater, ExprAnalyzer $exprAnalyzer)
+    /**
+     * @readonly
+     */
+    private ContextAnalyzer $contextAnalyzer;
+    public function __construct(PropertyManipulator $propertyManipulator, PropertyFetchAssignManipulator $propertyFetchAssignManipulator, ParamAnalyzer $paramAnalyzer, VisibilityManipulator $visibilityManipulator, BetterNodeFinder $betterNodeFinder, PhpDocInfoFactory $phpDocInfoFactory, DocBlockUpdater $docBlockUpdater, ExprAnalyzer $exprAnalyzer, ContextAnalyzer $contextAnalyzer)
     {
         $this->propertyManipulator = $propertyManipulator;
         $this->propertyFetchAssignManipulator = $propertyFetchAssignManipulator;
@@ -84,6 +90,7 @@ final class ReadOnlyPropertyRector extends AbstractRector implements MinPhpVersi
         $this->phpDocInfoFactory = $phpDocInfoFactory;
         $this->docBlockUpdater = $docBlockUpdater;
         $this->exprAnalyzer = $exprAnalyzer;
+        $this->contextAnalyzer = $contextAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -391,8 +398,37 @@ CODE_SAMPLE
         if ($class->getTraitUses() !== []) {
             return \true;
         }
+        // a write like $this->$name = ... can change any property
+        if ($this->hasDynamicPropertyWrite($class)) {
+            return \true;
+        }
         // skip "clone $this" cases, as can create unexpected write to local constructor property
         return $this->hasCloneThis($class);
+    }
+    private function hasDynamicPropertyWrite(Class_ $class): bool
+    {
+        return (bool) $this->betterNodeFinder->findFirst($class, function (Node $node): bool {
+            if ($node instanceof Foreach_) {
+                return $this->isDynamicThisPropertyFetch($node->keyVar) || $this->isDynamicThisPropertyFetch($node->valueVar);
+            }
+            if (!$this->isDynamicThisPropertyFetch($node)) {
+                return \false;
+            }
+            return $this->contextAnalyzer->isLeftPartOfAssign($node) || $this->contextAnalyzer->isChangeableContext($node);
+        });
+    }
+    /**
+     * @phpstan-assert-if-true PropertyFetch $node
+     */
+    private function isDynamicThisPropertyFetch(?Node $node): bool
+    {
+        if (!$node instanceof PropertyFetch) {
+            return \false;
+        }
+        if ($node->name instanceof Identifier) {
+            return \false;
+        }
+        return $this->isName($node->var, 'this');
     }
     private function hasCloneThis(Class_ $class): bool
     {
