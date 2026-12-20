@@ -11,6 +11,7 @@ use PHPStan\Reflection\Native\NativeFunctionReflection;
 use PHPStan\Type\ClosureType;
 use PHPStan\Type\IntersectionType;
 use PHPStan\Type\MixedType;
+use PHPStan\Type\NullType;
 use PHPStan\Type\Type;
 use PHPStan\Type\UnionType;
 use PHPStan\Type\UnionTypeHelper;
@@ -86,9 +87,9 @@ CODE_SAMPLE
             return null;
         }
         $carryType = $closureType->getReturnType();
-        if (isset($args[2])) {
-            $carryType = $this->combineTypes([$this->getType($args[2]->value), $carryType]);
-        }
+        // without an initial value, the carry of the first call is null
+        $initialType = isset($args[2]) ? $this->getType($args[2]->value) : new NullType();
+        $carryType = $this->combineTypes([$initialType, $carryType]);
         $type = $this->getType($args[0]->value);
         $valueType = $type->getIterableValueType();
         if ($this->updateClosureWithTypes($args[1]->value, $valueType, $carryType)) {
