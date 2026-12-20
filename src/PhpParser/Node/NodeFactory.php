@@ -17,10 +17,7 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
-use PhpParser\Node\Expr\BinaryOp\BooleanOr;
 use PhpParser\Node\Expr\BinaryOp\Concat;
-use PhpParser\Node\Expr\BinaryOp\Identical;
-use PhpParser\Node\Expr\BinaryOp\NotIdentical;
 use PhpParser\Node\Expr\Cast;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\Clone_;
@@ -308,7 +305,7 @@ final class NodeFactory
         return $this->builderFactory->classConstFetch($className, $constantName);
     }
     /**
-     * @param array<NotIdentical|BooleanAnd|BooleanOr|Identical> $newNodes
+     * @param Expr[] $newNodes
      */
     public function createReturnBooleanAnd(array $newNodes): ?Expr
     {
@@ -409,11 +406,11 @@ final class NodeFactory
         $arrayItem->key = BuilderHelpers::normalizeValue($key);
     }
     /**
-     * @param Expr\BinaryOp[] $binaryOps
+     * @param Expr[] $binaryOps
      */
     private function createBooleanAndFromNodes(array $binaryOps): BooleanAnd
     {
-        /** @var NotIdentical|BooleanAnd $mainBooleanAnd */
+        /** @var Expr $mainBooleanAnd */
         $mainBooleanAnd = array_shift($binaryOps);
         foreach ($binaryOps as $binaryOp) {
             $mainBooleanAnd = new BooleanAnd($mainBooleanAnd, $binaryOp);
