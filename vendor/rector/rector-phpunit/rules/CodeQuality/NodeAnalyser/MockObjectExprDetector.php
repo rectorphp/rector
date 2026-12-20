@@ -3,6 +3,7 @@
 declare (strict_types=1);
 namespace Rector\PHPUnit\CodeQuality\NodeAnalyser;
 
+use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
@@ -14,6 +15,7 @@ use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Foreach_;
@@ -165,6 +167,43 @@ final class MockObjectExprDetector
         return \false;
     }
     /**
+     * The mock can be configured in a helper method of the same class, e.g.
+     * private function expectRun(Client $client) { $client->expects($this->once()); }
+     */
+    public function isExpectedInLocalMethod(Variable $variable, ClassMethod $classMethod, Class_ $class): bool
+    {
+        $variableName = $this->nodeNameResolver->getName($variable);
+        // to be safe
+        if ($variableName === null) {
+            return \true;
+        }
+        /** @var MethodCall[] $methodCalls */
+        $methodCalls = $this->betterNodeFinder->findInstancesOfScoped((array) $classMethod->stmts, [MethodCall::class]);
+        foreach ($methodCalls as $methodCall) {
+            if (!$this->isVariableNamed($methodCall->var, 'this') || $methodCall->isPartialFunctionApplication()) {
+                continue;
+            }
+            $methodName = $this->nodeNameResolver->getName($methodCall->name);
+            if ($methodName === null) {
+                continue;
+            }
+            $localClassMethod = $class->getMethod($methodName);
+            if (!$localClassMethod instanceof ClassMethod) {
+                continue;
+            }
+            foreach ($methodCall->getArgs() as $argIndex => $arg) {
+                if (!$this->isVariableNamed($arg->value, $variableName)) {
+                    continue;
+                }
+                $param = $this->matchParam($localClassMethod, $arg, $argIndex);
+                if ($param instanceof Param && $this->isParamExpected($param, $localClassMethod)) {
+                    return \true;
+                }
+            }
+        }
+        return \false;
+    }
+    /**
      * The variable is put to an array, assigned to another variable or captured by a closure, e.g.
      * foreach ([$a, $b] as $mock), $alias = $a or $mocks = [$a]; it can be mocked through the alias, so be safe
      */
@@ -280,6 +319,34 @@ final class MockObjectExprDetector
             return \false;
         }
         return $this->nodeNameResolver->isName($firstArg->value->name, 'any');
+    }
+    private function matchParam(ClassMethod $classMethod, Arg $arg, int $argIndex): ?Param
+    {
+        if (!$arg->name instanceof Identifier) {
+            return $classMethod->params[$argIndex] ?? null;
+        }
+        $argName = $arg->name->toString();
+        $found = null;
+        foreach ($classMethod->params as $param) {
+            if ($this->nodeNameResolver->isName($param, $argName)) {
+                $found = $param;
+                break;
+            }
+        }
+        return $found;
+    }
+    private function isParamExpected(Param $param, ClassMethod $classMethod): bool
+    {
+        /** @var MethodCall[] $methodCalls */
+        $methodCalls = $this->betterNodeFinder->findInstancesOf((array) $classMethod->stmts, [MethodCall::class]);
+        $found = \false;
+        foreach ($methodCalls as $methodCall) {
+            if ($this->nodeNameResolver->isName($methodCall->name, 'expects') && $this->nodeComparator->areNodesEqual($methodCall->var, $param->var)) {
+                $found = \true;
+                break;
+            }
+        }
+        return $found;
     }
     private function isVariableNamed(Expr $expr, string $variableName): bool
     {

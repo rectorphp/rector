@@ -29,11 +29,11 @@ final class Parser
     /**
      * @var string
      */
-    private const FROM_FILE_HEADER = '#^---\h+"?(?P<file>[^\v\t"]+)#';
+    private const FROM_FILE_HEADER = '#^---[ \t]+"?(?P<file>[^\n\x0b\f\r\t"]+)#';
     /**
      * @var string
      */
-    private const TO_FILE_HEADER = '#^\+\+\+\h+"?(?P<file>[^\v\t"]+)#';
+    private const TO_FILE_HEADER = '#^\+\+\+[ \t]+"?(?P<file>[^\n\x0b\f\r\t"]+)#';
     /**
      * @var string
      */
