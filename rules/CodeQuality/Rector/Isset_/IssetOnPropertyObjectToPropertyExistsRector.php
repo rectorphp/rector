@@ -16,9 +16,11 @@ use PhpParser\Node\Expr\Isset_;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\Unset_;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Reflection\Php\PhpPropertyReflection;
 use PHPStan\Reflection\ReflectionProvider;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PhpParser\Node\Value\ValueResolver;
 use Rector\Rector\AbstractRector;
 use Rector\Reflection\ReflectionResolver;
@@ -43,11 +45,16 @@ final class IssetOnPropertyObjectToPropertyExistsRector extends AbstractRector
      * @readonly
      */
     private ValueResolver $valueResolver;
-    public function __construct(ReflectionProvider $reflectionProvider, ReflectionResolver $reflectionResolver, ValueResolver $valueResolver)
+    /**
+     * @readonly
+     */
+    private BetterNodeFinder $betterNodeFinder;
+    public function __construct(ReflectionProvider $reflectionProvider, ReflectionResolver $reflectionResolver, ValueResolver $valueResolver, BetterNodeFinder $betterNodeFinder)
     {
         $this->reflectionProvider = $reflectionProvider;
         $this->reflectionResolver = $reflectionResolver;
         $this->valueResolver = $valueResolver;
+        $this->betterNodeFinder = $betterNodeFinder;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -123,6 +130,10 @@ CODE_SAMPLE
             if ($classReflection->hasNativeMethod(MethodName::ISSET)) {
                 continue;
             }
+            // reading a property after unset() throws an error or a warning, isset() does not
+            if ($this->isPropertyUnsetInFile($propertyFetchName)) {
+                return null;
+            }
             if (!$classReflection->hasInstanceProperty($propertyFetchName) || $classReflection->isBuiltin()) {
                 $newNodes[] = $this->replaceToPropertyExistsWithNullCheck($issetExpr->var, $propertyFetchName, $issetExpr, $isNegated);
             } elseif ($isNegated) {
@@ -140,6 +151,18 @@ CODE_SAMPLE
             return $booleanOr;
         }
         return $this->nodeFactory->createReturnBooleanAnd($newNodes);
+    }
+    private function isPropertyUnsetInFile(string $propertyName): bool
+    {
+        $unsets = $this->betterNodeFinder->findInstanceOf($this->getFile()->getNewStmts(), Unset_::class);
+        foreach ($unsets as $unset) {
+            foreach ($unset->vars as $unsetExpr) {
+                if ($unsetExpr instanceof PropertyFetch && $this->isName($unsetExpr->name, $propertyName)) {
+                    return \true;
+                }
+            }
+        }
+        return \false;
     }
     /**
      * @return \PhpParser\Node\Expr\BinaryOp\BooleanAnd|\PhpParser\Node\Expr\BinaryOp\BooleanOr
