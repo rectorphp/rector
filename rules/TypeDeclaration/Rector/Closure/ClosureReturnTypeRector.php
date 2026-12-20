@@ -6,8 +6,11 @@ namespace Rector\TypeDeclaration\Rector\Closure;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Expr\Empty_;
+use PhpParser\Node\Expr\Isset_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\NodeVisitor;
 use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\MethodReflection;
 use PHPStan\Type\NeverType;
@@ -110,8 +113,19 @@ CODE_SAMPLE
             }
         }
         // value can be changed from outside, e.g. after a closure is created
-        $byRefVariable = $this->betterNodeFinder->findFirst($returnedExprs, fn(Node $node): bool => $node instanceof Variable && $this->variableAnalyzer->isUsedByReference($node));
-        if ($byRefVariable instanceof Node) {
+        // isset() and empty() always return bool, whatever the by-ref value is
+        $hasByRefVariable = \false;
+        $this->traverseNodesWithCallable($returnedExprs, function (Node $node) use (&$hasByRefVariable): ?int {
+            if ($node instanceof Isset_ || $node instanceof Empty_) {
+                return NodeVisitor::DONT_TRAVERSE_CHILDREN;
+            }
+            if ($node instanceof Variable && $this->variableAnalyzer->isUsedByReference($node)) {
+                $hasByRefVariable = \true;
+                return NodeVisitor::STOP_TRAVERSAL;
+            }
+            return null;
+        });
+        if ($hasByRefVariable) {
             return null;
         }
         // a closure of a mixin is bound to another object, where $this->method() is a macro of that object
