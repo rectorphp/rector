@@ -349,12 +349,14 @@ CODE_SAMPLE
             } else {
                 return \false;
             }
+            $found = \false;
             foreach ($referencedExprs as $referencedExpr) {
                 if ($referencedExpr instanceof PropertyFetch && $this->isName($referencedExpr->var, 'this') && $this->isName($referencedExpr, $propertyName)) {
-                    return \true;
+                    $found = \true;
+                    break;
                 }
             }
-            return \false;
+            return $found;
         });
     }
     private function isPromotedPropertyAssigned(Class_ $class, Param $param): bool
