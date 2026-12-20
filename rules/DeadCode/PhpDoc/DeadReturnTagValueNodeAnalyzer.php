@@ -197,7 +197,11 @@ final class DeadReturnTagValueNodeAnalyzer
         if (!$this->isVoidReturnType($returnType)) {
             return !$this->isNeverReturnType($returnType);
         }
-        if (!$returnTagValueNode->type instanceof IdentifierTypeNode || (string) $returnTagValueNode->type !== 'never') {
+        if (!$returnTagValueNode->type instanceof IdentifierTypeNode) {
+            return \false;
+        }
+        $docTypeName = strtolower((string) $returnTagValueNode->type);
+        if (!in_array($docTypeName, ['never', 'no-return', 'noreturn', 'never-return', 'never-returns'], \true)) {
             return \false;
         }
         return !$this->isNeverReturnType($returnType);
