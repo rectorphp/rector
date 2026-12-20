@@ -4,10 +4,16 @@ declare (strict_types=1);
 namespace Rector\DeadCode\Rector\Property;
 
 use PhpParser\Node;
+use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\NullsafeMethodCall;
+use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
@@ -119,6 +125,10 @@ CODE_SAMPLE
                 if ($this->isAssignedViaArrayDimFetch($node, $propertyName)) {
                     continue;
                 }
+                // a method called before the assign, also by parent::__construct(), can read the default value
+                if ($this->hasCallBeforeAssign($constructClassMethod, $propertyName)) {
+                    continue;
+                }
                 // early return can skip the assign, so the default value is still needed
                 $hasEarlyReturn ??= $this->hasEarlyReturn($node, $constructClassMethod);
                 if ($hasEarlyReturn) {
@@ -169,6 +179,40 @@ CODE_SAMPLE
             }
         }
         return \false;
+    }
+    private function hasCallBeforeAssign(ClassMethod $constructClassMethod, string $propertyName): bool
+    {
+        foreach ((array) $constructClassMethod->stmts as $stmt) {
+            $isAssignStmt = (bool) $this->betterNodeFinder->findFirst($stmt, fn(Node $subNode): bool => $subNode instanceof Assign && $subNode->var instanceof PropertyFetch && $this->isName($subNode->var->var, 'this') && $this->isName($subNode->var, $propertyName));
+            // the assigned value is resolved before the assign, so its calls can read the default value too
+            if ($isAssignStmt) {
+                return $this->hasCallWithThisAccess($stmt);
+            }
+            if ($this->betterNodeFinder->hasInstancesOf($stmt, [MethodCall::class, NullsafeMethodCall::class, StaticCall::class])) {
+                return \true;
+            }
+        }
+        return \false;
+    }
+    private function hasCallWithThisAccess(Stmt $stmt): bool
+    {
+        return (bool) $this->betterNodeFinder->findFirst($stmt, function (Node $subNode): bool {
+            if (!$subNode instanceof CallLike) {
+                return \false;
+            }
+            if (($subNode instanceof MethodCall || $subNode instanceof NullsafeMethodCall) && $this->isName($subNode->var, 'this')) {
+                return \true;
+            }
+            if ($subNode instanceof StaticCall && $this->isNames($subNode->class, ['parent', 'self', 'static'])) {
+                return \true;
+            }
+            foreach ($subNode->getRawArgs() as $arg) {
+                if ($arg instanceof Arg && $this->isName($arg->value, 'this')) {
+                    return \true;
+                }
+            }
+            return \false;
+        });
     }
     private function isAssignedViaArrayDimFetch(Class_ $class, string $propertyName): bool
     {
