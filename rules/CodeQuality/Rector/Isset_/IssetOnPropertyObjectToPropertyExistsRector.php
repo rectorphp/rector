@@ -19,8 +19,6 @@ use PhpParser\Node\Scalar\String_;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Reflection\Php\PhpPropertyReflection;
 use PHPStan\Reflection\ReflectionProvider;
-use PHPStan\Type\MixedType;
-use PHPStan\Type\TypeCombinator;
 use Rector\PhpParser\Node\Value\ValueResolver;
 use Rector\Rector\AbstractRector;
 use Rector\Reflection\ReflectionResolver;
@@ -169,11 +167,12 @@ CODE_SAMPLE
         if (!$phpPropertyReflection instanceof PhpPropertyReflection) {
             return \false;
         }
-        $propertyType = $phpPropertyReflection->getNativeType();
-        if ($propertyType instanceof MixedType) {
+        // a property without a type is null until it is set, a typed one is uninitialized
+        if (!$phpPropertyReflection->hasNativeType()) {
             return \false;
         }
-        if (!TypeCombinator::containsNull($propertyType)) {
+        $propertyType = $phpPropertyReflection->getNativeType();
+        if ($propertyType->isNull()->no()) {
             return \true;
         }
         $nativeReflectionProperty = $phpPropertyReflection->getNativeReflection();
