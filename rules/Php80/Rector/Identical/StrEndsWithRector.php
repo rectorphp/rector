@@ -163,37 +163,61 @@ CODE_SAMPLE
             return null;
         }
         $substrCompareFuncCall = $funcCallAndExpr->getFuncCall();
-        $args = $substrCompareFuncCall->getArgs();
-        if (count($args) < 2) {
+        if ($substrCompareFuncCall->isFirstClassCallable()) {
+            return null;
+        }
+        foreach ($substrCompareFuncCall->getArgs() as $arg) {
+            if ($arg->unpack) {
+                return null;
+            }
+        }
+        $haystackArg = $substrCompareFuncCall->getArg('haystack', 0);
+        $needleArg = $substrCompareFuncCall->getArg('needle', 1);
+        $offsetArg = $substrCompareFuncCall->getArg('offset', 2);
+        if (!$haystackArg instanceof Arg || !$needleArg instanceof Arg || !$offsetArg instanceof Arg) {
             return null;
         }
         $expr = $funcCallAndExpr->getExpr();
         if (!$this->valueResolver->isValue($expr, 0)) {
             return null;
         }
-        $haystack = $args[0]->value;
-        $needle = $args[1]->value;
-        $thirdArgValue = $args[2]->value;
-        $isCaseInsensitiveValue = isset($args[4]) ? $this->valueResolver->getValue($args[4]->value) : null;
-        // is case insensitive → not valid replacement
-        if ($isCaseInsensitiveValue === \true) {
+        $needle = $needleArg->value;
+        $caseInsensitiveArg = $substrCompareFuncCall->getArg('case_insensitive', 4);
+        if ($caseInsensitiveArg instanceof Arg && !$this->valueResolver->isFalse($caseInsensitiveArg->value)) {
             return null;
         }
-        if (!$this->isUnaryMinusStrlenFuncCallArgValue($thirdArgValue, $needle) && !$this->isHardCodedLNumberAndString($thirdArgValue, $needle)) {
+        $lengthArg = $substrCompareFuncCall->getArg('length', 3);
+        if ($lengthArg instanceof Arg && !$this->isFullNeedleLength($lengthArg->value, $needle)) {
+            return null;
+        }
+        if (!$this->isUnaryMinusStrlenFuncCallArgValue($offsetArg->value, $needle) && !$this->isHardCodedLNumberAndString($offsetArg->value, $needle)) {
             return null;
         }
         $isPositive = $binaryOp instanceof Identical || $binaryOp instanceof Equal;
-        return $this->buildReturnNode($haystack, $needle, $isPositive);
+        return $this->buildReturnNode($haystackArg->value, $needle, $isPositive);
+    }
+    private function isFullNeedleLength(Expr $length, Expr $needle): bool
+    {
+        if ($this->valueResolver->isNull($length)) {
+            return \true;
+        }
+        if ($length instanceof Int_ && $needle instanceof String_) {
+            return $length->value === strlen($needle->value);
+        }
+        return $this->isStrlenOf($length, $needle);
     }
     private function isUnaryMinusStrlenFuncCallArgValue(Expr $substrOffset, Expr $needle): bool
     {
         if (!$substrOffset instanceof UnaryMinus) {
             return \false;
         }
-        if (!$substrOffset->expr instanceof FuncCall) {
+        return $this->isStrlenOf($substrOffset->expr, $needle);
+    }
+    private function isStrlenOf(Expr $funcCall, Expr $needle): bool
+    {
+        if (!$funcCall instanceof FuncCall) {
             return \false;
         }
-        $funcCall = $substrOffset->expr;
         if (!$this->isName($funcCall, 'strlen')) {
             return \false;
         }
