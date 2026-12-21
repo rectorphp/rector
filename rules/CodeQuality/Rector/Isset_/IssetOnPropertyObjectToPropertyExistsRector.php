@@ -219,7 +219,13 @@ CODE_SAMPLE
         }
         $phpPropertyReflection = $this->reflectionResolver->resolvePropertyReflectionFromPropertyFetch($propertyFetch);
         if (!$phpPropertyReflection instanceof PhpPropertyReflection) {
-            return \false;
+            // the docblock type can be an intersection with a generic parent, e.g. after "instanceof self"
+            $classReflection = $this->matchPropertyTypeClassReflection($propertyFetch);
+            $propertyName = $propertyFetch->name->toString();
+            if (!$classReflection instanceof ClassReflection || !$classReflection->hasNativeProperty($propertyName)) {
+                return \false;
+            }
+            $phpPropertyReflection = $classReflection->getNativeProperty($propertyName);
         }
         // a property without a type is null until it is set, a typed one is uninitialized
         if (!$phpPropertyReflection->hasNativeType()) {
