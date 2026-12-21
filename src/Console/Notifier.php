@@ -25,9 +25,11 @@ final class Notifier
         if (RectorContainerFactory::isWorkerRun()) {
             return;
         }
-        $message = sprintf('The per-version PHP set "%s" is deprecated. Remove it from your config and use "withPhpSets()" with no arguments instead. ' . 'It picks only the rules safe for the PHP version in your composer.json "require.php".', $set);
+        $message = sprintf('The per-version PHP set "%s" is deprecated and no longer contains any rules. Remove it from your config and use "withPhpSets()" with no arguments instead. ' . 'It picks only the rules safe for the PHP version in your composer.json "require.php".', $set);
         $outputPrinter = new OutputPrinter(new OutputColorizer());
         $outputPrinter->warning($message);
+        // no rules are applied, give it time to be noticed
+        sleep(3);
     }
     public static function notifyDeprecatedLevelSetList(): void
     {
