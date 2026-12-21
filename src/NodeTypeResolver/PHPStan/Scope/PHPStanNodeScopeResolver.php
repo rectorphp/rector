@@ -4,9 +4,7 @@ declare (strict_types=1);
 namespace Rector\NodeTypeResolver\PHPStan\Scope;
 
 use PhpParser\Node;
-use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr;
-use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\AssignOp;
@@ -27,7 +25,6 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\Include_;
 use PhpParser\Node\Expr\Instanceof_;
 use PhpParser\Node\Expr\Isset_;
-use PhpParser\Node\Expr\List_;
 use PhpParser\Node\Expr\Match_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
@@ -63,6 +60,7 @@ use PhpParser\Node\Stmt\Trait_;
 use PhpParser\Node\Stmt\TryCatch;
 use PhpParser\Node\Stmt\Unset_;
 use PhpParser\Node\Stmt\While_;
+use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PHPStan\Analyser\MutatingScope;
 use PHPStan\Analyser\NodeCallbackScope;
@@ -208,10 +206,11 @@ final class PHPStanNodeScopeResolver
                 return;
             }
             if ($node instanceof Foreach_) {
-                // decorate value as well
-                $node->valueVar->setAttribute(AttributeKey::SCOPE, $mutatingScope);
-                if ($node->valueVar instanceof List_) {
-                    $this->processArray($node->valueVar, $mutatingScope);
+                // decorate key and value as well, with the nodes inside them, e.g. $this of $this->currentId
+                foreach ([$node->keyVar, $node->valueVar] as $foreachVar) {
+                    if ($foreachVar instanceof Expr) {
+                        $this->decorateWithScope($foreachVar, $mutatingScope);
+                    }
                 }
                 return;
             }
@@ -385,6 +384,15 @@ final class PHPStanNodeScopeResolver
             $arg->value->setAttribute(AttributeKey::SCOPE, $mutatingScope);
         }
     }
+    private function decorateWithScope(Expr $expr, MutatingScope $mutatingScope): void
+    {
+        // keep the scope PHPStan already attached, it is more precise than the foreach one
+        foreach ((new NodeFinder())->findInstanceOf($expr, Node::class) as $node) {
+            if (!$node->getAttribute(AttributeKey::SCOPE) instanceof MutatingScope) {
+                $node->setAttribute(AttributeKey::SCOPE, $mutatingScope);
+            }
+        }
+    }
     /**
      * @param \PhpParser\Node\Expr\Assign|\PhpParser\Node\Expr\AssignOp|\PhpParser\Node\Expr\AssignRef $assign
      */
@@ -392,29 +400,6 @@ final class PHPStanNodeScopeResolver
     {
         $assign->var->setAttribute(AttributeKey::SCOPE, $mutatingScope);
         $assign->expr->setAttribute(AttributeKey::SCOPE, $mutatingScope);
-    }
-    /**
-     * @param \PhpParser\Node\Expr\Array_|\PhpParser\Node\Expr\List_ $array
-     */
-    private function processArray($array, MutatingScope $mutatingScope): void
-    {
-        foreach ($array->items as $arrayItem) {
-            if (!$arrayItem instanceof ArrayItem) {
-                continue;
-            }
-            $this->processArrayItem($arrayItem, $mutatingScope);
-        }
-    }
-    private function processArrayItem(ArrayItem $arrayItem, MutatingScope $mutatingScope): void
-    {
-        $arrayItem->setAttribute(AttributeKey::SCOPE, $mutatingScope);
-        if ($arrayItem->key instanceof Expr) {
-            $arrayItem->key->setAttribute(AttributeKey::SCOPE, $mutatingScope);
-        }
-        $arrayItem->value->setAttribute(AttributeKey::SCOPE, $mutatingScope);
-        if ($arrayItem->value instanceof List_) {
-            $this->processArray($arrayItem->value, $mutatingScope);
-        }
     }
     private function processSwitch(Switch_ $switch, MutatingScope $mutatingScope): void
     {
