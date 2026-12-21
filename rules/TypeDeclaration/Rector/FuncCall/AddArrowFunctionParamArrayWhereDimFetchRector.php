@@ -12,9 +12,11 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\Instanceof_;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PHPStan\Type\Constant\ConstantBooleanType;
 use PHPStan\Type\Generic\TemplateType;
 use PHPStan\Type\MixedType;
 use PHPStan\Type\Type;
+use PHPStan\Type\TypeCombinator;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -191,8 +193,15 @@ CODE_SAMPLE
      */
     private function hasNonArrayItems(Type $type): bool
     {
-        if (!$type->isArray()->yes()) {
+        // array_map() never passes null or false to the callback, e.g. preg_split() returns list<string>|false
+        $type = TypeCombinator::removeNull(TypeCombinator::remove($type, new ConstantBooleanType(\false)));
+        // unknown items are typed as before
+        if ($type instanceof MixedType) {
             return \false;
+        }
+        // e.g. iterable or array|string can have any items
+        if (!$type->isArray()->yes()) {
+            return \true;
         }
         $itemType = $type->getIterableValueType();
         // unknown items are typed as before, except templates that can be anything
