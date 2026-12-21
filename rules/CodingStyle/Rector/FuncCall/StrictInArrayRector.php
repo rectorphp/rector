@@ -6,6 +6,7 @@ namespace Rector\CodingStyle\Rector\FuncCall;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\FuncCall;
+use PHPStan\Type\Type;
 use Rector\NodeTypeResolver\TypeComparator\TypeComparator;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -72,10 +73,26 @@ CODE_SAMPLE
             return null;
         }
         $firstArgType = $this->nodeTypeResolver->getNativeType($args[0]->value);
-        if ($this->typeComparator->isSubtype($secondArgType->getIterableValueType(), $firstArgType)) {
+        $itemType = $secondArgType->getIterableValueType();
+        // == compares objects and arrays by their content, and numeric strings as numbers, e.g. '1e3' == '1000'
+        if ($this->isComparedByContent($firstArgType) || $this->isComparedByContent($itemType)) {
+            return null;
+        }
+        if (!$firstArgType->isNumericString()->no() && !$itemType->isNumericString()->no()) {
+            return null;
+        }
+        if ($this->typeComparator->isSubtype($itemType, $firstArgType)) {
             $node->args[] = new Arg($this->nodeFactory->createTrue());
             return $node;
         }
         return null;
+    }
+    private function isComparedByContent(Type $type): bool
+    {
+        // enum cases are compared by identity with == too
+        if ($type->isEnum()->yes()) {
+            return \false;
+        }
+        return !$type->isObject()->no() || !$type->isArray()->no();
     }
 }
