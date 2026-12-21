@@ -9,12 +9,6 @@ use Rector\Config\RectorConfig;
 use Rector\Php80\Rector\Class_\AnnotationToAttributeRector;
 use Rector\Php80\ValueObject\AnnotationToAttribute;
 use Rector\PHPUnit\AnnotationsToAttributes\Rector\Class_\AnnotationWithValueToAttributeRector;
-use Rector\PHPUnit\AnnotationsToAttributes\Rector\Class_\CoversAnnotationWithValueToAttributeRector;
-use Rector\PHPUnit\AnnotationsToAttributes\Rector\Class_\RequiresAnnotationWithValueToAttributeRector;
-use Rector\PHPUnit\AnnotationsToAttributes\Rector\Class_\TicketAnnotationToAttributeRector;
-use Rector\PHPUnit\AnnotationsToAttributes\Rector\ClassMethod\DataProviderAnnotationToAttributeRector;
-use Rector\PHPUnit\AnnotationsToAttributes\Rector\ClassMethod\DependsAnnotationWithValueToAttributeRector;
-use Rector\PHPUnit\AnnotationsToAttributes\Rector\ClassMethod\TestWithAnnotationToAttributeRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\AddIntersectionParamToMockObjectParamRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\AddIntersectionVarToMockObjectPropertyRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\AddStubIntersectionVarToStubPropertyRector;
@@ -71,13 +65,7 @@ use Rector\ValueObject\MethodName;
  * Thanks to the composer package constraint, these rules can be registered once here, instead of being
  * repeated in every PHPUnit version set to cover a direct upgrade from an older version.
  */
-return RectorConfig::configure()->withRules([
-    TicketAnnotationToAttributeRector::class,
-    TestWithAnnotationToAttributeRector::class,
-    DataProviderAnnotationToAttributeRector::class,
-    CoversAnnotationWithValueToAttributeRector::class,
-    RequiresAnnotationWithValueToAttributeRector::class,
-    DependsAnnotationWithValueToAttributeRector::class,
+return RectorConfig::configure()->withSets([__DIR__ . '/annotations-to-attributes.php'])->withRules([
     // stubs over mocks, where no expectations are set, since PHPUnit 11.0
     CreateStubOverCreateMockArgRector::class,
     CreateStubInCoalesceArgRector::class,
@@ -272,23 +260,4 @@ return RectorConfig::configure()->withRules([
 ], 'phpunit/phpunit', '>=6.0')->withComposerBasedRule(AddParamTypeDeclarationRector::class, [
     // @see https://github.com/rectorphp/rector/issues/1024 - no type, $dataName
     new AddParamTypeDeclaration('PHPUnit\Framework\TestCase', MethodName::CONSTRUCT, 2, new MixedType()),
-], 'phpunit/phpunit', '>=8.0')->withComposerBasedRule(AddReturnTypeDeclarationRector::class, [new AddReturnTypeDeclaration('PHPUnit\Framework\TestCase', 'setUpBeforeClass', new VoidType()), new AddReturnTypeDeclaration('PHPUnit\Framework\TestCase', 'setUp', new VoidType()), new AddReturnTypeDeclaration('PHPUnit\Framework\TestCase', 'assertPreConditions', new VoidType()), new AddReturnTypeDeclaration('PHPUnit\Framework\TestCase', 'assertPostConditions', new VoidType()), new AddReturnTypeDeclaration('PHPUnit\Framework\TestCase', 'tearDown', new VoidType()), new AddReturnTypeDeclaration('PHPUnit\Framework\TestCase', 'tearDownAfterClass', new VoidType()), new AddReturnTypeDeclaration('PHPUnit\Framework\TestCase', 'onNotSuccessfulTest', new VoidType())], 'phpunit/phpunit', '>=8.0')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('PHPUnit\Framework\TestCase', 'expectDeprecationMessage', 'expectExceptionMessage'), new MethodCallRename('PHPUnit\Framework\TestCase', 'expectDeprecationMessageMatches', 'expectExceptionMessageMatches'), new MethodCallRename('PHPUnit\Framework\TestCase', 'expectNoticeMessage', 'expectExceptionMessage'), new MethodCallRename('PHPUnit\Framework\TestCase', 'expectNoticeMessageMatches', 'expectExceptionMessageMatches'), new MethodCallRename('PHPUnit\Framework\TestCase', 'expectWarningMessage', 'expectExceptionMessage'), new MethodCallRename('PHPUnit\Framework\TestCase', 'expectWarningMessageMatches', 'expectExceptionMessageMatches'), new MethodCallRename('PHPUnit\Framework\TestCase', 'expectErrorMessage', 'expectExceptionMessage'), new MethodCallRename('PHPUnit\Framework\TestCase', 'expectErrorMessageMatches', 'expectExceptionMessageMatches')], 'phpunit/phpunit', '>=10.0')->withComposerBasedRule(AnnotationWithValueToAttributeRector::class, [new AnnotationWithValueToAttribute('backupGlobals', 'PHPUnit\Framework\Attributes\BackupGlobals', ['enabled' => \true, 'disabled' => \false]), new AnnotationWithValueToAttribute('backupStaticAttributes', 'PHPUnit\Framework\Attributes\BackupStaticProperties', ['enabled' => \true, 'disabled' => \false]), new AnnotationWithValueToAttribute('preserveGlobalState', 'PHPUnit\Framework\Attributes\PreserveGlobalState', ['enabled' => \true, 'disabled' => \false]), new AnnotationWithValueToAttribute('depends', 'PHPUnit\Framework\Attributes\Depends'), new AnnotationWithValueToAttribute('group', 'PHPUnit\Framework\Attributes\Group'), new AnnotationWithValueToAttribute('uses', 'PHPUnit\Framework\Attributes\UsesClass', [], \true), new AnnotationWithValueToAttribute('testDox', 'PHPUnit\Framework\Attributes\TestDox'), new AnnotationWithValueToAttribute('testdox', 'PHPUnit\Framework\Attributes\TestDox')], 'phpunit/phpunit', '>=10.0')->withComposerBasedRule(AnnotationToAttributeRector::class, [
-    // @see https://github.com/sebastianbergmann/phpunit/issues/4502
-    new AnnotationToAttribute('after', 'PHPUnit\Framework\Attributes\After'),
-    new AnnotationToAttribute('afterClass', 'PHPUnit\Framework\Attributes\AfterClass'),
-    new AnnotationToAttribute('before', 'PHPUnit\Framework\Attributes\Before'),
-    new AnnotationToAttribute('beforeClass', 'PHPUnit\Framework\Attributes\BeforeClass'),
-    // CodeCoverageIgnore attribute is deprecated.
-    // @see https://github.com/rectorphp/rector-phpunit/pull/304
-    // new AnnotationToAttribute('codeCoverageIgnore', 'PHPUnit\Framework\Attributes\CodeCoverageIgnore'),
-    new AnnotationToAttribute('coversNothing', 'PHPUnit\Framework\Attributes\CoversNothing'),
-    new AnnotationToAttribute('doesNotPerformAssertions', 'PHPUnit\Framework\Attributes\DoesNotPerformAssertions'),
-    new AnnotationToAttribute('large', 'PHPUnit\Framework\Attributes\Large'),
-    new AnnotationToAttribute('medium', 'PHPUnit\Framework\Attributes\Medium'),
-    new AnnotationToAttribute('preCondition', 'PHPUnit\Framework\Attributes\PreCondition'),
-    new AnnotationToAttribute('postCondition', 'PHPUnit\Framework\Attributes\PostCondition'),
-    new AnnotationToAttribute('runInSeparateProcess', 'PHPUnit\Framework\Attributes\RunInSeparateProcess'),
-    new AnnotationToAttribute('runTestsInSeparateProcesses', 'PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses'),
-    new AnnotationToAttribute('small', 'PHPUnit\Framework\Attributes\Small'),
-    new AnnotationToAttribute('test', 'PHPUnit\Framework\Attributes\Test'),
-], 'phpunit/phpunit', '>=10.0');
+], 'phpunit/phpunit', '>=8.0')->withComposerBasedRule(AddReturnTypeDeclarationRector::class, [new AddReturnTypeDeclaration('PHPUnit\Framework\TestCase', 'setUpBeforeClass', new VoidType()), new AddReturnTypeDeclaration('PHPUnit\Framework\TestCase', 'setUp', new VoidType()), new AddReturnTypeDeclaration('PHPUnit\Framework\TestCase', 'assertPreConditions', new VoidType()), new AddReturnTypeDeclaration('PHPUnit\Framework\TestCase', 'assertPostConditions', new VoidType()), new AddReturnTypeDeclaration('PHPUnit\Framework\TestCase', 'tearDown', new VoidType()), new AddReturnTypeDeclaration('PHPUnit\Framework\TestCase', 'tearDownAfterClass', new VoidType()), new AddReturnTypeDeclaration('PHPUnit\Framework\TestCase', 'onNotSuccessfulTest', new VoidType())], 'phpunit/phpunit', '>=8.0')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('PHPUnit\Framework\TestCase', 'expectDeprecationMessage', 'expectExceptionMessage'), new MethodCallRename('PHPUnit\Framework\TestCase', 'expectDeprecationMessageMatches', 'expectExceptionMessageMatches'), new MethodCallRename('PHPUnit\Framework\TestCase', 'expectNoticeMessage', 'expectExceptionMessage'), new MethodCallRename('PHPUnit\Framework\TestCase', 'expectNoticeMessageMatches', 'expectExceptionMessageMatches'), new MethodCallRename('PHPUnit\Framework\TestCase', 'expectWarningMessage', 'expectExceptionMessage'), new MethodCallRename('PHPUnit\Framework\TestCase', 'expectWarningMessageMatches', 'expectExceptionMessageMatches'), new MethodCallRename('PHPUnit\Framework\TestCase', 'expectErrorMessage', 'expectExceptionMessage'), new MethodCallRename('PHPUnit\Framework\TestCase', 'expectErrorMessageMatches', 'expectExceptionMessageMatches')], 'phpunit/phpunit', '>=10.0');
