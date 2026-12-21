@@ -143,7 +143,8 @@ CODE_SAMPLE
             if (!$this->refactorCatch($nonCapturingCatch, $caughtThrowableVariable)) {
                 continue;
             }
-            $nonCapturingCatch->var = $caughtThrowableVariable;
+            // own node, a rule looking for uses of the caught variable must not skip them as the catch variable
+            $nonCapturingCatch->var = new Variable($variableName);
             $hasChanged = \true;
         }
         return $hasChanged;
