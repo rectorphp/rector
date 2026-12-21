@@ -440,7 +440,7 @@ final class RectorConfigBuilder
      * Call it with no argument to load the sets of every package installed in the project.
      * Any argument switches the detection off, and only the passed sets are loaded.
      */
-    public function withComposerBased(bool $twig = \false, bool $doctrine = \false, bool $phpunit = \false, bool $symfony = \false, bool $netteUtils = \false, bool $laravel = \false, bool $drupal = \false, bool $pest = \false): self
+    public function withComposerBased(bool $twig = \false, bool $doctrine = \false, bool $phpunit = \false, bool $symfony = \false, bool $netteUtils = \false, bool $laravel = \false, bool $drupal = \false, bool $pest = \false, bool $behat = \false): self
     {
         if (func_num_args() === 0) {
             return $this->withComposerBased(...$this->resolveInstalledComposerBasedPackages());
@@ -469,6 +469,10 @@ final class RectorConfigBuilder
         if ($symfony) {
             // single set, as every rule inside is bound to the installed Symfony package version on its own
             $this->sets[] = SymfonySetList::COMPOSER_BASED;
+        }
+        if ($behat) {
+            // single set, as every rule inside is bound to the installed Behat version on its own
+            $this->sets[] = SetList::BEHAT_COMPOSER_BASED;
         }
         // deprecated, no longer applied - it only added named args to 2 methods of a single package
         if ($netteUtils) {
