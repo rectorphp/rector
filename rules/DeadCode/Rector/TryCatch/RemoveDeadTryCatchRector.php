@@ -5,7 +5,9 @@ namespace Rector\DeadCode\Rector\TryCatch;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr\Throw_;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt;
+use PhpParser\Node\Stmt\Catch_;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Finally_;
 use PhpParser\Node\Stmt\Nop;
@@ -66,21 +68,29 @@ CODE_SAMPLE
         if ($this->isEmpty($node->stmts)) {
             return NodeVisitor::REMOVE_NODE;
         }
-        if (count($node->catches) !== 1) {
+        if ($node->catches === []) {
             return null;
         }
-        $onlyCatch = $node->catches[0];
-        if ($this->isEmpty($onlyCatch->stmts)) {
-            return null;
-        }
-        $onlyCatchStmt = $onlyCatch->stmts[0];
-        if (!$onlyCatchStmt instanceof Expression || !$onlyCatchStmt->expr instanceof Throw_) {
-            return null;
-        }
-        if (!$this->nodeComparator->areNodesEqual($onlyCatch->var, $onlyCatchStmt->expr->expr)) {
-            return null;
+        foreach ($node->catches as $catch) {
+            if (!$this->isRethrowOnly($catch)) {
+                return null;
+            }
         }
         return $node->stmts;
+    }
+    private function isRethrowOnly(Catch_ $catch): bool
+    {
+        if ($this->isEmpty($catch->stmts)) {
+            return \false;
+        }
+        $firstStmt = $catch->stmts[0];
+        if (!$firstStmt instanceof Expression || !$firstStmt->expr instanceof Throw_) {
+            return \false;
+        }
+        if (!$catch->var instanceof Variable) {
+            return \false;
+        }
+        return $this->nodeComparator->areNodesEqual($catch->var, $firstStmt->expr->expr);
     }
     /**
      * @param Stmt[] $stmts
