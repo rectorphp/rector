@@ -14,7 +14,6 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use Rector\PhpParser\Node\Value\ValueResolver;
-use Rector\PHPStan\ScopeFetcher;
 use Rector\PHPUnit\CodeQuality\NodeAnalyser\AssertHasKeyMatcher;
 use Rector\PHPUnit\CodeQuality\NodeFactory\AssertArrayHasKeyCallFactory;
 use Rector\PHPUnit\CodeQuality\ValueObject\VariableAndDimFetch;
@@ -152,8 +151,7 @@ CODE_SAMPLE
             if ($this->isKnownDimFetch($knownVariableDimFetches, $dimFetchVariableName, $assertedExpr->dim)) {
                 continue;
             }
-            $scope = ScopeFetcher::fetch($node);
-            $callExpression = $this->assertArrayHasKeyCallFactory->create($assertedExpr->var, $assertedExpr->dim, $scope);
+            $callExpression = $this->assertArrayHasKeyCallFactory->create($call, $assertedExpr->var, $assertedExpr->dim);
             array_splice($node->stmts, $key + $next, 0, [$callExpression]);
             $knownVariableDimFetches[] = new VariableAndDimFetch($assertedExpr->var, $assertedExpr->dim);
             ++$next;
