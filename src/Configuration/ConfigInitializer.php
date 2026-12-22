@@ -95,7 +95,8 @@ final class ConfigInitializer
         }
         $projectPhpDirectoriesContents = '';
         foreach ($projectPhpDirectories as $projectPhpDirectory) {
-            $projectPhpDirectoriesContents .= "        __DIR__ . '/" . $projectPhpDirectory . "'," . \PHP_EOL;
+            // escape, as directory names can contain quotes
+            $projectPhpDirectoriesContents .= '        __DIR__ . ' . var_export('/' . $projectPhpDirectory, \true) . ',' . \PHP_EOL;
         }
         $projectPhpDirectoriesContents = rtrim($projectPhpDirectoriesContents);
         return str_replace('__PATHS__', $projectPhpDirectoriesContents, $rectorPhpTemplateContents);
