@@ -3,6 +3,7 @@
 declare (strict_types=1);
 namespace Rector\Php55\Rector\String_;
 
+use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
@@ -12,6 +13,7 @@ use PhpParser\Node\Expr\BinaryOp\Concat;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar\String_;
@@ -26,6 +28,7 @@ use Rector\Reflection\ReflectionResolver;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\CodeSample\ConfiguredCodeSample;
 use Rector\RuleDoc\RuleDefinition;
+use Rector\TypeDeclarationDocblocks\Enum\TestClassName;
 use Rector\TypeDeclarationDocblocks\NodeFinder\DataProviderMethodsFinder;
 use Rector\ValueObject\PhpVersion;
 use Rector\VersionBonding\Contract\MinPhpVersionInterface;
@@ -48,11 +51,12 @@ final class StringClassNameToClassConstantRector extends AbstractRector implemen
      */
     private DataProviderMethodsFinder $dataProviderMethodsFinder;
     /**
-     * PHPUnit methods comparing the expected message as plain text, the *Matches() ones take a pattern
+     * PHPUnit methods comparing the expected message as plain text, the *Matches() ones take a pattern;
+     * keyed by lowercase name
      *
-     * @var string[]
+     * @var array<string, true>
      */
-    private const EXPECT_MESSAGE_METHODS = ['expectExceptionMessage', 'expectUserDeprecationMessage', 'expectDeprecationMessage', 'expectErrorMessage', 'expectWarningMessage', 'expectNoticeMessage'];
+    private const EXPECT_MESSAGE_METHODS = ['expectexceptionmessage' => \true, 'expectuserdeprecationmessage' => \true, 'expectdeprecationmessage' => \true, 'expecterrormessage' => \true, 'expectwarningmessage' => \true, 'expectnoticemessage' => \true];
     /**
      * @var string
      */
@@ -172,6 +176,9 @@ CODE_SAMPLE
             return $this->refactorEmbeddedClassNames($node->args) ? $node : null;
         }
         if ($node instanceof Class_) {
+            if (!$this->hasDataProviderHint($node)) {
+                return null;
+            }
             $hasChanged = \false;
             foreach ($this->dataProviderMethodsFinder->findDataProviderNodesInClass($node) as $classMethod) {
                 if ($this->refactorEmbeddedClassNames((array) $classMethod->stmts)) {
@@ -297,7 +304,10 @@ CODE_SAMPLE
      */
     private function refactorExpectedMessage($call): bool
     {
-        if ($call->isFirstClassCallable() || !$this->isNames($call->name, self::EXPECT_MESSAGE_METHODS)) {
+        if (!$call->name instanceof Identifier || !isset(self::EXPECT_MESSAGE_METHODS[$call->name->toLowerString()])) {
+            return \false;
+        }
+        if ($call->isFirstClassCallable()) {
             return \false;
         }
         $hasChanged = \false;
@@ -356,6 +366,10 @@ CODE_SAMPLE
      */
     private function createEmbeddedClassConcat(String_ $string): ?Expr
     {
+        // a qualified class name needs a backslash
+        if (strpos($string->value, '\\') === \false) {
+            return null;
+        }
         $parts = preg_split(self::EMBEDDED_CLASS_NAME_REGEX, $string->value, -1, \PREG_SPLIT_DELIM_CAPTURE);
         if ($parts === \false || count($parts) < 3) {
             return null;
@@ -391,6 +405,26 @@ CODE_SAMPLE
     {
         $class = $this->isSelfClassName($string, $className) ? new Name(ObjectReference::SELF) : new FullyQualified($className);
         return new ClassConstFetch($class, 'class');
+    }
+    /**
+     * Cheap check before data provider lookup, which creates a PhpDocInfo for every method
+     */
+    private function hasDataProviderHint(Class_ $class): bool
+    {
+        foreach ($class->getMethods() as $classMethod) {
+            foreach ($classMethod->attrGroups as $attrGroup) {
+                foreach ($attrGroup->attrs as $attribute) {
+                    if ($this->isNames($attribute->name, [TestClassName::PHPUNIT_DATA_PROVIDER, TestClassName::CODECEPTION_DATA_PROVIDER])) {
+                        return \true;
+                    }
+                }
+            }
+            $docComment = $classMethod->getDocComment();
+            if ($docComment instanceof Doc && strpos($docComment->getText(), '@dataProvider') !== \false) {
+                return \true;
+            }
+        }
+        return \false;
     }
     private function shouldSkipIsA(String_ $string): bool
     {
