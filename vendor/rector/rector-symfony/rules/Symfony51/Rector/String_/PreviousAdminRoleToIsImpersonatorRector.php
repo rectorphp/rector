@@ -4,6 +4,11 @@ declare (strict_types=1);
 namespace Rector\Symfony\Symfony51\Rector\String_;
 
 use PhpParser\Node;
+use PhpParser\Node\Arg;
+use PhpParser\Node\ArrayItem;
+use PhpParser\Node\Attribute;
+use PhpParser\Node\Expr\Array_;
+use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Scalar\String_;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -51,16 +56,44 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return [String_::class];
+        return [CallLike::class, Array_::class, Attribute::class];
     }
     /**
-     * @param String_ $node
+     * @param CallLike|Array_|Attribute $node
      */
-    public function refactor(Node $node): ?String_
+    public function refactor(Node $node): ?Node
     {
-        if ($node->value !== 'ROLE_PREVIOUS_ADMIN') {
+        if ($node instanceof Array_) {
+            $items = $node->items;
+        } elseif ($node instanceof Attribute) {
+            $items = $node->args;
+        } elseif ($node->isFirstClassCallable()) {
+            return null;
+        } else {
+            $items = $node->getArgs();
+        }
+        $roleStrings = [];
+        foreach ($items as $item) {
+            if (!$item instanceof Arg && !$item instanceof ArrayItem) {
+                continue;
+            }
+            if (!$item->value instanceof String_) {
+                continue;
+            }
+            // both roles are accepted on purpose, e.g. for older Symfony
+            if ($item->value->value === 'IS_IMPERSONATOR') {
+                return null;
+            }
+            if ($item->value->value === 'ROLE_PREVIOUS_ADMIN') {
+                $roleStrings[] = $item;
+            }
+        }
+        if ($roleStrings === []) {
             return null;
         }
-        return new String_('IS_IMPERSONATOR');
+        foreach ($roleStrings as $roleString) {
+            $roleString->value = new String_('IS_IMPERSONATOR');
+        }
+        return $node;
     }
 }
