@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace Rector\Symfony\Configs\Rector\Reflection;
 
-use PHPStan\Reflection\MethodReflection;
+use PHPStan\Reflection\ExtendedMethodReflection;
 use PHPStan\Reflection\ParametersAcceptorSelector;
 use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Type\Type;
@@ -33,7 +33,7 @@ final class ConstructorReflectionTypesResolver
             return null;
         }
         $constructorReflection = $this->reflectionResolver->resolveMethodReflection($serviceClass, MethodName::CONSTRUCT, null);
-        if (!$constructorReflection instanceof MethodReflection) {
+        if (!$constructorReflection instanceof ExtendedMethodReflection) {
             return null;
         }
         return $this->resolveMethodReflectionParameterTypes($constructorReflection);
@@ -41,7 +41,7 @@ final class ConstructorReflectionTypesResolver
     /**
      * @return array<string, Type>
      */
-    private function resolveMethodReflectionParameterTypes(MethodReflection $methodReflection): array
+    private function resolveMethodReflectionParameterTypes(ExtendedMethodReflection $methodReflection): array
     {
         $extendedParametersAcceptor = ParametersAcceptorSelector::combineAcceptors($methodReflection->getVariants());
         $constructorTypes = [];
