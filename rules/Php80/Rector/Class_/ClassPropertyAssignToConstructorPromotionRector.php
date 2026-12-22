@@ -318,7 +318,7 @@ CODE_SAMPLE
         foreach ($class->stmts as $key => $stmt) {
             if ($stmt === $constructClassMethod) {
                 foreach ($constructClassMethod->params as $param) {
-                    if ($promotedPropertyNamesByParam->contains($param)) {
+                    if ($promotedPropertyNamesByParam->offsetExists($param)) {
                         $promotedOrder[] = $promotedPropertyNamesByParam[$param];
                     } elseif ($param->isPromoted()) {
                         $currentOrder[] = $this->getName($param);
