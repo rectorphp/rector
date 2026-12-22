@@ -7,7 +7,7 @@ use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Identifier;
-use PHPStan\Reflection\MethodReflection;
+use PHPStan\Reflection\ExtendedMethodReflection;
 use PHPStan\Reflection\ParameterReflection;
 use PHPStan\Reflection\ParametersAcceptorSelector;
 use Rector\Rector\AbstractRector;
@@ -62,7 +62,11 @@ CODE_SAMPLE
             return null;
         }
         $methodReflection = $this->reflectionResolver->resolveConstructorReflectionFromAttribute($node);
-        if (!$methodReflection instanceof MethodReflection) {
+        if (!$methodReflection instanceof ExtendedMethodReflection) {
+            return null;
+        }
+        // e.g. PHPUnit attributes, marked @no-named-arguments
+        if (!$methodReflection->acceptsNamedArguments()->yes()) {
             return null;
         }
         $extendedParametersAcceptor = ParametersAcceptorSelector::combineAcceptors($methodReflection->getVariants());

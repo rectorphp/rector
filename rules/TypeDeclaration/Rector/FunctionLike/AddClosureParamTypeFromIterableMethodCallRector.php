@@ -10,6 +10,7 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Param;
 use PhpParser\Node\VariadicPlaceholder;
+use PHPStan\Reflection\ExtendedParameterReflection;
 use PHPStan\Reflection\MethodReflection;
 use PHPStan\Reflection\ParameterReflection;
 use PHPStan\Type\CallableType;
@@ -142,7 +143,7 @@ CODE_SAMPLE
         }
         return null;
     }
-    private function updateClosureWithTypes(string $className, ParameterReflection $parameter, Closure $closure, Type $keyType, Type $valueType): bool
+    private function updateClosureWithTypes(string $className, ExtendedParameterReflection $parameter, Closure $closure, Type $keyType, Type $valueType): bool
     {
         // get the ClosureType from the ParameterReflection
         $callableType = $this->typeUnwrapper->unwrapFirstCallableTypeFromUnionType($parameter->getType());
