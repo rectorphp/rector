@@ -17,6 +17,7 @@ use PhpParser\Node\Stmt\Do_;
 use PhpParser\Node\Stmt\For_;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\While_;
+use Rector\DeadCode\NodeAnalyzer\LoopHeaderEffectAnalyzer;
 use Rector\DeadCode\SideEffect\SideEffectNodeDetector;
 use Rector\NodeManipulator\StmtsManipulator;
 use Rector\PhpParser\Enum\NodeGroup;
@@ -42,14 +43,19 @@ final class RemoveDeadLoopRector extends AbstractRector
      */
     private StmtsManipulator $stmtsManipulator;
     /**
+     * @readonly
+     */
+    private LoopHeaderEffectAnalyzer $loopHeaderEffectAnalyzer;
+    /**
      * @var array<class-string<Expr>>
      */
     private const STATE_CHANGE_NODE_TYPES = [Assign::class, AssignOp::class, AssignRef::class, PreInc::class, PostInc::class, PreDec::class, PostDec::class];
-    public function __construct(SideEffectNodeDetector $sideEffectNodeDetector, BetterNodeFinder $betterNodeFinder, StmtsManipulator $stmtsManipulator)
+    public function __construct(SideEffectNodeDetector $sideEffectNodeDetector, BetterNodeFinder $betterNodeFinder, StmtsManipulator $stmtsManipulator, LoopHeaderEffectAnalyzer $loopHeaderEffectAnalyzer)
     {
         $this->sideEffectNodeDetector = $sideEffectNodeDetector;
         $this->betterNodeFinder = $betterNodeFinder;
         $this->stmtsManipulator = $stmtsManipulator;
+        $this->loopHeaderEffectAnalyzer = $loopHeaderEffectAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -94,6 +100,9 @@ CODE_SAMPLE
                 continue;
             }
             if (!$this->isDeadLoop($stmt)) {
+                continue;
+            }
+            if (($stmt instanceof For_ || $stmt instanceof Foreach_) && $this->loopHeaderEffectAnalyzer->hasEffect($stmt)) {
                 continue;
             }
             if ($this->isLoopVariableUsedInNextStmt($stmt, $node, $key)) {

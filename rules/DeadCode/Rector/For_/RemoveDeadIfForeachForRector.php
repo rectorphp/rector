@@ -12,6 +12,7 @@ use PhpParser\Node\Stmt\Else_;
 use PhpParser\Node\Stmt\For_;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\If_;
+use Rector\DeadCode\NodeAnalyzer\LoopHeaderEffectAnalyzer;
 use Rector\EarlyReturn\NodeTransformer\ConditionInverter;
 use Rector\NodeManipulator\StmtsManipulator;
 use Rector\PhpParser\Enum\NodeGroup;
@@ -36,12 +37,17 @@ final class RemoveDeadIfForeachForRector extends AbstractRector
      * @readonly
      */
     private StmtsManipulator $stmtsManipulator;
+    /**
+     * @readonly
+     */
+    private LoopHeaderEffectAnalyzer $loopHeaderEffectAnalyzer;
     private bool $hasChanged = \false;
-    public function __construct(ConditionInverter $conditionInverter, BetterNodeFinder $betterNodeFinder, StmtsManipulator $stmtsManipulator)
+    public function __construct(ConditionInverter $conditionInverter, BetterNodeFinder $betterNodeFinder, StmtsManipulator $stmtsManipulator, LoopHeaderEffectAnalyzer $loopHeaderEffectAnalyzer)
     {
         $this->conditionInverter = $conditionInverter;
         $this->betterNodeFinder = $betterNodeFinder;
         $this->stmtsManipulator = $stmtsManipulator;
+        $this->loopHeaderEffectAnalyzer = $loopHeaderEffectAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -133,6 +139,9 @@ CODE_SAMPLE
      */
     private function processForForeach($for, int $key, Node $stmtsAware): void
     {
+        if ($this->loopHeaderEffectAnalyzer->hasEffect($for)) {
+            return;
+        }
         if ($for instanceof For_) {
             $variables = $this->betterNodeFinder->findInstanceOf(array_merge($for->init, $for->cond, $for->loop), Variable::class);
             foreach ($variables as $variable) {
