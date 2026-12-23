@@ -234,6 +234,9 @@ CODE_SAMPLE
         if (!$this->reflectionProvider->hasClass($classLikeName)) {
             return \true;
         }
+        if ($this->isIncorrectCase($classLikeName)) {
+            return \true;
+        }
         foreach ($this->classesToSkip as $classToSkip) {
             if (strpos($classToSkip, '*') !== \false) {
                 if (fnmatch($classToSkip, $classLikeName, \FNM_NOESCAPE)) {
@@ -246,6 +249,15 @@ CODE_SAMPLE
             }
         }
         return \false;
+    }
+    /**
+     * PHP class names ignore case, keep strings written with a different case than the declared class
+     */
+    private function isIncorrectCase(string $classLikeName): bool
+    {
+        $realClassName = $this->reflectionProvider->getClass($classLikeName)->getName();
+        // a class alias has another name, not only another case
+        return $realClassName !== $classLikeName && strcasecmp($realClassName, $classLikeName) === 0;
     }
     /**
      * 'App\SomeClass::run' => \App\SomeClass::class . '::run', or self::class . '::run' inside App\SomeClass
