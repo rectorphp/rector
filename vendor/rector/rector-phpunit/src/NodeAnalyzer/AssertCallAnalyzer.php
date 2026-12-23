@@ -4,9 +4,11 @@ declare (strict_types=1);
 namespace Rector\PHPUnit\NodeAnalyzer;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\ClassMethod;
 use PHPStan\Analyser\Scope;
@@ -128,6 +130,10 @@ final class AssertCallAnalyzer
     private function hasDirectAssertOrMockCall(ClassMethod $classMethod): bool
     {
         return (bool) $this->betterNodeFinder->findFirst((array) $classMethod->stmts, function (Node $node): bool {
+            // dynamic method name on the test case, e.g. "$this->{$assertMethod}()", may assert
+            if ($this->isDynamicSelfCall($node)) {
+                return \true;
+            }
             if ($node instanceof MethodCall) {
                 // probably a mock
                 if ($this->nodeNameResolver->isName($node->name, 'expects')) {
@@ -148,6 +154,27 @@ final class AssertCallAnalyzer
             }
             return \false;
         });
+    }
+    private function isDynamicSelfCall(Node $node): bool
+    {
+        if ($node instanceof MethodCall) {
+            return !$node->name instanceof Identifier && $this->nodeNameResolver->isName($node->var, 'this');
+        }
+        if ($node instanceof StaticCall) {
+            return !$node->name instanceof Identifier && $this->nodeNameResolver->isNames($node->class, [ObjectReference::SELF, ObjectReference::STATIC, ObjectReference::PARENT]);
+        }
+        if (!$node instanceof FuncCall || $node->isFirstClassCallable()) {
+            return \false;
+        }
+        if (!$this->nodeNameResolver->isNames($node, ['call_user_func', 'call_user_func_array'])) {
+            return \false;
+        }
+        $callable = $node->getArgs()[0]->value ?? null;
+        if (!$callable instanceof Array_) {
+            return \false;
+        }
+        $object = $callable->items[0]->value ?? null;
+        return $object instanceof Variable && $this->nodeNameResolver->isName($object, 'this');
     }
     private function isAssertFuncCall(FuncCall $funcCall): bool
     {
