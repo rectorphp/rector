@@ -190,6 +190,10 @@ CODE_SAMPLE
         if (!$classReflection->hasInstanceProperty($propertyFetchName) || $classReflection->isBuiltin()) {
             return $this->replaceToPropertyExistsWithNullCheck($issetExpr->var, $propertyFetchName, $issetExpr, $isNegated);
         }
+        // another file can unset a property that is not private, reading it then throws or warns
+        if ($classReflection->hasNativeProperty($propertyFetchName) && !$classReflection->getNativeProperty($propertyFetchName)->isPrivate()) {
+            return null;
+        }
         if ($isNegated) {
             return $this->createIdenticalToNull($issetExpr);
         }
