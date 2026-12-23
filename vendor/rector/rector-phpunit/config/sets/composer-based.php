@@ -12,7 +12,6 @@ use Rector\PHPUnit\AnnotationsToAttributes\Rector\Class_\AnnotationWithValueToAt
 use Rector\PHPUnit\CodeQuality\Rector\Class_\AddIntersectionParamToMockObjectParamRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\AddIntersectionVarToMockObjectPropertyRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\AddStubIntersectionVarToStubPropertyRector;
-use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\BareCreateMockAssignToDirectUseRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\RemoveExpectAnyFromMockRector;
 use Rector\PHPUnit\PHPUnit100\Rector\Class_\AddProphecyTraitRector;
 use Rector\PHPUnit\PHPUnit100\Rector\Class_\ParentTestClassConstructorRector;
@@ -74,7 +73,6 @@ return RectorConfig::configure()->withSets([__DIR__ . '/annotations-to-attribute
     MockObjectVarToStubRector::class,
     AddIntersectionVarToMockObjectPropertyRector::class,
     AddStubIntersectionVarToStubPropertyRector::class,
-    BareCreateMockAssignToDirectUseRector::class,
     RemoveExpectAnyFromMockRector::class,
     // mocks back over stubs, where a mock object is required
     MockObjectArgCreateStubToCreateMockRector::class,
