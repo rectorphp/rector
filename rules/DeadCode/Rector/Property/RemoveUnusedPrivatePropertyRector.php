@@ -108,6 +108,7 @@ CODE_SAMPLE
             return null;
         }
         $hasChanged = \false;
+        $soleParamAssignedVars = null;
         foreach ($node->stmts as $key => $stmt) {
             if (!$stmt instanceof Property) {
                 continue;
@@ -118,10 +119,17 @@ CODE_SAMPLE
             if (!$this->shouldRemoveProperty($node, $stmt)) {
                 continue;
             }
+            $propertyName = $this->getName($stmt);
+            // removing the assign would leave the constructor parameter unused
+            $soleParamAssignedVars ??= $this->resolveSoleParamAssignedVars($node);
+            if ($this->isAssignedFromSoleParam($node, $propertyName, $soleParamAssignedVars)) {
+                continue;
+            }
             // remove property
             unset($node->stmts[$key]);
-            $propertyName = $this->getName($stmt);
             $this->removePropertyAssigns($node, $propertyName);
+            // removed assigns change the constructor param uses
+            $soleParamAssignedVars = null;
             $hasChanged = \true;
         }
         if ($hasChanged) {
@@ -159,33 +167,58 @@ CODE_SAMPLE
         if ($propertyFetches === []) {
             return \true;
         }
-        if (!$this->propertyWriteonlyAnalyzer->arePropertyFetchesExclusivelyBeingAssignedTo($propertyFetches)) {
-            return \false;
-        }
-        // removing the assign would leave the constructor parameter unused
-        return !$this->isOnlyUseOfConstructorParam($class, $propertyName);
+        return $this->propertyWriteonlyAnalyzer->arePropertyFetchesExclusivelyBeingAssignedTo($propertyFetches);
     }
-    private function isOnlyUseOfConstructorParam(Class_ $class, string $propertyName): bool
+    /**
+     * @param Expr[] $soleParamAssignedVars
+     */
+    private function isAssignedFromSoleParam(Class_ $class, string $propertyName, array $soleParamAssignedVars): bool
+    {
+        $found = \false;
+        foreach ($soleParamAssignedVars as $soleParamAssignedVar) {
+            if ($this->propertyFetchFinder->isLocalPropertyFetchByName($soleParamAssignedVar, $class, $propertyName)) {
+                $found = \true;
+                break;
+            }
+        }
+        return $found;
+    }
+    /**
+     * Assigned vars of assigns that are the only use of a constructor param, found in a single traversal
+     *
+     * @return Expr[]
+     */
+    private function resolveSoleParamAssignedVars(Class_ $class): array
     {
         $constructClassMethod = $class->getMethod(MethodName::CONSTRUCT);
-        if (!$constructClassMethod instanceof ClassMethod) {
-            return \false;
+        if (!$constructClassMethod instanceof ClassMethod || $constructClassMethod->params === []) {
+            return [];
         }
+        $paramNames = [];
         foreach ($constructClassMethod->params as $param) {
-            $paramName = $this->getName($param->var);
-            if ($paramName === null) {
-                continue;
-            }
-            $variables = $this->betterNodeFinder->find((array) $constructClassMethod->stmts, fn(Node $node): bool => $node instanceof Variable && $this->isName($node, $paramName));
-            if (count($variables) !== 1) {
-                continue;
-            }
-            $assign = $this->betterNodeFinder->findFirst((array) $constructClassMethod->stmts, static fn(Node $node): bool => $node instanceof Assign && $node->expr === $variables[0]);
-            if ($assign instanceof Assign && $this->propertyFetchFinder->isLocalPropertyFetchByName($assign->var, $class, $propertyName)) {
-                return \true;
+            if ($param->var instanceof Variable && is_string($param->var->name)) {
+                $paramNames[$param->var->name] = \true;
             }
         }
-        return \false;
+        $variableCountByName = [];
+        $assignedVarsByName = [];
+        $this->traverseNodesWithCallable((array) $constructClassMethod->stmts, static function (Node $node) use ($paramNames, &$variableCountByName, &$assignedVarsByName) {
+            if ($node instanceof Variable && is_string($node->name) && isset($paramNames[$node->name])) {
+                $variableCountByName[$node->name] = ($variableCountByName[$node->name] ?? 0) + 1;
+                return null;
+            }
+            if ($node instanceof Assign && $node->expr instanceof Variable && is_string($node->expr->name) && isset($paramNames[$node->expr->name])) {
+                $assignedVarsByName[$node->expr->name] = $node->var;
+            }
+            return null;
+        });
+        $soleParamAssignedVars = [];
+        foreach ($assignedVarsByName as $name => $assignedVar) {
+            if ($variableCountByName[$name] === 1) {
+                $soleParamAssignedVars[] = $assignedVar;
+            }
+        }
+        return $soleParamAssignedVars;
     }
     private function shouldSkipClass(Class_ $class): bool
     {
