@@ -52,7 +52,7 @@ final class AssertCallAnalyzer
     /**
      * @var string
      */
-    private const CONTAINS_ASSERT_CALL_ATTRIBUTE = 'contains_assert_call';
+    private const CONTAINS_ASSERT_CALL_BY_LEVEL_ATTRIBUTE = 'contains_assert_call_by_level';
     /**
      * @see https://docs.phpunit.de/en/12.4/assertions.html
      * @var string
@@ -86,21 +86,20 @@ final class AssertCallAnalyzer
             if ($this->classMethodNestingLevel > self::MAX_NESTED_METHOD_CALL_LEVEL) {
                 return \false;
             }
-            // cached per node, as the same body means a different method per class, e.g. "$this->helper()"
-            $containsAssertCall = $classMethod->getAttribute(self::CONTAINS_ASSERT_CALL_ATTRIBUTE);
-            if (is_bool($containsAssertCall)) {
-                return $containsAssertCall;
+            // cached per node and nesting level, as the same method can be reached with a different depth budget
+            /** @var array<int, bool> $containsAssertCallByLevel */
+            $containsAssertCallByLevel = $classMethod->getAttribute(self::CONTAINS_ASSERT_CALL_BY_LEVEL_ATTRIBUTE, []);
+            $nestingLevel = $this->classMethodNestingLevel;
+            if (isset($containsAssertCallByLevel[$nestingLevel])) {
+                return $containsAssertCallByLevel[$nestingLevel];
             }
-            // A. try "->assert" shallow search first for performance
-            $hasDirectAssertOrMockCall = $this->hasDirectAssertOrMockCall($classMethod);
-            if ($hasDirectAssertOrMockCall) {
-                $classMethod->setAttribute(self::CONTAINS_ASSERT_CALL_ATTRIBUTE, \true);
-                return \true;
-            }
-            // B. look for nested calls
-            $hasNestedAssertOrMockCall = $this->hasNestedAssertCall($classMethod);
-            $classMethod->setAttribute(self::CONTAINS_ASSERT_CALL_ATTRIBUTE, $hasNestedAssertOrMockCall);
-            return $hasNestedAssertOrMockCall;
+            // try "->assert" shallow search first for performance, then nested calls
+            $containsAssertCall = $this->hasDirectAssertOrMockCall($classMethod) || $this->hasNestedAssertCall($classMethod);
+            // re-read, as recursion may have cached this node at deeper levels
+            $containsAssertCallByLevel = $classMethod->getAttribute(self::CONTAINS_ASSERT_CALL_BY_LEVEL_ATTRIBUTE, []);
+            $containsAssertCallByLevel[$nestingLevel] = $containsAssertCall;
+            $classMethod->setAttribute(self::CONTAINS_ASSERT_CALL_BY_LEVEL_ATTRIBUTE, $containsAssertCallByLevel);
+            return $containsAssertCall;
         } finally {
             // restore depth so sibling calls in the same DFS keep their full budget
             --$this->classMethodNestingLevel;
