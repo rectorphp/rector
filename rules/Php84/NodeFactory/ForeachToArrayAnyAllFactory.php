@@ -74,15 +74,17 @@ final class ForeachToArrayAnyAllFactory
     }
     /**
      * @param StmtsAware $node
+     * @param Node[] $parentNodes
      */
-    public function refactorToArrayAnyAll(Node $node, string $functionName, bool $negateCondition, bool $initialBool, bool $rejectElseBranches): ?Node
+    public function refactorToArrayAnyAll(Node $node, string $functionName, bool $negateCondition, bool $initialBool, bool $rejectElseBranches, array $parentNodes): ?Node
     {
-        return $this->refactorBooleanAssignmentPattern($node, $functionName, $negateCondition, $initialBool, $rejectElseBranches) ?? $this->refactorEarlyReturnPattern($node, $functionName, $negateCondition, $initialBool, $rejectElseBranches);
+        return $this->refactorBooleanAssignmentPattern($node, $functionName, $negateCondition, $initialBool, $rejectElseBranches, $parentNodes) ?? $this->refactorEarlyReturnPattern($node, $functionName, $negateCondition, $initialBool, $rejectElseBranches);
     }
     /**
      * @param StmtsAware $node
+     * @param Node[] $parentNodes
      */
-    private function refactorBooleanAssignmentPattern(Node $node, string $functionName, bool $negateCondition, bool $initialBool, bool $rejectElseBranches): ?Node
+    private function refactorBooleanAssignmentPattern(Node $node, string $functionName, bool $negateCondition, bool $initialBool, bool $rejectElseBranches, array $parentNodes): ?Node
     {
         if ($node->stmts === null) {
             return null;
@@ -110,7 +112,7 @@ final class ForeachToArrayAnyAllFactory
             if (!$this->isValidBooleanAssignmentForeachStructure($foreach, $assignedVariable, $initialBool, $rejectElseBranches)) {
                 continue;
             }
-            if ($this->stmtsManipulator->isVariableUsedInNextStmt($node, $key + 1, (string) $this->nodeNameResolver->getName($foreach->valueVar))) {
+            if ($this->stmtsManipulator->isVariableUsedInNextStmt($node, $key + 1, (string) $this->nodeNameResolver->getName($foreach->valueVar), $parentNodes)) {
                 continue;
             }
             /** @var If_ $firstNodeInsideForeach */

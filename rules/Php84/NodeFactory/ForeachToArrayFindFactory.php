@@ -71,8 +71,9 @@ final class ForeachToArrayFindFactory
     }
     /**
      * @param StmtsAware $node
+     * @param Node[] $parentNodes
      */
-    public function createArrayFindAssign(Node $node, string $functionName, bool $compareKey): ?Node
+    public function createArrayFindAssign(Node $node, string $functionName, bool $compareKey, array $parentNodes): ?Node
     {
         if ($node->stmts === null) {
             return null;
@@ -100,7 +101,7 @@ final class ForeachToArrayFindFactory
             if (!$this->isValidForeachStructure($foreach, $assignedVariable, $compareKey)) {
                 continue;
             }
-            if ($this->stmtsManipulator->isVariableUsedInNextStmt($node, $key + 1, (string) $this->nodeNameResolver->getName($foreach->valueVar))) {
+            if ($this->stmtsManipulator->isVariableUsedInNextStmt($node, $key + 1, (string) $this->nodeNameResolver->getName($foreach->valueVar), $parentNodes)) {
                 continue;
             }
             /** @var If_ $firstNodeInsideForeach */

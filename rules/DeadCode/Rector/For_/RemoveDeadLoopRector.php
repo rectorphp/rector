@@ -8,20 +8,24 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\AssignOp;
 use PhpParser\Node\Expr\AssignRef;
+use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\PostDec;
 use PhpParser\Node\Expr\PostInc;
 use PhpParser\Node\Expr\PreDec;
 use PhpParser\Node\Expr\PreInc;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Do_;
 use PhpParser\Node\Stmt\For_;
 use PhpParser\Node\Stmt\Foreach_;
+use PhpParser\Node\Stmt\Function_;
 use PhpParser\Node\Stmt\While_;
 use Rector\DeadCode\NodeAnalyzer\LoopHeaderEffectAnalyzer;
 use Rector\DeadCode\SideEffect\SideEffectNodeDetector;
 use Rector\NodeManipulator\StmtsManipulator;
 use Rector\PhpParser\Enum\NodeGroup;
 use Rector\PhpParser\Node\BetterNodeFinder;
+use Rector\PhpParser\Node\FileNode;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -84,15 +88,24 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return NodeGroup::STMTS_AWARE;
+        return NodeGroup::STMTS_AWARE_SCOPES;
     }
     /**
-     * @param StmtsAware $node
+     * @param ClassMethod|Function_|Closure|FileNode $node
      */
     public function refactor(Node $node): ?Node
     {
+        $hasChanged = $this->stmtsManipulator->traverseStmtsAwareInScope($node, \Closure::fromCallable([$this, 'refactorStmtsAware']));
+        return $hasChanged ? $node : null;
+    }
+    /**
+     * @param StmtsAware $node
+     * @param Node[] $parentNodes
+     */
+    private function refactorStmtsAware(Node $node, array $parentNodes): bool
+    {
         if ($node->stmts === null) {
-            return null;
+            return \false;
         }
         $hasChanged = \false;
         foreach ($node->stmts as $key => $stmt) {
@@ -105,16 +118,13 @@ CODE_SAMPLE
             if (($stmt instanceof For_ || $stmt instanceof Foreach_) && $this->loopHeaderEffectAnalyzer->hasEffect($stmt)) {
                 continue;
             }
-            if ($this->isLoopVariableUsedInNextStmt($stmt, $node, $key)) {
+            if ($this->isLoopVariableUsedInNextStmt($stmt, $node, $key, $parentNodes)) {
                 continue;
             }
             unset($node->stmts[$key]);
             $hasChanged = \true;
         }
-        if ($hasChanged) {
-            return $node;
-        }
-        return null;
+        return $hasChanged;
     }
     /**
      * @param \PhpParser\Node\Stmt\Do_|\PhpParser\Node\Stmt\For_|\PhpParser\Node\Stmt\Foreach_|\PhpParser\Node\Stmt\While_ $loop
@@ -156,9 +166,10 @@ CODE_SAMPLE
      * for ($i = 0; $text[$i] === ' '; ++$i) {}
      *
      * @param StmtsAware $stmtsAware
+     * @param Node[] $parentNodes
      * @param \PhpParser\Node\Stmt\Do_|\PhpParser\Node\Stmt\For_|\PhpParser\Node\Stmt\Foreach_|\PhpParser\Node\Stmt\While_ $loop
      */
-    private function isLoopVariableUsedInNextStmt($loop, Node $stmtsAware, int $key): bool
+    private function isLoopVariableUsedInNextStmt($loop, Node $stmtsAware, int $key, array $parentNodes): bool
     {
         foreach ($this->resolveChangedVariables($loop) as $variable) {
             $variableName = $this->getName($variable);
@@ -166,7 +177,7 @@ CODE_SAMPLE
             if ($variableName === null) {
                 return \true;
             }
-            if ($this->stmtsManipulator->isVariableUsedInNextStmt($stmtsAware, $key + 1, $variableName)) {
+            if ($this->stmtsManipulator->isVariableUsedInNextStmt($stmtsAware, $key + 1, $variableName, $parentNodes)) {
                 return \true;
             }
         }

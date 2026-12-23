@@ -4,8 +4,13 @@ declare (strict_types=1);
 namespace Rector\Php84\Rector\Foreach_;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Function_;
+use Rector\NodeManipulator\StmtsManipulator;
 use Rector\Php84\NodeFactory\ForeachToArrayAnyAllFactory;
 use Rector\PhpParser\Enum\NodeGroup;
+use Rector\PhpParser\Node\FileNode;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -22,9 +27,14 @@ final class ForeachToArrayAnyRector extends AbstractRector implements MinPhpVers
      * @readonly
      */
     private ForeachToArrayAnyAllFactory $foreachToArrayAnyAllFactory;
-    public function __construct(ForeachToArrayAnyAllFactory $foreachToArrayAnyAllFactory)
+    /**
+     * @readonly
+     */
+    private StmtsManipulator $stmtsManipulator;
+    public function __construct(ForeachToArrayAnyAllFactory $foreachToArrayAnyAllFactory, StmtsManipulator $stmtsManipulator)
     {
         $this->foreachToArrayAnyAllFactory = $foreachToArrayAnyAllFactory;
+        $this->stmtsManipulator = $stmtsManipulator;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -58,14 +68,15 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return NodeGroup::STMTS_AWARE;
+        return NodeGroup::STMTS_AWARE_SCOPES;
     }
     /**
-     * @param StmtsAware $node
+     * @param ClassMethod|Function_|Closure|FileNode $node
      */
     public function refactor(Node $node): ?Node
     {
-        return $this->foreachToArrayAnyAllFactory->refactorToArrayAnyAll($node, 'array_any', \false, \false, \true);
+        $hasChanged = $this->stmtsManipulator->traverseStmtsAwareInScope($node, fn(Node $stmtsAware, array $parentNodes): bool => $this->foreachToArrayAnyAllFactory->refactorToArrayAnyAll($stmtsAware, 'array_any', \false, \false, \true, $parentNodes) instanceof Node);
+        return $hasChanged ? $node : null;
     }
     public function provideMinPhpVersion(): int
     {

@@ -4,8 +4,13 @@ declare (strict_types=1);
 namespace Rector\Php84\Rector\Foreach_;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Function_;
+use Rector\NodeManipulator\StmtsManipulator;
 use Rector\Php84\NodeFactory\ForeachToArrayFindFactory;
 use Rector\PhpParser\Enum\NodeGroup;
+use Rector\PhpParser\Node\FileNode;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -22,9 +27,14 @@ final class ForeachToArrayFindKeyRector extends AbstractRector implements MinPhp
      * @readonly
      */
     private ForeachToArrayFindFactory $foreachToArrayFindFactory;
-    public function __construct(ForeachToArrayFindFactory $foreachToArrayFindFactory)
+    /**
+     * @readonly
+     */
+    private StmtsManipulator $stmtsManipulator;
+    public function __construct(ForeachToArrayFindFactory $foreachToArrayFindFactory, StmtsManipulator $stmtsManipulator)
     {
         $this->foreachToArrayFindFactory = $foreachToArrayFindFactory;
+        $this->stmtsManipulator = $stmtsManipulator;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -51,14 +61,15 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return NodeGroup::STMTS_AWARE;
+        return NodeGroup::STMTS_AWARE_SCOPES;
     }
     /**
-     * @param StmtsAware $node
+     * @param ClassMethod|Function_|Closure|FileNode $node
      */
     public function refactor(Node $node): ?Node
     {
-        return $this->foreachToArrayFindFactory->createArrayFindAssign($node, 'array_find_key', \true);
+        $hasChanged = $this->stmtsManipulator->traverseStmtsAwareInScope($node, fn(Node $stmtsAware, array $parentNodes): bool => $this->foreachToArrayFindFactory->createArrayFindAssign($stmtsAware, 'array_find_key', \true, $parentNodes) instanceof Node);
+        return $hasChanged ? $node : null;
     }
     public function provideMinPhpVersion(): int
     {

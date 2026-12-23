@@ -32,6 +32,16 @@ final class NodeGroup
      * @var array<class-string<Node>>
      */
     public const STMTS_AWARE = [Block::class, Closure::class, Case_::class, Catch_::class, ClassMethod::class, Do_::class, Else_::class, ElseIf_::class, Finally_::class, For_::class, Foreach_::class, Function_::class, If_::class, Namespace_::class, TryCatch::class, While_::class, FileNode::class, Declare_::class];
+    /**
+     * Stmts aware nodes with a variable scope of their own; rules subscribe to them
+     * to see the parents of each nested stmts aware node
+     *
+     * @var array<class-string<Node>>
+     */
+    public const STMTS_AWARE_SCOPES = [ClassMethod::class, Function_::class, Closure::class, FileNode::class];
+    /**
+     * @phpstan-assert-if-true StmtsAware $node
+     */
     public static function isStmtAwareNode(Node $node): bool
     {
         switch (\true) {
