@@ -6,6 +6,7 @@ namespace Rector\DeadCode\Rector\Expression;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Cast\Void_;
+use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Nop;
 use PhpParser\NodeVisitor;
@@ -69,7 +70,7 @@ CODE_SAMPLE
      */
     public function refactor(Node $node)
     {
-        if ($this->hasGetMagic($node)) {
+        if ($this->hasPropertyReadSideEffect($node)) {
             return null;
         }
         if ($this->isVoidCastNoDiscardCall($node)) {
@@ -90,7 +91,7 @@ CODE_SAMPLE
         }
         return $newNodes;
     }
-    private function hasGetMagic(Expression $expression): bool
+    private function hasPropertyReadSideEffect(Expression $expression): bool
     {
         if (!$this->propertyFetchAnalyzer->isPropertyFetch($expression->expr)) {
             return \false;
@@ -101,7 +102,30 @@ CODE_SAMPLE
          *  property not found assume has class has __get method
          *  that can call non-defined property, that can have some special handling, eg: throw on special case
          */
-        return !$phpPropertyReflection instanceof PhpPropertyReflection;
+        if (!$phpPropertyReflection instanceof PhpPropertyReflection) {
+            return \true;
+        }
+        // a typed property without a default value can be uninitialized, then reading it throws an Error
+        if ($this->isMaybeUninitialized($phpPropertyReflection)) {
+            return \true;
+        }
+        if (!$propertyFetch instanceof PropertyFetch) {
+            return \false;
+        }
+        // the declared property can be unset, then reading it calls __get(), e.g. to initialize it
+        if ($phpPropertyReflection->hasHook('get')) {
+            return \true;
+        }
+        // keep on maybe, e.g. a union where one of the classes has __get()
+        return !$this->getType($propertyFetch->var)->hasMethod('__get')->no();
+    }
+    private function isMaybeUninitialized(PhpPropertyReflection $phpPropertyReflection): bool
+    {
+        if ($phpPropertyReflection->isPromoted()) {
+            return \false;
+        }
+        // an untyped property defaults to null
+        return !$phpPropertyReflection->getNativeReflection()->hasDefaultValue();
     }
     private function isVoidCastNoDiscardCall(Expression $expression): bool
     {
