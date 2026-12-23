@@ -189,16 +189,18 @@ CODE_SAMPLE
         if ($classReflection->hasNativeMethod(MethodName::ISSET)) {
             return null;
         }
+        $isDeclaredProperty = $classReflection->hasInstanceProperty($propertyFetchName) && !$classReflection->isBuiltin();
+        // another processed file can unset a property that is not private, reading it then throws or warns
+        // checked first, as the result is cached and avoids the whole file traversal below
+        if ($isDeclaredProperty && $classReflection->hasNativeProperty($propertyFetchName) && !$classReflection->getNativeProperty($propertyFetchName)->isPrivate() && $this->unsetPropertyNamesResolver->isUnsetInProcessedPaths($propertyFetchName)) {
+            return null;
+        }
         // reading a property after unset() throws an error or a warning, isset() does not
         if ($this->isPropertyUnsetInFile($propertyFetchName)) {
             return null;
         }
-        if (!$classReflection->hasInstanceProperty($propertyFetchName) || $classReflection->isBuiltin()) {
+        if (!$isDeclaredProperty) {
             return $this->replaceToPropertyExistsWithNullCheck($issetExpr->var, $propertyFetchName, $issetExpr, $isNegated);
-        }
-        // another processed file can unset a property that is not private, reading it then throws or warns
-        if ($classReflection->hasNativeProperty($propertyFetchName) && !$classReflection->getNativeProperty($propertyFetchName)->isPrivate() && $this->unsetPropertyNamesResolver->isUnsetInProcessedPaths($propertyFetchName)) {
-            return null;
         }
         if ($isNegated) {
             return $this->createIdenticalToNull($issetExpr);
