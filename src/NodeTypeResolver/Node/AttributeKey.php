@@ -284,4 +284,9 @@ final class AttributeKey
      * @var string
      */
     public const IS_STRING_CALLBACK = 'is_string_callback';
+    /**
+     * Subject of the switch a case belongs to, to refresh the case scope with its narrowing
+     * @var string
+     */
+    public const SWITCH_SUBJECT = 'switch_subject';
 }

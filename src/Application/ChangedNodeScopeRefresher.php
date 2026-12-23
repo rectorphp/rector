@@ -21,6 +21,7 @@ use PhpParser\Node\Param;
 use PhpParser\Node\PropertyItem;
 use PhpParser\Node\StaticVar;
 use PhpParser\Node\Stmt;
+use PhpParser\Node\Stmt\Case_;
 use PhpParser\Node\Stmt\Catch_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
@@ -33,6 +34,7 @@ use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\Stmt\Static_;
+use PhpParser\Node\Stmt\Switch_;
 use PhpParser\Node\Stmt\TryCatch;
 use PhpParser\Node\Stmt\Use_;
 use PhpParser\Node\UseItem;
@@ -161,6 +163,15 @@ final class ChangedNodeScopeRefresher
         // makes it a catch no throw point reaches, which PHPStan still walks with the catch scope
         if ($node instanceof Catch_) {
             return [new TryCatch([], [$node])];
+        }
+        // Case_ is not processed standalone by PHPStan, only as part of a Switch_; the real subject keeps
+        // the case narrowing, e.g. switch (true) with instanceof; its own condition keeps it reachable
+        if ($node instanceof Case_) {
+            $subject = $node->getAttribute(AttributeKey::SWITCH_SUBJECT);
+            if (!$subject instanceof Expr) {
+                $subject = $node->cond ?? new ConstFetch(new Name('true'));
+            }
+            return [new Switch_($subject, [$node])];
         }
         if ($node instanceof Stmt) {
             return [$node];
