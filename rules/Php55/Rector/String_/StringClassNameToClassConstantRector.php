@@ -3,21 +3,35 @@
 declare (strict_types=1);
 namespace Rector\Php55\Rector\String_;
 
-use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
-use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\ArrowFunction;
+use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\AssignOp\Coalesce as AssignCoalesce;
+use PhpParser\Node\Expr\AssignOp\Concat as AssignConcat;
+use PhpParser\Node\Expr\BinaryOp;
+use PhpParser\Node\Expr\BinaryOp\Coalesce;
 use PhpParser\Node\Expr\BinaryOp\Concat;
+use PhpParser\Node\Expr\BinaryOp\Equal;
+use PhpParser\Node\Expr\BinaryOp\Identical;
+use PhpParser\Node\Expr\BinaryOp\NotEqual;
+use PhpParser\Node\Expr\BinaryOp\NotIdentical;
 use PhpParser\Node\Expr\ClassConstFetch;
-use PhpParser\Node\Expr\MethodCall;
-use PhpParser\Node\Expr\StaticCall;
-use PhpParser\Node\Identifier;
+use PhpParser\Node\Expr\Match_;
+use PhpParser\Node\Expr\Print_;
+use PhpParser\Node\Expr\Ternary;
+use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar\String_;
-use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassConst;
+use PhpParser\Node\Stmt\Const_ as ConstStmt;
+use PhpParser\Node\Stmt\Echo_;
+use PhpParser\Node\Stmt\Property;
+use PhpParser\Node\Stmt\Return_;
+use PhpParser\Node\Stmt\Static_;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Reflection\ReflectionProvider;
 use Rector\Contract\Rector\ConfigurableRectorInterface;
@@ -28,8 +42,6 @@ use Rector\Reflection\ReflectionResolver;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\CodeSample\ConfiguredCodeSample;
 use Rector\RuleDoc\RuleDefinition;
-use Rector\TypeDeclarationDocblocks\Enum\TestClassName;
-use Rector\TypeDeclarationDocblocks\NodeFinder\DataProviderMethodsFinder;
 use Rector\ValueObject\PhpVersion;
 use Rector\VersionBonding\Contract\MinPhpVersionInterface;
 use RectorPrefix202612\Webmozart\Assert\Assert;
@@ -47,34 +59,29 @@ final class StringClassNameToClassConstantRector extends AbstractRector implemen
      */
     private ReflectionResolver $reflectionResolver;
     /**
-     * @readonly
-     */
-    private DataProviderMethodsFinder $dataProviderMethodsFinder;
-    /**
-     * PHPUnit methods comparing the expected message as plain text, the *Matches() ones take a pattern;
-     * keyed by lowercase name
-     *
-     * @var array<string, true>
-     */
-    private const EXPECT_MESSAGE_METHODS = ['expectexceptionmessage' => \true, 'expectuserdeprecationmessage' => \true, 'expectdeprecationmessage' => \true, 'expecterrormessage' => \true, 'expectwarningmessage' => \true, 'expectnoticemessage' => \true];
-    /**
-     * @var string
-     */
-    private const TEST_WITH_ATTRIBUTE = 'PHPUnit\Framework\Attributes\TestWith';
-    /**
      * Qualified class name standing on its own, not part of a longer name or a namespace prefix
      * @var string
      */
     private const EMBEDDED_CLASS_NAME_REGEX = '#(?<![\w\x80-\xff])(?<![\w\x80-\xff\\\\]\\\\)([a-zA-Z_\x80-\xff][\w\x80-\xff]*+(?:\\\\[a-zA-Z_\x80-\xff][\w\x80-\xff]*+)++)(?![\w\x80-\xff\\\\])#';
     /**
+     * Qualified class name, nothing else
+     * @var string
+     */
+    private const CLASS_NAME_REGEX = '#^[a-zA-Z_\x80-\xff][\w\x80-\xff]*+(?:\\\\[a-zA-Z_\x80-\xff][\w\x80-\xff]*+)++$#';
+    /**
+     * Starts with a class name followed by "::", a method reference left to refactorMethodReference()
+     * @var string
+     */
+    private const METHOD_REFERENCE_START_REGEX = '#^\\\\?[a-zA-Z_\x80-\xff][\w\x80-\xff\\\\]*::#';
+    /**
      * @var string[]
      */
     private array $classesToSkip = [];
-    public function __construct(ReflectionProvider $reflectionProvider, ReflectionResolver $reflectionResolver, DataProviderMethodsFinder $dataProviderMethodsFinder)
+    private bool $hasChanged = \false;
+    public function __construct(ReflectionProvider $reflectionProvider, ReflectionResolver $reflectionResolver)
     {
         $this->reflectionProvider = $reflectionProvider;
         $this->reflectionResolver = $reflectionResolver;
-        $this->dataProviderMethodsFinder = $dataProviderMethodsFinder;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -127,24 +134,20 @@ class SomeController
 }
 CODE_SAMPLE
 ), new CodeSample(<<<'CODE_SAMPLE'
-use PHPUnit\Framework\TestCase;
-
-final class SomeTest extends TestCase
+final class SomeRepository
 {
-    public function test()
+    public function run()
     {
-        $this->expectExceptionMessage('The "App\SomeController::run()" method failed');
+        return 'SELECT u FROM App\Entity\User u';
     }
 }
 CODE_SAMPLE
 , <<<'CODE_SAMPLE'
-use PHPUnit\Framework\TestCase;
-
-final class SomeTest extends TestCase
+final class SomeRepository
 {
-    public function test()
+    public function run()
     {
-        $this->expectExceptionMessage('The "' . \App\SomeController::class . '::run()" method failed');
+        return 'SELECT u FROM ' . \App\Entity\User::class . ' u';
     }
 }
 CODE_SAMPLE
@@ -155,59 +158,109 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return [String_::class, Concat::class, MethodCall::class, StaticCall::class, Attribute::class, Class_::class];
+        return [String_::class, Concat::class, Arg::class, ArrayItem::class, Assign::class, AssignConcat::class, AssignCoalesce::class, Return_::class, Echo_::class, Print_::class, ClassConst::class, ConstStmt::class, Property::class, Static_::class, Equal::class, NotEqual::class, Identical::class, NotIdentical::class, Coalesce::class, Ternary::class, Match_::class, Yield_::class, ArrowFunction::class];
     }
     /**
-     * @param String_|Concat|MethodCall|StaticCall|Attribute|Class_ $node
-     * @return \PhpParser\Node\Attribute|\PhpParser\Node\Expr\BinaryOp\Concat|\PhpParser\Node\Expr\ClassConstFetch|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Stmt\Class_|null
+     * @param String_|Concat|Arg|ArrayItem|Assign|AssignConcat|AssignCoalesce|Return_|Echo_|Print_|ClassConst|ConstStmt|Property|Static_|Equal|NotEqual|Identical|NotIdentical|Coalesce|Ternary|Match_|Yield_|ArrowFunction $node
      */
-    public function refactor(Node $node)
+    public function refactor(Node $node): ?Node
     {
-        if ($node instanceof Concat) {
-            return $this->refactorMethodPrefix($node);
+        if ($node instanceof String_) {
+            return $this->refactorString($node);
         }
-        if ($node instanceof MethodCall || $node instanceof StaticCall) {
-            return $this->refactorExpectedMessage($node) ? $node : null;
+        $this->hasChanged = \false;
+        if ($node instanceof Concat && $this->refactorMethodPrefix($node) instanceof Concat) {
+            $this->hasChanged = \true;
         }
-        if ($node instanceof Attribute) {
-            // names are resolved to fully qualified on parsing, compare directly
-            if (strcasecmp($node->name->toString(), self::TEST_WITH_ATTRIBUTE) !== 0) {
-                return null;
+        if ($node instanceof BinaryOp) {
+            $node->left = $this->refactorSlot($node->left);
+            $node->right = $this->refactorSlot($node->right);
+        } elseif ($node instanceof Arg) {
+            $node->value = $this->refactorSlot($node->value);
+        } elseif ($node instanceof ClassConst || $node instanceof ConstStmt) {
+            foreach ($node->consts as $const) {
+                $const->value = $this->refactorSlot($const->value);
             }
-            return $this->refactorEmbeddedClassNames($node->args) ? $node : null;
-        }
-        if ($node instanceof Class_) {
-            if (!$this->hasDataProviderHint($node)) {
-                return null;
+        } elseif ($node instanceof ArrayItem) {
+            $node->key = $this->refactorNullableSlot($node->key);
+            $node->value = $this->refactorSlot($node->value);
+        } elseif ($node instanceof Yield_) {
+            $node->key = $this->refactorNullableSlot($node->key);
+            $node->value = $this->refactorNullableSlot($node->value);
+        } elseif ($node instanceof Return_) {
+            $node->expr = $this->refactorNullableSlot($node->expr);
+        } elseif ($node instanceof Property) {
+            foreach ($node->props as $propertyItem) {
+                $propertyItem->default = $this->refactorNullableSlot($propertyItem->default);
             }
-            $hasChanged = \false;
-            foreach ($this->dataProviderMethodsFinder->findDataProviderNodesInClass($node) as $classMethod) {
-                if ($this->refactorEmbeddedClassNames((array) $classMethod->stmts)) {
-                    $hasChanged = \true;
+        } elseif ($node instanceof Static_) {
+            foreach ($node->vars as $staticVar) {
+                $staticVar->default = $this->refactorNullableSlot($staticVar->default);
+            }
+        } elseif ($node instanceof Ternary) {
+            $node->cond = $this->refactorSlot($node->cond);
+            $node->if = $this->refactorNullableSlot($node->if);
+            $node->else = $this->refactorSlot($node->else);
+        } elseif ($node instanceof Match_) {
+            foreach ($node->arms as $matchArm) {
+                if ($matchArm->conds !== null) {
+                    $matchArm->conds = array_map(\Closure::fromCallable([$this, 'refactorSlot']), $matchArm->conds);
                 }
+                $matchArm->body = $this->refactorSlot($matchArm->body);
             }
-            return $hasChanged ? $node : null;
+        } elseif ($node instanceof Echo_) {
+            foreach ($node->exprs as $key => $expr) {
+                $node->exprs[$key] = $this->refactorSlot($expr);
+            }
+        } else {
+            // Assign, AssignConcat, AssignCoalesce, Print_, ArrowFunction
+            $node->expr = $this->refactorSlot($node->expr);
         }
-        if ($this->shouldSkipIsA($node)) {
+        return $this->hasChanged ? $node : null;
+    }
+    private function refactorString(String_ $string): ?Expr
+    {
+        if ($this->shouldSkipIsA($string)) {
             return null;
         }
-        if (strpos($node->value, '::') !== \false) {
-            return $this->refactorMethodReference($node);
+        if (strpos($string->value, '::') !== \false) {
+            return $this->refactorMethodReference($string);
         }
-        $classLikeName = $node->value;
         // remove leading slash
-        $classLikeName = ltrim($classLikeName, '\\');
+        $classLikeName = ltrim($string->value, '\\');
         if ($classLikeName === '') {
             return null;
         }
         if ($this->shouldSkip($classLikeName)) {
             return null;
         }
-        if ($this->isSelfClassName($node, $classLikeName)) {
-            return new ClassConstFetch(new Name(ObjectReference::SELF), 'class');
+        return $this->createClassConstFetch($string, $classLikeName);
+    }
+    /**
+     * A string where a concat reads the same: its parent binds looser than "."
+     */
+    private function refactorSlot(Expr $expr): Expr
+    {
+        // a qualified class name needs a backslash
+        if (!$expr instanceof String_ || strpos($expr->value, '\\') === \false) {
+            return $expr;
         }
-        $fullyQualified = new FullyQualified($classLikeName);
-        return new ClassConstFetch($fullyQualified, 'class');
+        $newExpr = $this->refactorString($expr);
+        if (!$newExpr instanceof Expr && !$this->shouldSkipIsA($expr) && preg_match(self::METHOD_REFERENCE_START_REGEX, $expr->value) !== 1) {
+            $newExpr = $this->createEmbeddedClassConcat($expr);
+        }
+        if (!$newExpr instanceof Expr) {
+            return $expr;
+        }
+        $this->hasChanged = \true;
+        return $newExpr;
+    }
+    private function refactorNullableSlot(?Expr $expr): ?Expr
+    {
+        if (!$expr instanceof Expr) {
+            return null;
+        }
+        return $this->refactorSlot($expr);
     }
     /**
      * @param string[] $configuration
@@ -229,6 +282,10 @@ CODE_SAMPLE
         }
         // possibly string
         if (ctype_lower($classLikeName[0])) {
+            return \true;
+        }
+        // cheap check before reflection, which is slow on a missing class
+        if (preg_match(self::CLASS_NAME_REGEX, $classLikeName) !== 1) {
             return \true;
         }
         if (!$this->reflectionProvider->hasClass($classLikeName)) {
@@ -313,74 +370,15 @@ CODE_SAMPLE
         return new Concat($this->createClassConstFetch($string, $className), new String_($suffix));
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
-     */
-    private function refactorExpectedMessage($call): bool
-    {
-        if (!$call->name instanceof Identifier || !isset(self::EXPECT_MESSAGE_METHODS[$call->name->toLowerString()])) {
-            return \false;
-        }
-        if ($call->isFirstClassCallable()) {
-            return \false;
-        }
-        $hasChanged = \false;
-        foreach ($call->getArgs() as $arg) {
-            if (!$arg->value instanceof String_) {
-                continue;
-            }
-            $expr = $this->createEmbeddedClassConcat($arg->value);
-            if (!$expr instanceof Expr) {
-                continue;
-            }
-            $arg->value = $expr;
-            $hasChanged = \true;
-        }
-        return $hasChanged;
-    }
-    /**
-     * Strings in slots where a concat reads the same: an argument, an array value, an operand of another concat
-     *
-     * @param Node[] $nodes
-     */
-    private function refactorEmbeddedClassNames(array $nodes): bool
-    {
-        $hasChanged = \false;
-        $this->traverseNodesWithCallable($nodes, function (Node $node) use (&$hasChanged) {
-            if (($node instanceof Arg || $node instanceof ArrayItem) && $node->value instanceof String_) {
-                $expr = $this->createEmbeddedClassConcat($node->value);
-                if ($expr instanceof Expr) {
-                    $node->value = $expr;
-                    $hasChanged = \true;
-                }
-            }
-            if (!$node instanceof Concat) {
-                return null;
-            }
-            if ($node->left instanceof String_) {
-                $expr = $this->createEmbeddedClassConcat($node->left);
-                if ($expr instanceof Expr) {
-                    $node->left = $expr;
-                    $hasChanged = \true;
-                }
-            }
-            if ($node->right instanceof String_) {
-                $expr = $this->createEmbeddedClassConcat($node->right);
-                if ($expr instanceof Expr) {
-                    $node->right = $expr;
-                    $hasChanged = \true;
-                }
-            }
-            return null;
-        });
-        return $hasChanged;
-    }
-    /**
      * 'The "App\SomeClass" failed' => 'The "' . \App\SomeClass::class . '" failed'
      */
     private function createEmbeddedClassConcat(String_ $string): ?Expr
     {
         // a qualified class name needs a backslash
         if (strpos($string->value, '\\') === \false) {
+            return null;
+        }
+        if (!$this->isPlainQuoted($string)) {
             return null;
         }
         $parts = preg_split(self::EMBEDDED_CLASS_NAME_REGEX, $string->value, -1, \PREG_SPLIT_DELIM_CAPTURE);
@@ -414,34 +412,28 @@ CODE_SAMPLE
         }
         return $concat;
     }
+    /**
+     * Single-quoted, or double-quoted without "$" and escapes other than "\\"; heredoc and nowdoc are left out
+     */
+    private function isPlainQuoted(String_ $string): bool
+    {
+        $kind = $string->getAttribute(AttributeKey::KIND);
+        if ($kind === null || $kind === String_::KIND_SINGLE_QUOTED) {
+            return \true;
+        }
+        if ($kind !== String_::KIND_DOUBLE_QUOTED) {
+            return \false;
+        }
+        $rawValue = (string) $string->getAttribute(AttributeKey::RAW_VALUE);
+        if (strpos($rawValue, '$') !== \false) {
+            return \false;
+        }
+        return strpos(str_replace('\\\\', '', $rawValue), '\\') === \false;
+    }
     private function createClassConstFetch(String_ $string, string $className): ClassConstFetch
     {
         $class = $this->isSelfClassName($string, $className) ? new Name(ObjectReference::SELF) : new FullyQualified($className);
         return new ClassConstFetch($class, 'class');
-    }
-    /**
-     * Cheap check before data provider lookup, which creates a PhpDocInfo for every method
-     */
-    private function hasDataProviderHint(Class_ $class): bool
-    {
-        foreach ($class->getMethods() as $classMethod) {
-            foreach ($classMethod->attrGroups as $attrGroup) {
-                foreach ($attrGroup->attrs as $attribute) {
-                    $attributeName = $attribute->name->toString();
-                    if (strcasecmp($attributeName, TestClassName::PHPUNIT_DATA_PROVIDER) === 0) {
-                        return \true;
-                    }
-                    if (strcasecmp($attributeName, TestClassName::CODECEPTION_DATA_PROVIDER) === 0) {
-                        return \true;
-                    }
-                }
-            }
-            $docComment = $classMethod->getDocComment();
-            if ($docComment instanceof Doc && strpos($docComment->getText(), '@dataProvider') !== \false) {
-                return \true;
-            }
-        }
-        return \false;
     }
     private function shouldSkipIsA(String_ $string): bool
     {

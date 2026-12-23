@@ -1260,6 +1260,7 @@ class ComposerStaticInit7c43a261acc2e7a413d805beb60d917e
         'Rector\\ChangesReporting\\ValueObject\\RectorWithLineChange' => __DIR__ . '/../..' . '/src/ChangesReporting/ValueObject/RectorWithLineChange.php',
         'Rector\\CodeQuality\\CompactConverter' => __DIR__ . '/../..' . '/rules/CodeQuality/CompactConverter.php',
         'Rector\\CodeQuality\\NodeAnalyzer\\ExplicitBoolConditionResolver' => __DIR__ . '/../..' . '/rules/CodeQuality/NodeAnalyzer/ExplicitBoolConditionResolver.php',
+        'Rector\\CodeQuality\\NodeAnalyzer\\UnsetPropertyNamesResolver' => __DIR__ . '/../..' . '/rules/CodeQuality/NodeAnalyzer/UnsetPropertyNamesResolver.php',
         'Rector\\CodeQuality\\NodeAnalyzer\\VariableDimFetchAssignResolver' => __DIR__ . '/../..' . '/rules/CodeQuality/NodeAnalyzer/VariableDimFetchAssignResolver.php',
         'Rector\\CodeQuality\\NodeFactory\\InArrayFromRepeatedCompareFactory' => __DIR__ . '/../..' . '/rules/CodeQuality/NodeFactory/InArrayFromRepeatedCompareFactory.php',
         'Rector\\CodeQuality\\NodeManipulator\\ExprBoolCaster' => __DIR__ . '/../..' . '/rules/CodeQuality/NodeManipulator/ExprBoolCaster.php',

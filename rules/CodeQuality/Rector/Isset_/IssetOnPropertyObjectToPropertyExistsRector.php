@@ -21,6 +21,7 @@ use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Reflection\Php\PhpPropertyReflection;
 use PHPStan\Reflection\ReflectionProvider;
+use Rector\CodeQuality\NodeAnalyzer\UnsetPropertyNamesResolver;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PhpParser\Node\Value\ValueResolver;
 use Rector\PHPStan\ScopeFetcher;
@@ -51,12 +52,17 @@ final class IssetOnPropertyObjectToPropertyExistsRector extends AbstractRector
      * @readonly
      */
     private BetterNodeFinder $betterNodeFinder;
-    public function __construct(ReflectionProvider $reflectionProvider, ReflectionResolver $reflectionResolver, ValueResolver $valueResolver, BetterNodeFinder $betterNodeFinder)
+    /**
+     * @readonly
+     */
+    private UnsetPropertyNamesResolver $unsetPropertyNamesResolver;
+    public function __construct(ReflectionProvider $reflectionProvider, ReflectionResolver $reflectionResolver, ValueResolver $valueResolver, BetterNodeFinder $betterNodeFinder, UnsetPropertyNamesResolver $unsetPropertyNamesResolver)
     {
         $this->reflectionProvider = $reflectionProvider;
         $this->reflectionResolver = $reflectionResolver;
         $this->valueResolver = $valueResolver;
         $this->betterNodeFinder = $betterNodeFinder;
+        $this->unsetPropertyNamesResolver = $unsetPropertyNamesResolver;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -190,8 +196,8 @@ CODE_SAMPLE
         if (!$classReflection->hasInstanceProperty($propertyFetchName) || $classReflection->isBuiltin()) {
             return $this->replaceToPropertyExistsWithNullCheck($issetExpr->var, $propertyFetchName, $issetExpr, $isNegated);
         }
-        // another file can unset a property that is not private, reading it then throws or warns
-        if ($classReflection->hasNativeProperty($propertyFetchName) && !$classReflection->getNativeProperty($propertyFetchName)->isPrivate()) {
+        // another processed file can unset a property that is not private, reading it then throws or warns
+        if ($classReflection->hasNativeProperty($propertyFetchName) && !$classReflection->getNativeProperty($propertyFetchName)->isPrivate() && $this->unsetPropertyNamesResolver->isUnsetInProcessedPaths($propertyFetchName)) {
             return null;
         }
         if ($isNegated) {

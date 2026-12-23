@@ -1051,6 +1051,7 @@ return array(
     'Rector\\ChangesReporting\\ValueObject\\RectorWithLineChange' => $baseDir . '/src/ChangesReporting/ValueObject/RectorWithLineChange.php',
     'Rector\\CodeQuality\\CompactConverter' => $baseDir . '/rules/CodeQuality/CompactConverter.php',
     'Rector\\CodeQuality\\NodeAnalyzer\\ExplicitBoolConditionResolver' => $baseDir . '/rules/CodeQuality/NodeAnalyzer/ExplicitBoolConditionResolver.php',
+    'Rector\\CodeQuality\\NodeAnalyzer\\UnsetPropertyNamesResolver' => $baseDir . '/rules/CodeQuality/NodeAnalyzer/UnsetPropertyNamesResolver.php',
     'Rector\\CodeQuality\\NodeAnalyzer\\VariableDimFetchAssignResolver' => $baseDir . '/rules/CodeQuality/NodeAnalyzer/VariableDimFetchAssignResolver.php',
     'Rector\\CodeQuality\\NodeFactory\\InArrayFromRepeatedCompareFactory' => $baseDir . '/rules/CodeQuality/NodeFactory/InArrayFromRepeatedCompareFactory.php',
     'Rector\\CodeQuality\\NodeManipulator\\ExprBoolCaster' => $baseDir . '/rules/CodeQuality/NodeManipulator/ExprBoolCaster.php',
