@@ -140,6 +140,10 @@ CODE_SAMPLE
         if ($class->isAnonymous() && $class->extends instanceof Name && $this->isName($classMethod, MethodName::CONSTRUCT)) {
             return \true;
         }
+        // anonymous class instance escapes, e.g. as argument or callable, so its public methods are called from outside
+        if ($class->isAnonymous() && $classMethod->isPublic() && !$classMethod->isMagic()) {
+            return \true;
+        }
         if ($this->classMethodManipulator->hasParentMethodOrInterfaceMethod($class, $classMethod->name->toString())) {
             return \true;
         }
