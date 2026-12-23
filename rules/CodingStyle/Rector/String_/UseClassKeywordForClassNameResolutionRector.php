@@ -91,8 +91,8 @@ CODE_SAMPLE
         }
         $classNames = [];
         foreach ($matches['class_name'] as $matchedClassName) {
-            // short, non-namespaced names are not resolved to a ::class constant
-            if (strpos($matchedClassName, '\\') === \false) {
+            // global names like \Closure are not resolved to a ::class constant
+            if (strpos(ltrim($matchedClassName, '\\'), '\\') === \false) {
                 continue;
             }
             if (!$this->reflectionProvider->hasClass($matchedClassName)) {
