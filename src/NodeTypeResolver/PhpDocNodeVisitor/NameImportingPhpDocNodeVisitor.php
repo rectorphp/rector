@@ -25,6 +25,7 @@ use Rector\StaticTypeMapper\ValueObject\Type\AliasedObjectType;
 use Rector\StaticTypeMapper\ValueObject\Type\FullyQualifiedObjectType;
 use Rector\StaticTypeMapper\ValueObject\Type\ShortenedObjectType;
 use Rector\ValueObject\Application\File;
+use WeakReference;
 final class NameImportingPhpDocNodeVisitor extends AbstractNodeVisitor
 {
     /**
@@ -129,6 +130,9 @@ final class NameImportingPhpDocNodeVisitor extends AbstractNodeVisitor
     private function processFqnNameImport(PhpParserNode $phpParserNode, IdentifierTypeNode $identifierTypeNode, FullyQualifiedObjectType $fullyQualifiedObjectType, File $file): ?IdentifierTypeNode
     {
         $parentNode = $identifierTypeNode->getAttribute(PhpDocAttributeKey::PARENT);
+        if ($parentNode instanceof WeakReference) {
+            $parentNode = $parentNode->get();
+        }
         if ($parentNode instanceof TemplateTagValueNode) {
             // might break
             return null;

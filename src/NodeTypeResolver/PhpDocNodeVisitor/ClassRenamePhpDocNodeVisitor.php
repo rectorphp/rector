@@ -20,6 +20,7 @@ use Rector\Renaming\Collector\RenamedNameCollector;
 use Rector\StaticTypeMapper\StaticTypeMapper;
 use Rector\StaticTypeMapper\ValueObject\Type\AliasedObjectType;
 use Rector\StaticTypeMapper\ValueObject\Type\ShortenedObjectType;
+use WeakReference;
 final class ClassRenamePhpDocNodeVisitor extends AbstractNodeVisitor
 {
     /**
@@ -89,9 +90,12 @@ final class ClassRenamePhpDocNodeVisitor extends AbstractNodeVisitor
             }
             $newTypeNode = $this->staticTypeMapper->mapPHPStanTypeToPHPStanPhpDocTypeNode($newType);
             $parentType = $node->getAttribute(PhpDocAttributeKey::PARENT);
+            if ($parentType instanceof WeakReference) {
+                $parentType = $parentType->get();
+            }
             if ($parentType instanceof TypeNode) {
                 // mirror attributes
-                $newTypeNode->setAttribute(PhpDocAttributeKey::PARENT, $parentType);
+                $newTypeNode->setAttribute(PhpDocAttributeKey::PARENT, WeakReference::create($parentType));
             }
             $this->hasChanged = \true;
             $this->renamedNameCollector->add($oldType->getClassName());
@@ -117,6 +121,9 @@ final class ClassRenamePhpDocNodeVisitor extends AbstractNodeVisitor
     private function isShapeKey($node): bool
     {
         $parentNode = $node->getAttribute(PhpDocAttributeKey::PARENT);
+        if ($parentNode instanceof WeakReference) {
+            $parentNode = $parentNode->get();
+        }
         if (!$parentNode instanceof ArrayShapeItemNode && !$parentNode instanceof ObjectShapeItemNode) {
             return \false;
         }
