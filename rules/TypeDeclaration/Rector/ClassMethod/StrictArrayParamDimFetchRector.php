@@ -34,6 +34,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Param;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Echo_;
 use PhpParser\Node\Stmt\Expression;
@@ -116,12 +117,30 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return [ClassMethod::class, Function_::class, Closure::class];
+        return [ClassLike::class, Function_::class, Closure::class];
     }
     /**
-     * @param ClassMethod|Function_|Closure $node
+     * @param ClassLike|Function_|Closure $node
      */
     public function refactor(Node $node): ?Node
+    {
+        if (!$node instanceof ClassLike) {
+            return $this->refactorFunctionLike($node, null) ? $node : null;
+        }
+        // only callers of a private method inside a class are checked
+        $class = $node instanceof Class_ ? $node : null;
+        $hasChanged = \false;
+        foreach ($node->getMethods() as $classMethod) {
+            if ($this->refactorFunctionLike($classMethod, $class)) {
+                $hasChanged = \true;
+            }
+        }
+        return $hasChanged ? $node : null;
+    }
+    /**
+     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     */
+    private function refactorFunctionLike($node, ?Class_ $class): bool
     {
         // cheap bail - collect untyped params, skip costly parent reflection guards below
         $untypedParamNames = [];
@@ -132,18 +151,18 @@ CODE_SAMPLE
             $untypedParamNames[] = $this->getName($param);
         }
         if ($untypedParamNames === []) {
-            return null;
+            return \false;
         }
         // cheap syntactic bail - no param is dim-fetched at all, skip reflection and type resolution
         if (!$this->hasArrayDimFetchOnParamNames($node, $untypedParamNames)) {
-            return null;
+            return \false;
         }
         $hasChanged = \false;
         if ($node instanceof ClassMethod && $this->parentClassMethodTypeOverrideGuard->hasParentClassMethod($node)) {
-            return null;
+            return \false;
         }
         if ($node instanceof ClassMethod && $this->parentClassMethodTypeOverrideGuard->isTypeGuardedClass($node)) {
-            return null;
+            return \false;
         }
         foreach ($node->getParams() as $position => $param) {
             if ($param->type instanceof Node) {
@@ -160,7 +179,7 @@ CODE_SAMPLE
             }
             // a private method is only reachable from inside the class, so all its callers are visible here;
             // skip if any of them passes an ArrayAccess object, which also supports dim fetch
-            if ($node instanceof ClassMethod && $node->isPrivate() && $this->isCalledWithArrayAccessArg($node, $position)) {
+            if ($node instanceof ClassMethod && $class instanceof Class_ && $node->isPrivate() && $this->isCalledWithArrayAccessArg($class, $node, $position)) {
                 continue;
             }
             if ($this->isDocumentedAsMixed($node, $param)) {
@@ -172,10 +191,7 @@ CODE_SAMPLE
             $param->type = new Identifier('array');
             $hasChanged = \true;
         }
-        if ($hasChanged) {
-            return $node;
-        }
-        return null;
+        return $hasChanged;
     }
     /**
      * @param string[] $paramNames
@@ -463,12 +479,8 @@ CODE_SAMPLE
             return $arg instanceof Arg && !$this->getType($arg->value)->isArray()->yes();
         });
     }
-    private function isCalledWithArrayAccessArg(ClassMethod $classMethod, int $position): bool
+    private function isCalledWithArrayAccessArg(Class_ $class, ClassMethod $classMethod, int $position): bool
     {
-        $class = $this->findClassOfMethod($classMethod);
-        if (!$class instanceof Class_) {
-            return \false;
-        }
         $methodName = $this->getName($classMethod);
         $calls = $this->betterNodeFinder->findInstancesOf($class->getMethods(), [MethodCall::class, StaticCall::class]);
         return array_any($calls, function ($call) use ($methodName, $position): bool {
@@ -484,16 +496,6 @@ CODE_SAMPLE
             }
             return $this->isArrayAccess($this->getType($args[$position]->value));
         });
-    }
-    private function findClassOfMethod(ClassMethod $classMethod): ?Class_
-    {
-        $classes = $this->betterNodeFinder->findInstanceOf($this->getFile()->getNewStmts(), Class_::class);
-        foreach ($classes as $class) {
-            if (in_array($classMethod, $class->getMethods(), \true)) {
-                return $class;
-            }
-        }
-        return null;
     }
     private function isArrayAccess(Type $type): bool
     {
