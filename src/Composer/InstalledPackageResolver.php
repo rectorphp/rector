@@ -74,6 +74,8 @@ final class InstalledPackageResolver
         $installedPackageFileContents = FileSystem::read($installedPackagesFilePath);
         $installedPackagesFilePath = Json::decode($installedPackageFileContents, \true);
         $installedPackages = $this->createInstalledPackages($installedPackagesFilePath['packages']);
+        // root packages have priority over the ones installed by "bamarni/composer-bin-plugin"
+        $installedPackages += $this->resolveBinPluginInstalledPackages();
         $this->resolvedInstalledPackages = $installedPackages;
         return $installedPackages;
     }
@@ -214,6 +216,32 @@ final class InstalledPackageResolver
         $projectComposerContents = FileSystem::read($projectComposerJsonFilePath);
         $projectComposerJson = Json::decode($projectComposerContents, \true);
         return $this->projectComposerJson = is_array($projectComposerJson) ? $projectComposerJson : [];
+    }
+    /**
+     * Tools like PHPUnit can be installed by "bamarni/composer-bin-plugin" in "vendor-bin/<name>/vendor"
+     *
+     * @return array<string, InstalledPackage>
+     */
+    private function resolveBinPluginInstalledPackages(): array
+    {
+        $projectComposerJson = $this->loadProjectComposerJson();
+        $targetDirectory = $projectComposerJson['extra']['bamarni-bin']['target-directory'] ?? 'vendor-bin';
+        if (!is_string($targetDirectory)) {
+            return [];
+        }
+        $installedJsonFilePaths = glob($this->projectDirectory . '/' . $targetDirectory . '/*/vendor/composer/installed.json');
+        if ($installedJsonFilePaths === \false) {
+            return [];
+        }
+        sort($installedJsonFilePaths);
+        $installedPackages = [];
+        foreach ($installedJsonFilePaths as $installedJsonFilePath) {
+            $installedJson = Json::decode(FileSystem::read($installedJsonFilePath), \true);
+            foreach ($installedJson['packages'] ?? [] as $package) {
+                $installedPackages[$package['name']] ??= new InstalledPackage($package['name'], $package['version_normalized']);
+            }
+        }
+        return $installedPackages;
     }
     private function resolveVendorDir(): string
     {
