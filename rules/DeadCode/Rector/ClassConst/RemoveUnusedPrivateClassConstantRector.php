@@ -8,6 +8,7 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\Enum_;
 use PHPStan\Reflection\ClassReflection;
+use Rector\DeadCode\NodeAnalyzer\IncludedFileAnalyzer;
 use Rector\NodeManipulator\ClassConstManipulator;
 use Rector\Rector\AbstractRector;
 use Rector\Reflection\ReflectionResolver;
@@ -26,10 +27,15 @@ final class RemoveUnusedPrivateClassConstantRector extends AbstractRector
      * @readonly
      */
     private ReflectionResolver $reflectionResolver;
-    public function __construct(ClassConstManipulator $classConstManipulator, ReflectionResolver $reflectionResolver)
+    /**
+     * @readonly
+     */
+    private IncludedFileAnalyzer $includedFileAnalyzer;
+    public function __construct(ClassConstManipulator $classConstManipulator, ReflectionResolver $reflectionResolver, IncludedFileAnalyzer $includedFileAnalyzer)
     {
         $this->classConstManipulator = $classConstManipulator;
         $this->reflectionResolver = $reflectionResolver;
+        $this->includedFileAnalyzer = $includedFileAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -83,6 +89,9 @@ CODE_SAMPLE
             $unusedClassConstKeys[] = $key;
         }
         if ($unusedClassConstKeys === []) {
+            return null;
+        }
+        if ($this->includedFileAnalyzer->hasIncludedFile($node)) {
             return null;
         }
         // remove only after all constants are checked, so a constant used by another removed one is kept

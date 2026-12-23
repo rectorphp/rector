@@ -26,6 +26,7 @@ use PhpParser\NodeVisitor;
 use Rector\BetterPhpDocParser\PhpDoc\DoctrineAnnotationTagValueNode;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfo;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
+use Rector\DeadCode\NodeAnalyzer\IncludedFileAnalyzer;
 use Rector\DeadCode\NodeAnalyzer\PropertyWriteonlyAnalyzer;
 use Rector\DeadCode\SideEffect\SideEffectNodeDetector;
 use Rector\PhpParser\Node\BetterNodeFinder;
@@ -59,13 +60,18 @@ final class RemoveUnusedPrivatePropertyRector extends AbstractRector
      * @readonly
      */
     private BetterNodeFinder $betterNodeFinder;
-    public function __construct(PropertyFetchFinder $propertyFetchFinder, PropertyWriteonlyAnalyzer $propertyWriteonlyAnalyzer, PhpDocInfoFactory $phpDocInfoFactory, SideEffectNodeDetector $sideEffectNodeDetector, BetterNodeFinder $betterNodeFinder)
+    /**
+     * @readonly
+     */
+    private IncludedFileAnalyzer $includedFileAnalyzer;
+    public function __construct(PropertyFetchFinder $propertyFetchFinder, PropertyWriteonlyAnalyzer $propertyWriteonlyAnalyzer, PhpDocInfoFactory $phpDocInfoFactory, SideEffectNodeDetector $sideEffectNodeDetector, BetterNodeFinder $betterNodeFinder, IncludedFileAnalyzer $includedFileAnalyzer)
     {
         $this->propertyFetchFinder = $propertyFetchFinder;
         $this->propertyWriteonlyAnalyzer = $propertyWriteonlyAnalyzer;
         $this->phpDocInfoFactory = $phpDocInfoFactory;
         $this->sideEffectNodeDetector = $sideEffectNodeDetector;
         $this->betterNodeFinder = $betterNodeFinder;
+        $this->includedFileAnalyzer = $includedFileAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -124,6 +130,9 @@ CODE_SAMPLE
             $soleParamAssignedVars ??= $this->resolveSoleParamAssignedVars($node);
             if ($this->isAssignedFromSoleParam($node, $propertyName, $soleParamAssignedVars)) {
                 continue;
+            }
+            if (!$hasChanged && $this->includedFileAnalyzer->hasIncludedFile($node)) {
+                return null;
             }
             // remove property
             unset($node->stmts[$key]);

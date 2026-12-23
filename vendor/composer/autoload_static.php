@@ -1430,6 +1430,7 @@ class ComposerStaticInit7c43a261acc2e7a413d805beb60d917e
         'Rector\\DeadCode\\Contract\\ConditionInterface' => __DIR__ . '/../..' . '/rules/DeadCode/Contract/ConditionInterface.php',
         'Rector\\DeadCode\\NodeAnalyzer\\CallCollectionAnalyzer' => __DIR__ . '/../..' . '/rules/DeadCode/NodeAnalyzer/CallCollectionAnalyzer.php',
         'Rector\\DeadCode\\NodeAnalyzer\\ExprUsedInNodeAnalyzer' => __DIR__ . '/../..' . '/rules/DeadCode/NodeAnalyzer/ExprUsedInNodeAnalyzer.php',
+        'Rector\\DeadCode\\NodeAnalyzer\\IncludedFileAnalyzer' => __DIR__ . '/../..' . '/rules/DeadCode/NodeAnalyzer/IncludedFileAnalyzer.php',
         'Rector\\DeadCode\\NodeAnalyzer\\IsClassMethodUsedAnalyzer' => __DIR__ . '/../..' . '/rules/DeadCode/NodeAnalyzer/IsClassMethodUsedAnalyzer.php',
         'Rector\\DeadCode\\NodeAnalyzer\\LoopHeaderEffectAnalyzer' => __DIR__ . '/../..' . '/rules/DeadCode/NodeAnalyzer/LoopHeaderEffectAnalyzer.php',
         'Rector\\DeadCode\\NodeAnalyzer\\NoDiscardCallAnalyzer' => __DIR__ . '/../..' . '/rules/DeadCode/NodeAnalyzer/NoDiscardCallAnalyzer.php',

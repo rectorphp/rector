@@ -14,6 +14,7 @@ use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfo;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\BetterPhpDocParser\PhpDocManipulator\PhpDocTagRemover;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
+use Rector\DeadCode\NodeAnalyzer\IncludedFileAnalyzer;
 use Rector\DeadCode\NodeAnalyzer\PropertyWriteonlyAnalyzer;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PhpParser\NodeFinder\PropertyFetchFinder;
@@ -63,7 +64,11 @@ final class RemoveUnusedPromotedPropertyRector extends AbstractRector implements
      * @readonly
      */
     private DocBlockUpdater $docBlockUpdater;
-    public function __construct(PropertyFetchFinder $propertyFetchFinder, VisibilityManipulator $visibilityManipulator, PropertyWriteonlyAnalyzer $propertyWriteonlyAnalyzer, BetterNodeFinder $betterNodeFinder, ReflectionResolver $reflectionResolver, PhpDocInfoFactory $phpDocInfoFactory, PhpDocTagRemover $phpDocTagRemover, DocBlockUpdater $docBlockUpdater)
+    /**
+     * @readonly
+     */
+    private IncludedFileAnalyzer $includedFileAnalyzer;
+    public function __construct(PropertyFetchFinder $propertyFetchFinder, VisibilityManipulator $visibilityManipulator, PropertyWriteonlyAnalyzer $propertyWriteonlyAnalyzer, BetterNodeFinder $betterNodeFinder, ReflectionResolver $reflectionResolver, PhpDocInfoFactory $phpDocInfoFactory, PhpDocTagRemover $phpDocTagRemover, DocBlockUpdater $docBlockUpdater, IncludedFileAnalyzer $includedFileAnalyzer)
     {
         $this->propertyFetchFinder = $propertyFetchFinder;
         $this->visibilityManipulator = $visibilityManipulator;
@@ -73,6 +78,7 @@ final class RemoveUnusedPromotedPropertyRector extends AbstractRector implements
         $this->phpDocInfoFactory = $phpDocInfoFactory;
         $this->phpDocTagRemover = $phpDocTagRemover;
         $this->docBlockUpdater = $docBlockUpdater;
+        $this->includedFileAnalyzer = $includedFileAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -144,6 +150,9 @@ CODE_SAMPLE
             if ($propertyFetches !== []) {
                 $isTrailingParam = \false;
                 continue;
+            }
+            if (!$hasChanged && $this->includedFileAnalyzer->hasIncludedFile($node)) {
+                return null;
             }
             // always changed on below code
             $hasChanged = \true;
