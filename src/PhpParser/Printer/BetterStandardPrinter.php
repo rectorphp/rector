@@ -219,6 +219,16 @@ final class BetterStandardPrinter extends Standard
             }
         }
         $content = parent::pArray($nodes, $origNodes, $pos, $indentAdjustment, $parentNodeClass, $subNodeName, $fixup);
+        // arrow functions have no statements to lose blank lines between
+        if ($content === null && $subNodeName === 'params' && $parentNodeClass !== ArrowFunction::class && $this->origTokens instanceof TokenStream) {
+            $parenthesesPos = $this->resolveEmptiedParamsParenthesesPos($nodes, $origNodes);
+            if ($parenthesesPos !== null) {
+                [$openParenthesisPos, $closeParenthesisPos] = $parenthesesPos;
+                // keep everything up to "(", continue from ")"
+                $pos = $closeParenthesisPos;
+                return $this->origTokens->getTokenCode($startPos, $openParenthesisPos + 1, $indentAdjustment);
+            }
+        }
         if ($content === null) {
             $cutToPos = $this->resolveEmptiedNodeListEndPos($nodes, $origNodes, $startPos, $parentNodeClass, $subNodeName);
             if ($cutToPos === null) {
@@ -312,6 +322,49 @@ final class BetterStandardPrinter extends Standard
             return null;
         }
         return $lastEndPos + 1;
+    }
+    /**
+     * php-parser bails on removing all params, which reprints the whole function
+     * and loses blank lines between its statements; cut just the params between the parentheses instead
+     *
+     * @param mixed[] $nodes
+     * @param array<int, mixed> $origNodes
+     * @return array{int, int}|null
+     */
+    private function resolveEmptiedParamsParenthesesPos(array $nodes, array $origNodes): ?array
+    {
+        if ($nodes !== [] || $origNodes === []) {
+            return null;
+        }
+        if (!$this->origTokens instanceof TokenStream) {
+            return null;
+        }
+        $firstOrigNode = $origNodes[0];
+        $lastOrigNode = $origNodes[count($origNodes) - 1];
+        if (!$firstOrigNode instanceof Param || !$lastOrigNode instanceof Param) {
+            return null;
+        }
+        $firstStartPos = $firstOrigNode->getStartTokenPos();
+        $lastEndPos = $lastOrigNode->getEndTokenPos();
+        if ($firstStartPos < 0 || $lastEndPos < 0) {
+            return null;
+        }
+        if (!$this->origTokens->haveTokenImmediatelyBefore($firstStartPos, '(')) {
+            return null;
+        }
+        $closeParenthesisPos = $this->origTokens->findRight($lastEndPos + 1, ')');
+        if ($closeParenthesisPos < 0) {
+            return null;
+        }
+        // only whitespace, comments or a trailing comma may sit between the last param and ")"
+        $afterLastPos = $this->origTokens->skipRightWhitespace($lastEndPos + 1);
+        if ($afterLastPos !== $closeParenthesisPos && (!$this->origTokens->haveTokenImmediatelyBefore($afterLastPos + 1, ',') || !$this->origTokens->haveTokenImmediatelyAfter($afterLastPos, ')'))) {
+            return null;
+        }
+        if ($this->origTokens->haveTagInRange($firstStartPos, $closeParenthesisPos)) {
+            return null;
+        }
+        return [$this->origTokens->skipLeftWhitespace($firstStartPos - 1), $closeParenthesisPos];
     }
     /**
      * Do not add "()" on Expressions
