@@ -170,7 +170,8 @@ CODE_SAMPLE
             return $this->refactorExpectedMessage($node) ? $node : null;
         }
         if ($node instanceof Attribute) {
-            if (!$this->isName($node->name, self::TEST_WITH_ATTRIBUTE)) {
+            // names are resolved to fully qualified on parsing, compare directly
+            if (strcasecmp($node->name->toString(), self::TEST_WITH_ATTRIBUTE) !== 0) {
                 return null;
             }
             return $this->refactorEmbeddedClassNames($node->args) ? $node : null;
@@ -414,7 +415,11 @@ CODE_SAMPLE
         foreach ($class->getMethods() as $classMethod) {
             foreach ($classMethod->attrGroups as $attrGroup) {
                 foreach ($attrGroup->attrs as $attribute) {
-                    if ($this->isNames($attribute->name, [TestClassName::PHPUNIT_DATA_PROVIDER, TestClassName::CODECEPTION_DATA_PROVIDER])) {
+                    $attributeName = $attribute->name->toString();
+                    if (strcasecmp($attributeName, TestClassName::PHPUNIT_DATA_PROVIDER) === 0) {
+                        return \true;
+                    }
+                    if (strcasecmp($attributeName, TestClassName::CODECEPTION_DATA_PROVIDER) === 0) {
                         return \true;
                     }
                 }
