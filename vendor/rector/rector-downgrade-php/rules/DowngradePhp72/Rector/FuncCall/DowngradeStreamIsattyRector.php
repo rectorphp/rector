@@ -123,9 +123,10 @@ CODE_SAMPLE
         }
         $function = $this->createClosure();
         $scope = ScopeFetcher::fetch($node);
-        $variable = new Variable($this->variableNaming->createCountedValueName('streamIsatty', $scope));
-        $assign = new Assign($variable, $function);
-        $expr->name = $variable;
+        $variableName = $this->variableNaming->createCountedValueName('streamIsatty', $scope);
+        $assign = new Assign(new Variable($variableName), $function);
+        // use a new node, as the assigned variable gets attributes of an assign
+        $expr->name = new Variable($variableName);
         return [new Expression($assign), $node];
     }
     private function createClosure(): Closure

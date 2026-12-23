@@ -96,10 +96,10 @@ CODE_SAMPLE
         if (!$expr instanceof FuncCall) {
             return null;
         }
-        $variable = new Variable('arrayIsListFunction');
         $function = $this->createClosure();
-        $expression = new Expression(new Assign($variable, $function));
-        $expr->name = $variable;
+        $expression = new Expression(new Assign(new Variable('arrayIsListFunction'), $function));
+        // use a new node, as the assigned variable gets attributes of an assign
+        $expr->name = new Variable('arrayIsListFunction');
         return [$expression, $node];
     }
     private function createClosure(): Closure

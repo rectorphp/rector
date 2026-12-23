@@ -109,9 +109,15 @@ CODE_SAMPLE
             if (!$scope instanceof Scope) {
                 return null;
             }
-            if (!$scope->hasVariableType($variableName)->yes()) {
-                $anonymousFunctionFactory->uses[] = new ClosureUse(new Variable($variableName));
+            if ($scope->hasVariableType($variableName)->yes()) {
+                return null;
             }
+            foreach ($anonymousFunctionFactory->uses as $closureUse) {
+                if ($this->isName($closureUse->var, $variableName)) {
+                    return null;
+                }
+            }
+            $anonymousFunctionFactory->uses[] = new ClosureUse(new Variable($variableName));
         });
     }
 }
