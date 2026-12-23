@@ -154,6 +154,9 @@ CODE_SAMPLE
         if (!$type->isTrue()->yes()) {
             return null;
         }
+        if ($this->isVariableChangedInLoop($node, $node->cond)) {
+            return null;
+        }
         if ($node->stmts === []) {
             return NodeVisitor::REMOVE_NODE;
         }
@@ -162,6 +165,24 @@ CODE_SAMPLE
             $node->stmts[0]->setAttribute(AttributeKey::COMMENTS, array_merge($node->getComments(), $node->stmts[0]->getComments()));
         }
         return $node->stmts;
+    }
+    /**
+     * The variable can be changed later in the loop, and the scope can miss it: a wrong docblock makes the code unreachable, e.g.
+     *
+     * if ($this->findError($item)) { // @return Exception, but it can return null
+     *     continue;
+     * }
+     *
+     * $isFound = true;
+     */
+    private function isVariableChangedInLoop(If_ $if, Expr $expr): bool
+    {
+        /** @var string[] $loopAssignedVariableNames */
+        $loopAssignedVariableNames = $if->getAttribute(AttributeKey::LOOP_ASSIGNED_VARIABLE_NAMES, []);
+        if ($loopAssignedVariableNames === []) {
+            return \false;
+        }
+        return (bool) $this->betterNodeFinder->findFirst($expr, static fn(Node $node): bool => $node instanceof Variable && is_string($node->name) && in_array($node->name, $loopAssignedVariableNames, \true));
     }
     private function hasThisInstanceof(Expr $expr): bool
     {
@@ -222,6 +243,9 @@ CODE_SAMPLE
             return null;
         }
         if (!$this->safeLeftTypeBooleanAndOrAnalyzer->isSafe($booleanAnd)) {
+            return null;
+        }
+        if ($this->isVariableChangedInLoop($if, $booleanAnd->left)) {
             return null;
         }
         $if->cond = $booleanAnd->right;

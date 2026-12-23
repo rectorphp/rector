@@ -13,9 +13,13 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\ArrowFunction;
+use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\AssignOp;
+use PhpParser\Node\Expr\AssignRef;
 use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\Isset_;
+use PhpParser\Node\Expr\List_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\PostDec;
@@ -72,6 +76,22 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements Decorating
     private int $tryDepth = 0;
     private int $attributeDepth = 0;
     /**
+     * Loops only, without switch, to collect variables assigned in the loop body
+     */
+    private int $realLoopDepth = 0;
+    /**
+     * @var array<string, true>
+     */
+    private array $loopAssignedVariableNames = [];
+    /**
+     * @var If_[]
+     */
+    private array $loopIfs = [];
+    /**
+     * @var array<array{int, array<string, true>, If_[]}>
+     */
+    private array $outerLoopAssigns = [];
+    /**
      * Node owning the current constant expression: property or param default, constant or static var
      */
     private ?Node $constExprOwner = null;
@@ -98,6 +118,10 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements Decorating
         $this->loopDepth = 0;
         $this->tryDepth = 0;
         $this->attributeDepth = 0;
+        $this->realLoopDepth = 0;
+        $this->loopAssignedVariableNames = [];
+        $this->loopIfs = [];
+        $this->outerLoopAssigns = [];
         $this->constExprOwner = null;
         $this->outerConstExprOwners = [];
         $this->outerLoopAndTryDepths = [];
@@ -107,9 +131,15 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements Decorating
     public function enterNode(Node $node): ?Node
     {
         $this->decorateEnclosingContext($node);
+        if ($this->realLoopDepth > 0) {
+            $this->collectLoopAssignedVariable($node);
+        }
         if ($node instanceof For_ || $node instanceof Foreach_ || $node instanceof While_ || $node instanceof Do_ || $node instanceof Switch_) {
             $this->processContextInLoop($node);
             ++$this->loopDepth;
+            if (!$node instanceof Switch_) {
+                ++$this->realLoopDepth;
+            }
             return null;
         }
         if ($node instanceof FunctionLike) {
@@ -201,6 +231,10 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements Decorating
     {
         if ($node instanceof For_ || $node instanceof Foreach_ || $node instanceof While_ || $node instanceof Do_ || $node instanceof Switch_) {
             --$this->loopDepth;
+            if (!$node instanceof Switch_) {
+                --$this->realLoopDepth;
+                $this->decorateLoopIfs();
+            }
             return null;
         }
         if ($node instanceof TryCatch) {
@@ -225,6 +259,7 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements Decorating
         }
         if ($node instanceof Class_ || $node instanceof FunctionLike) {
             [$this->loopDepth, $this->tryDepth] = array_pop($this->outerLoopAndTryDepths) ?? [0, 0];
+            [$this->realLoopDepth, $this->loopAssignedVariableNames, $this->loopIfs] = array_pop($this->outerLoopAssigns) ?? [0, [], []];
         }
         return null;
     }
@@ -239,11 +274,18 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements Decorating
             $this->outerLoopAndTryDepths[] = [$this->loopDepth, $this->tryDepth];
             $this->loopDepth = 0;
             $this->tryDepth = 0;
+            $this->outerLoopAssigns[] = [$this->realLoopDepth, $this->loopAssignedVariableNames, $this->loopIfs];
+            $this->realLoopDepth = 0;
+            $this->loopAssignedVariableNames = [];
+            $this->loopIfs = [];
         } elseif ($this->tryDepth > 0) {
             $node->setAttribute(AttributeKey::IS_IN_TRY_BLOCK, \true);
         }
         if ($this->loopDepth > 0 && ($node instanceof If_ || $node instanceof Break_)) {
             $node->setAttribute(AttributeKey::IS_IN_LOOP_OR_SWITCH, \true);
+        }
+        if ($this->realLoopDepth > 0 && $node instanceof If_) {
+            $this->loopIfs[] = $node;
         }
         if ($this->constExprOwner instanceof Node && $node instanceof Closure) {
             $node->setAttribute(AttributeKey::IS_CLOSURE_IN_CONST_EXPR, \true);
@@ -439,5 +481,49 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements Decorating
             $expr->setAttribute($attributeKey, \true);
             $expr = $expr->var;
         }
+    }
+    private function collectLoopAssignedVariable(Node $node): void
+    {
+        if ($node instanceof Assign || $node instanceof AssignOp || $node instanceof AssignRef || $node instanceof PostDec || $node instanceof PostInc || $node instanceof PreDec || $node instanceof PreInc) {
+            $this->collectAssignedVariable($node->var);
+            return;
+        }
+        if ($node instanceof Unset_) {
+            foreach ($node->vars as $var) {
+                $this->collectAssignedVariable($var);
+            }
+        }
+    }
+    private function collectAssignedVariable(Expr $expr): void
+    {
+        if ($expr instanceof List_ || $expr instanceof Array_) {
+            foreach ($expr->items as $item) {
+                if ($item instanceof ArrayItem) {
+                    $this->collectAssignedVariable($item->value);
+                }
+            }
+            return;
+        }
+        while ($expr instanceof ArrayDimFetch) {
+            $expr = $expr->var;
+        }
+        if ($expr instanceof Variable && is_string($expr->name)) {
+            $this->loopAssignedVariableNames[$expr->name] = \true;
+        }
+    }
+    /**
+     * On leaving the outermost loop, all its assigns are known, including the ones after the if
+     */
+    private function decorateLoopIfs(): void
+    {
+        if ($this->realLoopDepth > 0) {
+            return;
+        }
+        $variableNames = array_keys($this->loopAssignedVariableNames);
+        foreach ($this->loopIfs as $loopIf) {
+            $loopIf->setAttribute(AttributeKey::LOOP_ASSIGNED_VARIABLE_NAMES, $variableNames);
+        }
+        $this->loopAssignedVariableNames = [];
+        $this->loopIfs = [];
     }
 }
