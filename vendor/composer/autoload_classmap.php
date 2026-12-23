@@ -2125,6 +2125,7 @@ return array(
     'Rector\\PhpParser\\NodeVisitor\\AssignedToNodeVisitor' => $baseDir . '/src/PhpParser/NodeVisitor/AssignedToNodeVisitor.php',
     'Rector\\PhpParser\\NodeVisitor\\ByRefNodeVisitor' => $baseDir . '/src/PhpParser/NodeVisitor/ByRefNodeVisitor.php',
     'Rector\\PhpParser\\NodeVisitor\\CallLikeReflectionNodeVisitor' => $baseDir . '/src/PhpParser/NodeVisitor/CallLikeReflectionNodeVisitor.php',
+    'Rector\\PhpParser\\NodeVisitor\\ClosureWithUnknownCallerNodeVisitor' => $baseDir . '/src/PhpParser/NodeVisitor/ClosureWithUnknownCallerNodeVisitor.php',
     'Rector\\PhpParser\\NodeVisitor\\ContextNodeVisitor' => $baseDir . '/src/PhpParser/NodeVisitor/ContextNodeVisitor.php',
     'Rector\\PhpParser\\NodeVisitor\\DefaultValueNodeVisitor' => $baseDir . '/src/PhpParser/NodeVisitor/DefaultValueNodeVisitor.php',
     'Rector\\PhpParser\\NodeVisitor\\LocalVariableScopeNodeVisitor' => $baseDir . '/src/PhpParser/NodeVisitor/LocalVariableScopeNodeVisitor.php',

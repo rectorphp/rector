@@ -104,7 +104,8 @@ final class ArrowFunctionAndClosureFirstClassCallableGuard
             }
         }
         if ($this->isBuiltinReflection($reflection)) {
-            return \false;
+            // extra args are ignored by the closure, but used or refused by the native function
+            return $arrowFunctionOrClosure->getAttribute(AttributeKey::IS_CLOSURE_WITH_UNKNOWN_CALLER) === \true;
         }
         return count($parameters) !== count($args);
     }

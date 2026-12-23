@@ -2334,6 +2334,7 @@ class ComposerStaticInit7c43a261acc2e7a413d805beb60d917e
         'Rector\\PhpParser\\NodeVisitor\\AssignedToNodeVisitor' => __DIR__ . '/../..' . '/src/PhpParser/NodeVisitor/AssignedToNodeVisitor.php',
         'Rector\\PhpParser\\NodeVisitor\\ByRefNodeVisitor' => __DIR__ . '/../..' . '/src/PhpParser/NodeVisitor/ByRefNodeVisitor.php',
         'Rector\\PhpParser\\NodeVisitor\\CallLikeReflectionNodeVisitor' => __DIR__ . '/../..' . '/src/PhpParser/NodeVisitor/CallLikeReflectionNodeVisitor.php',
+        'Rector\\PhpParser\\NodeVisitor\\ClosureWithUnknownCallerNodeVisitor' => __DIR__ . '/../..' . '/src/PhpParser/NodeVisitor/ClosureWithUnknownCallerNodeVisitor.php',
         'Rector\\PhpParser\\NodeVisitor\\ContextNodeVisitor' => __DIR__ . '/../..' . '/src/PhpParser/NodeVisitor/ContextNodeVisitor.php',
         'Rector\\PhpParser\\NodeVisitor\\DefaultValueNodeVisitor' => __DIR__ . '/../..' . '/src/PhpParser/NodeVisitor/DefaultValueNodeVisitor.php',
         'Rector\\PhpParser\\NodeVisitor\\LocalVariableScopeNodeVisitor' => __DIR__ . '/../..' . '/src/PhpParser/NodeVisitor/LocalVariableScopeNodeVisitor.php',
