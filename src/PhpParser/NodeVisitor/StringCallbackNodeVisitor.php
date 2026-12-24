@@ -9,13 +9,20 @@ use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Name;
 use PhpParser\NodeVisitorAbstract;
-use Rector\Contract\PhpParser\DecoratingNodeVisitorInterface;
+use Rector\Contract\PhpParser\NodeTypeDecoratingNodeVisitorInterface;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 /**
  * Marks arrow function passed as preg_replace_callback() or preg_replace_callback_array() callback, that must return string
  */
-final class StringCallbackNodeVisitor extends NodeVisitorAbstract implements DecoratingNodeVisitorInterface
+final class StringCallbackNodeVisitor extends NodeVisitorAbstract implements NodeTypeDecoratingNodeVisitorInterface
 {
+    /**
+     * @return array<class-string<Node>>
+     */
+    public function getNodeTypes(): array
+    {
+        return [FuncCall::class];
+    }
     public function enterNode(Node $node): ?Node
     {
         if (!$node instanceof FuncCall || !$node->name instanceof Name || $node->isFirstClassCallable()) {

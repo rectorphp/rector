@@ -18,13 +18,20 @@ use PhpParser\Node\Expr\StaticPropertyFetch;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\NodeVisitorAbstract;
-use Rector\Contract\PhpParser\DecoratingNodeVisitorInterface;
+use Rector\Contract\PhpParser\NodeTypeDecoratingNodeVisitorInterface;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 /**
  * Inspired by https://github.com/phpstan/phpstan-src/blob/1.7.x/src/Parser/NewAssignedToPropertyVisitor.php
  */
-final class AssignedToNodeVisitor extends NodeVisitorAbstract implements DecoratingNodeVisitorInterface
+final class AssignedToNodeVisitor extends NodeVisitorAbstract implements NodeTypeDecoratingNodeVisitorInterface
 {
+    /**
+     * @return array<class-string<Node>>
+     */
+    public function getNodeTypes(): array
+    {
+        return [Assign::class, AssignOp::class, AssignRef::class, Foreach_::class];
+    }
     public function enterNode(Node $node): ?Node
     {
         if ($node instanceof AssignOp) {

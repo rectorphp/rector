@@ -78,8 +78,10 @@ use PHPStan\PhpDocParser\Parser\ParserException;
 use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\ShouldNotHappenException;
 use Rector\Contract\PhpParser\DecoratingNodeVisitorInterface;
+use Rector\Contract\PhpParser\NodeTypeDecoratingNodeVisitorInterface;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\PhpParser\Node\FileNode;
+use Rector\PhpParser\NodeVisitor\NodeTypeDispatchingNodeVisitor;
 use Rector\Util\Reflection\PrivatesAccessor;
 /**
  * @inspired by https://github.com/silverstripe/silverstripe-upgrader/blob/532182b23e854d02e0b27e68ebc394f436de0682/src/UpgradeRule/PHP/Visitor/PHPStanScopeVisitor.php
@@ -120,8 +122,9 @@ final class PHPStanNodeScopeResolver
         $this->reflectionProvider = $reflectionProvider;
         $this->scopeFactory = $scopeFactory;
         $this->privatesAccessor = $privatesAccessor;
-        // @todo make use of immutable, to avoid tedious traversing
-        $this->nodeTraverser = new NodeTraverser(...$decoratingNodeVisitors);
+        $nodeTypeNodeVisitors = array_values(array_filter($decoratingNodeVisitors, static fn(DecoratingNodeVisitorInterface $decoratingNodeVisitor): bool => $decoratingNodeVisitor instanceof NodeTypeDecoratingNodeVisitorInterface));
+        $everyNodeVisitors = array_filter($decoratingNodeVisitors, static fn(DecoratingNodeVisitorInterface $decoratingNodeVisitor): bool => !$decoratingNodeVisitor instanceof NodeTypeDecoratingNodeVisitorInterface);
+        $this->nodeTraverser = new NodeTraverser(new NodeTypeDispatchingNodeVisitor($nodeTypeNodeVisitors), ...$everyNodeVisitors);
     }
     /**
      * @param Stmt[] $stmts

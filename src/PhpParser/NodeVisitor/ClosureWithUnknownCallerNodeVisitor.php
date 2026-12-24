@@ -15,14 +15,21 @@ use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\MatchArm;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeVisitorAbstract;
-use Rector\Contract\PhpParser\DecoratingNodeVisitorInterface;
+use Rector\Contract\PhpParser\NodeTypeDecoratingNodeVisitorInterface;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 /**
  * Marks closure/arrow function that is kept as a value, so the code that calls it can pass more args than it declares,
  * e.g. ['choice_label' => fn ($choice) => ucfirst($choice)]
  */
-final class ClosureWithUnknownCallerNodeVisitor extends NodeVisitorAbstract implements DecoratingNodeVisitorInterface
+final class ClosureWithUnknownCallerNodeVisitor extends NodeVisitorAbstract implements NodeTypeDecoratingNodeVisitorInterface
 {
+    /**
+     * @return array<class-string<Node>>
+     */
+    public function getNodeTypes(): array
+    {
+        return [ArrayItem::class, ArrowFunction::class, AssignOpCoalesce::class, Coalesce::class, MatchArm::class, Return_::class, Ternary::class, Yield_::class];
+    }
     public function enterNode(Node $node): ?Node
     {
         foreach ($this->resolveValueExprs($node) as $expr) {

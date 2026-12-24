@@ -12,14 +12,21 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\NodeVisitorAbstract;
-use Rector\Contract\PhpParser\DecoratingNodeVisitorInterface;
+use Rector\Contract\PhpParser\NodeTypeDecoratingNodeVisitorInterface;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 /**
  * Marks call/name context attributes on the name or class node, plus the func-call name on its
  * arg values, so later rules can tell how a name is used without re-resolving the parent.
  */
-final class NameAndArgNodeVisitor extends NodeVisitorAbstract implements DecoratingNodeVisitorInterface
+final class NameAndArgNodeVisitor extends NodeVisitorAbstract implements NodeTypeDecoratingNodeVisitorInterface
 {
+    /**
+     * @return array<class-string<Node>>
+     */
+    public function getNodeTypes(): array
+    {
+        return [ClassConstFetch::class, ConstFetch::class, FuncCall::class, New_::class, StaticCall::class];
+    }
     public function enterNode(Node $node): ?Node
     {
         if ($node instanceof FuncCall && $node->name instanceof Name) {

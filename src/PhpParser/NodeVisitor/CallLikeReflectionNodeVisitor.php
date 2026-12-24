@@ -21,7 +21,7 @@ use PHPStan\Reflection\ParameterReflection;
 use PHPStan\Reflection\ParametersAcceptorSelector;
 use PHPStan\Type\CallableType;
 use PHPStan\Type\ObjectType;
-use Rector\Contract\PhpParser\DecoratingNodeVisitorInterface;
+use Rector\Contract\PhpParser\NodeTypeDecoratingNodeVisitorInterface;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\NodeTypeResolver\PHPStan\ParametersAcceptorSelectorVariantsWrapper;
 use Rector\PHPStan\ScopeFetcher;
@@ -33,7 +33,7 @@ use Rector\Reflection\ReflectionResolver;
  *    (IS_ARG_NOT_ACCEPTING_CLOSURE), see https://github.com/rectorphp/rector/issues/9563
  *  - array dim fetch chain on a func call (e.g. $items[array_key_last($items)]['key']) passed to a by-ref parameter (IS_BYREF_VAR)
  */
-final class CallLikeReflectionNodeVisitor extends NodeVisitorAbstract implements DecoratingNodeVisitorInterface
+final class CallLikeReflectionNodeVisitor extends NodeVisitorAbstract implements NodeTypeDecoratingNodeVisitorInterface
 {
     /**
      * @readonly
@@ -42,6 +42,13 @@ final class CallLikeReflectionNodeVisitor extends NodeVisitorAbstract implements
     public function __construct(ReflectionResolver $reflectionResolver)
     {
         $this->reflectionResolver = $reflectionResolver;
+    }
+    /**
+     * @return array<class-string<Node>>
+     */
+    public function getNodeTypes(): array
+    {
+        return [CallLike::class];
     }
     public function enterNode(Node $node): ?Node
     {

@@ -12,7 +12,7 @@ use PhpParser\Node\Stmt\Global_;
 use PhpParser\Node\Stmt\Static_;
 use PhpParser\NodeVisitor;
 use PhpParser\NodeVisitorAbstract;
-use Rector\Contract\PhpParser\DecoratingNodeVisitorInterface;
+use Rector\Contract\PhpParser\NodeTypeDecoratingNodeVisitorInterface;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\PhpDocParser\NodeTraverser\SimpleCallableNodeTraverser;
 use Rector\PhpParser\Enum\NodeGroup;
@@ -21,7 +21,7 @@ use RectorPrefix202612\Webmozart\Assert\Assert;
  * Marks variables declared "global $x;" (IS_GLOBAL_VAR) and "static $x;" (IS_STATIC_VAR),
  * then decorates their later uses in the same stmt scope in one shared traversal.
  */
-final class LocalVariableScopeNodeVisitor extends NodeVisitorAbstract implements DecoratingNodeVisitorInterface
+final class LocalVariableScopeNodeVisitor extends NodeVisitorAbstract implements NodeTypeDecoratingNodeVisitorInterface
 {
     /**
      * @readonly
@@ -30,6 +30,13 @@ final class LocalVariableScopeNodeVisitor extends NodeVisitorAbstract implements
     public function __construct(SimpleCallableNodeTraverser $simpleCallableNodeTraverser)
     {
         $this->simpleCallableNodeTraverser = $simpleCallableNodeTraverser;
+    }
+    /**
+     * @return array<class-string<Node>>
+     */
+    public function getNodeTypes(): array
+    {
+        return NodeGroup::STMTS_AWARE;
     }
     public function enterNode(Node $node): ?Node
     {

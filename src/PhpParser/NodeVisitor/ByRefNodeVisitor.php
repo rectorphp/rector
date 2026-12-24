@@ -15,14 +15,14 @@ use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeVisitorAbstract;
-use Rector\Contract\PhpParser\DecoratingNodeVisitorInterface;
+use Rector\Contract\PhpParser\NodeTypeDecoratingNodeVisitorInterface;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\PhpParser\NodeTraverser\SimpleNodeTraverser;
 /**
  * Marks by-ref returns IS_INSIDE_BYREF_FUNCTION_LIKE and by-ref variables
  * (IS_BYREF_VAR) from a single FunctionLike entry, sharing the one node subscription.
  */
-final class ByRefNodeVisitor extends NodeVisitorAbstract implements DecoratingNodeVisitorInterface
+final class ByRefNodeVisitor extends NodeVisitorAbstract implements NodeTypeDecoratingNodeVisitorInterface
 {
     /**
      * By-ref variable names per entered function-like, tracked during the main traversal,
@@ -31,6 +31,13 @@ final class ByRefNodeVisitor extends NodeVisitorAbstract implements DecoratingNo
      * @var array<string[]>
      */
     private array $byRefVariableNamesStack = [];
+    /**
+     * @return array<class-string<Node>>
+     */
+    public function getNodeTypes(): array
+    {
+        return [ArrayItem::class, AssignRef::class, Foreach_::class, FunctionLike::class, Return_::class, Variable::class];
+    }
     /**
      * @param Node[] $nodes
      * @return null

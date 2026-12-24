@@ -9,15 +9,22 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\NodeVisitorAbstract;
-use Rector\Contract\PhpParser\DecoratingNodeVisitorInterface;
+use Rector\Contract\PhpParser\NodeTypeDecoratingNodeVisitorInterface;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\PhpParser\NodeTraverser\SimpleNodeTraverser;
 /**
  * Marks default-value subtrees of params, properties and class constants, so later rules can tell
  * a value node stands in a default position (IS_PARAM_DEFAULT / IS_DEFAULT_PROPERTY_VALUE / IS_CLASS_CONST_VALUE).
  */
-final class DefaultValueNodeVisitor extends NodeVisitorAbstract implements DecoratingNodeVisitorInterface
+final class DefaultValueNodeVisitor extends NodeVisitorAbstract implements NodeTypeDecoratingNodeVisitorInterface
 {
+    /**
+     * @return array<class-string<Node>>
+     */
+    public function getNodeTypes(): array
+    {
+        return [ClassConst::class, Param::class, Property::class];
+    }
     public function enterNode(Node $node): ?Node
     {
         if ($node instanceof Param) {

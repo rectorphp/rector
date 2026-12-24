@@ -39,6 +39,7 @@ use PhpParser\Node\Param;
 use PhpParser\Node\PropertyItem;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\StaticVar;
+use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Break_;
 use PhpParser\Node\Stmt\Catch_;
 use PhpParser\Node\Stmt\Class_;
@@ -58,9 +59,9 @@ use PhpParser\Node\Stmt\While_;
 use PhpParser\Node\UnionType;
 use PhpParser\NodeFinder;
 use PhpParser\NodeVisitorAbstract;
-use Rector\Contract\PhpParser\DecoratingNodeVisitorInterface;
+use Rector\Contract\PhpParser\NodeTypeDecoratingNodeVisitorInterface;
 use Rector\NodeTypeResolver\Node\AttributeKey;
-final class ContextNodeVisitor extends NodeVisitorAbstract implements DecoratingNodeVisitorInterface
+final class ContextNodeVisitor extends NodeVisitorAbstract implements NodeTypeDecoratingNodeVisitorInterface
 {
     /**
      * PHPUnit, Mockery and Laravel doubles
@@ -109,6 +110,37 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements Decorating
      * @var bool[]
      */
     private array $returnsArrayStack = [];
+    /**
+     * @return array<class-string<Node>>
+     */
+    public function getNodeTypes(): array
+    {
+        return [
+            // all stmts, as any of them can be in a try block
+            Stmt::class,
+            Arg::class,
+            Array_::class,
+            ArrayDimFetch::class,
+            Assign::class,
+            AssignOp::class,
+            AssignRef::class,
+            Attribute::class,
+            BooleanAnd::class,
+            Const_::class,
+            FunctionLike::class,
+            Isset_::class,
+            MethodCall::class,
+            NullsafeMethodCall::class,
+            Param::class,
+            PostDec::class,
+            PostInc::class,
+            PreDec::class,
+            PreInc::class,
+            PropertyItem::class,
+            StaticCall::class,
+            StaticVar::class,
+        ];
+    }
     /**
      * @param Node[] $nodes
      * @return null
