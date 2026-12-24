@@ -127,10 +127,15 @@ final class AssertTrueFalseToSpecificMethodRector extends AbstractRector
         // assertTrue(! empty($x)) is assertFalse(empty($x))
         if ($isNegated) {
             [$assetMethodName, $notAssertMethodName] = [$notAssertMethodName, $assetMethodName];
-            // e.g. is_nan() has no negated assert
-            if ($assetMethodName === '' && $this->isNames($node->name, ['assertTrue', 'assertNotFalse'])) {
-                return null;
-            }
+        }
+        // e.g. is_nan() has no negated assert
+        if ($assetMethodName === '' && $this->isNames($node->name, ['assertTrue', 'assertNotFalse'])) {
+            return null;
+        }
+        if ($notAssertMethodName === '' && $this->isNames($node->name, ['assertFalse', 'assertNotTrue'])) {
+            return null;
+        }
+        if ($isNegated) {
             $arguments[0]->value = $firstArgumentValue;
         }
         $functionNameWithAssertMethods = new FunctionNameWithAssertMethods($assetMethodName, $notAssertMethodName);
