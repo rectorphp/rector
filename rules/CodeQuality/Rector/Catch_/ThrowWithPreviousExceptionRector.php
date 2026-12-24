@@ -5,6 +5,7 @@ namespace Rector\CodeQuality\Rector\Catch_;
 
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\Eval_;
 use PhpParser\Node\Expr\FuncCall;
@@ -15,6 +16,7 @@ use PhpParser\Node\Expr\Throw_;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use PhpParser\Node\Scalar\Int_;
 use PhpParser\Node\Stmt\Catch_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Function_;
@@ -22,6 +24,7 @@ use PhpParser\NodeVisitor;
 use PHPStan\Reflection\ExtendedParameterReflection;
 use PHPStan\Reflection\ParametersAcceptorSelector;
 use PHPStan\Reflection\ReflectionProvider;
+use PHPStan\Type\Constant\ConstantIntegerType;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\TypeCombinator;
 use Rector\NodeTypeResolver\Node\AttributeKey;
@@ -227,6 +230,19 @@ CODE_SAMPLE
         if (!isset($new->getArgs()[1]) && (!$hasCodeParameter || $hasCodeArgument)) {
             return null;
         }
+        $defaultCodeExpr = null;
+        if (!isset($new->getArgs()[1]) && !$this->shouldUseNamedPrevious($new)) {
+            // caught code can be a string, e.g. from PDOException, use the default code
+            $defaultCodeExpr = $this->resolveDefaultCodeExpr($new);
+            if (!$defaultCodeExpr instanceof Expr) {
+                return null;
+            }
+        }
+        // positional previous would have to fill the optional parameters before it
+        $argCountBeforePrevious = isset($new->getArgs()[1]) ? count($new->getArgs()) : 2;
+        if ($exceptionArgumentPosition > $argCountBeforePrevious && !$this->phpVersionProvider->isAtLeastPhpVersion(PhpVersion::PHP_80)) {
+            return null;
+        }
         $hasChanged = \false;
         if (!isset($new->args[0])) {
             // get previous message
@@ -246,13 +262,11 @@ CODE_SAMPLE
                 $new->setAttribute(AttributeKey::ORIGINAL_NODE, null);
                 return NodeVisitor::DONT_TRAVERSE_CURRENT_AND_CHILDREN;
             }
-            if ($hasCodeParameter && !$hasCodeArgument) {
-                // get previous code
-                $new->args[1] = new Arg(new MethodCall($caughtThrowableVariable, 'getCode'), \false, \false, [], $shouldUseNamedArguments ? new Identifier('code') : null);
-                $hasChanged = \true;
-            } else {
+            if (!$defaultCodeExpr instanceof Expr) {
                 return null;
             }
+            $new->args[1] = new Arg($defaultCodeExpr, \false, \false, [], $shouldUseNamedArguments ? new Identifier('code') : null);
+            $hasChanged = \true;
         }
         /** @var Arg $arg1 */
         $arg1 = $new->args[1];
@@ -262,7 +276,11 @@ CODE_SAMPLE
                 return null;
             }
         } elseif ($this->hasParameter($new, 'previous') && !$this->hasArgument($new, 'previous')) {
-            $new->args[$exceptionArgumentPosition] = new Arg($caughtThrowableVariable, \false, \false, [], $shouldUseNamedArguments ? new Identifier('previous') : null);
+            if ($shouldUseNamedArguments || $exceptionArgumentPosition > count($new->getArgs())) {
+                $new->args[] = new Arg($caughtThrowableVariable, \false, \false, [], new Identifier('previous'));
+            } else {
+                $new->args[$exceptionArgumentPosition] = new Arg($caughtThrowableVariable);
+            }
             $hasChanged = \true;
         } elseif (!$hasChanged) {
             return null;
@@ -282,24 +300,34 @@ CODE_SAMPLE
         }
         return !$this->hasArgument($new, 'previous');
     }
+    private function resolveDefaultCodeExpr(New_ $new): ?Expr
+    {
+        if (!$new->class instanceof Name) {
+            return null;
+        }
+        foreach ($this->resolveConstructorParameters($new->class) ?? [] as $position => $extendedParameterReflection) {
+            if ($extendedParameterReflection->getName() !== 'code') {
+                continue;
+            }
+            // code is filled positionally right after the message
+            if ($position !== 1) {
+                return null;
+            }
+            $defaultValueType = $extendedParameterReflection->getDefaultValue();
+            if (!$defaultValueType instanceof ConstantIntegerType) {
+                return null;
+            }
+            return new Int_($defaultValueType->getValue());
+        }
+        return null;
+    }
     private function hasParameter(New_ $new, string $parameterName): bool
     {
-        $className = $this->getName($new->class);
-        if ($className === null) {
+        if (!$new->class instanceof Name) {
             return \false;
         }
-        if (!$this->reflectionProvider->hasClass($className)) {
-            return \false;
-        }
-        $classReflection = $this->reflectionProvider->getClass($className);
-        $construct = $classReflection->hasMethod(MethodName::CONSTRUCT);
-        if (!$construct) {
-            return \false;
-        }
-        $extendedMethodReflection = $classReflection->getConstructor();
-        $extendedParametersAcceptor = ParametersAcceptorSelector::combineAcceptors($extendedMethodReflection->getVariants());
         $found = \false;
-        foreach ($extendedParametersAcceptor->getParameters() as $extendedParameterReflection) {
+        foreach ($this->resolveConstructorParameters($new->class) ?? [] as $extendedParameterReflection) {
             if ($extendedParameterReflection->getName() === $parameterName) {
                 $found = \true;
                 break;
@@ -320,18 +348,11 @@ CODE_SAMPLE
     }
     private function resolveExceptionArgumentPosition(Name $exceptionName): ?int
     {
-        $className = $this->getName($exceptionName);
-        if (!$this->reflectionProvider->hasClass($className)) {
+        $constructorParameters = $this->resolveConstructorParameters($exceptionName);
+        if ($constructorParameters === null) {
             return self::DEFAULT_EXCEPTION_ARGUMENT_POSITION;
         }
-        $classReflection = $this->reflectionProvider->getClass($className);
-        $construct = $classReflection->hasMethod(MethodName::CONSTRUCT);
-        if (!$construct) {
-            return self::DEFAULT_EXCEPTION_ARGUMENT_POSITION;
-        }
-        $extendedMethodReflection = $classReflection->getConstructor();
-        $extendedParametersAcceptor = ParametersAcceptorSelector::combineAcceptors($extendedMethodReflection->getVariants());
-        foreach ($extendedParametersAcceptor->getParameters() as $position => $extendedParameterReflection) {
+        foreach ($constructorParameters as $position => $extendedParameterReflection) {
             $parameterType = $extendedParameterReflection->getType();
             $className = ClassNameFromObjectTypeResolver::resolve($extendedParameterReflection->getType());
             $objectType = new ObjectType('Throwable');
@@ -348,5 +369,20 @@ CODE_SAMPLE
             return $position;
         }
         return null;
+    }
+    /**
+     * @return ExtendedParameterReflection[]|null
+     */
+    private function resolveConstructorParameters(Name $name): ?array
+    {
+        $className = $this->getName($name);
+        if ($className === null || !$this->reflectionProvider->hasClass($className)) {
+            return null;
+        }
+        $classReflection = $this->reflectionProvider->getClass($className);
+        if (!$classReflection->hasMethod(MethodName::CONSTRUCT)) {
+            return null;
+        }
+        return ParametersAcceptorSelector::combineAcceptors($classReflection->getConstructor()->getVariants())->getParameters();
     }
 }
