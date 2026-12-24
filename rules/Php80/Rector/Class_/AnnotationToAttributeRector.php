@@ -27,6 +27,8 @@ use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfo;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\BetterPhpDocParser\PhpDocManipulator\PhpDocTagRemover;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
+use Rector\Configuration\Option;
+use Rector\Configuration\Parameter\SimpleParameterProvider;
 use Rector\Contract\Rector\ConfigurableRectorInterface;
 use Rector\Exception\Configuration\InvalidConfigurationException;
 use Rector\Naming\Naming\UseImportsResolver;
@@ -190,6 +192,9 @@ CODE_SAMPLE
     public function configure(array $configuration): void
     {
         Assert::allIsAOf($configuration, AnnotationToAttribute::class);
+        // skip attributes from "->withSkip(attributes: [...])", by attribute or annotation class
+        $skipAttributes = SimpleParameterProvider::provideArrayParameter(Option::SKIP_ATTRIBUTES);
+        $configuration = array_filter($configuration, static fn(AnnotationToAttribute $annotationToAttribute): bool => !in_array($annotationToAttribute->getAttributeClass(), $skipAttributes, \true) && !in_array($annotationToAttribute->getTag(), $skipAttributes, \true));
         $this->annotationsToAttributes = $this->resolveWithChangedAttributesClass($configuration);
         // bucket by lowercased tag for the generic-tag path
         $this->annotationsToAttributesByTag = [];

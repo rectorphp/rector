@@ -330,4 +330,14 @@ final class Option
      * @var string
      */
     public const TYPE_GUARDED_CLASSES = 'type_guarded_classes';
+    /**
+     * @internal Use @see \Rector\Configuration\RectorConfigBuilder::withSkip() "imports" argument instead
+     * @var string
+     */
+    public const SKIP_IMPORT_PATHS = 'skip_import_paths';
+    /**
+     * @internal Use @see \Rector\Configuration\RectorConfigBuilder::withSkip() "attributes" argument instead
+     * @var string
+     */
+    public const SKIP_ATTRIBUTES = 'skip_attributes';
 }

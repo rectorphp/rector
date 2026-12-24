@@ -30,7 +30,7 @@ final class SimpleParameterProvider
      * path is not read as a changed configuration.
      * @var array<Option::*>
      */
-    private const CACHE_PROJECT_PATH_PARAMETER_NAMES = [Option::PATHS, Option::AUTOLOAD_PATHS, Option::BOOTSTRAP_FILES];
+    private const CACHE_PROJECT_PATH_PARAMETER_NAMES = [Option::PATHS, Option::AUTOLOAD_PATHS, Option::BOOTSTRAP_FILES, Option::SKIP_IMPORT_PATHS];
     /**
      * @var array<string, mixed>
      */

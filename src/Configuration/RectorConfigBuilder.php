@@ -65,6 +65,14 @@ final class RectorConfigBuilder
      */
     private array $skip = [];
     /**
+     * @var string[]
+     */
+    private array $skipImportPaths = [];
+    /**
+     * @var string[]
+     */
+    private array $skipAttributes = [];
+    /**
      * @var array<class-string<RectorInterface>>
      */
     private array $rules = [];
@@ -186,6 +194,13 @@ final class RectorConfigBuilder
         if ($this->skip !== []) {
             $rectorConfig->skip($this->skip);
         }
+        // set only when used, to keep the cache hash of other configs unchanged
+        if ($this->skipImportPaths !== []) {
+            SimpleParameterProvider::setParameter(\Rector\Configuration\Option::SKIP_IMPORT_PATHS, $this->skipImportPaths);
+        }
+        if ($this->skipAttributes !== []) {
+            SimpleParameterProvider::setParameter(\Rector\Configuration\Option::SKIP_ATTRIBUTES, $this->skipAttributes);
+        }
         if ($this->rules !== []) {
             $rectorConfig->rules($this->rules);
         }
@@ -279,10 +294,21 @@ final class RectorConfigBuilder
     }
     /**
      * @param array<mixed> $skip
+     * @param string[] $imports Paths where names are not imported
+     * @param string[] $attributes Attribute classes that annotations are not converted to
      */
-    public function withSkip(array $skip): self
+    public function withSkip(array $skip = [], array $imports = [], array $attributes = []): self
     {
+        Assert::allString($imports);
+        Assert::allString($attributes);
+        foreach ($imports as $import) {
+            if (strpos($import, '*') === \false) {
+                Assert::fileExists($import);
+            }
+        }
         $this->skip = array_merge($this->skip, $skip);
+        $this->skipImportPaths = array_merge($this->skipImportPaths, $imports);
+        $this->skipAttributes = array_merge($this->skipAttributes, array_map(static fn(string $attribute): string => ltrim($attribute, '\\'), $attributes));
         return $this;
     }
     public function withSkipPath(string $skipPath): self

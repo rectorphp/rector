@@ -16,6 +16,7 @@ use Rector\PostRector\Rector\NameImportingPostRector;
 use Rector\PostRector\Rector\UnusedImportRemovingPostRector;
 use Rector\PostRector\Rector\UseAddingPostRector;
 use Rector\Renaming\Rector\Name\RenameClassRector;
+use Rector\Skipper\Matcher\FileInfoMatcher;
 use Rector\Skipper\Skipper\Skipper;
 use Rector\ValueObject\Application\File;
 final class PostFileProcessor implements ResettableInterface
@@ -53,10 +54,14 @@ final class PostFileProcessor implements ResettableInterface
      */
     private RenameClassRector $renameClassRector;
     /**
+     * @readonly
+     */
+    private FileInfoMatcher $fileInfoMatcher;
+    /**
      * @var PostRectorInterface[]
      */
     private array $postRectors = [];
-    public function __construct(Skipper $skipper, UseAddingPostRector $useAddingPostRector, NameImportingPostRector $nameImportingPostRector, ClassRenamingPostRector $classRenamingPostRector, DocblockNameImportingPostRector $docblockNameImportingPostRector, UnusedImportRemovingPostRector $unusedImportRemovingPostRector, RenamedClassesDataCollector $renamedClassesDataCollector, RenameClassRector $renameClassRector)
+    public function __construct(Skipper $skipper, UseAddingPostRector $useAddingPostRector, NameImportingPostRector $nameImportingPostRector, ClassRenamingPostRector $classRenamingPostRector, DocblockNameImportingPostRector $docblockNameImportingPostRector, UnusedImportRemovingPostRector $unusedImportRemovingPostRector, RenamedClassesDataCollector $renamedClassesDataCollector, RenameClassRector $renameClassRector, FileInfoMatcher $fileInfoMatcher)
     {
         $this->skipper = $skipper;
         $this->useAddingPostRector = $useAddingPostRector;
@@ -66,6 +71,7 @@ final class PostFileProcessor implements ResettableInterface
         $this->unusedImportRemovingPostRector = $unusedImportRemovingPostRector;
         $this->renamedClassesDataCollector = $renamedClassesDataCollector;
         $this->renameClassRector = $renameClassRector;
+        $this->fileInfoMatcher = $fileInfoMatcher;
     }
     public function reset(): void
     {
@@ -98,7 +104,19 @@ final class PostFileProcessor implements ResettableInterface
         if ($postRector instanceof ClassRenamingPostRector && $this->skipper->shouldSkipRectorAndFile($this->renameClassRector, $filePath)) {
             return \true;
         }
+        // skip importing names and removing unused imports in paths from "->withSkip(imports: [...])"
+        if (($postRector instanceof NameImportingPostRector || $postRector instanceof DocblockNameImportingPostRector || $postRector instanceof UnusedImportRemovingPostRector) && $this->isSkippedImportPath($filePath)) {
+            return \true;
+        }
         return !$postRector->shouldTraverse($stmts);
+    }
+    private function isSkippedImportPath(string $filePath): bool
+    {
+        $skipImportPaths = SimpleParameterProvider::provideArrayParameter(Option::SKIP_IMPORT_PATHS);
+        if ($skipImportPaths === []) {
+            return \false;
+        }
+        return $this->fileInfoMatcher->matchPattern($filePath, $skipImportPaths) !== null;
     }
     /**
      * Lazy load, to enable test reset with different configuration

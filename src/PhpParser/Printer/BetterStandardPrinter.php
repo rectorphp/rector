@@ -8,6 +8,7 @@ use PhpParser\Comment;
 use PhpParser\Internal\TokenStream;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ArrowFunction;
@@ -219,9 +220,9 @@ final class BetterStandardPrinter extends Standard
             }
         }
         $content = parent::pArray($nodes, $origNodes, $pos, $indentAdjustment, $parentNodeClass, $subNodeName, $fixup);
-        // arrow functions have no statements to lose blank lines between
-        if ($content === null && $subNodeName === 'params' && $parentNodeClass !== ArrowFunction::class && $this->origTokens instanceof TokenStream) {
-            $parenthesesPos = $this->resolveEmptiedParamsParenthesesPos($nodes, $origNodes);
+        // arrow functions have no statements to lose blank lines between, attributes drop the emptied "()"
+        if ($content === null && in_array($subNodeName, ['params', 'args'], \true) && !in_array($parentNodeClass, [ArrowFunction::class, Attribute::class], \true) && $this->origTokens instanceof TokenStream) {
+            $parenthesesPos = $this->resolveEmptiedListParenthesesPos($nodes, $origNodes);
             if ($parenthesesPos !== null) {
                 [$openParenthesisPos, $closeParenthesisPos] = $parenthesesPos;
                 // keep everything up to "(", continue from ")"
@@ -324,14 +325,14 @@ final class BetterStandardPrinter extends Standard
         return $lastEndPos + 1;
     }
     /**
-     * php-parser bails on removing all params, which reprints the whole function
-     * and loses blank lines between its statements; cut just the params between the parentheses instead
+     * php-parser bails on removing all params or args, which reprints the whole function or call
+     * and loses blank lines between its statements or newlines in a method chain; cut just the list between the parentheses instead
      *
      * @param mixed[] $nodes
      * @param array<int, mixed> $origNodes
      * @return array{int, int}|null
      */
-    private function resolveEmptiedParamsParenthesesPos(array $nodes, array $origNodes): ?array
+    private function resolveEmptiedListParenthesesPos(array $nodes, array $origNodes): ?array
     {
         if ($nodes !== [] || $origNodes === []) {
             return null;
@@ -341,7 +342,7 @@ final class BetterStandardPrinter extends Standard
         }
         $firstOrigNode = $origNodes[0];
         $lastOrigNode = $origNodes[count($origNodes) - 1];
-        if (!$firstOrigNode instanceof Param || !$lastOrigNode instanceof Param) {
+        if (!($firstOrigNode instanceof Param || $firstOrigNode instanceof Arg) || !($lastOrigNode instanceof Param || $lastOrigNode instanceof Arg)) {
             return null;
         }
         $firstStartPos = $firstOrigNode->getStartTokenPos();
@@ -356,7 +357,7 @@ final class BetterStandardPrinter extends Standard
         if ($closeParenthesisPos < 0) {
             return null;
         }
-        // only whitespace, comments or a trailing comma may sit between the last param and ")"
+        // only whitespace, comments or a trailing comma may sit between the last item and ")"
         $afterLastPos = $this->origTokens->skipRightWhitespace($lastEndPos + 1);
         if ($afterLastPos !== $closeParenthesisPos && (!$this->origTokens->haveTokenImmediatelyBefore($afterLastPos + 1, ',') || !$this->origTokens->haveTokenImmediatelyAfter($afterLastPos, ')'))) {
             return null;
