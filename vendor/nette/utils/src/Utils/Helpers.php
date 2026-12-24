@@ -101,11 +101,13 @@ class Helpers
             case '=':
             case '==':
                 return $left == $right;
+            // intentionally ==
             case '===':
                 return $left === $right;
             case '!=':
             case '<>':
                 return $left != $right;
+            // intentionally !=
             case '!==':
                 return $left !== $right;
             default:

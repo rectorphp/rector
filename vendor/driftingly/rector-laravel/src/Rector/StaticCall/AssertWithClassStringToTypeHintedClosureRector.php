@@ -74,6 +74,7 @@ CODE_SAMPLE
         }
         $type = $this->getType($node->args[0]->value);
         switch (\true) {
+            /** @phpstan-ignore method.notFound */
             case $type->isClassString()->yes():
                 $classString = $type->getClassStringObjectType()->getClassName();
                 break;

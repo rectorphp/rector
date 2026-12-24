@@ -194,6 +194,11 @@ CODE_SAMPLE
     }
     private function refactorResponse(ClassMethod $classMethod): ?ClassMethod
     {
+        // not every path returns, the type would have to be nullable
+        $returns = $this->betterNodeFinder->findReturnsScoped($classMethod);
+        if (!$this->returnAnalyzer->hasOnlyReturnWithExpr($classMethod, $returns)) {
+            return null;
+        }
         if ($this->isResponseReturnMethod($classMethod, ['redirectToRoute', 'redirect'])) {
             $classMethod->returnType = new FullyQualified(ResponseClass::REDIRECT);
             return $classMethod;

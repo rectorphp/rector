@@ -234,15 +234,15 @@ CODE_SAMPLE
         foreach ($match->arms as $matchArm) {
             if (count((array) $matchArm->conds) > 1) {
                 $lastCase = null;
-                foreach ((array) $matchArm->conds as $matchArmCond) {
-                    $lastCase = new Case_($matchArmCond);
+                foreach ((array) $matchArm->conds as $key => $matchArmCond) {
+                    $lastCase = new Case_($matchArmCond, [], $key === 0 ? [AttributeKey::COMMENTS => $matchArm->getComments()] : []);
                     $switchCases[] = $lastCase;
                 }
                 /** @var Case_ $lastCase */
                 $lastCase->stmts = $this->createSwitchStmts($node, $matchArm, $isInsideArrayItem);
             } else {
                 $stmts = $this->createSwitchStmts($node, $matchArm, $isInsideArrayItem);
-                $switchCases[] = new Case_($matchArm->conds[0] ?? null, $stmts);
+                $switchCases[] = new Case_($matchArm->conds[0] ?? null, $stmts, [AttributeKey::COMMENTS => $matchArm->getComments()]);
             }
         }
         return $switchCases;

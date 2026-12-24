@@ -8,18 +8,24 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
+use PhpParser\Node\Expr\BinaryOp\BooleanOr;
 use PhpParser\Node\Expr\BinaryOp\Coalesce;
 use PhpParser\Node\Expr\BinaryOp\Identical;
+use PhpParser\Node\Expr\BinaryOp\LogicalAnd;
+use PhpParser\Node\Expr\BinaryOp\LogicalOr;
 use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\Isset_;
+use PhpParser\Node\Expr\Match_;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticPropertyFetch;
 use PhpParser\Node\Expr\Ternary;
 use PhpParser\Node\Expr\Throw_;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Expression;
@@ -217,7 +223,13 @@ CODE_SAMPLE
     private function processCoalesce(Coalesce $coalesce, ?Assign $assign, bool $assignEarly = \false)
     {
         if (!$this->coalesceAnalyzer->hasIssetableLeft($coalesce)) {
-            return null;
+            if (!$assign instanceof Assign || !$assign->var instanceof Variable) {
+                return null;
+            }
+            // evaluate the left side only once, as it can have side effects
+            $assign->expr = $coalesce->left;
+            $if = new If_(new Identical($assign->var, $this->nodeFactory->createNull()), ['stmts' => [new Expression($coalesce->right)]]);
+            return [new Expression($assign), $if];
         }
         $condExpr = $this->createCondExpr($coalesce);
         $if = new If_($condExpr, ['stmts' => [new Expression($coalesce->right)]]);
@@ -310,12 +322,16 @@ CODE_SAMPLE
             if (!$coalesce->right instanceof Throw_) {
                 continue;
             }
+            // hoisted "if" would throw even when the coalesce is not evaluated
+            if ($this->isConditionallyEvaluated($expression, $coalesce)) {
+                return null;
+            }
             // add condition if above
             $throwExpr = $coalesce->right;
             $if = new If_(new Identical($coalesce->left, new ConstFetch(new Name('null'))), ['stmts' => [new Expression($throwExpr)]]);
             // replace coalsese with left :)
-            $this->traverseNodesWithCallable($expression, static function (Node $node): ?Expr {
-                if (!$node instanceof Coalesce) {
+            $this->traverseNodesWithCallable($expression, static function (Node $node) use ($coalesce): ?Expr {
+                if ($node !== $coalesce) {
                     return null;
                 }
                 return $node->left;
@@ -323,5 +339,40 @@ CODE_SAMPLE
             return [$if, $expression];
         }
         return null;
+    }
+    private function isConditionallyEvaluated(Expression $expression, Coalesce $coalesce): bool
+    {
+        return (bool) $this->betterNodeFinder->findFirst($expression, function (Node $node) use ($coalesce): bool {
+            switch (\true) {
+                case $node instanceof BooleanAnd:
+                case $node instanceof BooleanOr:
+                case $node instanceof LogicalAnd:
+                case $node instanceof LogicalOr:
+                case $node instanceof Coalesce:
+                    $conditionalNodes = [$node->right];
+                    break;
+                case $node instanceof Ternary:
+                    $conditionalNodes = [$node->if, $node->else];
+                    break;
+                case $node instanceof Match_:
+                    $conditionalNodes = $node->arms;
+                    break;
+                case $node instanceof FunctionLike:
+                    $conditionalNodes = [$node];
+                    break;
+                default:
+                    $conditionalNodes = [];
+                    break;
+            }
+            foreach ($conditionalNodes as $conditionalNode) {
+                if (!$conditionalNode instanceof Node) {
+                    continue;
+                }
+                if ($this->betterNodeFinder->findFirst($conditionalNode, static fn(Node $subNode): bool => $subNode === $coalesce) instanceof Node) {
+                    return \true;
+                }
+            }
+            return \false;
+        });
     }
 }
