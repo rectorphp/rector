@@ -19,6 +19,7 @@ use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
+use Rector\TypeDeclaration\TypeInferer\SilentVoidResolver;
 use Rector\VersionBonding\Contract\ComposerPackageConstraintInterface;
 use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
 /**
@@ -32,6 +33,10 @@ final class CommandSetCodeClosureTypesRector extends AbstractRector implements C
      */
     private BetterNodeFinder $betterNodeFinder;
     /**
+     * @readonly
+     */
+    private SilentVoidResolver $silentVoidResolver;
+    /**
      * @var string
      */
     private const COMMAND_CLASS = 'Symfony\Component\Console\Command\Command';
@@ -39,9 +44,10 @@ final class CommandSetCodeClosureTypesRector extends AbstractRector implements C
      * @var string[]
      */
     private const PARAM_TYPES = ['Symfony\Component\Console\Input\InputInterface', 'Symfony\Component\Console\Output\OutputInterface'];
-    public function __construct(BetterNodeFinder $betterNodeFinder)
+    public function __construct(BetterNodeFinder $betterNodeFinder, SilentVoidResolver $silentVoidResolver)
     {
         $this->betterNodeFinder = $betterNodeFinder;
+        $this->silentVoidResolver = $silentVoidResolver;
     }
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
@@ -127,6 +133,10 @@ CODE_SAMPLE
             $closure->stmts[] = new Return_(new ClassConstFetch(new FullyQualified(self::COMMAND_CLASS), 'SUCCESS'));
             $closure->returnType = new Identifier('int');
             return \true;
+        }
+        // end of closure can be reached, returning null
+        if ($this->silentVoidResolver->hasSilentVoid($closure)) {
+            return \false;
         }
         foreach ($returns as $return) {
             if (!$return->expr instanceof Expr) {

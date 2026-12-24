@@ -5,8 +5,11 @@ namespace Rector\Symfony\Configs\Rector\Closure;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Stmt;
+use PhpParser\Node\Stmt\Expression;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -79,6 +82,10 @@ CODE_SAMPLE
             return null;
         }
         $hasDefaultsPublic = $this->symfonyPhpClosureDetector->hasDefaultsConfigured($node, 'public');
+        // defaults()->public() is added only after $services assign
+        if (!$hasDefaultsPublic && !$this->hasServicesAssign($node)) {
+            return null;
+        }
         $hasChanged = \false;
         $this->traverseNodesWithCallable($node->stmts, function (Node $node) use (&$hasChanged): ?Expr {
             if (!$node instanceof MethodCall) {
@@ -87,8 +94,12 @@ CODE_SAMPLE
             if (!$this->isName($node->name, 'public')) {
                 return null;
             }
-            // skip ->defaults()->public()
-            if ($this->isDefaultsCall($node)) {
+            // skip ->public(false)
+            if ($node->args !== []) {
+                return null;
+            }
+            // skip ->defaults()->public(), aliases do not use defaults
+            if ($this->isChainedOn($node, 'defaults') || $this->isChainedOn($node, 'alias')) {
                 return null;
             }
             $hasChanged = \true;
@@ -102,15 +113,26 @@ CODE_SAMPLE
         }
         return $node;
     }
-    public function isDefaultsCall(MethodCall $methodCall): bool
+    private function isChainedOn(MethodCall $methodCall, string $methodName): bool
     {
         $currentMethodCall = $methodCall;
         while ($currentMethodCall instanceof MethodCall) {
-            if ($this->isName($currentMethodCall->name, 'defaults')) {
+            if ($this->isName($currentMethodCall->name, $methodName)) {
                 return \true;
             }
             $currentMethodCall = $currentMethodCall->var;
         }
         return \false;
+    }
+    private function hasServicesAssign(Closure $closure): bool
+    {
+        $found = \false;
+        foreach ($closure->stmts as $stmt) {
+            if ($stmt instanceof Expression && $stmt->expr instanceof Assign && $this->isName($stmt->expr->var, 'services')) {
+                $found = \true;
+                break;
+            }
+        }
+        return $found;
     }
 }

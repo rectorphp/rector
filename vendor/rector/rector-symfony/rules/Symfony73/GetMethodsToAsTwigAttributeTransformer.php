@@ -306,7 +306,7 @@ final class GetMethodsToAsTwigAttributeTransformer
         if ($expr instanceof ArrowFunction && $expr->expr instanceof MethodCall) {
             $methodCall = $expr->expr;
             if ($methodCall->var instanceof Variable && $methodCall->var->name === 'this') {
-                return \true;
+                return $this->isForwardingParamsUnchanged($expr, $methodCall);
             }
         }
         return \false;
@@ -316,8 +316,12 @@ final class GetMethodsToAsTwigAttributeTransformer
      */
     private function getArgumentsFromOptionArray(?Arg $optionArgument, string $methodName): ?array
     {
-        if (!(($nullsafeVariable2 = $optionArgument) ? $nullsafeVariable2->value : null) instanceof Array_) {
+        if (!$optionArgument instanceof Arg) {
             return [];
+        }
+        // options passed as e.g. a constant cannot be resolved
+        if (!$optionArgument->value instanceof Array_) {
+            return null;
         }
         $allOptionMappings = array_merge(self::COMMON_OPTION_TO_NAMED_ARG, self::METHOD_NAME_TO_EXTRA_OPTION_TO_NAMED_ARG[$methodName]);
         $args = [];
@@ -338,5 +342,28 @@ final class GetMethodsToAsTwigAttributeTransformer
         }
         $totalItems = count($optionArgument->value->items);
         return count($args) === $totalItems ? $args : null;
+    }
+    private function isForwardingParamsUnchanged(ArrowFunction $arrowFunction, MethodCall $methodCall): bool
+    {
+        if ($methodCall->isFirstClassCallable()) {
+            return \false;
+        }
+        $args = $methodCall->getArgs();
+        if (count($args) !== count($arrowFunction->params)) {
+            return \false;
+        }
+        foreach ($arrowFunction->params as $position => $param) {
+            $arg = $args[$position];
+            if ($arg->unpack !== $param->variadic || $arg->name instanceof Identifier) {
+                return \false;
+            }
+            if (!$arg->value instanceof Variable || !$param->var instanceof Variable) {
+                return \false;
+            }
+            if ($arg->value->name !== $param->var->name) {
+                return \false;
+            }
+        }
+        return \true;
     }
 }

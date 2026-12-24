@@ -183,9 +183,9 @@ CODE_SAMPLE
             $new->args = array_merge([new Arg(new String_($filterName))], $oldArguments);
             return;
         }
-        // not array yet, wrap to one
+        // not array yet, wrap object and method to one, the options arg stays
         $arrayItems = [];
-        foreach ($oldArguments as $oldArgument) {
+        foreach (array_slice($oldArguments, 0, 2) as $oldArgument) {
             $arrayItems[] = new ArrayItem($oldArgument->value);
         }
         $new->args[0] = new Arg(new String_($filterName));

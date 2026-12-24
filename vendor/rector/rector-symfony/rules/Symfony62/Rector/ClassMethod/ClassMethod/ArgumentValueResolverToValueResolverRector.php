@@ -8,6 +8,7 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\BinaryOp;
 use PhpParser\Node\Expr\BinaryOp\Identical;
 use PhpParser\Node\Expr\BinaryOp\NotIdentical;
+use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
@@ -40,10 +41,10 @@ final class ArgumentValueResolverToValueResolverRector extends AbstractRector im
         }
         foreach ($node->getMethods() as $key => $classMethod) {
             if ($this->isName($classMethod->name, 'supports')) {
-                [$isIdentical, $supportFirstArg, $supportSecondArg] = $this->extractSupportsArguments($node, $key, $classMethod);
+                $ifCondition = $this->extractNegatedSupportsCondition($node, $key, $classMethod);
             }
-            if ($this->isName($classMethod->name, 'resolve') && isset($isIdentical) && isset($supportFirstArg) && isset($supportSecondArg)) {
-                $this->processResolveMethod($classMethod, $isIdentical, $supportFirstArg, $supportSecondArg);
+            if ($this->isName($classMethod->name, 'resolve') && isset($ifCondition)) {
+                $this->processResolveMethod($classMethod, $ifCondition);
             }
         }
         return $node;
@@ -92,16 +93,10 @@ CODE_SAMPLE
         // If it doesn't implement ArgumentValueResolverInterface, skip
         return \false;
     }
-    /**
-     * @return array{bool, Expr|null, Expr|null}
-     */
-    private function extractSupportsArguments(Class_ $class, int $key, ClassMethod $classMethod): array
+    private function extractNegatedSupportsCondition(Class_ $class, int $key, ClassMethod $classMethod): ?Expr
     {
-        $isIdentical = \true;
-        $supportFirstArg = null;
-        $supportSecondArg = null;
         if ($classMethod->getStmts() === null) {
-            return [$isIdentical, $supportFirstArg, $supportSecondArg];
+            return null;
         }
         foreach ($classMethod->getStmts() as $stmt) {
             if (!$stmt instanceof Return_) {
@@ -111,20 +106,20 @@ CODE_SAMPLE
             if (!$expression instanceof BinaryOp) {
                 continue;
             }
-            if ($expression instanceof NotIdentical) {
-                $isIdentical = \false;
-            }
-            $supportFirstArg = $expression->left;
-            $supportSecondArg = $expression->right;
             unset($class->stmts[$key]);
-            break;
             // We only need the first matching condition
+            if ($expression instanceof Identical) {
+                return new NotIdentical($expression->left, $expression->right);
+            }
+            if ($expression instanceof NotIdentical) {
+                return new Identical($expression->left, $expression->right);
+            }
+            return new BooleanNot($expression);
         }
-        return [$isIdentical, $supportFirstArg, $supportSecondArg];
+        return null;
     }
-    private function processResolveMethod(ClassMethod $classMethod, bool $isIdentical, Expr $supportFirstArg, Expr $supportSecondArg): void
+    private function processResolveMethod(ClassMethod $classMethod, Expr $ifCondition): void
     {
-        $ifCondition = $isIdentical ? new NotIdentical($supportFirstArg, $supportSecondArg) : new Identical($supportFirstArg, $supportSecondArg);
         $classMethod->stmts = array_merge([new If_($ifCondition, ['stmts' => [new Return_(new ConstFetch(new Name('[]')))]])], (array) $classMethod->stmts);
     }
 }

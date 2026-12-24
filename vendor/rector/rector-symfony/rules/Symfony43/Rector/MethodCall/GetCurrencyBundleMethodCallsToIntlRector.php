@@ -33,7 +33,7 @@ final class GetCurrencyBundleMethodCallsToIntlRector extends AbstractRector impl
     public function __construct()
     {
         $this->intlBundleClassesToNewClasses[] = new IntlBundleClassToNewClass('Symfony\Component\Intl\ResourceBundle\LanguageBundleInterface', 'Symfony\Component\Intl\Languages', ['getLanguageNames' => 'getNames', 'getLanguageName' => 'getName']);
-        $this->intlBundleClassesToNewClasses[] = new IntlBundleClassToNewClass('Symfony\Component\Intl\ResourceBundle\RegionBundleInterface', 'Symfony\Component\Intl\Currencies', ['getCountryNames' => 'getNames', 'getCountryName' => 'getName']);
+        $this->intlBundleClassesToNewClasses[] = new IntlBundleClassToNewClass('Symfony\Component\Intl\ResourceBundle\RegionBundleInterface', 'Symfony\Component\Intl\Countries', ['getCountryNames' => 'getNames', 'getCountryName' => 'getName']);
         $this->intlBundleClassesToNewClasses[] = new IntlBundleClassToNewClass('Symfony\Component\Intl\ResourceBundle\CurrencyBundleInterface', 'Symfony\Component\Intl\Currencies', ['getCurrencyNames' => 'getNames', 'getCurrencyName' => 'getName', 'getCurrencySymbol' => 'getSymbol', 'getFractionDigits' => 'getFractionDigits']);
         foreach ($this->intlBundleClassesToNewClasses as $intlBundleClassToNewClass) {
             foreach (array_keys($intlBundleClassToNewClass->getOldToNewMethods()) as $oldMethodName) {
@@ -82,7 +82,7 @@ CODE_SAMPLE
                     continue;
                 }
                 $currenciesFullyQualified = new FullyQualified($intlBundleClassToNewClass->getNewClass());
-                return new StaticCall($currenciesFullyQualified, $newMethodName);
+                return new StaticCall($currenciesFullyQualified, $newMethodName, $node->args);
             }
         }
         return null;

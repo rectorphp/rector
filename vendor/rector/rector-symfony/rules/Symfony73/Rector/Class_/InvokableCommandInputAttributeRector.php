@@ -6,7 +6,9 @@ namespace Rector\Symfony\Symfony73\Rector\Class_;
 use PhpParser\Modifiers;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -15,6 +17,7 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use Rector\Doctrine\NodeAnalyzer\AttributeFinder;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -69,10 +72,14 @@ final class InvokableCommandInputAttributeRector extends AbstractRector implemen
      */
     private CommandUnusedInputOutputRemover $commandUnusedInputOutputRemover;
     /**
+     * @readonly
+     */
+    private BetterNodeFinder $betterNodeFinder;
+    /**
      * @var mixed[]
      */
     private const MIGRATED_CONFIGURE_CALLS = ['addArgument', 'addOption'];
-    public function __construct(AttributeFinder $attributeFinder, CommandArgumentsResolver $commandArgumentsResolver, CommandOptionsResolver $commandOptionsResolver, CommandInvokeParamsFactory $commandInvokeParamsFactory, ConsoleOptionAndArgumentMethodCallVariableReplacer $consoleOptionAndArgumentMethodCallVariableReplacer, OutputInputSymfonyStyleReplacer $outputInputSymfonyStyleReplacer, CommandUnusedInputOutputRemover $commandUnusedInputOutputRemover)
+    public function __construct(AttributeFinder $attributeFinder, CommandArgumentsResolver $commandArgumentsResolver, CommandOptionsResolver $commandOptionsResolver, CommandInvokeParamsFactory $commandInvokeParamsFactory, ConsoleOptionAndArgumentMethodCallVariableReplacer $consoleOptionAndArgumentMethodCallVariableReplacer, OutputInputSymfonyStyleReplacer $outputInputSymfonyStyleReplacer, CommandUnusedInputOutputRemover $commandUnusedInputOutputRemover, BetterNodeFinder $betterNodeFinder)
     {
         $this->attributeFinder = $attributeFinder;
         $this->commandArgumentsResolver = $commandArgumentsResolver;
@@ -81,6 +88,7 @@ final class InvokableCommandInputAttributeRector extends AbstractRector implemen
         $this->consoleOptionAndArgumentMethodCallVariableReplacer = $consoleOptionAndArgumentMethodCallVariableReplacer;
         $this->outputInputSymfonyStyleReplacer = $outputInputSymfonyStyleReplacer;
         $this->commandUnusedInputOutputRemover = $commandUnusedInputOutputRemover;
+        $this->betterNodeFinder = $betterNodeFinder;
     }
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
@@ -161,6 +169,10 @@ CODE_SAMPLE
         if ($this->isComplexCommand($node)) {
             return null;
         }
+        // inherited constants and methods would be lost, as the class is no longer a Command
+        if ($this->usesInheritedMember($node)) {
+            return null;
+        }
         // configure() calls other than addArgument()/addOption() would be lost, as the class is no longer a Command
         if ($this->hasNonMigratedConfigureCall($node)) {
             return null;
@@ -200,6 +212,42 @@ CODE_SAMPLE
     /**
      * Skip commands with interact() or initialize() methods as modify the argument/option values
      */
+    private function usesInheritedMember(Class_ $class): bool
+    {
+        foreach ($class->getMethods() as $classMethod) {
+            // configure() is removed
+            if ($this->isName($classMethod, CommandMethodName::CONFIGURE)) {
+                continue;
+            }
+            $inheritedMemberNode = $this->betterNodeFinder->findFirst((array) $classMethod->stmts, function (Node $node) use ($class): bool {
+                if ($node instanceof ClassConstFetch && $node->class instanceof Name && $this->isNames($node->class, ['self', 'static', 'parent'])) {
+                    return !$this->isName($node->name, 'class') && !$this->hasLocalConstant($class, $node);
+                }
+                if ($node instanceof MethodCall && $node->var instanceof Variable && $this->isName($node->var, 'this')) {
+                    return !$node->name instanceof Identifier || !$class->getMethod($node->name->toString()) instanceof ClassMethod;
+                }
+                if ($node instanceof StaticCall && $node->class instanceof Name && $this->isNames($node->class, ['self', 'static', 'parent'])) {
+                    return $this->isName($node->class, 'parent') || !$node->name instanceof Identifier || !$class->getMethod($node->name->toString()) instanceof ClassMethod;
+                }
+                return \false;
+            });
+            if ($inheritedMemberNode instanceof Node) {
+                return \true;
+            }
+        }
+        return \false;
+    }
+    private function hasLocalConstant(Class_ $class, ClassConstFetch $classConstFetch): bool
+    {
+        foreach ($class->getConstants() as $classConst) {
+            foreach ($classConst->consts as $const) {
+                if ($this->isName($classConstFetch->name, $const->name->toString())) {
+                    return \true;
+                }
+            }
+        }
+        return \false;
+    }
     private function isComplexCommand(Class_ $class): bool
     {
         if ($class->getMethod(CommandMethodName::INTERACT) instanceof ClassMethod) {

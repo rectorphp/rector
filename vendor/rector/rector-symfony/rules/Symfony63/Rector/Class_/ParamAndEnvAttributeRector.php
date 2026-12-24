@@ -28,12 +28,12 @@ final class ParamAndEnvAttributeRector extends AbstractRector implements Compose
      * @see https://regex101.com/r/7vwGbH/1
      * @var string
      */
-    private const PARAMETER_REGEX = '#%(?<param>[\w\.]+)%$#';
+    private const PARAMETER_REGEX = '#^%(?<param>[\w\.]+)%$#';
     /**
      * @see https://regex101.com/r/7xpVRP/1
      * @var string
      */
-    private const ENV_REGEX = '#%env\((?<env>\w+)\)%$#';
+    private const ENV_REGEX = '#^%env\((?<env>\w+)\)%$#';
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
         return new ComposerPackageConstraint('symfony/dependency-injection', '>=6.3');
@@ -99,8 +99,9 @@ CODE_SAMPLE
                     if (!$this->isName($attribute->name, SymfonyAttribute::AUTOWIRE)) {
                         continue;
                     }
-                    foreach ($attribute->args as $attributeArg) {
-                        if ($this->isAlreadyEnvParamNamed($attributeArg)) {
+                    foreach ($attribute->args as $key => $attributeArg) {
+                        // only the "value" argument holds a parameter or env placeholder
+                        if (!$this->isValueArg($attributeArg, $key)) {
                             continue;
                         }
                         // we can handle only string values
@@ -129,11 +130,11 @@ CODE_SAMPLE
         }
         return null;
     }
-    private function isAlreadyEnvParamNamed(Arg $arg): bool
+    private function isValueArg(Arg $arg, int $key): bool
     {
         if (!$arg->name instanceof Identifier) {
-            return \false;
+            return $key === 0;
         }
-        return in_array($arg->name->toString(), ['env', 'param'], \true);
+        return $arg->name->toString() === 'value';
     }
 }

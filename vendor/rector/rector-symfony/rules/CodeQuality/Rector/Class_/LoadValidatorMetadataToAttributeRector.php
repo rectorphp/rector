@@ -216,6 +216,10 @@ CODE_SAMPLE
         if (!$property instanceof Property) {
             return \false;
         }
+        // attribute would apply to all properties of "public $a, $b;"
+        if (count($property->props) > 1) {
+            return \false;
+        }
         $constraintNew = $propertyAndConstraint->getConstraintNew();
         $constraintClass = $this->resolveConstraintClass($constraintNew);
         if ($constraintClass === null) {

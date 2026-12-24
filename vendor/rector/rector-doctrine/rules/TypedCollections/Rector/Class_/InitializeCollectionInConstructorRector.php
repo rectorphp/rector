@@ -5,6 +5,8 @@ namespace Rector\Doctrine\TypedCollections\Rector\Class_;
 
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
+use PHPStan\Reflection\ClassReflection;
 use Rector\Doctrine\NodeFactory\ArrayCollectionAssignFactory;
 use Rector\Doctrine\TypedCollections\NodeAnalyzer\CollectionPropertyDetector;
 use Rector\Doctrine\TypedCollections\NodeAnalyzer\EntityLikeClassDetector;
@@ -12,9 +14,11 @@ use Rector\Doctrine\TypedCollections\NodeModifier\PropertyDefaultNullRemover;
 use Rector\NodeManipulator\ClassDependencyManipulator;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\Rector\AbstractRector;
+use Rector\Reflection\ReflectionResolver;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use Rector\TypeDeclaration\AlreadyAssignDetector\ConstructorAssignDetector;
+use Rector\ValueObject\MethodName;
 /**
  * @see \Rector\Doctrine\Tests\TypedCollections\Rector\Class_\InitializeCollectionInConstructorRector\InitializeCollectionInConstructorRectorTest
  *
@@ -50,7 +54,11 @@ final class InitializeCollectionInConstructorRector extends AbstractRector
      * @readonly
      */
     private CollectionPropertyDetector $collectionPropertyDetector;
-    public function __construct(EntityLikeClassDetector $entityLikeClassDetector, ConstructorAssignDetector $constructorAssignDetector, ArrayCollectionAssignFactory $arrayCollectionAssignFactory, ClassDependencyManipulator $classDependencyManipulator, TestsNodeAnalyzer $testsNodeAnalyzer, PropertyDefaultNullRemover $propertyDefaultNullRemover, CollectionPropertyDetector $collectionPropertyDetector)
+    /**
+     * @readonly
+     */
+    private ReflectionResolver $reflectionResolver;
+    public function __construct(EntityLikeClassDetector $entityLikeClassDetector, ConstructorAssignDetector $constructorAssignDetector, ArrayCollectionAssignFactory $arrayCollectionAssignFactory, ClassDependencyManipulator $classDependencyManipulator, TestsNodeAnalyzer $testsNodeAnalyzer, PropertyDefaultNullRemover $propertyDefaultNullRemover, CollectionPropertyDetector $collectionPropertyDetector, ReflectionResolver $reflectionResolver)
     {
         $this->entityLikeClassDetector = $entityLikeClassDetector;
         $this->constructorAssignDetector = $constructorAssignDetector;
@@ -59,6 +67,7 @@ final class InitializeCollectionInConstructorRector extends AbstractRector
         $this->testsNodeAnalyzer = $testsNodeAnalyzer;
         $this->propertyDefaultNullRemover = $propertyDefaultNullRemover;
         $this->collectionPropertyDetector = $collectionPropertyDetector;
+        $this->reflectionResolver = $reflectionResolver;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -136,7 +145,28 @@ CODE_SAMPLE
         if ($this->testsNodeAnalyzer->isInTestClass($class)) {
             return \true;
         }
-        return $class->isAbstract();
+        if ($class->isAbstract()) {
+            return \true;
+        }
+        return $this->hasParentConstructorWithParams($class);
+    }
+    /**
+     * New constructor would call parent::__construct() without its arguments
+     */
+    private function hasParentConstructorWithParams(Class_ $class): bool
+    {
+        if ($class->getMethod(MethodName::CONSTRUCT) instanceof ClassMethod) {
+            return \false;
+        }
+        $classReflection = $this->reflectionResolver->resolveClassReflection($class);
+        if (!$classReflection instanceof ClassReflection || !$classReflection->hasConstructor()) {
+            return \false;
+        }
+        $nativeConstructor = $classReflection->getNativeReflection()->getConstructor();
+        if ($nativeConstructor === null) {
+            return \false;
+        }
+        return $nativeConstructor->getNumberOfParameters() > 0;
     }
     /**
      * @param mixed $property

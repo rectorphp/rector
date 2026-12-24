@@ -35,9 +35,9 @@ final class ClassFromEnumFactory
                 continue;
             }
             $constValue = $this->createConstValue($stmt);
-            $classStmts[] = new ClassConst([new Const_($stmt->name, $constValue)], Visibility::PUBLIC, ['startLine' => $stmt->getStartLine(), 'endLine' => $stmt->getEndLine()]);
+            $classStmts[] = new ClassConst([new Const_($stmt->name, $constValue)], Visibility::PUBLIC, ['startLine' => $stmt->getStartLine(), 'endLine' => $stmt->getEndLine(), 'comments' => $stmt->getComments()]);
         }
-        $class = new Class_($shortClassName, ['stmts' => $classStmts], ['startLine' => $enum->getStartLine(), 'endLine' => $enum->getEndLine()]);
+        $class = new Class_($shortClassName, ['stmts' => $classStmts], ['startLine' => $enum->getStartLine(), 'endLine' => $enum->getEndLine(), 'comments' => $enum->getComments()]);
         $class->namespacedName = $enum->namespacedName;
         return $class;
     }

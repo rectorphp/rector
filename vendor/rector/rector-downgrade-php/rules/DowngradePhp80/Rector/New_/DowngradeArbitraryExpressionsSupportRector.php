@@ -74,12 +74,12 @@ CODE_SAMPLE
     public function refactor(Node $node): ?array
     {
         /** @var Assign[] $assigns */
-        $assigns = $this->betterNodeFinder->findInstancesOf($node, [Assign::class]);
+        $assigns = $this->betterNodeFinder->findInstancesOfScoped([$node], [Assign::class]);
         if ($assigns !== []) {
             return $this->refactorAssign($assigns, $node);
         }
         /** @var Instanceof_[] $instancesOf */
-        $instancesOf = $this->betterNodeFinder->findInstancesOf($node, [Instanceof_::class]);
+        $instancesOf = $this->betterNodeFinder->findInstancesOfScoped([$node], [Instanceof_::class]);
         if ($instancesOf !== []) {
             return $this->refactorInstanceof($instancesOf[0], $node);
         }

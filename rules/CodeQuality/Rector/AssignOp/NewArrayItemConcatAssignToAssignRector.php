@@ -7,6 +7,7 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\AssignOp\Concat;
+use PhpParser\Node\Expr\Cast\String_;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -40,6 +41,10 @@ CODE_SAMPLE
         if ($node->var->dim instanceof Node) {
             return null;
         }
-        return new Assign($node->var, $node->expr);
+        $expr = $node->expr;
+        if (!$this->getType($expr)->isString()->yes()) {
+            $expr = new String_($expr);
+        }
+        return new Assign($node->var, $expr);
     }
 }

@@ -108,9 +108,12 @@ CODE_SAMPLE
         if ($voteMethod instanceof ClassMethod && $this->betterNodeFinder->findFirst($voteMethod, fn(Node $subNode): bool => $subNode instanceof MethodCall && $subNode->isPartialFunctionApplication() && $this->isName($subNode->name, 'isGranted')) instanceof Node) {
             return null;
         }
+        $objectType = new ObjectType(SymfonyClass::AUTHORIZATION_CHECKER);
+        if ($this->hasUnsupportedAuthorizationCheckerUse($node, $objectType)) {
+            return null;
+        }
         $hasChanged = \false;
         $renamedProperties = [];
-        $objectType = new ObjectType(SymfonyClass::AUTHORIZATION_CHECKER);
         // 1) Regular properties
         foreach ($node->getProperties() as $property) {
             if (!$this->isObjectType($property, $objectType)) {
@@ -200,5 +203,42 @@ CODE_SAMPLE
             });
         }
         return $hasChanged ? $node : null;
+    }
+    /**
+     * Only the "authorizationChecker" property is renamed and only calls in voteOnAttribute() are changed
+     */
+    private function hasUnsupportedAuthorizationCheckerUse(Class_ $class, ObjectType $objectType): bool
+    {
+        foreach ($class->getProperties() as $property) {
+            if (!$this->isObjectType($property, $objectType)) {
+                continue;
+            }
+            foreach ($property->props as $prop) {
+                if (!$this->isName($prop, self::AUTHORIZATION_CHECKER_PROPERTY)) {
+                    return \true;
+                }
+            }
+        }
+        $constructor = $class->getMethod('__construct');
+        if ($constructor instanceof ClassMethod) {
+            foreach ($constructor->params as $param) {
+                if (!$param->isPromoted() || !$param->type instanceof Node) {
+                    continue;
+                }
+                if ($this->isName($param->type, SymfonyClass::AUTHORIZATION_CHECKER) && !$this->isName($param->var, self::AUTHORIZATION_CHECKER_PROPERTY)) {
+                    return \true;
+                }
+            }
+        }
+        foreach ($class->getMethods() as $classMethod) {
+            if ($this->isNames($classMethod, ['__construct', 'voteOnAttribute'])) {
+                continue;
+            }
+            $propertyFetch = $this->betterNodeFinder->findFirst($classMethod, fn(Node $subNode): bool => $subNode instanceof PropertyFetch && $this->isName($subNode->var, 'this') && $this->isObjectType($subNode, $objectType));
+            if ($propertyFetch instanceof PropertyFetch) {
+                return \true;
+            }
+        }
+        return \false;
     }
 }

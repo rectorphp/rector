@@ -290,6 +290,11 @@ CODE_SAMPLE
             if (!$desiredTagValueNode->value instanceof GenericTagValueNode) {
                 continue;
             }
+            // only these are converted to attributes, keep the rest
+            $covers = $desiredTagValueNode->value->value;
+            if (strncmp($covers, '\\', strlen('\\')) !== 0 && strncmp($covers, '::', strlen('::')) !== 0) {
+                continue;
+            }
             $this->phpDocTagRemover->removeTagValueFromNode($phpDocInfo, $desiredTagValueNode);
             $hasChanged = \true;
         }

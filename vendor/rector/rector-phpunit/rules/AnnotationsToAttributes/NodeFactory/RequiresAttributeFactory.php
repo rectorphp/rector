@@ -57,7 +57,8 @@ final class RequiresAttributeFactory
             if (strpos((string) $attributeValue, '::') !== \false) {
                 $attributeClass = PHPUnitAttribute::REQUIRES_METHOD;
                 $attributeValue = explode('::', (string) $attributeValue);
-                $attributeValue[0] .= '::class';
+                // annotation class is fully qualified
+                $attributeValue[0] = '\\' . ltrim($attributeValue[0], '\\') . '::class';
             } else {
                 $attributeClass = PHPUnitAttribute::REQUIRES_FUNCTION;
                 $attributeValue = [$attributeValue];

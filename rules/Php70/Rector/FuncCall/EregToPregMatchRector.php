@@ -8,10 +8,8 @@ use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\Assign;
-use PhpParser\Node\Expr\BinaryOp\Concat;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\Ternary;
-use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\Int_;
 use PhpParser\Node\Scalar\String_;
@@ -82,7 +80,12 @@ final class EregToPregMatchRector extends AbstractRector implements MinPhpVersio
         if ($funcCall->isPartialFunctionApplication()) {
             return \true;
         }
-        return !$funcCall->getArg('pattern', 0) instanceof Arg;
+        $patternArg = $funcCall->getArg('pattern', 0);
+        if (!$patternArg instanceof Arg) {
+            return \true;
+        }
+        // only a literal pattern can be converted to PCRE safely
+        return !$patternArg->value instanceof String_;
     }
     private function processStringPattern(FuncCall $funcCall, String_ $string, string $functionName): void
     {
@@ -92,16 +95,6 @@ final class EregToPregMatchRector extends AbstractRector implements MinPhpVersio
         Assert::isInstanceOf($firstArg, Arg::class);
         Assert::isInstanceOf($firstArg->value, String_::class);
         $firstArg->value->value = $pattern;
-    }
-    private function processVariablePattern(FuncCall $funcCall, Variable $variable, string $functionName): void
-    {
-        $pregQuotePatternNode = $this->nodeFactory->createFuncCall('preg_quote', [new Arg($variable), new Arg(new String_('#'))]);
-        $startConcat = new Concat(new String_('#'), $pregQuotePatternNode);
-        $endDelimiter = $this->isCaseInsensitiveFunction($functionName) ? '#mi' : '#m';
-        $concat = new Concat($startConcat, new String_($endDelimiter));
-        /** @var Arg $arg */
-        $arg = $funcCall->args[0];
-        $arg->value = $concat;
     }
     /**
      * Equivalent of:
@@ -157,6 +150,10 @@ final class EregToPregMatchRector extends AbstractRector implements MinPhpVersio
         if (!in_array($functionName, ['ereg', 'eregi'], \true)) {
             return \false;
         }
+        $patternArg = $expr->getArg('pattern', 0);
+        if (!$patternArg instanceof Arg || !$patternArg->value instanceof String_) {
+            return \false;
+        }
         return $expr->getArg('regs', 2) instanceof Arg;
     }
     private function refactorFuncCall(FuncCall $funcCall): ?FuncCall
@@ -170,12 +167,9 @@ final class EregToPregMatchRector extends AbstractRector implements MinPhpVersio
         if (!$firstArg instanceof Arg) {
             return null;
         }
+        /** @var String_ $patternExpr */
         $patternExpr = $firstArg->value;
-        if ($patternExpr instanceof String_) {
-            $this->processStringPattern($funcCall, $patternExpr, $functionName);
-        } elseif ($patternExpr instanceof Variable) {
-            $this->processVariablePattern($funcCall, $patternExpr, $functionName);
-        }
+        $this->processStringPattern($funcCall, $patternExpr, $functionName);
         $this->processSplitLimitArgument($funcCall, $functionName);
         $funcCall->name = new Name(self::OLD_NAMES_TO_NEW_ONES[$functionName]);
         return $funcCall;

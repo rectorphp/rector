@@ -108,16 +108,13 @@ CODE_SAMPLE
             if (!$item instanceof ArrayItem) {
                 continue;
             }
+            // unkeyed item, e.g. nested constraint or spread, cannot become a named argument
             if (!$item->key instanceof Expr) {
-                // handle nested array
-                if ($item->value instanceof New_) {
-                    return null;
-                }
-                continue;
+                return null;
             }
             $keyValue = $this->valueResolver->getValue($item->key);
             if (!is_string($keyValue)) {
-                continue;
+                return null;
             }
             $lastTokenKey = $item->key->getEndTokenPos();
             $startTokenValue = $item->value->getStartTokenPos();
