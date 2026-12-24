@@ -2617,6 +2617,7 @@ return array(
     'Rector\\TypeDeclaration\\Rector\\ClassMethod\\PrivateMethodReturnTypeFromStrictNewArrayRector' => $baseDir . '/rules/TypeDeclaration/Rector/ClassMethod/PrivateMethodReturnTypeFromStrictNewArrayRector.php',
     'Rector\\TypeDeclaration\\Rector\\ClassMethod\\ReturnNeverTypeRector' => $baseDir . '/rules/TypeDeclaration/Rector/ClassMethod/ReturnNeverTypeRector.php',
     'Rector\\TypeDeclaration\\Rector\\ClassMethod\\ReturnNullableTypeRector' => $baseDir . '/rules/TypeDeclaration/Rector/ClassMethod/ReturnNullableTypeRector.php',
+    'Rector\\TypeDeclaration\\Rector\\ClassMethod\\ReturnStaticDocblockToNativeStaticRector' => $baseDir . '/rules/TypeDeclaration/Rector/ClassMethod/ReturnStaticDocblockToNativeStaticRector.php',
     'Rector\\TypeDeclaration\\Rector\\ClassMethod\\ReturnTypeFromGetRepositoryDocblockRector' => $baseDir . '/rules/TypeDeclaration/Rector/ClassMethod/ReturnTypeFromGetRepositoryDocblockRector.php',
     'Rector\\TypeDeclaration\\Rector\\ClassMethod\\ReturnTypeFromReturnCastRector' => $baseDir . '/rules/TypeDeclaration/Rector/ClassMethod/ReturnTypeFromReturnCastRector.php',
     'Rector\\TypeDeclaration\\Rector\\ClassMethod\\ReturnTypeFromReturnDirectArrayRector' => $baseDir . '/rules/TypeDeclaration/Rector/ClassMethod/ReturnTypeFromReturnDirectArrayRector.php',
