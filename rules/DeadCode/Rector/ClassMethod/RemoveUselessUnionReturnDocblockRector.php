@@ -13,6 +13,7 @@ use PHPStan\PhpDocParser\Ast\Type\UnionTypeNode;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfo;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
+use Rector\DeadCode\TypeNodeAnalyzer\GenericTypeNodeAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -36,11 +37,16 @@ final class RemoveUselessUnionReturnDocblockRector extends AbstractRector implem
      * @readonly
      */
     private StaticTypeMapper $staticTypeMapper;
-    public function __construct(PhpDocInfoFactory $phpDocInfoFactory, DocBlockUpdater $docBlockUpdater, StaticTypeMapper $staticTypeMapper)
+    /**
+     * @readonly
+     */
+    private GenericTypeNodeAnalyzer $genericTypeNodeAnalyzer;
+    public function __construct(PhpDocInfoFactory $phpDocInfoFactory, DocBlockUpdater $docBlockUpdater, StaticTypeMapper $staticTypeMapper, GenericTypeNodeAnalyzer $genericTypeNodeAnalyzer)
     {
         $this->phpDocInfoFactory = $phpDocInfoFactory;
         $this->docBlockUpdater = $docBlockUpdater;
         $this->staticTypeMapper = $staticTypeMapper;
+        $this->genericTypeNodeAnalyzer = $genericTypeNodeAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -102,6 +108,10 @@ CODE_SAMPLE
         }
         // keep static/$this, they denote the runtime subclass the native type cannot express
         if ($this->hasStaticOrThisType($returnTagValueNode->type)) {
+            return null;
+        }
+        // keep generics, the native type cannot express them
+        if ($this->genericTypeNodeAnalyzer->hasGenericType($returnTagValueNode->type)) {
             return null;
         }
         $nativeReturnType = $this->staticTypeMapper->mapPhpParserNodePHPStanType($node->returnType);
