@@ -6,6 +6,7 @@ namespace Rector\Application;
 use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
 use RectorPrefix202612\Entropy\Console\Output\ProgressBar;
 use RectorPrefix202612\Nette\Utils\FileSystem as UtilsFileSystem;
+use PHPStan\Analyser\NodeScopeResolver;
 use PHPStan\Parser\ParserErrorsException;
 use Rector\Application\Provider\CurrentFileProvider;
 use Rector\Caching\Detector\ChangedFilesDetector;
@@ -84,6 +85,10 @@ final class ApplicationFileProcessor
      */
     private FileDependencyResolver $fileDependencyResolver;
     /**
+     * @readonly
+     */
+    private NodeScopeResolver $nodeScopeResolver;
+    /**
      * @var string
      */
     private const ARGV = 'argv';
@@ -91,7 +96,7 @@ final class ApplicationFileProcessor
      * @var SystemError[]
      */
     private array $systemErrors = [];
-    public function __construct(OutputPrinter $outputPrinter, ProgressBar $progressBar, FilesFinder $filesFinder, ParallelFileProcessor $parallelFileProcessor, ScheduleFactory $scheduleFactory, CpuCoreCountProvider $cpuCoreCountProvider, ChangedFilesDetector $changedFilesDetector, CurrentFileProvider $currentFileProvider, \Rector\Application\FileProcessor $fileProcessor, ArrayParametersMerger $arrayParametersMerger, MissConfigurationReporter $missConfigurationReporter, Skipper $skipper, FileDependencyResolver $fileDependencyResolver)
+    public function __construct(OutputPrinter $outputPrinter, ProgressBar $progressBar, FilesFinder $filesFinder, ParallelFileProcessor $parallelFileProcessor, ScheduleFactory $scheduleFactory, CpuCoreCountProvider $cpuCoreCountProvider, ChangedFilesDetector $changedFilesDetector, CurrentFileProvider $currentFileProvider, \Rector\Application\FileProcessor $fileProcessor, ArrayParametersMerger $arrayParametersMerger, MissConfigurationReporter $missConfigurationReporter, Skipper $skipper, FileDependencyResolver $fileDependencyResolver, NodeScopeResolver $nodeScopeResolver)
     {
         $this->outputPrinter = $outputPrinter;
         $this->progressBar = $progressBar;
@@ -106,6 +111,7 @@ final class ApplicationFileProcessor
         $this->missConfigurationReporter = $missConfigurationReporter;
         $this->skipper = $skipper;
         $this->fileDependencyResolver = $fileDependencyResolver;
+        $this->nodeScopeResolver = $nodeScopeResolver;
     }
     public function run(Configuration $configuration): ProcessResult
     {
@@ -200,6 +206,8 @@ final class ApplicationFileProcessor
                 }
                 $systemErrors[] = $this->resolveSystemError($throwable, $filePath, $configuration);
             }
+            // PHPStan resets its results keyed by the nodes of a file in FileAnalyser, that Rector does not use
+            $this->nodeScopeResolver->resetPerFileAnalysisState();
         }
         return new ProcessResult($systemErrors, $fileDiffs, $totalChanged, $this->skipper->provideUsedSkips(), $this->skipper->provideSkippedFilePathsByRule());
     }
