@@ -69,6 +69,11 @@ final class AssertIssetToSpecificMethodRector extends AbstractRector
         if (!$issetExpr instanceof ArrayDimFetch) {
             return null;
         }
+        // isset() on a nested key is false when the outer key is missing,
+        // while passing the outer value directly fails on null
+        if ($issetExpr->var instanceof ArrayDimFetch) {
+            return null;
+        }
         // Keep the non-evaluating behavior of isset() for global state. A superglobal
         // may be unavailable or unset, while passing it directly evaluates the variable.
         if ($this->isNames($issetExpr->var, self::SUPER_GLOBAL_VARIABLE_NAMES)) {
