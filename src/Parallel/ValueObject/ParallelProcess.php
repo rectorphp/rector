@@ -69,7 +69,13 @@ final class ParallelProcess
         // on Unix, the command runs in a wrapping shell; exec replaces the shell with the worker,
         // so terminating the process stops the worker itself, not only the shell
         $command = \DIRECTORY_SEPARATOR === '\\' ? $this->command : 'exec ' . $this->command;
-        $this->process = new Process($command, null, null, [2 => $this->stdErr]);
+        $fileDescriptors = [2 => $this->stdErr];
+        // nothing is written here, the worker stops when this pipe is closed, so it does not outlive the main process;
+        // process pipes are not supported on Windows
+        if (\DIRECTORY_SEPARATOR !== '\\') {
+            $fileDescriptors[0] = ['pipe', 'r'];
+        }
+        $this->process = new Process($command, null, null, $fileDescriptors);
         $this->process->start($this->loop);
         $this->onData = $onData;
         $this->onError = $onError;

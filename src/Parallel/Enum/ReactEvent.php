@@ -21,4 +21,8 @@ final class ReactEvent
      * @var string
      */
     public const CONNECTION = 'connection';
+    /**
+     * @var string
+     */
+    public const CLOSE = 'close';
 }

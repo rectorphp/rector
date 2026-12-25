@@ -120,7 +120,8 @@ final class WorkerCommand implements CommandInterface, HiddenCommandInterface
         $parallelIdentifier = $configuration->getParallelIdentifier();
         $tcpConnector = new TcpConnector($streamSelectLoop);
         $promise = $tcpConnector->connect('127.0.0.1:' . $configuration->getParallelPort());
-        $promise->then(function (ConnectionInterface $connection) use ($parallelIdentifier, $configuration): void {
+        $promise->then(function (ConnectionInterface $connection) use ($parallelIdentifier, $configuration, $streamSelectLoop): void {
+            $this->stopWithMainProcess($connection, $streamSelectLoop);
             $inDecoder = new Decoder($connection, \true, StreamFormat::DEPTH, \JSON_INVALID_UTF8_IGNORE, StreamFormat::MAX_LENGTH);
             $outEncoder = new Encoder($connection, \JSON_INVALID_UTF8_IGNORE);
             $outEncoder->write([ReactCommand::ACTION => Action::HELLO, ReactCommand::IDENTIFIER => $parallelIdentifier]);
@@ -128,6 +129,25 @@ final class WorkerCommand implements CommandInterface, HiddenCommandInterface
         });
         $streamSelectLoop->run();
         return ExitCode::SUCCESS;
+    }
+    /**
+     * The worker inherits the listening socket of the main process. When the main process is gone before it accepts
+     * the connection, the connection stays open, so only the closed STDIN pipe tells that nobody will answer.
+     */
+    private function stopWithMainProcess(ConnectionInterface $connection, StreamSelectLoop $streamSelectLoop): void
+    {
+        $connection->on(ReactEvent::CLOSE, static function () use ($streamSelectLoop): void {
+            $streamSelectLoop->stop();
+        });
+        if (\DIRECTORY_SEPARATOR === '\\') {
+            return;
+        }
+        $streamSelectLoop->addReadStream(\STDIN, static function ($stdin) use ($streamSelectLoop): void {
+            fread($stdin, 1);
+            if (feof($stdin)) {
+                $streamSelectLoop->stop();
+            }
+        });
     }
     private function runWorker(Encoder $encoder, Decoder $decoder, Configuration $configuration): void
     {
