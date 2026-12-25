@@ -51,6 +51,15 @@ return RectorConfig::configure()
 
 This registers `RectorLaravel\Set\LaravelSetList::COMPOSER_BASED`, which applies the version sets of Laravel (and of Faker, Livewire, and Cashier, when installed) up to the installed version.
 
+To upgrade only Livewire, use its own set:
+
+```php
+use RectorLaravel\Set\Packages\Livewire\LivewireSetList;
+
+return RectorConfig::configure()
+    ->withSets([LivewireSetList::COMPOSER_BASED]);
+```
+
 ## Additional Sets
 
 To improve different aspects of your code, enable the prepared sets:

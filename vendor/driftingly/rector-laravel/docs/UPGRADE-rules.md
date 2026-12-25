@@ -1,12 +1,14 @@
-# Laravel Upgrade Guides vs. Rector Rules
+# Laravel and Livewire Upgrade Guides vs. Rector Rules
 
-Every change listed in the official Laravel upgrade guides, mapped to the rule that handles it. A `-` means the change is not automated, typically because it changes behavior, config or composer dependencies only.
+Every change listed in the official Laravel and Livewire upgrade guides, mapped to the rule that handles it. A `-` means the change is not automated, typically because it changes behavior, config or composer dependencies only.
 
 | Version | Official guide | Synced with commit | Rector set |
 |---|---|---|---|
 | 11.0 | [11.x/upgrade.md](https://github.com/laravel/docs/blob/11.x/upgrade.md) | [`be9d43b`](https://github.com/laravel/docs/commit/be9d43b) | `LaravelSetList::LARAVEL_110` |
 | 12.0 | [12.x/upgrade.md](https://github.com/laravel/docs/blob/12.x/upgrade.md) | [`82e0a98`](https://github.com/laravel/docs/commit/82e0a98) | `LaravelSetList::LARAVEL_120` |
 | 13.0 | [13.x/upgrade.md](https://github.com/laravel/docs/blob/13.x/upgrade.md) | [`3ad8a99`](https://github.com/laravel/docs/commit/3ad8a99) | `LaravelSetList::LARAVEL_130` |
+| Livewire 3.0 | [3.x/upgrading.md](https://github.com/livewire/livewire/blob/3.x/docs/upgrading.md) | [`f5f9efe`](https://github.com/livewire/livewire/commit/f5f9efe) | `LivewireSetList::COMPOSER_BASED` |
+| Livewire 4.0 | [4.x/upgrading.md](https://github.com/livewire/livewire/blob/4.x/docs/upgrading.md) | [`dc45a54`](https://github.com/livewire/livewire/commit/dc45a54) | `LivewireSetList::COMPOSER_BASED` |
 
 When a guide changes, compare it from the commit above and update the table.
 
@@ -119,3 +121,67 @@ Also in the set, but not in the guide:
 Also in the set, but not in the guide:
 
 * `LaravelSetList::LARAVEL_130` includes property-to-attribute rules, e.g. `FillablePropertyToFillableAttributeRector`, `TablePropertyToTableAttributeRector`. Embrace them, or skip particular ones via `->withSkip([FillablePropertyToFillableAttributeRector::class])`.
+
+<br>
+
+## Livewire 3
+
+The guide does not state any impact.
+
+| Change | Rule |
+|---|---|
+| [Upgrade PHP](https://livewire.laravel.com/docs/3.x/upgrading#upgrade-php) | - |
+| [Update Livewire to version 3](https://livewire.laravel.com/docs/3.x/upgrading#update-livewire-to-version-3) | - |
+| [Clear the view cache](https://livewire.laravel.com/docs/3.x/upgrading#clear-the-view-cache) | - |
+| [Merge new configuration](https://livewire.laravel.com/docs/3.x/upgrading#merge-new-configuration) | - |
+| [Livewire app namespace](https://livewire.laravel.com/docs/3.x/upgrading#livewire-app-namespace) | - |
+| [Page component layout view](https://livewire.laravel.com/docs/3.x/upgrading#page-component-layout-view) | - |
+| [Eloquent model binding](https://livewire.laravel.com/docs/3.x/upgrading#eloquent-model-binding) | - |
+| [AlpineJS](https://livewire.laravel.com/docs/3.x/upgrading#alpinejs) | - |
+| [`wire:model`](https://livewire.laravel.com/docs/3.x/upgrading#wiremodel) | - |
+| [`@entangle`](https://livewire.laravel.com/docs/3.x/upgrading#entangle) | - |
+| [Events](https://livewire.laravel.com/docs/3.x/upgrading#events) | `LivewireEmitToDispatchRector`, except positional event parameters, as Livewire 3 needs their names |
+| [`emitUp()`](https://livewire.laravel.com/docs/3.x/upgrading#emitup) | - |
+| [Testing events](https://livewire.laravel.com/docs/3.x/upgrading#testing-events) | `LivewireTestEmittedToDispatchedRector`, except `assertEmittedUp()` |
+| [URL query string](https://livewire.laravel.com/docs/3.x/upgrading#url-query-string) | - |
+| [Update published pagination views](https://livewire.laravel.com/docs/3.x/upgrading#update-published-pagination-views) | - |
+| [Accessing `$this->page` directly](https://livewire.laravel.com/docs/3.x/upgrading#accessing-this-page-directly) | `LivewirePagePropertyToGetPageSetPageRector` |
+| [`wire:click.prefetch`](https://livewire.laravel.com/docs/3.x/upgrading#wireclickprefetch) | - |
+| [The component `$id` property](https://livewire.laravel.com/docs/3.x/upgrading#the-component-id-property) | `LivewireComponentIdToGetIdRector` |
+| [Duplicate method and property names](https://livewire.laravel.com/docs/3.x/upgrading#duplicate-method-and-property-names) | - |
+| [JavaScript API changes](https://livewire.laravel.com/docs/3.x/upgrading#javascript-api-changes) | - |
+| [Localization](https://livewire.laravel.com/docs/3.x/upgrading#localization) | - |
+
+Also in the set, but not in the guide:
+
+* `LivewireComponentQueryStringToUrlAttributeRector` - [`#[Url]` attribute](https://livewire.laravel.com/docs/3.x/url)
+* `LivewireComponentComputedMethodToComputedAttributeRector` - [`#[Computed]` attribute](https://livewire.laravel.com/docs/3.x/computed-properties)
+* `RenameAttributeRector`: `#[Rule]` to `#[Validate]` - [validation](https://livewire.laravel.com/docs/3.x/validation)
+
+<br>
+
+## Livewire 4
+
+| Change | Impact | Rule |
+|---|---|---|
+| [Installation](https://livewire.laravel.com/docs/4.x/upgrading#installation) | - | - |
+| [Config file updates](https://livewire.laravel.com/docs/4.x/upgrading#config-file-updates) | High | - |
+| [Routing changes](https://livewire.laravel.com/docs/4.x/upgrading#routing-changes) | High | `RouteGetToRouteLivewireRector` |
+| [`wire:model` now ignores child events by default](https://livewire.laravel.com/docs/4.x/upgrading#wiremodel-now-ignores-child-events-by-default) | High | - |
+| [Use `wire:navigate:scroll`](https://livewire.laravel.com/docs/4.x/upgrading#use-wirenavigatescroll) | High | - |
+| [Component tags must be closed](https://livewire.laravel.com/docs/4.x/upgrading#component-tags-must-be-closed) | High | - |
+| [`wire:model` modifiers now control client-side sync timing](https://livewire.laravel.com/docs/4.x/upgrading#wiremodel-modifiers-now-control-client-side-sync-timing) | Medium | - |
+| [`wire:transition` now uses View Transitions API](https://livewire.laravel.com/docs/4.x/upgrading#wiretransition-now-uses-view-transitions-api) | Medium | - |
+| [Performance improvements](https://livewire.laravel.com/docs/4.x/upgrading#performance-improvements) | Medium | - |
+| [Update hooks consolidate array/object changes](https://livewire.laravel.com/docs/4.x/upgrading#update-hooks-consolidate-arrayobject-changes) | Medium | - |
+| [Method signature changes](https://livewire.laravel.com/docs/4.x/upgrading#method-signature-changes) | Medium | `LivewireStreamPositionalToNamedArgsRector` |
+| [`wire:model` now supports bracket notation](https://livewire.laravel.com/docs/4.x/upgrading#wiremodel-now-supports-bracket-notation) | Low | - |
+| [Livewire Asset and Endpoint URL Changes](https://livewire.laravel.com/docs/4.x/upgrading#livewire-asset-and-endpoint-url-changes) | Low | `LivewireSetUpdateRoutePathRector` |
+| [JavaScript deprecations](https://livewire.laravel.com/docs/4.x/upgrading#javascript-deprecations) | Low | - |
+| [Update component imports](https://livewire.laravel.com/docs/4.x/upgrading#update-component-imports) | - | `RenameClassRector`: `Livewire\Volt\Component` to `Livewire\Component` |
+| [Update route definitions](https://livewire.laravel.com/docs/4.x/upgrading#update-route-definitions) | - | `RenameStaticMethodRector`: `Volt::route()` to `Route::livewire()` |
+| [Update test files](https://livewire.laravel.com/docs/4.x/upgrading#update-test-files) | - | `RenameStaticMethodRector`: `Volt::test()`, `actingAs()` and `withQueryParams()` to `Livewire` |
+| [Remove Volt service provider](https://livewire.laravel.com/docs/4.x/upgrading#remove-volt-service-provider) | - | - |
+| [Remove Volt package](https://livewire.laravel.com/docs/4.x/upgrading#remove-volt-package) | - | - |
+
+The guide renames the `to:` argument of `stream()` to `el:`, but `el:` is a CSS selector, while `to:` targets `wire:stream="..."` by name. Livewire 4 still accepts `to:`, so the rule keeps it.
