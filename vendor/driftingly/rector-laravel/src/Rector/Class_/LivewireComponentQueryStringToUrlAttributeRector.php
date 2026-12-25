@@ -73,10 +73,10 @@ use Livewire\Component;
 
 class MyComponent extends Component
 {
-    #[\Livewire\Attributes\Url]
+    #[\Livewire\Attributes\Url(history: true)]
     public string $something = '';
 
-    #[\Livewire\Attributes\Url]
+    #[\Livewire\Attributes\Url(history: true)]
     public string $another = '';
 }
 CODE_SAMPLE
@@ -104,7 +104,7 @@ CODE_SAMPLE
             return null;
         }
         // find the properties and add the attribute
-        $urlPropertyNames = $this->findQueryStringProperties($queryStringProperty);
+        $urlPropertyNames = $this->findQueryStringProperties($queryStringProperty, $node);
         if ($urlPropertyNames === []) {
             return null;
         }
@@ -125,7 +125,7 @@ CODE_SAMPLE
     /**
      * @return array<string, list<Arg>>|null
      */
-    private function findQueryStringProperties(Property $property): ?array
+    private function findQueryStringProperties(Property $property, Class_ $class): ?array
     {
         if ($property->props === []) {
             return null;
@@ -141,6 +141,9 @@ CODE_SAMPLE
                 continue;
             }
             if ($item->key instanceof String_ && $item->value instanceof Array_) {
+                if (!$class->getProperty($item->key->value) instanceof Property) {
+                    continue;
+                }
                 $args = $this->processArrayOptionsIntoArgs($item->value);
                 if ($args === null) {
                     continue;
@@ -149,7 +152,8 @@ CODE_SAMPLE
                 $toFilter[] = $item;
                 continue;
             }
-            if ($item->value instanceof String_) {
+            // the property can be in a trait or a parent class, where the attribute cannot be added
+            if ($item->value instanceof String_ && $class->getProperty($item->value->value) instanceof Property) {
                 $properties[$item->value->value] = [];
                 $toFilter[] = $item;
             }
@@ -162,6 +166,13 @@ CODE_SAMPLE
         return $properties;
     }
     /**
+     * $queryString adds browser history entries by default, but #[Url] does not
+     */
+    private function createHistoryArg(): Arg
+    {
+        return new Arg($this->nodeFactory->createTrue(), \false, \false, [], new Identifier('history'));
+    }
+    /**
      * @param  list<Arg>  $args
      */
     private function addUrlAttributeToProperty(Property $property, array $args): void
@@ -169,7 +180,7 @@ CODE_SAMPLE
         if ($this->phpAttributeAnalyzer->hasPhpAttribute($property, self::URL_ATTRIBUTE)) {
             return;
         }
-        $property->attrGroups[] = new AttributeGroup([new Attribute(new FullyQualified(self::URL_ATTRIBUTE), $args)]);
+        $property->attrGroups[] = new AttributeGroup([new Attribute(new FullyQualified(self::URL_ATTRIBUTE), array_merge($args, [$this->createHistoryArg()]))]);
     }
     /**
      * @return list<Arg>|null

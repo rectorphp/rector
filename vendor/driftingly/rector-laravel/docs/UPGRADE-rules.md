@@ -142,7 +142,7 @@ The guide does not state any impact.
 | [`@entangle`](https://livewire.laravel.com/docs/3.x/upgrading#entangle) | - |
 | [Events](https://livewire.laravel.com/docs/3.x/upgrading#events) | `LivewireEmitToDispatchRector`, except positional event parameters, as Livewire 3 needs their names |
 | [`emitUp()`](https://livewire.laravel.com/docs/3.x/upgrading#emitup) | - |
-| [Testing events](https://livewire.laravel.com/docs/3.x/upgrading#testing-events) | `LivewireTestEmittedToDispatchedRector`, except `assertEmittedUp()` |
+| [Testing events](https://livewire.laravel.com/docs/3.x/upgrading#testing-events) | `LivewireTestEmittedToDispatchedRector`, except `assertEmittedUp()`, and `LivewireTestBrowserEventToDispatchedRector` |
 | [URL query string](https://livewire.laravel.com/docs/3.x/upgrading#url-query-string) | - |
 | [Update published pagination views](https://livewire.laravel.com/docs/3.x/upgrading#update-published-pagination-views) | - |
 | [Accessing `$this->page` directly](https://livewire.laravel.com/docs/3.x/upgrading#accessing-this-page-directly) | `LivewirePagePropertyToGetPageSetPageRector` |
@@ -156,6 +156,9 @@ Also in the set, but not in the guide:
 
 * `LivewireComponentQueryStringToUrlAttributeRector` - [`#[Url]` attribute](https://livewire.laravel.com/docs/3.x/url)
 * `LivewireComponentComputedMethodToComputedAttributeRector` - [`#[Computed]` attribute](https://livewire.laravel.com/docs/3.x/computed-properties)
+* `LivewireForgetComputedToUnsetRector`: `forgetComputed()` to `unset()` - [`livewire:upgrade` command](https://github.com/livewire/livewire/blob/3.x/src/Features/SupportConsoleCommands/Commands/Upgrade/ChangeForgetComputedToUnset.php)
+* `LivewireTestPayloadToSnapshotRector`: `assertPayloadSet()` to `assertSnapshotSet()` - [testing](https://livewire.laravel.com/docs/3.x/testing)
+* `RenameClassRector`: `Livewire\TemporaryUploadedFile` to `Livewire\Features\SupportFileUploads\TemporaryUploadedFile` - [`livewire:upgrade` command](https://github.com/livewire/livewire/blob/3.x/src/Features/SupportConsoleCommands/Commands/Upgrade/ReplaceTemporaryUploadedFileNamespace.php)
 * `RenameAttributeRector`: `#[Rule]` to `#[Validate]` - [validation](https://livewire.laravel.com/docs/3.x/validation)
 
 <br>

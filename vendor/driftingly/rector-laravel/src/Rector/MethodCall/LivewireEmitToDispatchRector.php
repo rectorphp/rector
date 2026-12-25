@@ -8,13 +8,13 @@ use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
-use PhpParser\Node\Scalar\String_;
 use PHPStan\Type\ObjectType;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use Rector\VersionBonding\Contract\ComposerPackageConstraintInterface;
 use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
 use RectorLaravel\AbstractRector;
+use RectorLaravel\NodeFactory\LivewireEventArgsFactory;
 use RectorLaravel\Tests\Rector\MethodCall\LivewireEmitToDispatchRector\LivewireEmitToDispatchRectorTest;
 /**
  * @see https://livewire.laravel.com/docs/3.x/upgrading#events
@@ -23,9 +23,17 @@ use RectorLaravel\Tests\Rector\MethodCall\LivewireEmitToDispatchRector\LivewireE
 final class LivewireEmitToDispatchRector extends AbstractRector implements ComposerPackageConstraintInterface
 {
     /**
+     * @readonly
+     */
+    private LivewireEventArgsFactory $livewireEventArgsFactory;
+    /**
      * @var string
      */
     private const COMPONENT_CLASS = 'RectorPrefix202612\Livewire\Component';
+    public function __construct(LivewireEventArgsFactory $livewireEventArgsFactory)
+    {
+        $this->livewireEventArgsFactory = $livewireEventArgsFactory;
+    }
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
         return new ComposerPackageConstraint('livewire/livewire', '>=3.0');
@@ -74,6 +82,9 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
+        if ($this->isName($node->name, 'up')) {
+            return $this->refactorEmitUpChain($node);
+        }
         if (!$this->isNames($node->name, ['emit', 'emitTo', 'emitSelf', 'dispatchBrowserEvent'])) {
             return null;
         }
@@ -104,6 +115,24 @@ CODE_SAMPLE
         return $node;
     }
     /**
+     * Livewire 3 events bubble up by default, so Event::up() was removed
+     */
+    private function refactorEmitUpChain(MethodCall $methodCall): ?MethodCall
+    {
+        $emitCall = $methodCall->var;
+        if (!$emitCall instanceof MethodCall || !$this->isName($emitCall->name, 'emit')) {
+            return null;
+        }
+        if ($methodCall->isFirstClassCallable() || $emitCall->isFirstClassCallable()) {
+            return null;
+        }
+        if (!$this->isObjectType($emitCall->var, new ObjectType(self::COMPONENT_CLASS))) {
+            return null;
+        }
+        $args = $emitCall->getArgs();
+        return $this->isEventWithNamedParams($args) ? $this->createDispatch($emitCall, $args) : null;
+    }
+    /**
      * @param  Arg[]  $args
      */
     private function refactorDispatchBrowserEvent(MethodCall $methodCall, array $args): ?MethodCall
@@ -118,30 +147,11 @@ CODE_SAMPLE
         if (!$this->isPlainArg($args[1]) || !$args[1]->value instanceof Array_) {
             return null;
         }
-        $namedArgs = $this->createNamedArgs($args[1]->value);
+        $namedArgs = $this->livewireEventArgsFactory->createFromArray($args[1]->value);
         if ($namedArgs === null) {
             return null;
         }
         return $this->createDispatch($methodCall, array_merge([$eventArg], $namedArgs));
-    }
-    /**
-     * @return Arg[]|null
-     */
-    private function createNamedArgs(Array_ $array): ?array
-    {
-        $args = [];
-        foreach ($array->items as $item) {
-            if ($item->byRef || !$item->key instanceof String_) {
-                return null;
-            }
-            $name = $item->key->value;
-            // "event" is the first parameter of dispatch()
-            if ($name === 'event' || isset($args[$name]) || preg_match('/^[a-zA-Z_]\w*$/', $name) !== 1) {
-                return null;
-            }
-            $args[$name] = new Arg($item->value, \false, \false, [], new Identifier($name));
-        }
-        return array_values($args);
     }
     /**
      * Event parameters must be named in Livewire 3, and the names cannot be guessed from positional ones

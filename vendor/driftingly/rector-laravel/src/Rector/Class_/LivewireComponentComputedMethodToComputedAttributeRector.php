@@ -5,12 +5,16 @@ namespace RectorLaravel\Rector\Class_;
 use PhpParser\Node;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\AttributeGroup;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\NodeVisitor;
 use PHPStan\Type\ObjectType;
 use Rector\Php80\NodeAnalyzer\PhpAttributeAnalyzer;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use Rector\VersionBonding\Contract\ComposerPackageConstraintInterface;
@@ -27,6 +31,10 @@ final class LivewireComponentComputedMethodToComputedAttributeRector extends Abs
      */
     private PhpAttributeAnalyzer $phpAttributeAnalyzer;
     /**
+     * @readonly
+     */
+    private BetterNodeFinder $betterNodeFinder;
+    /**
      * @var string
      */
     private const COMPUTED_ATTRIBUTE = 'RectorPrefix202612\Livewire\Attributes\Computed';
@@ -38,9 +46,10 @@ final class LivewireComponentComputedMethodToComputedAttributeRector extends Abs
      * @var string
      */
     private const METHOD_PATTERN = '/^get(?\'methodName\'[\w]*)Property$/';
-    public function __construct(PhpAttributeAnalyzer $phpAttributeAnalyzer)
+    public function __construct(PhpAttributeAnalyzer $phpAttributeAnalyzer, BetterNodeFinder $betterNodeFinder)
     {
         $this->phpAttributeAnalyzer = $phpAttributeAnalyzer;
+        $this->betterNodeFinder = $betterNodeFinder;
     }
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
@@ -83,29 +92,58 @@ CODE_SAMPLE
         if (!$this->isObjectType($node, new ObjectType(self::COMPONENT_CLASS))) {
             return null;
         }
-        $changes = \false;
+        $renamedMethods = [];
         foreach ($node->stmts as $stmt) {
             if ($stmt instanceof ClassMethod && $stmt->isPublic() && (bool) preg_match(self::METHOD_PATTERN, $this->getName($stmt), $matches)) {
                 $methodName = lcfirst($matches['methodName']);
                 if ($this->methodExistsInClass($node, $methodName)) {
                     continue;
                 }
+                if ($this->phpAttributeAnalyzer->hasPhpAttribute($stmt, self::COMPUTED_ATTRIBUTE)) {
+                    continue;
+                }
+                // the parent method might not be renamed
+                if ($this->isParentMethodCalled($node, $matches[0])) {
+                    continue;
+                }
                 $this->addComputedAttributeToClassMethodAndRename($stmt, $methodName);
-                $changes = \true;
+                $renamedMethods[$matches[0]] = $methodName;
             }
         }
-        if ($changes === \false) {
+        if ($renamedMethods === []) {
             return null;
         }
+        $this->renameLocalMethodCalls($node, $renamedMethods);
         return $node;
     }
     private function addComputedAttributeToClassMethodAndRename(ClassMethod $classMethod, string $name): void
     {
-        if ($this->phpAttributeAnalyzer->hasPhpAttribute($classMethod, self::COMPUTED_ATTRIBUTE)) {
-            return;
-        }
         $classMethod->attrGroups[] = new AttributeGroup([new Attribute(new FullyQualified(self::COMPUTED_ATTRIBUTE))]);
         $classMethod->name = new Identifier($name);
+    }
+    /**
+     * @param  array<string, string>  $renamedMethods
+     */
+    private function renameLocalMethodCalls(Class_ $class, array $renamedMethods): void
+    {
+        $this->traverseNodesWithCallable($class->stmts, function (Node $node) use ($renamedMethods): ?int {
+            // $this is a different object there
+            if ($node instanceof Class_) {
+                return NodeVisitor::DONT_TRAVERSE_CURRENT_AND_CHILDREN;
+            }
+            if (!$node instanceof MethodCall || !$this->isName($node->var, 'this')) {
+                return null;
+            }
+            $newName = $renamedMethods[$this->getName($node->name) ?? ''] ?? null;
+            if ($newName !== null) {
+                $node->name = new Identifier($newName);
+            }
+            return null;
+        });
+    }
+    private function isParentMethodCalled(Class_ $class, string $methodName): bool
+    {
+        return $this->betterNodeFinder->findFirst($class->stmts, fn(Node $node): bool => $node instanceof StaticCall && $this->isName($node->class, 'parent') && $this->isName($node->name, $methodName)) instanceof StaticCall;
     }
     private function methodExistsInClass(Class_ $class, string $methodName): bool
     {

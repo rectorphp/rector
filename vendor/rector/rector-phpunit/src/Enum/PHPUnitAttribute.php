@@ -44,6 +44,10 @@ final class PHPUnitAttribute
     /**
      * @var string
      */
+    public const GROUP = 'PHPUnit\Framework\Attributes\Group';
+    /**
+     * @var string
+     */
     public const DOES_NOT_PERFORM_ASSERTIONS = 'PHPUnit\Framework\Attributes\DoesNotPerformAssertions';
     /**
      * Since PHPUnit 12.5.2
