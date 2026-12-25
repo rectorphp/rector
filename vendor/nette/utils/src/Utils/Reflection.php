@@ -35,10 +35,11 @@ final class Reflection
     public static function getParameterDefaultValue(\ReflectionParameter $param)
     {
         if ($param->isDefaultValueConstant()) {
-            if ($param->getDefaultValueConstantName() === null) {
+            $result = $param->getDefaultValueConstantName();
+            if ($result === null) {
                 throw new Nette\ShouldNotHappenException();
             }
-            $const = $orig = $param->getDefaultValueConstantName();
+            $const = $orig = $result;
             $pair = explode('::', $const);
             if (isset($pair[1])) {
                 $pair[0] = Type::resolve($pair[0], $param);

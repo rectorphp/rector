@@ -8,6 +8,8 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\AssignOp;
+use PhpParser\Node\Expr\AssignRef;
 use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
 use PhpParser\Node\Expr\BinaryOp\BooleanOr;
 use PhpParser\Node\Expr\BinaryOp\Coalesce;
@@ -18,13 +20,24 @@ use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\ConstFetch;
+use PhpParser\Node\Expr\Eval_;
+use PhpParser\Node\Expr\Exit_;
+use PhpParser\Node\Expr\Include_;
 use PhpParser\Node\Expr\Isset_;
 use PhpParser\Node\Expr\Match_;
+use PhpParser\Node\Expr\PostDec;
+use PhpParser\Node\Expr\PostInc;
+use PhpParser\Node\Expr\PreDec;
+use PhpParser\Node\Expr\PreInc;
+use PhpParser\Node\Expr\Print_;
 use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\ShellExec;
 use PhpParser\Node\Expr\StaticPropertyFetch;
 use PhpParser\Node\Expr\Ternary;
 use PhpParser\Node\Expr\Throw_;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Expr\Yield_;
+use PhpParser\Node\Expr\YieldFrom;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
@@ -66,6 +79,10 @@ final class DowngradeThrowExprRector extends AbstractRector
      * @readonly
      */
     private NamedVariableFactory $namedVariableFactory;
+    /**
+     * @var array<class-string<Expr>>
+     */
+    private const SIDE_EFFECT_NODE_TYPES = [CallLike::class, Assign::class, AssignOp::class, AssignRef::class, PreInc::class, PreDec::class, PostInc::class, PostDec::class, Include_::class, Yield_::class, YieldFrom::class, Eval_::class, Print_::class, ShellExec::class, Exit_::class];
     public function __construct(CoalesceAnalyzer $coalesceAnalyzer, BinaryOpManipulator $binaryOpManipulator, BetterNodeFinder $betterNodeFinder, AnonymousFunctionFactory $anonymousFunctionFactory, NamedVariableFactory $namedVariableFactory)
     {
         $this->coalesceAnalyzer = $coalesceAnalyzer;
@@ -127,7 +144,6 @@ CODE_SAMPLE
                     }
                 }
             }
-            return null;
         }
         if ($node->expr instanceof Coalesce) {
             return $this->refactorCoalesce($node->expr, null);
@@ -326,19 +342,68 @@ CODE_SAMPLE
             if ($this->isConditionallyEvaluated($expression, $coalesce)) {
                 return null;
             }
+            $left = $coalesce->left;
+            $stmts = [];
+            // evaluate the left side only once, as it can have side effects
+            if (!$left instanceof Variable && !$left instanceof ArrayDimFetch && !$left instanceof PropertyFetch && !$left instanceof StaticPropertyFetch) {
+                // hoisting would change the evaluation order
+                if ($this->hasSideEffectBefore($expression, $coalesce)) {
+                    return null;
+                }
+                $left = $this->createResultVariable($expression);
+                $stmts[] = new Expression(new Assign($left, $coalesce->left));
+            }
             // add condition if above
             $throwExpr = $coalesce->right;
-            $if = new If_(new Identical($coalesce->left, new ConstFetch(new Name('null'))), ['stmts' => [new Expression($throwExpr)]]);
+            $stmts[] = new If_(new Identical($left, new ConstFetch(new Name('null'))), ['stmts' => [new Expression($throwExpr)]]);
             // replace coalsese with left :)
-            $this->traverseNodesWithCallable($expression, static function (Node $node) use ($coalesce): ?Expr {
+            $this->traverseNodesWithCallable($expression, static function (Node $node) use ($coalesce, $left): ?Expr {
                 if ($node !== $coalesce) {
                     return null;
                 }
-                return $node->left;
+                return $left;
             });
-            return [$if, $expression];
+            return array_merge($stmts, [$expression]);
         }
         return null;
+    }
+    private function createResultVariable(Expression $expression): Variable
+    {
+        $count = 1;
+        // skip a name already used in the statement
+        do {
+            $variable = $this->namedVariableFactory->createVariable('result' . ($count === 1 ? '' : $count), $expression);
+            ++$count;
+        } while ($this->betterNodeFinder->findVariableOfName($expression, (string) $this->getName($variable)) instanceof Node);
+        return $variable;
+    }
+    private function hasSideEffectBefore(Expression $expression, Coalesce $coalesce): bool
+    {
+        $isBefore = \true;
+        return (bool) $this->betterNodeFinder->findFirst($expression, function (Node $node) use ($coalesce, &$isBefore): bool {
+            if ($node === $coalesce) {
+                $isBefore = \false;
+            }
+            if (!$isBefore) {
+                return \false;
+            }
+            if (!$this->isSideEffectNode($node)) {
+                return \false;
+            }
+            // parent of the coalesce is evaluated after it
+            return !$this->betterNodeFinder->findFirst($node, static fn(Node $subNode): bool => $subNode === $coalesce) instanceof Node;
+        });
+    }
+    private function isSideEffectNode(Node $node): bool
+    {
+        $found = \false;
+        foreach (self::SIDE_EFFECT_NODE_TYPES as $sideEffectNodeType) {
+            if ($node instanceof $sideEffectNodeType) {
+                $found = \true;
+                break;
+            }
+        }
+        return $found;
     }
     private function isConditionallyEvaluated(Expression $expression, Coalesce $coalesce): bool
     {
