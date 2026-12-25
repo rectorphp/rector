@@ -4,6 +4,8 @@ declare (strict_types=1);
 namespace Rector\TypeDeclarationDocblocks\Rector\Class_;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Property;
@@ -12,6 +14,7 @@ use PHPStan\Type\MixedType;
 use PHPStan\Type\UnionType;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\NodeTypeResolver\PHPStan\Type\TypeFactory;
+use Rector\PHPStan\ScopeFetcher;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -105,9 +108,16 @@ CODE_SAMPLE
             if ($this->usefulArrayTagNodeAnalyzer->isUsefulArrayTag($propertyPhpDocInfo->getVarTagValueNode())) {
                 continue;
             }
+            // items of a non-empty default are not read by this rule
+            if ($this->hasNonEmptyDefault($property)) {
+                continue;
+            }
             $propertyName = $this->getName($property);
             // a keyed dim assign ($this->prop['x'] = ...) or a direct assign carries a value type this rule does not read from bare appends; skip to avoid a too-narrow @var
             if ($this->arrayDimFetchFinder->hasNonAppendAssignToPropertyName($node, $propertyName)) {
+                continue;
+            }
+            if ($this->arrayDimFetchFinder->hasAssignOpOrByRefWriteToProperty($node, $property, ScopeFetcher::fetch($node))) {
                 continue;
             }
             $assignedExprs = $this->arrayDimFetchFinder->findDimFetchAssignToPropertyName($node, $propertyName);
@@ -136,6 +146,14 @@ CODE_SAMPLE
             return null;
         }
         return $node;
+    }
+    private function hasNonEmptyDefault(Property $property): bool
+    {
+        $defaultExpr = $property->props[0]->default;
+        if (!$defaultExpr instanceof Expr) {
+            return \false;
+        }
+        return !$defaultExpr instanceof Array_ || $defaultExpr->items !== [];
     }
     private function isPropertyTypeArray(Property $property): bool
     {

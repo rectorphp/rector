@@ -3,6 +3,7 @@
 declare (strict_types=1);
 namespace Rector\TypeDeclarationDocblocks\NodeAnalyzer;
 
+use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Stmt\Class_;
@@ -41,20 +42,35 @@ final class ConstructorAssignedTypeResolver
         if ($constructorClassMethod->stmts === null) {
             return null;
         }
-        $assigns = $this->betterNodeFinder->findInstancesOfScoped($constructorClassMethod->stmts, Assign::class);
-        foreach ($assigns as $assign) {
-            if (!$assign->var instanceof PropertyFetch) {
+        $constructorAssigns = $this->betterNodeFinder->findInstancesOfScoped($constructorClassMethod->stmts, Assign::class);
+        $classAssigns = $this->betterNodeFinder->findInstancesOfScoped($class->getMethods(), Assign::class);
+        $assignedType = null;
+        foreach ($classAssigns as $classAssign) {
+            $assignVar = $classAssign->var;
+            while ($assignVar instanceof ArrayDimFetch) {
+                $assignVar = $assignVar->var;
+            }
+            if (!$assignVar instanceof PropertyFetch) {
                 continue;
             }
-            $propertyFetch = $assign->var;
-            if (!$this->nodeNameResolver->isName($propertyFetch->var, 'this')) {
+            if (!$this->nodeNameResolver->isName($assignVar->var, 'this')) {
                 continue;
             }
-            if (!$this->nodeNameResolver->isName($propertyFetch->name, $propertyName)) {
+            if (!$this->nodeNameResolver->isName($assignVar->name, $propertyName)) {
                 continue;
             }
-            return $this->nodeTypeResolver->getType($assign->expr);
+            // written more than once, the constructor assign does not describe all items
+            if ($assignedType instanceof Type) {
+                return null;
+            }
+            if ($classAssign->var !== $assignVar) {
+                return null;
+            }
+            if (!in_array($classAssign, $constructorAssigns, \true)) {
+                return null;
+            }
+            $assignedType = $this->nodeTypeResolver->getType($classAssign->expr);
         }
-        return null;
+        return $assignedType;
     }
 }
