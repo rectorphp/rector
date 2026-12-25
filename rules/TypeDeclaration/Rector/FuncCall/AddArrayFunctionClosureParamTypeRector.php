@@ -16,6 +16,7 @@ use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use Rector\StaticTypeMapper\StaticTypeMapper;
 use Rector\TypeDeclaration\Enum\NativeFuncCallPositions;
+use Rector\TypeDeclaration\NodeAnalyzer\CastedParamAnalyzer;
 use Rector\ValueObject\PhpVersion;
 use Rector\VersionBonding\Contract\MinPhpVersionInterface;
 /**
@@ -27,9 +28,14 @@ final class AddArrayFunctionClosureParamTypeRector extends AbstractRector implem
      * @readonly
      */
     private StaticTypeMapper $staticTypeMapper;
-    public function __construct(StaticTypeMapper $staticTypeMapper)
+    /**
+     * @readonly
+     */
+    private CastedParamAnalyzer $castedParamAnalyzer;
+    public function __construct(StaticTypeMapper $staticTypeMapper, CastedParamAnalyzer $castedParamAnalyzer)
     {
         $this->staticTypeMapper = $staticTypeMapper;
+        $this->castedParamAnalyzer = $castedParamAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -95,6 +101,9 @@ CODE_SAMPLE
                 continue;
             }
             if ($singlePassedExprType instanceof MixedType) {
+                continue;
+            }
+            if ($this->castedParamAnalyzer->isCastedToType($arrowFunctionParam, $arrowFunction, $singlePassedExprType)) {
                 continue;
             }
             $paramType = $this->staticTypeMapper->mapPHPStanTypeToPhpParserNode($singlePassedExprType, TypeKind::PARAM);
