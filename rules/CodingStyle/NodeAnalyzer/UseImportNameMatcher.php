@@ -23,7 +23,7 @@ final class UseImportNameMatcher
      * @see https://regex101.com/r/OLO0Un/1 for inside namespace, eg: ORM for ORM\Id or ORM\Column
      * @var string
      */
-    private const SHORT_NAME_REGEX = '#^%s(\\\\[\w]+)?$#i';
+    private const SHORT_NAME_REGEX = '#^%s(\\\\[\w]+)?$#';
     public function __construct(UseImportsResolver $useImportsResolver)
     {
         $this->useImportsResolver = $useImportsResolver;
