@@ -1284,6 +1284,7 @@ class ComposerStaticInitb966d3587eb4fccb671e5e47dd36750d
         'Rector\\CodeQuality\\Rector\\ClassMethod\\InlineArrayReturnAssignRector' => __DIR__ . '/../..' . '/rules/CodeQuality/Rector/ClassMethod/InlineArrayReturnAssignRector.php',
         'Rector\\CodeQuality\\Rector\\ClassMethod\\LocallyCalledStaticMethodToNonStaticRector' => __DIR__ . '/../..' . '/rules/CodeQuality/Rector/ClassMethod/LocallyCalledStaticMethodToNonStaticRector.php',
         'Rector\\CodeQuality\\Rector\\ClassMethod\\OptionalParametersAfterRequiredRector' => __DIR__ . '/../..' . '/rules/CodeQuality/Rector/ClassMethod/OptionalParametersAfterRequiredRector.php',
+        'Rector\\CodeQuality\\Rector\\ClassMethod\\RemoveReturnFromMagicSetRector' => __DIR__ . '/../..' . '/rules/CodeQuality/Rector/ClassMethod/RemoveReturnFromMagicSetRector.php',
         'Rector\\CodeQuality\\Rector\\Class_\\ConvertStaticToSelfRector' => __DIR__ . '/../..' . '/rules/CodeQuality/Rector/Class_/ConvertStaticToSelfRector.php',
         'Rector\\CodeQuality\\Rector\\Class_\\InlineConstructorDefaultToPropertyRector' => __DIR__ . '/../..' . '/rules/CodeQuality/Rector/Class_/InlineConstructorDefaultToPropertyRector.php',
         'Rector\\CodeQuality\\Rector\\Class_\\RemoveReadonlyPropertyVisibilityOnReadonlyClassRector' => __DIR__ . '/../..' . '/rules/CodeQuality/Rector/Class_/RemoveReadonlyPropertyVisibilityOnReadonlyClassRector.php',
