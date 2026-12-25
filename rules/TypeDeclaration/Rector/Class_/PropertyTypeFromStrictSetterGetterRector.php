@@ -225,6 +225,9 @@ CODE_SAMPLE
                     // string is used, we need default value
                     $property->props[0]->default = new Int_(0);
                 }
+            } elseif ($getterSetterPropertyType instanceof StringType && !$property->props[0]->default instanceof Expr) {
+                // getter can be called before the setter, we need default value
+                $property->props[0]->default = new String_('');
             }
             if ($hasPropertyDefaultNull) {
                 if ($getterSetterPropertyType instanceof StringType) {
