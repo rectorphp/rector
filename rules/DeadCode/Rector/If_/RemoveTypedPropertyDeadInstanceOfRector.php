@@ -4,6 +4,7 @@ declare (strict_types=1);
 namespace Rector\DeadCode\Rector\If_;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\Instanceof_;
 use PhpParser\Node\Expr\PropertyFetch;
@@ -11,6 +12,7 @@ use PhpParser\Node\Expr\StaticPropertyFetch;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Do_;
 use PhpParser\Node\Stmt\For_;
 use PhpParser\Node\Stmt\Foreach_;
@@ -18,12 +20,15 @@ use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\Stmt\While_;
 use PhpParser\NodeVisitor;
+use PHPStan\Type\Type;
 use Rector\NodeManipulator\IfManipulator;
 use Rector\Php80\NodeAnalyzer\PromotedPropertyResolver;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use Rector\TypeDeclaration\AlreadyAssignDetector\ConstructorAssignDetector;
+use Rector\ValueObject\MethodName;
 /**
  * @see \Rector\Tests\DeadCode\Rector\If_\RemoveTypedPropertyDeadInstanceOfRector\RemoveTypedPropertyDeadInstanceOfRectorTest
  */
@@ -41,11 +46,16 @@ final class RemoveTypedPropertyDeadInstanceOfRector extends AbstractRector
      * @readonly
      */
     private PromotedPropertyResolver $promotedPropertyResolver;
-    public function __construct(IfManipulator $ifManipulator, ConstructorAssignDetector $constructorAssignDetector, PromotedPropertyResolver $promotedPropertyResolver)
+    /**
+     * @readonly
+     */
+    private BetterNodeFinder $betterNodeFinder;
+    public function __construct(IfManipulator $ifManipulator, ConstructorAssignDetector $constructorAssignDetector, PromotedPropertyResolver $promotedPropertyResolver, BetterNodeFinder $betterNodeFinder)
     {
         $this->ifManipulator = $ifManipulator;
         $this->constructorAssignDetector = $constructorAssignDetector;
         $this->promotedPropertyResolver = $promotedPropertyResolver;
+        $this->betterNodeFinder = $betterNodeFinder;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -151,7 +161,7 @@ CODE_SAMPLE
         if (!$isSameStaticTypeOrSubtype) {
             return null;
         }
-        if (!$this->isInPropertyPromotedParams($class, $instanceof->expr) && $this->isSkippedPropertyFetch($class, $instanceof->expr)) {
+        if (!$this->isInPropertyPromotedParams($class, $instanceof->expr) && $this->isSkippedPropertyFetch($class, $instanceof->expr, $classType)) {
             return null;
         }
         if ($if->cond !== $instanceof) {
@@ -165,20 +175,45 @@ CODE_SAMPLE
     /**
      * @param \PhpParser\Node\Expr\PropertyFetch|\PhpParser\Node\Expr\StaticPropertyFetch $propertyFetch
      */
-    private function isSkippedPropertyFetch(Class_ $class, $propertyFetch): bool
+    private function isSkippedPropertyFetch(Class_ $class, $propertyFetch, Type $classType): bool
     {
         $propertyName = $this->getName($propertyFetch->name);
         if ($propertyName === null) {
             return \true;
         }
-        if ($this->constructorAssignDetector->isPropertyAssigned($class, $propertyName)) {
+        $property = $class->getProperty($propertyName);
+        if ($property instanceof Property && $property->type instanceof Node) {
             return \false;
         }
-        $property = $class->getProperty($propertyName);
-        if (!$property instanceof Property) {
-            return \true;
+        if ($this->constructorAssignDetector->isPropertyAssigned($class, $propertyName)) {
+            return $this->isAssignedOtherTypeInConstructor($class, $propertyName, $classType);
         }
-        return !$property->type instanceof Node;
+        return \true;
+    }
+    /**
+     * The docblock of a non-typed property is not enforced, e.g. a nullable call can be assigned
+     */
+    private function isAssignedOtherTypeInConstructor(Class_ $class, string $propertyName, Type $classType): bool
+    {
+        $constructClassMethod = $class->getMethod(MethodName::CONSTRUCT);
+        if (!$constructClassMethod instanceof ClassMethod) {
+            return \false;
+        }
+        /** @var Assign[] $assigns */
+        $assigns = $this->betterNodeFinder->findInstanceOf($constructClassMethod, Assign::class);
+        foreach ($assigns as $assign) {
+            if (!$assign->var instanceof PropertyFetch) {
+                continue;
+            }
+            if (!$this->isName($assign->var->var, 'this') || !$this->isName($assign->var->name, $propertyName)) {
+                continue;
+            }
+            $assignedType = $this->nodeTypeResolver->getNativeType($assign->expr);
+            if (!$classType->isSuperTypeOf($assignedType)->yes()) {
+                return \true;
+            }
+        }
+        return \false;
     }
     /**
      * @param \PhpParser\Node\Expr\PropertyFetch|\PhpParser\Node\Expr\StaticPropertyFetch $propertyFetch
