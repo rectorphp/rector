@@ -18,7 +18,6 @@ use PhpParser\Node\Expr\AssignRef;
 use PhpParser\Node\Expr\BinaryOp;
 use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
 use PhpParser\Node\Expr\BinaryOp\BooleanOr;
-use PhpParser\Node\Expr\BinaryOp\Coalesce;
 use PhpParser\Node\Expr\BinaryOp\Pipe;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\Instanceof_;
@@ -140,6 +139,9 @@ final class BetterStandardPrinter extends Standard
             $this->cleanVariadicPlaceHolderTrailingComma($node);
         } else {
             $this->wrapBinaryOpWithBrackets($node);
+        }
+        if ($this->isReusedTernaryInTighterContext($node, $precedence)) {
+            return '(' . parent::p($node) . ')';
         }
         $content = parent::p($node, $precedence, $lhsPrecedence, $parentFormatPreserved);
         if ($node->getAttribute(AttributeKey::WRAPPED_IN_PARENTHESES)) {
@@ -537,10 +539,6 @@ final class BetterStandardPrinter extends Standard
         if ($node->getAttribute(AttributeKey::ORIGINAL_NODE) instanceof Node) {
             return;
         }
-        // A reused ternary needs parentheses in its new, tighter-binding coalesce context.
-        if ($node instanceof Coalesce && $node->right instanceof Ternary) {
-            $node->right->setAttribute(AttributeKey::WRAPPED_IN_PARENTHESES, \true);
-        }
         if ($node->left instanceof Assign && $this->origTokens instanceof TokenStream) {
             if ($this->origTokens->haveParens($node->left->getStartTokenPos(), $node->left->getEndTokenPos())) {
                 $node->left->setAttribute(AttributeKey::WRAPPED_IN_PARENTHESES, \true);
@@ -566,6 +564,23 @@ final class BetterStandardPrinter extends Standard
             $this->keepTernaryOperandParentheses($node->right);
             $node->right->setAttribute(AttributeKey::ORIGINAL_NODE, null);
         }
+    }
+    /**
+     * A reused ternary is printed with its original tokens, so php-parser skips the parentheses its new parent needs
+     */
+    private function isReusedTernaryInTighterContext(Node $node, int $precedence): bool
+    {
+        if (!$node instanceof Ternary || !$this->origTokens instanceof TokenStream) {
+            return \false;
+        }
+        if (!$node->getAttribute(AttributeKey::ORIGINAL_NODE) instanceof Node) {
+            return \false;
+        }
+        // parentheses are added by the attribute
+        if ($node->getAttribute(AttributeKey::WRAPPED_IN_PARENTHESES)) {
+            return \false;
+        }
+        return $this->precedenceMap[Ternary::class][0] >= $precedence;
     }
     /**
      * The binary op is about to be reprinted, while its unchanged ternary operand is still format-preserved,
