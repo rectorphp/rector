@@ -4,13 +4,6 @@ declare (strict_types=1);
 namespace Rector\DeadCode\NodeAnalyzer;
 
 use PhpParser\Node;
-use PhpParser\Node\Expr\Assign;
-use PhpParser\Node\Expr\AssignOp;
-use PhpParser\Node\Expr\AssignRef;
-use PhpParser\Node\Expr\PostDec;
-use PhpParser\Node\Expr\PostInc;
-use PhpParser\Node\Expr\PreDec;
-use PhpParser\Node\Expr\PreInc;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticPropertyFetch;
 use PhpParser\Node\Expr\Variable;
@@ -66,7 +59,7 @@ final class LoopHeaderEffectAnalyzer
     }
     private function isPropertyChange(Node $node): bool
     {
-        if (!$node instanceof Assign && !$node instanceof AssignOp && !$node instanceof AssignRef && !$node instanceof PreInc && !$node instanceof PostInc && !$node instanceof PreDec && !$node instanceof PostDec) {
+        if (!$this->sideEffectNodeDetector->isVariableChange($node)) {
             return \false;
         }
         return $this->betterNodeFinder->findFirst($node->var, \Closure::fromCallable([$this, 'isProperty'])) instanceof Node;

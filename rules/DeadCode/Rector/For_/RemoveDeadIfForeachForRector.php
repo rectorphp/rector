@@ -5,7 +5,6 @@ namespace Rector\DeadCode\Rector\For_;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr;
-use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\Variable;
@@ -16,6 +15,7 @@ use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\Function_;
 use PhpParser\Node\Stmt\If_;
 use Rector\DeadCode\NodeAnalyzer\LoopHeaderEffectAnalyzer;
+use Rector\DeadCode\SideEffect\SideEffectNodeDetector;
 use Rector\EarlyReturn\NodeTransformer\ConditionInverter;
 use Rector\NodeManipulator\StmtsManipulator;
 use Rector\PhpParser\Enum\NodeGroup;
@@ -45,13 +45,18 @@ final class RemoveDeadIfForeachForRector extends AbstractRector
      * @readonly
      */
     private LoopHeaderEffectAnalyzer $loopHeaderEffectAnalyzer;
+    /**
+     * @readonly
+     */
+    private SideEffectNodeDetector $sideEffectNodeDetector;
     private bool $hasChanged = \false;
-    public function __construct(ConditionInverter $conditionInverter, BetterNodeFinder $betterNodeFinder, StmtsManipulator $stmtsManipulator, LoopHeaderEffectAnalyzer $loopHeaderEffectAnalyzer)
+    public function __construct(ConditionInverter $conditionInverter, BetterNodeFinder $betterNodeFinder, StmtsManipulator $stmtsManipulator, LoopHeaderEffectAnalyzer $loopHeaderEffectAnalyzer, SideEffectNodeDetector $sideEffectNodeDetector)
     {
         $this->conditionInverter = $conditionInverter;
         $this->betterNodeFinder = $betterNodeFinder;
         $this->stmtsManipulator = $stmtsManipulator;
         $this->loopHeaderEffectAnalyzer = $loopHeaderEffectAnalyzer;
+        $this->sideEffectNodeDetector = $sideEffectNodeDetector;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -184,6 +189,6 @@ CODE_SAMPLE
     }
     private function hasNodeSideEffect(Expr $expr): bool
     {
-        return $this->betterNodeFinder->hasInstancesOf($expr, [CallLike::class, Assign::class]);
+        return $this->betterNodeFinder->hasInstancesOf($expr, [CallLike::class]) || $this->sideEffectNodeDetector->detectWithVariableChange($expr);
     }
 }

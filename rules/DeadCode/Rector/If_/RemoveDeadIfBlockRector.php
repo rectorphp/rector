@@ -99,7 +99,7 @@ CODE_SAMPLE
         // An empty elseif still catches its case and stops later branches from running,
         // so it can only be removed when it is the last branch
         $lastElseIf = end($node->elseifs);
-        if ($lastElseIf instanceof ElseIf_ && !$node->else instanceof Else_ && $lastElseIf->stmts === [] && !$this->sideEffectNodeDetector->detect($lastElseIf->cond)) {
+        if ($lastElseIf instanceof ElseIf_ && !$node->else instanceof Else_ && $lastElseIf->stmts === [] && !$this->sideEffectNodeDetector->detectWithVariableChange($lastElseIf->cond)) {
             array_pop($node->elseifs);
             return $this->refactor($node) ?? $node;
         }
@@ -111,7 +111,9 @@ CODE_SAMPLE
         if ($node->getComments() !== []) {
             return null;
         }
-        if ($this->sideEffectNodeDetector->detect($node->cond)) {
+        // a changed variable is lost only when the whole if is removed, other branches keep the condition
+        $hasSideEffect = $node->elseifs === [] && !$node->else instanceof Else_ ? $this->sideEffectNodeDetector->detectWithVariableChange($node->cond) : $this->sideEffectNodeDetector->detect($node->cond);
+        if ($hasSideEffect) {
             return null;
         }
         // When the if body is blank but it has an elseif,
