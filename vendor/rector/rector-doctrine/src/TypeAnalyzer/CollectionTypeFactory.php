@@ -128,7 +128,7 @@ final class CollectionTypeFactory
                         break;
                     }
                 }
-                return $type === null ? new IntegerType() : ($type === 'string' ? new StringType() : new IntegerType());
+                return $this->createKeyType($type, $targetProperty);
             }
         }
         return null;
@@ -152,10 +152,25 @@ final class CollectionTypeFactory
                 foreach ($attr->args as $arg) {
                     if ($arg->name instanceof Identifier && $arg->name->name === 'type') {
                         $type = $this->valueResolver->getValue($arg->value);
-                        return $type === 'string' ? new StringType() : new IntegerType();
+                        return $this->createKeyType($type, $targetProperty);
                     }
                 }
             }
+        }
+        return $this->createKeyType(null, $targetProperty);
+    }
+    /**
+     * @return \PHPStan\Type\IntegerType|\PHPStan\Type\StringType
+     * @param mixed $columnType
+     */
+    private function createKeyType($columnType, Property $targetProperty)
+    {
+        // column type is inferred from the property type
+        if ($columnType === null && $targetProperty->type instanceof Identifier) {
+            $columnType = $targetProperty->type->toString();
+        }
+        if (in_array($columnType, ['string', 'ascii_string', 'guid', 'text'], \true)) {
+            return new StringType();
         }
         return new IntegerType();
     }
