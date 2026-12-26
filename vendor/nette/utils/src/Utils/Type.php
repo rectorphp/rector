@@ -46,7 +46,7 @@ final class Type
     {
         if ($type instanceof \ReflectionNamedType) {
             $name = self::resolve($type->getName(), $of);
-            return $asObject ? new self($type->allowsNull() && $name !== 'mixed' ? [$name, 'null'] : [$name]) : $name;
+            return $asObject ? new self($type->allowsNull() && strcasecmp($name, 'mixed') !== 0 ? [$name, 'null'] : [$name]) : $name;
         } elseif ($type instanceof \ReflectionUnionType || $type instanceof \ReflectionIntersectionType) {
             return new self(array_map(fn($t) => self::fromReflectionType($t, $of, \false), $type->getTypes()), $type instanceof \ReflectionUnionType ? '|' : '&');
         } else {
@@ -62,7 +62,8 @@ final class Type
             throw new Nette\InvalidArgumentException("Invalid type '{$type}'.");
         }
         if ($type[0] === '?') {
-            return new self([(string) substr($type, 1), 'null']);
+            $name = (string) substr($type, 1);
+            return new self(strcasecmp($name, 'mixed') === 0 ? [$name] : [$name, 'null']);
         }
         $unions = [];
         foreach (explode('|', $type) as $part) {
@@ -109,18 +110,15 @@ final class Type
             return $type;
         }
     }
-    /** @param  array<string|self>  $types */
+    /** @param  array<int, string|self>  $types */
     private function __construct(array $types, string $kind = '|')
     {
-        $o = array_search('null', $types, \true);
-        if ($o !== \false) {
-            // null as last
-            array_splice($types, (int) $o, 1);
-            $types[] = 'null';
-        }
-        $this->types = array_values($types);
-        $this->singleName = is_string($types[0]) && ($types[1] ?? 'null') === 'null' ? $types[0] : null;
-        $this->kind = count($types) > 1 ? $kind : '';
+        $others = array_filter($types, fn($t) => !is_string($t) || strcasecmp($t, 'null') !== 0);
+        $null = array_slice(array_diff_key($types, $others), 0, 1);
+        $this->types = array_merge($others, $null);
+        // null only once and as last
+        $this->singleName = is_string($this->types[0]) && count($others) <= 1 ? $this->types[0] : null;
+        $this->kind = count($this->types) > 1 ? $kind : '';
     }
     public function __toString(): string
     {
@@ -195,7 +193,7 @@ final class Type
         return $this->singleName !== null;
     }
     /**
-     * @deprecated use isSimple()
+     * @deprecated 3.2.9 use isSimple()
      */
     public function isSingle(): bool
     {
@@ -228,7 +226,7 @@ final class Type
      */
     public function allows($type): bool
     {
-        if ($this->types === ['mixed']) {
+        if ($this->singleName !== null && strcasecmp($this->singleName, 'mixed') === 0) {
             return \true;
         }
         $type = is_string($type) ? self::fromString($type) : $type;

@@ -19,7 +19,7 @@ class Strings
     use Nette\StaticClass;
     public const TrimCharacters = " \t\n\r\x00\v            ​ 　";
     /**
-     * @deprecated use Strings::TrimCharacters
+     * @deprecated 4.0 use Strings::TrimCharacters
      */
     public const TRIM_CHARACTERS = self::TrimCharacters;
     /**
@@ -118,6 +118,8 @@ class Strings
     /**
      * Removes control characters, normalizes line breaks to `\n`, removes leading and trailing blank lines,
      * trims end spaces on lines, normalizes UTF-8 to the normal form of NFC.
+     * Unicode normalization sorts combining marks, so a long run of different ones may take quadratic time;
+     * limit the length of untrusted text.
      */
     public static function normalize(string $s): string
     {
@@ -128,8 +130,8 @@ class Strings
         $s = self::unixNewLines($s);
         // remove control characters; leave \t + \n
         $s = self::pcre('preg_replace', ['#[\x00-\x08\x0B-\x1F\x7F-\x9F]+#u', '', $s]);
-        // right trim
-        $s = self::pcre('preg_replace', ['#[\t ]+$#m', '', $s]);
+        // right trim; (*SKIP) prevents quadratic time on a long run of spaces inside a line
+        $s = self::pcre('preg_replace', ['#[\t ]++(*SKIP)$#m', '', $s]);
         // leading and trailing blank lines
         $s = trim($s, "\n");
         return $s;
@@ -173,10 +175,12 @@ class Strings
             $s = strtr($s, ["®" => '(R)', "©" => '(c)', "…" => '...', "«" => '<<', "»" => '>>', "£" => 'lb', "¥" => 'yen', "²" => '^2', "³" => '^3', "µ" => 'u', "¹" => '^1', "º" => 'o', "¿" => '?', "ˊ" => "'", "ˍ" => '_', "˝" => '"', "`" => '', "€" => 'EUR', "™" => 'TM', "℮" => 'e', "←" => '<-', "↑" => '^', "→" => '->', "↓" => 'V', "↔" => '<->']);
             // ® © … « » £ ¥ ² ³ µ ¹ º ¿ ˊ ˍ ˝ ` € ™ ℮ ← ↑ → ↓ ↔
         }
-        $s = ($nullsafeVariable1 = \Transliterator::create('Any-Latin; Latin-ASCII')) ? $nullsafeVariable1->transliterate($s) : null;
-        if ($s === null) {
-            throw new Nette\InvalidStateException('Transliterator::transliterate() failed.');
+        $transliterator = \Transliterator::create('Any-Latin; Latin-ASCII');
+        if ($transliterator === null) {
+            throw new Nette\InvalidStateException('Transliterator::create() failed.');
         }
+        // long string by pieces, the transliterator needs quadratic time for a long run of some scripts (Greek)
+        $s = self::pcre('preg_replace_callback', ['#^.{1,500}$|[^\x00-\x20]{1,500}\pM*+#Dsu', fn(array $m) => $transliterator->transliterate($m[0]), $s]);
         // use iconv because The transliterator leaves some characters out of ASCII, eg → ʾ
         if ($iconv === 'glibc') {
             $s = strtr($s, '?', "\x01");
@@ -244,6 +248,7 @@ class Strings
     }
     /**
      * Converts all characters of UTF-8 string to lower case.
+     * @return ($s is non-empty-string ? non-empty-string : string)
      */
     public static function lower(string $s): string
     {
@@ -251,6 +256,7 @@ class Strings
     }
     /**
      * Converts the first character of a UTF-8 string to lower case and leaves the other characters unchanged.
+     * @return ($s is non-empty-string ? non-empty-string : string)
      */
     public static function firstLower(string $s): string
     {
@@ -258,6 +264,7 @@ class Strings
     }
     /**
      * Converts all characters of a UTF-8 string to upper case.
+     * @return ($s is non-empty-string ? non-empty-string : string)
      */
     public static function upper(string $s): string
     {
@@ -265,6 +272,7 @@ class Strings
     }
     /**
      * Converts the first character of a UTF-8 string to upper case and leaves the other characters unchanged.
+     * @return ($s is non-empty-string ? non-empty-string : string)
      */
     public static function firstUpper(string $s): string
     {
@@ -272,6 +280,7 @@ class Strings
     }
     /**
      * Converts the first character of every word of a UTF-8 string to upper case and the others to lower case.
+     * @return ($s is non-empty-string ? non-empty-string : string)
      */
     public static function capitalize(string $s): string
     {
@@ -281,6 +290,7 @@ class Strings
      * Compares two UTF-8 strings or their parts, without taking character case into account. If length is null, whole strings are compared,
      * if it is negative, the corresponding number of characters from the end of the strings is compared,
      * otherwise the appropriate number of characters from the beginning is compared.
+     * A long run of different combining marks may take quadratic time, see normalize().
      */
     public static function compare(string $left, string $right, ?int $length = null): bool
     {
@@ -324,6 +334,7 @@ class Strings
     /**
      * Returns number of characters (not bytes) in UTF-8 string.
      * That is the number of Unicode code points which may differ from the number of graphemes.
+     * @return ($s is non-empty-string ? int<1, max> : int<0, max>)
      */
     public static function length(string $s): int
     {
@@ -342,7 +353,8 @@ class Strings
     public static function trim(string $s, string $charlist = self::TrimCharacters): string
     {
         $charlist = preg_quote($charlist, '#');
-        return self::replace($s, '#^[' . $charlist . ']+|[' . $charlist . ']+$#Du');
+        // (*SKIP) prevents quadratic time on a long run of the characters inside the string
+        return self::replace($s, '#^[' . $charlist . ']+|[' . $charlist . ']++(*SKIP)$#Du');
     }
     /**
      * Pads a UTF-8 string to given length by prepending the $pad string to the beginning.
@@ -366,6 +378,7 @@ class Strings
     }
     /**
      * Reverses UTF-8 string.
+     * @return ($s is non-empty-string ? non-empty-string : string)
      */
     public static function reverse(string $s): string
     {
@@ -399,6 +412,7 @@ class Strings
     /**
      * Returns position in characters of $nth occurence of $needle in $haystack or null if the $needle was not found.
      * Negative value of `$nth` means searching from the end.
+     * @return ?int<0, max>
      */
     public static function indexOf(string $haystack, string $needle, int $nth = 1): ?int
     {
@@ -436,7 +450,7 @@ class Strings
     }
     /**
      * Splits the string by a regular expression. Expressions in parentheses will be captured and returned as well.
-     * @return list<string>
+     * @return ($captureOffset is true ? list<array{string, int}> : list<string>)
      * @param bool|int $captureOffset
      */
     public static function split(
@@ -454,12 +468,12 @@ class Strings
         $flags = is_int($captureOffset) ? $captureOffset : ($captureOffset ? \PREG_SPLIT_OFFSET_CAPTURE : 0) | ($skipEmpty ? \PREG_SPLIT_NO_EMPTY : 0);
         $pattern .= $utf8 ? 'u' : '';
         $m = self::pcre('preg_split', [$pattern, $subject, $limit, $flags | \PREG_SPLIT_DELIM_CAPTURE]);
-        return $utf8 && $captureOffset ? self::bytesToChars($subject, [$m])[0] : $m;
+        return $utf8 && $flags & \PREG_SPLIT_OFFSET_CAPTURE ? self::createOffsetConverter($subject)($m) : $m;
     }
     /**
      * Searches the string for the first match of the regular expression and returns
      * an array with the found expression and individual subexpressions, or null.
-     * @return ?array<string>
+     * @return ($captureOffset is true ? ?array<array{string, int}> : ?array<string>)
      * @param bool|int $captureOffset
      */
     public static function match(
@@ -484,8 +498,8 @@ class Strings
             return null;
         } elseif (!self::pcre('preg_match', [$pattern, $subject, &$m, $flags, $offset])) {
             return null;
-        } elseif ($utf8 && $captureOffset) {
-            return self::bytesToChars($subject, [$m])[0];
+        } elseif ($utf8 && $flags & \PREG_OFFSET_CAPTURE) {
+            return self::createOffsetConverter($subject)($m);
         } else {
             return $m;
         }
@@ -493,7 +507,9 @@ class Strings
     /**
      * Searches the string for all occurrences matching the regular expression and returns
      * an array of arrays containing the found expression and each subexpression.
-     * @return ($lazy is true ? \Generator<int, array<string>> : list<array<string>>)
+     * @return ($lazy is true
+     *     ? ($captureOffset is true ? \Generator<int, array<array{string, int}>> : \Generator<int, array<string>>)
+     *     : ($captureOffset is true ? list<array<array{string, int}>> : list<array<string>>))
      * @param bool|int $captureOffset
      */
     public static function matchAll(
@@ -519,13 +535,20 @@ class Strings
             return (function () use ($utf8, $captureOffset, $flags, $subject, $pattern, $offset) {
                 $counter = 0;
                 $m = [];
+                $convert = self::createOffsetConverter($subject);
+                $char = preg_match('#u[a-zA-Z\s]*$#D', $pattern) ? '#.#su' : '#.#s';
                 while ($offset <= strlen($subject) - ($counter ? 1 : 0) && self::pcre('preg_match', [$pattern, $subject, &$m, $flags, $offset])) {
-                    /** @var list<array{string, int}> $m */
-                    $offset = $m[0][1] + max(1, strlen($m[0][0]));
+                    /** @var array{array{string, int}, ...<array{string, int}|string>} $m */
+                    $offset = $m[0][1] + strlen($m[0][0]);
+                    if ($m[0][0] === '') {
+                        // moves on by one character, or past the end
+                        $offset += strlen(self::match($subject, $char, \false, $offset)[0] ?? ' ');
+                    }
                     if (!$captureOffset) {
-                        $m = array_map(fn($item) => $item[0], $m);
+                        $m = array_map(fn($item) => is_string($item) ? $item : $item[0], $m);
+                        // string is the name of (*MARK)
                     } elseif ($utf8) {
-                        $m = self::bytesToChars($subject, [$m])[0];
+                        $m = $convert($m);
                     }
                     yield $counter++ => $m;
                 }
@@ -537,11 +560,12 @@ class Strings
         $flags = is_int($captureOffset) ? $captureOffset : ($captureOffset ? \PREG_OFFSET_CAPTURE : 0) | ($unmatchedAsNull ? \PREG_UNMATCHED_AS_NULL : 0) | ($patternOrder ? \PREG_PATTERN_ORDER : 0);
         $m = [];
         self::pcre('preg_match_all', [$pattern, $subject, &$m, $flags & \PREG_PATTERN_ORDER ? $flags : $flags | \PREG_SET_ORDER, $offset]);
-        return $utf8 && $captureOffset ? self::bytesToChars($subject, $m) : $m;
+        return $utf8 && $flags & \PREG_OFFSET_CAPTURE ? array_map(self::createOffsetConverter($subject), $m) : $m;
     }
     /**
      * Replaces all matches of the regular expression $pattern, which can be a string or array in the form `pattern => replacement`.
      * @param  string|array<string, string>  $pattern
+     * @param-immediately-invoked-callable  $replacement
      * @param callable|string $replacement
      */
     public static function replace(
@@ -563,9 +587,19 @@ class Strings
             }
             $flags = ($captureOffset ? \PREG_OFFSET_CAPTURE : 0) | ($unmatchedAsNull ? \PREG_UNMATCHED_AS_NULL : 0);
             if ($utf8) {
-                $pattern = is_array($pattern) ? array_map(fn($item) => $item . 'u', $pattern) : $pattern . 'u';
+                $pattern = array_map(fn($item) => $item . 'u', (array) $pattern);
                 if ($captureOffset) {
-                    $replacement = fn($m) => $replacement(self::bytesToChars($subject, [$m])[0]);
+                    foreach ($pattern as $item) {
+                        // each one is applied to the result of the previous one
+                        $convert = self::createOffsetConverter($subject);
+                        $callback = function (array $m) use ($replacement, $convert) {
+                            $m = $convert($m);
+                            // variable, as the callback may take it by reference
+                            return $replacement($m);
+                        };
+                        $subject = self::pcre('preg_replace_callback', [$item, $callback, $subject, $limit, 0, $flags]);
+                    }
+                    return $subject;
                 }
             }
             return self::pcre('preg_replace_callback', [$pattern, $replacement, $subject, $limit, 0, $flags]);
@@ -579,24 +613,28 @@ class Strings
         return self::pcre('preg_replace', [$pattern, $replacement, $subject, $limit]);
     }
     /**
-     * @param  list<array<array{string, int}>>  $groups
-     * @return list<array<array{string, int}>>
+     * Returns a function that converts byte offsets in a match to characters. It counts from the last position,
+     * so converting successive matches takes linear time.
+     * @return \Closure(array<array{string, int}|string>): array<array{string, int}|string>
      */
-    private static function bytesToChars(string $s, array $groups): array
+    private static function createOffsetConverter(string $s): \Closure
     {
         $lastBytes = $lastChars = 0;
-        foreach ($groups as &$matches) {
-            foreach ($matches as &$match) {
-                if ($match[1] > $lastBytes) {
-                    $lastChars += self::length((string) substr($s, $lastBytes, $match[1] - $lastBytes));
-                } elseif ($match[1] < $lastBytes) {
-                    $lastChars -= self::length((string) substr($s, $match[1], $lastBytes - $match[1]));
+        return function (array $match) use ($s, &$lastBytes, &$lastChars): array {
+            foreach ($match as &$group) {
+                if (is_string($group) || $group[1] === -1) {
+                    // name of (*MARK) or unmatched group
+                    continue;
+                } elseif ($group[1] > $lastBytes) {
+                    $lastChars += self::length((string) substr($s, $lastBytes, $group[1] - $lastBytes));
+                } elseif ($group[1] < $lastBytes) {
+                    $lastChars -= self::length((string) substr($s, $group[1], $lastBytes - $group[1]));
                 }
-                $lastBytes = $match[1];
-                $match[1] = $lastChars;
+                $lastBytes = $group[1];
+                $group[1] = $lastChars;
             }
-        }
-        return $groups;
+            return $match;
+        };
     }
     /**
      * @param  callable-string  $func

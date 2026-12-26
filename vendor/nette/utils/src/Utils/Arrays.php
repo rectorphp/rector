@@ -82,6 +82,7 @@ class Arrays
     /**
      * Returns zero-indexed position of given array key. Returns null if key is not found.
      * @param  array<mixed>  $array
+     * @return ?int<0, max>
      * @param int|string $key
      */
     public static function getKeyOffset(array $array, $key): ?int
@@ -90,6 +91,7 @@ class Arrays
     }
     /**
      * @param  array<mixed>  $array
+     * @return ?int<0, max>
      * @deprecated  use  getKeyOffset()
      * @param int|string $key
      */
@@ -114,6 +116,8 @@ class Arrays
      * @param  array<K, V>  $array
      * @param  ?callable(V, K, array<K, V>): bool  $predicate
      * @param  ?callable(): E  $else
+     * @param-immediately-invoked-callable  $predicate
+     * @param-immediately-invoked-callable  $else
      * @return ($else is null ? ?V : V|E)
      */
     public static function first(array $array, ?callable $predicate = null, ?callable $else = null)
@@ -129,6 +133,8 @@ class Arrays
      * @param  array<K, V>  $array
      * @param  ?callable(V, K, array<K, V>): bool  $predicate
      * @param  ?callable(): E  $else
+     * @param-immediately-invoked-callable  $predicate
+     * @param-immediately-invoked-callable  $else
      * @return ($else is null ? ?V : V|E)
      */
     public static function last(array $array, ?callable $predicate = null, ?callable $else = null)
@@ -142,6 +148,7 @@ class Arrays
      * @template V
      * @param  array<K, V>  $array
      * @param  ?callable(V, K, array<K, V>): bool  $predicate
+     * @param-immediately-invoked-callable  $predicate
      * @return ?K
      */
     public static function firstKey(array $array, ?callable $predicate = null)
@@ -162,6 +169,7 @@ class Arrays
      * @template V
      * @param  array<K, V>  $array
      * @param  ?callable(V, K, array<K, V>): bool  $predicate
+     * @param-immediately-invoked-callable  $predicate
      * @return ?K
      */
     public static function lastKey(array $array, ?callable $predicate = null)
@@ -215,8 +223,9 @@ class Arrays
     }
     /**
      * Returns only those array items, which matches a regular expression $pattern.
-     * @param  string[]  $array
-     * @return string[]
+     * @template K of array-key
+     * @param  array<K, string>  $array
+     * @return array<K, string>
      * @param bool|int $invert
      */
     public static function grep(
@@ -234,7 +243,7 @@ class Arrays
     /**
      * Transforms multidimensional array to flat array.
      * @param  array<mixed>  $array
-     * @return array<mixed>
+     * @return ($preserveKeys is true ? array<mixed> : list<mixed>)
      */
     public static function flatten(array $array, bool $preserveKeys = \false): array
     {
@@ -360,6 +369,7 @@ class Arrays
      * @template V
      * @param  array<K, V>  $array
      * @param  callable(V, K, array<K, V>): bool  $predicate
+     * @param-immediately-invoked-callable  $predicate
      */
     public static function some(iterable $array, callable $predicate): bool
     {
@@ -376,6 +386,7 @@ class Arrays
      * @template V
      * @param  array<K, V>  $array
      * @param  callable(V, K, array<K, V>): bool  $predicate
+     * @param-immediately-invoked-callable  $predicate
      */
     public static function every(iterable $array, callable $predicate): bool
     {
@@ -392,6 +403,7 @@ class Arrays
      * @template V
      * @param  array<K, V>  $array
      * @param  callable(V, K, array<K, V>): bool  $predicate
+     * @param-immediately-invoked-callable  $predicate
      * @return array<K, V>
      */
     public static function filter(array $array, callable $predicate): array
@@ -411,6 +423,7 @@ class Arrays
      * @template R
      * @param  array<K, V>  $array
      * @param  callable(V, K, array<K, V>): R  $transformer
+     * @param-immediately-invoked-callable  $transformer
      * @return array<K, R>
      */
     public static function map(iterable $array, callable $transformer): array
@@ -430,6 +443,7 @@ class Arrays
      * @template ResV
      * @param  array<K, V>  $array
      * @param  callable(V, K, array<K, V>): ?array{ResK, ResV}  $transformer
+     * @param-immediately-invoked-callable  $transformer
      * @return array<ResK, ResV>
      */
     public static function mapWithKeys(array $array, callable $transformer): array
@@ -497,8 +511,9 @@ class Arrays
     }
     /**
      * Returns a copy of $array where every item is cast to string and wrapped with $prefix and $suffix.
-     * @param  string[]  $array
-     * @return string[]
+     * @template K of array-key
+     * @param  array<K, string>  $array
+     * @return array<K, string>
      */
     public static function wrap(array $array, string $prefix = '', string $suffix = ''): array
     {

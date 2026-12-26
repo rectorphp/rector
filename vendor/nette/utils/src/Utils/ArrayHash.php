@@ -39,6 +39,7 @@ class ArrayHash extends \stdClass implements \ArrayAccess, \Countable, \Iterator
             yield $key => $this->{$key};
         }
     }
+    /** @return int<0, max> */
     public function count(): int
     {
         return count((array) $this);

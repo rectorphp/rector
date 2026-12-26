@@ -21,7 +21,7 @@ final class Reflection
         return Validators::isBuiltinType($type);
     }
     /**
-     * @deprecated use Nette\Utils\Validators::isClassKeyword()
+     * @deprecated 4.0 use Nette\Utils\Validators::isClassKeyword()
      */
     public static function isClassKeyword(string $name): bool
     {

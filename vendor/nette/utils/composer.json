@@ -1,23 +1,20 @@
 {
     "name": "nette\/utils",
-    "description": "\ud83d\udee0  Nette Utils: lightweight utilities for string & array manipulation, image handling, safe JSON encoding\/decoding, validation, slug or strong password generating etc.",
+    "description": "\ud83d\udee0 Nette Utils: small, well-tested helpers you would otherwise write yourself. Strings and arrays with UTF-8 in mind, safe JSON, images, validators, the file system and more.",
     "keywords": [
         "nette",
-        "images",
-        "json",
-        "password",
-        "validation",
-        "utility",
-        "string",
-        "array",
-        "core",
-        "slugify",
+        "utilities",
+        "helpers",
+        "strings",
+        "arrays",
         "utf-8",
-        "unicode",
-        "paginator",
-        "datetime"
+        "json",
+        "images",
+        "validation",
+        "filesystem",
+        "slug"
     ],
-    "homepage": "https:\/\/nette.org",
+    "homepage": "https:\/\/doc.nette.org\/utils",
     "license": [
         "BSD-3-Clause",
         "GPL-2.0-only",
@@ -27,10 +24,6 @@
         {
             "name": "David Grudl",
             "homepage": "https:\/\/davidgrudl.com"
-        },
-        {
-            "name": "Nette Community",
-            "homepage": "https:\/\/nette.org\/contributors"
         }
     ],
     "require": {

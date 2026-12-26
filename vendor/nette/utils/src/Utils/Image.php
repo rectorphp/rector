@@ -18,7 +18,6 @@ use function extension_loaded, is_array, is_int, is_string;
  * $image->sharpen();
  * $image->send();
  * </code>
- *
  * @method Image affine(array<int, float|int> $affine, ?array{x: int, y: int, width: int, height: int} $clip = null)
  * @method void alphaBlending(bool $enable)
  * @method void antialias(bool $enable)

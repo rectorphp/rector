@@ -9,7 +9,6 @@ namespace RectorPrefix202612\Nette\Utils;
 
 use RectorPrefix202612\Nette;
 use function is_resource, is_string, strlen;
-use const PHP_VERSION_ID;
 /**
  * Represents a process, which can be started and controlled (reading output, writing input, waiting for completion).
  */
@@ -20,7 +19,13 @@ final class Process
      */
     private ?float $timeout;
     private const PollInterval = 10000;
+    /** seconds in which a writing process refills the pipe, much sooner than a sleep ends */
+    private const RefillTime = 0.0002;
+    /** seconds after which reading of endless output is interrupted */
+    private const MaxDrainTime = 0.05;
     private const DefaultTimeout = 60;
+    /** input of this size fits into the pipe even when the process does not read it */
+    private const MaxPipedInput = 4096;
     private const StdIn = 0;
     private const StdOut = 1;
     private const StdErr = 2;
@@ -28,7 +33,7 @@ final class Process
     private $process;
     /** @var array<string, mixed>  result of proc_get_status() */
     private array $status = ['running' => \true];
-    /** @var resource */
+    /** @var ?resource  null when the process reads the resource of the caller itself */
     private $inputPipe;
     /** @var array<int, resource|string[]>  pipe resources, or ['file', path, mode] descriptors for discarded output */
     private array $outputPipes = [];
@@ -38,8 +43,6 @@ final class Process
     private array $outputBufferOffsets = [];
     /** @var array<int, true> Output IDs whose target resource was supplied by the caller and must not be closed here. */
     private array $callerOutputs = [];
-    /** @var array<int, true> Output IDs whose pipe is backed by a temporary file (Windows < 8.5 workaround). */
-    private array $fileBackedOutputs = [];
     private float $startTime;
     private bool $detached = \false;
     /**
@@ -49,7 +52,7 @@ final class Process
      * @param  list<string>   $arguments  Arguments passed to the executable.
      * @param  string[]|null  $env        Environment variables or null to use the same environment as the current process.
      * @param  array<string, mixed>  $options  Options for proc_open(); on Windows the executable is launched directly, without cmd.exe.
-     * @param  mixed          $stdin      Input: string, a readable resource (its content is copied to STDIN),
+     * @param  mixed          $stdin      Input: string, a readable resource (a file or a pipe is read by the process itself),
      *                                    a Process (its STDOUT is piped in), or null (STDIN stays open for writeStdInput()).
      * @param  mixed          $stdout     Output target: string filename, a writable resource backed by a real OS file descriptor
      *                                    (not php://memory etc.), false to discard, or null to capture into memory.
@@ -67,7 +70,7 @@ final class Process
      * @param  string         $command    Shell command to run.
      * @param  string[]|null  $env        Environment variables or null to use the same environment as the current process.
      * @param  array<string, mixed>  $options  Options for proc_open(), e.g. ['bypass_shell' => true] on Windows to skip cmd.exe.
-     * @param  mixed          $stdin      Input: string, a readable resource (its content is copied to STDIN),
+     * @param  mixed          $stdin      Input: string, a readable resource (a file or a pipe is read by the process itself),
      *                                    a Process (its STDOUT is piped in), or null (STDIN stays open for writeStdInput()).
      * @param  mixed          $stdout     Output target: string filename, a writable resource backed by a real OS file descriptor
      *                                    (not php://memory etc.), false to discard, or null to capture into memory.
@@ -90,19 +93,37 @@ final class Process
     private function __construct($command, ?array $env, array $options, ?string $directory, $stdin, $stdout, $stderr, ?float $timeout)
     {
         $this->timeout = $timeout;
-        $descriptors = [self::StdIn => $this->createInputDescriptor($stdin), self::StdOut => $this->createOutputDescriptor(self::StdOut, $stdout), self::StdErr => $this->createOutputDescriptor(self::StdErr, $stderr)];
-        $process = @proc_open($command, $descriptors, $pipes, $directory, $env, $options);
-        // @ is escalated to exception
+        $input = $this->spoolInput($stdin);
+        $descriptors = [self::StdIn => $this->createInputDescriptor($input), self::StdOut => $this->createOutputDescriptor(self::StdOut, $stdout), self::StdErr => $this->createOutputDescriptor(self::StdErr, $stderr)];
+        $pipes = [];
+        $error = '';
+        $start = function () use ($command, &$descriptors, &$pipes, $directory, $env, $options, &$error) {
+            return Callback::invokeSafe('proc_open', [$command, $descriptors, &$pipes, $directory, $env, $options], function (string $message) use (&$error): void {
+                $error = $message;
+            });
+        };
+        $process = $start();
+        if (!$process && is_resource($stdin) && $input === $stdin && strpos($error, 'filtered stream') !== \false) {
+            // a stream with a filter cannot be handed over, which only this failure reveals; nothing has been started yet
+            $descriptors[self::StdIn] = $input = $this->storeInput($stdin);
+            $process = $start();
+        }
         if (!is_resource($process)) {
-            throw new ProcessFailedException('Failed to start process: ' . Helpers::getLastError());
+            throw new ProcessFailedException("Failed to start process: {$error}");
         }
         $this->process = $process;
         [$this->inputPipe, $this->outputPipes[self::StdOut], $this->outputPipes[self::StdErr]] = $pipes + $descriptors;
         if ($stdin instanceof self) {
-            // the source process hands over its STDOUT pipe; from now on this process owns it
+            // the source process hands over its STDOUT pipe: the child has its own copy of the read end, the parent's
+            // copy is closed, otherwise the source would not get a broken pipe when this process exits
+            fclose($this->inputPipe);
             unset($stdin->outputBuffers[self::StdOut], $stdin->outputBufferOffsets[self::StdOut], $stdin->outputPipes[self::StdOut]);
         }
-        $this->writeInitialInput($stdin);
+        if (is_resource($stdin) && $this->inputPipe === $stdin) {
+            $this->inputPipe = null;
+            // belongs to the caller
+        }
+        $this->writeInitialInput($input);
         $this->startTime = microtime(\true);
     }
     public function __destruct()
@@ -130,7 +151,8 @@ final class Process
         $this->closeOutputPipes();
     }
     /**
-     * Checks if the process is currently running.
+     * Checks if the process is currently running. Reads the output captured in the meantime, so the process
+     * does not stop when it fills the pipe.
      */
     public function isRunning(): bool
     {
@@ -138,7 +160,9 @@ final class Process
             return \false;
         }
         $this->status = proc_get_status($this->process);
-        if (!$this->status['running']) {
+        if ($this->status['running']) {
+            $this->drainPipes();
+        } else {
             $this->close();
         }
         return $this->status['running'];
@@ -146,14 +170,13 @@ final class Process
     /**
      * Finishes the process by waiting for its completion. While waiting, the captured output is read
      * continuously and kept in memory; an optional callback is invoked with each new output/error chunk.
-     *
      * @param  (\Closure(string, string): void)|null  $callback
+     * @param-immediately-invoked-callable  $callback
      */
     public function wait(?\Closure $callback = null): void
     {
         while ($this->isRunning()) {
             $this->enforceTimeout();
-            $this->drainPipes();
             $this->dispatchCallback($callback);
             usleep(self::PollInterval);
         }
@@ -161,13 +184,19 @@ final class Process
     }
     /**
      * Reads any new data from the captured pipes into the buffers, so a process producing more output
-     * than the OS pipe buffer holds does not block. With $final (process already finished) reads to EOF.
+     * than the OS pipe buffer holds does not block. Goes on while the process keeps writing, up to MaxDrainTime.
      */
-    private function drainPipes(bool $final = \false): void
+    private function drainPipes(): void
     {
-        foreach ([self::StdOut, self::StdErr] as $id) {
-            $this->readFromPipe($id, $final);
-        }
+        $now = $until = microtime(\true);
+        $end = $now + self::MaxDrainTime;
+        do {
+            $length = $this->readFromPipe(self::StdOut) + $this->readFromPipe(self::StdErr);
+            $now = microtime(\true);
+            if ($length) {
+                $until = min($now + self::RefillTime, $end);
+            }
+        } while ($now < $until);
     }
     /**
      * Terminates the running process if it is still running.
@@ -264,7 +293,6 @@ final class Process
             throw new Nette\InvalidStateException('Cannot read output: it is not captured (it was redirected, discarded or piped).');
         } elseif ($this->isRunning()) {
             $this->enforceTimeout();
-            $this->readFromPipe($id);
         }
         return $this->extractNewData($id);
     }
@@ -296,6 +324,7 @@ final class Process
      */
     private function writeToPipe(string $string): void
     {
+        assert($this->inputPipe !== null);
         $length = strlen($string);
         for ($written = 0; $written < $length; $written += $bytes) {
             $bytes = fwrite($this->inputPipe, (string) substr($string, $written));
@@ -339,61 +368,92 @@ final class Process
         }
     }
     /**
-     * Reads any new data from the specified pipe and appends it to the buffer. Does nothing if the output
-     * is not captured or the pipe is already closed (or handed over to another process).
+     * Reads the data waiting in the specified pipe, appends it to the buffer and returns its length. Does nothing
+     * if the output is not captured or the pipe is already closed (or handed over to another process).
      */
-    private function readFromPipe(int $id, bool $final = \false): void
+    private function readFromPipe(int $id): int
     {
         $pipe = $this->outputPipes[$id] ?? null;
         if (!isset($this->outputBuffers[$id]) || !is_resource($pipe)) {
-            return;
-        } elseif (isset($this->fileBackedOutputs[$id])) {
-            // Windows < 8.5: captured output is a temporary file; read whatever was appended since last time
-            fseek($pipe, strlen($this->outputBuffers[$id]));
-            $this->outputBuffers[$id] .= stream_get_contents($pipe);
-        } elseif ($final) {
-            // the process has finished, everything is buffered in the pipe; non-blocking read on POSIX
-            // (cannot hang on a leaked descendant still holding the write end), blocking read to EOF on
-            // Windows, where non-blocking mode does not work and stream_select() may miss buffered data
-            stream_set_blocking($pipe, Helpers::IsWindows);
-            $this->outputBuffers[$id] .= stream_get_contents($pipe);
-        } else {
-            // non-blocking drain: stream_set_blocking(false) works on POSIX only, so reads are also
-            // guarded by stream_select(), which works on Windows pipes since PHP 8.5 (PeekNamedPipe fix)
-            stream_set_blocking($pipe, \false);
-            $read = [$pipe];
-            $write = $except = [];
-            while (@stream_select($read, $write, $except, 0, 0) > 0) {
-                // @ an interrupting signal triggers a warning
-                $chunk = fread($pipe, 8192);
-                if ($chunk === \false || $chunk === '') {
-                    break;
-                }
-                $this->outputBuffers[$id] .= $chunk;
-                $read = [$pipe];
-            }
+            return 0;
         }
+        // a pipe on Windows always blocks, so only what is waiting in it is read
+        stream_set_blocking($pipe, \false);
+        $data = stream_get_contents($pipe, Helpers::IsWindows ? self::getWaitingBytes($pipe) : null);
+        $this->outputBuffers[$id] .= $data;
+        return strlen($data);
     }
     /**
-     * Sends the initial input to the process: writes and closes a string or stream input,
+     * Returns the number of bytes that can be read from the pipe on Windows without blocking, or null if it cannot be found out.
+     * @param  resource  $pipe
+     */
+    private static function getWaitingBytes($pipe): ?int
+    {
+        $stat = @fstat($pipe);
+        // @ Windows does not guarantee it for pipes
+        return $stat ? $stat['size'] + stream_get_meta_data($pipe)['unread_bytes'] : null;
+    }
+    /**
+     * Moves a string that might not fit into the pipe, or a stream the process cannot read itself (memory, HTTP,
+     * a partly read file), to a temporary file, which the process reads at its own pace. Any other input is returned as is.
+     * @param mixed $input
+     * @return mixed
+     */
+    private function spoolInput($input)
+    {
+        if (is_string($input)) {
+            $direct = strlen($input) <= self::MaxPipedInput;
+        } elseif (is_resource($input)) {
+            $meta = stream_get_meta_data($input);
+            // what PHP has already read from a pipe into its buffer would be lost,
+            // and the position in a file does not match the data when the stream has a filter
+            $direct = $meta['stream_type'] === 'STDIO' && ($meta['seekable'] ? ftell($input) === 0 : !$meta['unread_bytes']);
+        } else {
+            $direct = \true;
+        }
+        return $direct ? $input : $this->storeInput($input);
+    }
+    /**
+     * Copies a string or the rest of a stream to a temporary file.
+     * @return resource
+     * @param mixed $input
+     */
+    private function storeInput($input)
+    {
+        $file = tmpfile();
+        if (is_string($input)) {
+            $stored = $file && @fwrite($file, $input) === strlen($input);
+            // @ is escalated to exception
+        } else {
+            do {
+                // stream_copy_to_stream() fails on Windows before PHP 8.6 when there is nothing left to read
+                $chunk = @fread($input, 8192);
+                // @ is escalated to exception
+                $stored = $file && $chunk !== \false && @fwrite($file, $chunk) === strlen($chunk);
+                // @ is escalated to exception
+            } while ($stored && $chunk !== '');
+        }
+        if (!$stored) {
+            throw new Nette\IOException('Unable to store the input of the process in a temporary file. ' . Helpers::getLastError());
+        }
+        rewind($file);
+        return $file;
+    }
+    /**
+     * Sends the initial input to the process: writes a string and closes STDIN (a resource needs no writing),
      * or leaves STDIN open when input is null (until closeStdInput()) or another Process (fed by that process).
      * The input type was already validated by createInputDescriptor().
-     *
-     * Note: a string or stream input is written upfront, so if it is large and the process does not read it
-     * while filling its own output, this can block; in that case pass null and feed STDIN via writeStdInput().
      * @param mixed $input
      */
     private function writeInitialInput($input): void
     {
         if ($input === null || $input instanceof self) {
+            return;
             // STDIN stays open
         } elseif (is_string($input)) {
             $this->writeToPipe($input);
-            $this->closeStdInput();
-        } elseif (is_resource($input)) {
-            stream_copy_to_stream($input, $this->inputPipe);
-            $this->closeStdInput();
         }
+        $this->closeStdInput();
     }
     /**
      * Validates the input and determines the STDIN descriptor based on its type.
@@ -402,8 +462,10 @@ final class Process
      */
     private function createInputDescriptor($input)
     {
-        if ($input === null || is_string($input) || is_resource($input)) {
+        if ($input === null || is_string($input)) {
             return ['pipe', 'r'];
+        } elseif (is_resource($input)) {
+            return $input;
         } elseif (!$input instanceof self) {
             throw new Nette\InvalidArgumentException('Input must be string, resource, Process or null, ' . get_debug_type($input) . ' given.');
         } elseif (Helpers::IsWindows) {
@@ -430,11 +492,6 @@ final class Process
         } elseif ($output === null) {
             $this->outputBuffers[$id] = '';
             $this->outputBufferOffsets[$id] = 0;
-            if (Helpers::IsWindows && PHP_VERSION_ID < 80500) {
-                // Windows < 8.5: stream_select() doesn't work on pipes, capture into a temp file that reads non-blockingly
-                $this->fileBackedOutputs[$id] = \true;
-                return tmpfile();
-            }
             return ['pipe', 'w'];
         } else {
             throw new Nette\InvalidArgumentException('Output must be string, resource, bool or null, ' . get_debug_type($output) . ' given.');
@@ -445,14 +502,13 @@ final class Process
      */
     private function close(): void
     {
-        $this->drainPipes(\true);
+        $this->drainPipes();
         $this->closeStdInput();
         $this->closeOutputPipes();
         proc_close($this->process);
     }
     /**
      * Closes the output pipes that this class opened; resources supplied by the caller are left untouched.
-     * (The temporary file backing captured output on Windows < 8.5 is removed by fclose() itself.)
      */
     private function closeOutputPipes(): void
     {

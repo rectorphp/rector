@@ -198,6 +198,7 @@ class Validators
     }
     /**
      * Checks if the value is a valid UTF-8 string.
+     * @phpstan-assert-if-true =string $value
      * @param mixed $value
      */
     public static function isUnicode($value): bool

@@ -10,7 +10,6 @@ namespace RectorPrefix202612\Nette\Utils;
 use RectorPrefix202612\Nette;
 /**
  * Paginating math.
- *
  * @property   int $page
  * @property-read int $firstPage
  * @property-read ?int $lastPage

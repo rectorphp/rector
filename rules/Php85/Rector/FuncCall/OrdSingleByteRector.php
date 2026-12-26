@@ -68,13 +68,14 @@ CODE_SAMPLE
             return null;
         }
         $type = $this->nodeTypeResolver->getNativeType($argExpr);
-        if (!$type->isString()->yes() && !$type->isInteger()->yes()) {
+        // only int literal can be shortened, array access on int returns null
+        if (!$argExpr instanceof Int_ && !$type->isString()->yes()) {
             return null;
         }
         $value = $this->valueResolver->getValue($argExpr);
         $isInt = is_int($value);
         if (!$argExpr instanceof Int_) {
-            return $this->refactorStringType($argExpr, $isInt, $args, $node);
+            return $this->refactorStringType($argExpr, $args, $node);
         }
         return $this->refactorInt($value, $isInt, $args, $node);
     }
@@ -85,12 +86,9 @@ CODE_SAMPLE
     /**
      * @param Arg[] $args
      */
-    private function refactorStringType(Expr $argExpr, bool $isInt, array $args, FuncCall $funcCall): ?\PhpParser\Node\Expr\FuncCall
+    private function refactorStringType(Expr $argExpr, array $args, FuncCall $funcCall): ?\PhpParser\Node\Expr\FuncCall
     {
         if ($argExpr instanceof ArrayDimFetch) {
-            return null;
-        }
-        if ($isInt) {
             return null;
         }
         $args[0]->value = new ArrayDimFetch($argExpr, new Int_(0));

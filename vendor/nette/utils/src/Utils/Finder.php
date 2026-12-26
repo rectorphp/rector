@@ -17,7 +17,6 @@ use const DIRECTORY_SEPARATOR, GLOB_NOESCAPE, GLOB_NOSORT, GLOB_ONLYDIR;
  *     ->size('> 10kB')
  *     ->from('.')
  *     ->exclude('temp');
- *
  * @implements \IteratorAggregate<string, FileInfo>
  */
 class Finder implements \IteratorAggregate

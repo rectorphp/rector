@@ -109,7 +109,8 @@ class DateTime extends \DateTime implements \JsonSerializable
     private function apply(string $datetime, ?\DateTimeZone $timezone = null, bool $ctr = \false): void
     {
         $relPart = '';
-        $absPart = preg_replace_callback('/[+-]?\s*\d+\s+((microsecond|millisecond|[mµu]sec)s?|[mµ]s|sec(ond)?s?|min(ute)?s?|hours?)(\s+ago)?\b/iu', function ($m) use (&$relPart) {
+        // (*SKIP) prevents quadratic time on a long run of spaces or digits
+        $absPart = preg_replace_callback('/[+-]?\s*+(*SKIP)\d++(*SKIP)\s++((microsecond|millisecond|[mµu]sec)s?|[mµ]s|sec(ond)?s?|min(ute)?s?|hours?)(\s+ago)?\b/iu', function ($m) use (&$relPart) {
             $relPart .= $m[0] . ' ';
             return '';
         }, $datetime);
