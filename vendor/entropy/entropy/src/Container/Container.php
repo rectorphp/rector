@@ -202,10 +202,15 @@ class Container
     public function findByContract(string $contractClass): array
     {
         $this->warmUpInstanceServices($contractClass);
-        $matches = array_filter($this->instances, fn(object $instance): bool => $instance instanceof $contractClass);
         // return a plain 0-indexed list; class-string keys would turn a variadic spread
         // (e.g. new Traverser(...$services)) into named arguments
-        return array_values($matches);
+        $matches = [];
+        foreach ($this->instances as $instance) {
+            if ($instance instanceof $contractClass) {
+                $matches[] = $instance;
+            }
+        }
+        return $matches;
     }
     /**
      * Forget every factory, discovery registration and cached instance whose class is-a $contract,
@@ -247,13 +252,14 @@ class Container
     }
     private function warmUpInstanceServices(string $contractClass): void
     {
-        // warm up both factory-backed services and bare-registered classes of the contract
-        $knownClasses = array_merge(array_keys($this->serviceFactories), array_keys($this->registeredClasses));
-        foreach ($knownClasses as $knownClass) {
-            if (!is_a($knownClass, $contractClass, \true)) {
+        // warm up both factory-backed services and bare-registered classes of the contract, not built yet
+        $missingClasses = array_diff_key($this->serviceFactories + $this->registeredClasses, $this->instances);
+        foreach (array_keys($missingClasses) as $knownClass) {
+            // built meanwhile, as a dependency of a previous one
+            if (isset($this->instances[$knownClass])) {
                 continue;
             }
-            if (isset($this->instances[$knownClass])) {
+            if (!is_a($knownClass, $contractClass, \true)) {
                 continue;
             }
             // warm up cache if not yet

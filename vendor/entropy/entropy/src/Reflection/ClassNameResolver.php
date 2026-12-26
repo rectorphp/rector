@@ -37,68 +37,33 @@ final class ClassNameResolver
         if ($code === \false) {
             return [];
         }
-        $tokens = token_get_all($code);
+        $declarationsCode = self::cutAfterLastDeclaration($code);
+        if ($declarationsCode === null) {
+            return [];
+        }
+        $tokens = token_get_all($declarationsCode);
+        // T_ENUM exists on PHP 8.1+, T_NAME_QUALIFIED on PHP 8.0+
+        $enumTokenId = defined('T_ENUM') ? \T_ENUM : null;
+        $nameQualifiedTokenId = defined('T_NAME_QUALIFIED') ? \T_NAME_QUALIFIED : null;
         $namespace = '';
         $fqns = [];
-        $count = count($tokens);
-        for ($i = 0; $i < $count; ++$i) {
-            $t = $tokens[$i];
-            if (!is_array($t)) {
+        // id of the previous token, whitespace and comments excluded
+        $previousId = null;
+        // a single-char token is a string, its [0] never equals an int token id
+        foreach ($tokens as $i => $token) {
+            $id = $token[0];
+            if (in_array($id, [\T_WHITESPACE, \T_COMMENT, \T_DOC_COMMENT], \true)) {
                 continue;
             }
-            // Handle "namespace Foo\Bar;" and "namespace Foo\Bar {"
-            if ($t[0] === \T_NAMESPACE) {
-                $namespace = '';
-                for ($j = $i + 1; $j < $count; ++$j) {
-                    $tj = $tokens[$j];
-                    if ($tj === ';' || $tj === '{') {
-                        break;
-                    }
-                    if (!is_array($tj)) {
-                        continue;
-                    }
-                    // PHP 8+: T_NAME_QUALIFIED can appear; PHP 7: it's T_STRING + T_NS_SEPARATOR
-                    if ($tj[0] === \T_STRING || $tj[0] === \T_NS_SEPARATOR || defined('T_NAME_QUALIFIED') && $tj[0] === \T_NAME_QUALIFIED) {
-                        $namespace .= $tj[1];
-                    }
-                }
-                $namespace = trim($namespace, "\\ \t\n\r\x00\v");
-                continue;
-            }
-            // Detect class-likes (class/interface/trait/enum)
-            $isEnum = defined('T_ENUM') && $t[0] === \T_ENUM;
-            if (!in_array($t[0], [\T_CLASS, \T_INTERFACE, \T_TRAIT], \true) && !$isEnum) {
-                continue;
-            }
-            $prev = self::previousNonWhitespaceToken($tokens, $i);
-            // Skip "::class" constant
-            if (is_array($prev) && $prev[0] === \T_DOUBLE_COLON) {
-                continue;
-            }
-            // Skip anonymous classes: "new class (...)"
-            if (is_array($prev) && $prev[0] === \T_NEW) {
-                continue;
-            }
-            // Next T_STRING is the getName (skip whitespace, attributes/comments, etc.)
-            $name = null;
-            for ($j = $i + 1; $j < $count; ++$j) {
-                $tj = $tokens[$j];
-                if (!is_array($tj)) {
-                    continue;
-                }
-                if ($tj[0] === \T_STRING) {
-                    $name = $tj[1];
-                    break;
-                }
-                // If we hit "{" or "(" before getName, something is off (e.g. anonymous or invalid)
-                if ($tj[0] === ord('{') || $tj[0] === ord('(')) {
-                    break;
+            if ($id === \T_NAMESPACE) {
+                $namespace = self::resolveNamespace($tokens, $i, $nameQualifiedTokenId);
+            } elseif (in_array($id, [\T_CLASS, \T_INTERFACE, \T_TRAIT, $enumTokenId], \true) && $previousId !== \T_DOUBLE_COLON && $previousId !== \T_NEW) {
+                $name = self::resolveName($tokens, $i);
+                if ($name !== null) {
+                    $fqns[] = $namespace !== '' ? $namespace . '\\' . $name : $name;
                 }
             }
-            if ($name === null) {
-                continue;
-            }
-            $fqns[] = $namespace !== '' ? $namespace . '\\' . $name : $name;
+            $previousId = $id;
         }
         // De-duplicate while preserving order (in case of weird tokenization)
         /** @var class-string[] $uniqueFqns */
@@ -106,17 +71,54 @@ final class ClassNameResolver
         return $uniqueFqns;
     }
     /**
-     * @param array<int, mixed> $tokens
-     * @return array{0:int,1:string,2:int}|string|null
+     * Code up to the "{" after the last word that could declare a class-like, so the class body is never
+     * tokenized. The word may also be in a comment or a string, tokens decide that later. Null when there is none.
      */
-    private static function previousNonWhitespaceToken(array $tokens, int $index)
+    private static function cutAfterLastDeclaration(string $code): ?string
     {
-        for ($i = $index - 1; $i >= 0; --$i) {
-            $t = $tokens[$i];
-            if (is_array($t) && in_array($t[0], [\T_WHITESPACE, \T_COMMENT, \T_DOC_COMMENT], \true)) {
-                continue;
+        // "$class" and "::class" never declare anything
+        $pattern = '/(?<![\w$]|::)(?:class|interface|trait|enum)\b/i';
+        if (!preg_match_all($pattern, $code, $matches, \PREG_OFFSET_CAPTURE)) {
+            return null;
+        }
+        $lastMatch = end($matches[0]);
+        $bracePosition = strpos($code, '{', $lastMatch[1]);
+        return $bracePosition === \false ? $code : (string) substr($code, 0, $bracePosition + 1);
+    }
+    /**
+     * Handle "namespace Foo\Bar;" and "namespace Foo\Bar {"
+     *
+     * @param array<int, array{0: int, 1: string, 2: int}|string> $tokens
+     */
+    private static function resolveNamespace(array $tokens, int $index, ?int $nameQualifiedTokenId): string
+    {
+        $namespace = '';
+        $count = count($tokens);
+        for ($i = $index + 1; $i < $count; ++$i) {
+            $token = $tokens[$i];
+            if ($token === ';' || $token === '{') {
+                break;
             }
-            return $t;
+            // PHP 8+: T_NAME_QUALIFIED can appear; PHP 7: it's T_STRING + T_NS_SEPARATOR
+            if (is_array($token) && in_array($token[0], [\T_STRING, \T_NS_SEPARATOR, $nameQualifiedTokenId], \true)) {
+                $namespace .= $token[1];
+            }
+        }
+        return trim($namespace, '\\');
+    }
+    /**
+     * The first T_STRING after the class-like keyword is its name
+     *
+     * @param array<int, array{0: int, 1: string, 2: int}|string> $tokens
+     */
+    private static function resolveName(array $tokens, int $index): ?string
+    {
+        $count = count($tokens);
+        for ($i = $index + 1; $i < $count; ++$i) {
+            $token = $tokens[$i];
+            if (is_array($token) && $token[0] === \T_STRING) {
+                return $token[1];
+            }
         }
         return null;
     }

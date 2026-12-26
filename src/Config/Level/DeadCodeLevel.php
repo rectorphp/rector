@@ -29,7 +29,6 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedConstructorParamRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPrivateMethodParameterRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPrivateMethodRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPromotedPropertyRector;
-use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPublicMethodParameterRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessAssignFromPropertyPromotionRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnExprInConstructRector;
@@ -160,7 +159,6 @@ final class DeadCodeLevel
         RemoveUnusedPromotedPropertyRector::class,
         RemoveUnusedPrivateMethodParameterRector::class,
         RemoveTestsOverriddenPrivateMethodParameterRector::class,
-        RemoveUnusedPublicMethodParameterRector::class,
         RemoveUnusedPrivateMethodRector::class,
         RemoveUnreachableStatementRector::class,
         RemoveUnusedVariableAssignRector::class,
