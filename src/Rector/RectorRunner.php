@@ -93,19 +93,20 @@ CODE_SAMPLE;
         /** @var non-empty-array<Node>|Node $refactoredNode */
         $rectorWithLineChange = new RectorWithLineChange(get_class($rector), $node->getStartLine());
         $file->addRectorClassWithLine($rectorWithLineChange);
-        /** @var MutatingScope|null $currentScope */
-        $currentScope = $node->getAttribute(AttributeKey::SCOPE);
-        $this->refreshScopeNodes($refactoredNode, $filePath, $currentScope);
+        $this->refreshScopeNodes($refactoredNode, $filePath, $node);
         return $refactoredNode;
     }
     /**
      * @param Node[]|Node $node
      */
-    private function refreshScopeNodes($node, string $filePath, ?MutatingScope $mutatingScope): void
+    private function refreshScopeNodes($node, string $filePath, Node $replacedNode): void
     {
-        $nodes = $node instanceof Node ? [$node] : $node;
-        foreach ($nodes as $node) {
+        /** @var MutatingScope|null $mutatingScope */
+        $mutatingScope = $replacedNode->getAttribute(AttributeKey::SCOPE);
+        if ($node instanceof Node) {
             $this->changedNodeScopeRefresher->refresh($node, $filePath, $mutatingScope);
+            return;
         }
+        $this->changedNodeScopeRefresher->refreshNodes($node, $filePath, $mutatingScope, $replacedNode);
     }
 }

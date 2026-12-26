@@ -1196,6 +1196,7 @@ class ComposerStaticInit0665450081ce082b85d2ca2f1f083b8d
         'Rector\\Application\\ApplicationFileProcessor' => __DIR__ . '/../..' . '/src/Application/ApplicationFileProcessor.php',
         'Rector\\Application\\ChangedNodeScopeRefresher' => __DIR__ . '/../..' . '/src/Application/ChangedNodeScopeRefresher.php',
         'Rector\\Application\\FileProcessor' => __DIR__ . '/../..' . '/src/Application/FileProcessor.php',
+        'Rector\\Application\\MovedStmtsResolver' => __DIR__ . '/../..' . '/src/Application/MovedStmtsResolver.php',
         'Rector\\Application\\NodeAttributeReIndexer' => __DIR__ . '/../..' . '/src/Application/NodeAttributeReIndexer.php',
         'Rector\\Application\\Provider\\CurrentFileProvider' => __DIR__ . '/../..' . '/src/Application/Provider/CurrentFileProvider.php',
         'Rector\\Application\\RectorRegistry' => __DIR__ . '/../..' . '/src/Application/RectorRegistry.php',
