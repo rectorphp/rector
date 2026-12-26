@@ -90,37 +90,35 @@ CODE_SAMPLE
         if (!$classMethod instanceof ClassMethod) {
             return null;
         }
-        if ($classMethod->returnType instanceof Identifier && $this->isName($classMethod->returnType, 'array')) {
-            return null;
-        }
         $returns = $this->betterNodeFinder->findReturnsScoped($classMethod);
         if (!$this->returnAnalyzer->hasOnlyReturnWithExpr($classMethod, $returns)) {
             return null;
         }
-        $hasChanged = \false;
+        $arraysWithNewItems = [];
         foreach ($returns as $return) {
             if (!$return->expr instanceof Array_) {
                 return null;
             }
-            if ($return->expr->items !== []) {
-                $newItems = [];
-                foreach ($return->expr->items as $item) {
-                    if ($item !== null && $item->value instanceof String_) {
-                        $propName = $item->value->value;
-                        $newItems[] = new ArrayItem(new PropertyFetch(new Variable('this'), $propName), $item->value);
-                    }
+            $newItems = [];
+            foreach ($return->expr->items as $item) {
+                // the property name is not known, dropping the item would lose its value
+                if (!$item instanceof ArrayItem || !$item->value instanceof String_) {
+                    return null;
                 }
-                if ($newItems !== []) {
-                    $hasChanged = \true;
-                    $return->expr->items = $newItems;
-                }
+                $newItems[] = new ArrayItem(new PropertyFetch(new Variable('this'), $item->value->value), $item->value);
+            }
+            if ($newItems !== []) {
+                $arraysWithNewItems[] = [$return->expr, $newItems];
             }
         }
-        if ($hasChanged) {
-            $classMethod->name = new Identifier('__serialize');
-            $classMethod->returnType = new Identifier('array');
-            return $node;
+        if ($arraysWithNewItems === []) {
+            return null;
         }
-        return null;
+        foreach ($arraysWithNewItems as [$array, $newItems]) {
+            $array->items = $newItems;
+        }
+        $classMethod->name = new Identifier('__serialize');
+        $classMethod->returnType = new Identifier('array');
+        return $node;
     }
 }
