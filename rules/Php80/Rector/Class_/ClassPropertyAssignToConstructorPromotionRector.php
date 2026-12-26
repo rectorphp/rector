@@ -229,6 +229,9 @@ CODE_SAMPLE
             if ($this->shouldSkipPropertyOrParam($property, $param)) {
                 continue;
             }
+            if ($this->shouldSkipDefaultNotAcceptedByPropertyType($property, $param)) {
+                continue;
+            }
             if ($this->shouldSkipNarrowingVarDoc($property, $param, $constructorPhpDocInfo, $paramName)) {
                 continue;
             }
@@ -461,6 +464,21 @@ CODE_SAMPLE
             }
         }
         return $property->type instanceof Node && $param->type instanceof Node && $property->hooks !== [] && !$this->nodeComparator->areNodesEqual($property->type, $param->type);
+    }
+    /**
+     * Promoted property default must match the property type, otherwise it is a fatal error
+     */
+    private function shouldSkipDefaultNotAcceptedByPropertyType(Property $property, Param $param): bool
+    {
+        if (!$property->type instanceof Node || !$param->default instanceof Expr) {
+            return \false;
+        }
+        // param type is kept, and extended by the default type
+        if (!$this->shouldUsePropertyTypeForPromotedParam($property, $param)) {
+            return \false;
+        }
+        $propertyType = $this->staticTypeMapper->mapPhpParserNodePHPStanType($property->type);
+        return $propertyType->accepts($this->getNativeType($param->default), \true)->no();
     }
     /**
      * A class-typed property may carry a narrowing @var (e.g. native AdapterInterface, @var CacheProvider) used to
