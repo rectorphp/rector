@@ -7,6 +7,7 @@ use RectorPrefix202612\Entropy\Attribute\RelatedTest;
 use RectorPrefix202612\Entropy\Console\CommandRegistry;
 use RectorPrefix202612\Entropy\Console\Contract\CommandInterface;
 use RectorPrefix202612\Entropy\Console\ValueObject\CLIRequest;
+use RectorPrefix202612\Entropy\Reflection\OptionNameResolver;
 use RectorPrefix202612\Entropy\Reflection\ParameterOptionMarkerResolver;
 use RectorPrefix202612\Entropy\Reflection\ValueOptionNameResolver;
 use RectorPrefix202612\Entropy\Tests\Console\Input\InputParserTest;
@@ -71,7 +72,8 @@ final class InputParser
                     $options[$name] = \true;
                     continue;
                 }
-                if (is_numeric($value)) {
+                // a repeatable array option collects numeric values too
+                if (is_numeric($value) && !($valueOptionNames[$name] ?? \false)) {
                     $options[$name] = $value;
                     continue;
                 }
@@ -116,10 +118,15 @@ final class InputParser
      */
     private function resolveShortAliases(ReflectionMethod $reflectionMethod): array
     {
+        $optionNames = [];
+        foreach ($reflectionMethod->getParameters() as $reflectionParameter) {
+            $optionNames[$reflectionParameter->getName()] = OptionNameResolver::resolve($reflectionParameter);
+        }
         $shortAliases = [];
         foreach (ParameterOptionMarkerResolver::resolveShortAliases($reflectionMethod) as $shortName => $paramName) {
-            // dryRun → dry-run
-            $shortAliases[$shortName] = strtolower((string) preg_replace('/[A-Z]/', '-$0', $paramName));
+            if (isset($optionNames[$paramName])) {
+                $shortAliases[$shortName] = $optionNames[$paramName];
+            }
         }
         return $shortAliases;
     }

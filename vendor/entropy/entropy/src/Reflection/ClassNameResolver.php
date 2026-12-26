@@ -57,7 +57,7 @@ final class ClassNameResolver
             }
             if ($id === \T_NAMESPACE) {
                 $namespace = self::resolveNamespace($tokens, $i, $nameQualifiedTokenId);
-            } elseif (in_array($id, [\T_CLASS, \T_INTERFACE, \T_TRAIT, $enumTokenId], \true) && $previousId !== \T_DOUBLE_COLON && $previousId !== \T_NEW) {
+            } elseif (in_array($id, [\T_CLASS, \T_INTERFACE, \T_TRAIT, $enumTokenId], \true) && $previousId !== \T_DOUBLE_COLON) {
                 $name = self::resolveName($tokens, $i);
                 if ($name !== null) {
                     $fqns[] = $namespace !== '' ? $namespace . '\\' . $name : $name;
@@ -107,7 +107,7 @@ final class ClassNameResolver
         return trim($namespace, '\\');
     }
     /**
-     * The first T_STRING after the class-like keyword is its name
+     * The name comes right after the class-like keyword; an anonymous class has none
      *
      * @param array<int, array{0: int, 1: string, 2: int}|string> $tokens
      */
@@ -116,9 +116,10 @@ final class ClassNameResolver
         $count = count($tokens);
         for ($i = $index + 1; $i < $count; ++$i) {
             $token = $tokens[$i];
-            if (is_array($token) && $token[0] === \T_STRING) {
-                return $token[1];
+            if (in_array($token[0], [\T_WHITESPACE, \T_COMMENT, \T_DOC_COMMENT], \true)) {
+                continue;
             }
+            return is_array($token) && $token[0] === \T_STRING ? $token[1] : null;
         }
         return null;
     }

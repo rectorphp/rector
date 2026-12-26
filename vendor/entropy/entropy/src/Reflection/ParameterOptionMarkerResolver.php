@@ -21,7 +21,8 @@ final class ParameterOptionMarkerResolver
         $lines = preg_split('/\R/u', $doc) ?: [];
         foreach ($lines as $line) {
             $line = ltrim($line);
-            $line = preg_replace('#^\*\s?#', '', $line) ?? $line;
+            // strip "*", or "/**" of a single-line docblock
+            $line = preg_replace('#^/?\*+\s?#', '', $line) ?? $line;
             // Match: @option $name
             if (!preg_match('/^@option\s+\$([A-Za-z_]\w*)\b/', $line, $m)) {
                 continue;
@@ -43,7 +44,8 @@ final class ParameterOptionMarkerResolver
         $lines = preg_split('/\R/u', $doc) ?: [];
         foreach ($lines as $line) {
             $line = ltrim($line);
-            $line = preg_replace('#^\*\s?#', '', $line) ?? $line;
+            // strip "*", or "/**" of a single-line docblock
+            $line = preg_replace('#^/?\*+\s?#', '', $line) ?? $line;
             // Match: @option $name -x
             if (!preg_match('/^@option\s+\$([A-Za-z_]\w*)\s+-([A-Za-z])\b/', $line, $m)) {
                 continue;

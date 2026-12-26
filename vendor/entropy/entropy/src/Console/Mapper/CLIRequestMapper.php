@@ -7,12 +7,12 @@ use RectorPrefix202612\Entropy\Attribute\RelatedTest;
 use RectorPrefix202612\Entropy\Console\Contract\CommandInterface;
 use RectorPrefix202612\Entropy\Console\Exception\ConsoleInputMappingException;
 use RectorPrefix202612\Entropy\Console\ValueObject\CLIRequest;
+use RectorPrefix202612\Entropy\Reflection\OptionNameResolver;
 use RectorPrefix202612\Entropy\Reflection\ParameterOptionMarkerResolver;
 use RectorPrefix202612\Entropy\Tests\Console\Mapper\CLIRequestMapperTest;
 use RectorPrefix202612\Entropy\Validation\Assert;
 use ReflectionMethod;
 use ReflectionNamedType;
-use ReflectionParameter;
 use ReflectionType;
 /**
  * @see \Entropy\Tests\Console\Mapper\CLIRequestMapperTest
@@ -47,12 +47,7 @@ final class CLIRequestMapper
             $name = $reflectionParameter->getName();
             $type = $reflectionParameter->getType();
             $isBool = $type instanceof ReflectionNamedType && $type->getName() === 'bool';
-            // option name: dryRun → dry-run
-            $optionName = $this->camelToKebab($name);
-            // enable singular --option to parameter plural $options
-            if ($key !== 0 && $this->isArrayType($reflectionParameter, $type) && substr_compare($optionName, 's', -strlen('s')) === 0) {
-                $optionName = (string) substr($optionName, 0, -1);
-            }
+            $optionName = OptionNameResolver::resolve($reflectionParameter);
             // 1) Options always win (if present)
             if (array_key_exists($optionName, $options)) {
                 $value = $cliRequest->option($optionName);
@@ -91,7 +86,7 @@ final class CLIRequestMapper
                 continue;
             }
             // 3) array-typed param: consume all remaining positionals into a single array argument
-            if ($this->isArrayType($reflectionParameter, $type)) {
+            if (OptionNameResolver::isArray($reflectionParameter)) {
                 $remaining = array_slice($positionals, $positionIndex);
                 $positionIndex = count($positionals);
                 // report missing value
@@ -132,18 +127,6 @@ final class CLIRequestMapper
             throw new ConsoleInputMappingException(sprintf('Unknown option%s: %s', count($unknownOptions) > 1 ? 's' : '', implode(', ', array_map(static fn(string $name): string => '"' . (strncmp($name, '-', strlen('-')) === 0 ? $name : '--' . $name) . '"', array_keys($unknownOptions)))));
         }
         return $args;
-    }
-    private function camelToKebab(string $name): string
-    {
-        return strtolower((string) preg_replace('/[A-Z]/', '-$0', $name));
-    }
-    private function isArrayType(ReflectionParameter $reflectionParameter, ?ReflectionType $reflectionType): bool
-    {
-        // variadic is handled separately; here we only mean "one param that receives many values"
-        if ($reflectionParameter->isVariadic()) {
-            return \false;
-        }
-        return $reflectionType instanceof ReflectionNamedType && $reflectionType->getName() === 'array';
     }
     /**
      * @param mixed $value

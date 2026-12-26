@@ -69,6 +69,8 @@ final class FileFinder
             }
             $files[] = $fileInfo->getPathname();
         }
+        // the filesystem order differs between machines
+        sort($files);
         return $files;
     }
     private static function resolveRelativePathname(string $filePath, string $baseDirectory): string
@@ -81,9 +83,11 @@ final class FileFinder
     }
     private static function isNonService(SplFileInfo $fileInfo): bool
     {
-        if (strpos($fileInfo->getPathname(), '/ValueObject/') !== \false) {
+        // Windows uses backslashes
+        $filePath = str_replace('\\', '/', $fileInfo->getPathname());
+        if (strpos($filePath, '/ValueObject/') !== \false) {
             return \true;
         }
-        return strpos($fileInfo->getPathname(), '/Enum/') !== \false;
+        return strpos($filePath, '/Enum/') !== \false;
     }
 }

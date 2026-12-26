@@ -4,8 +4,6 @@ declare (strict_types=1);
 namespace RectorPrefix202612\Entropy\Container;
 
 use RectorPrefix202612\Entropy\Attribute\RelatedTest;
-use RectorPrefix202612\Entropy\Console\CommandRegistry;
-use RectorPrefix202612\Entropy\Console\Contract\CommandInterface;
 use RectorPrefix202612\Entropy\Container\Exception\CreateServiceException;
 use RectorPrefix202612\Entropy\Container\Exception\RegisterServiceException;
 use RectorPrefix202612\Entropy\Reflection\ParameterTypesResolver;
@@ -59,14 +57,6 @@ class Container
     private array $pendingAfterResolving = [];
     private int $resolutionDepth = 0;
     private bool $isDraining = \false;
-    public function __construct()
-    {
-        // setup default console service
-        $this->service(CommandRegistry::class, function (Container $container): CommandRegistry {
-            $commands = $container->findByContract(CommandInterface::class);
-            return new CommandRegistry($commands);
-        });
-    }
     /**
      * Register service from provided directory
      */

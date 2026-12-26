@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitb966d3587eb4fccb671e5e47dd36750d
+class ComposerStaticInit0665450081ce082b85d2ca2f1f083b8d
 {
     public static $files = array (
         'ad155f8f1cf0d418fe49e248db8c661b' => __DIR__ . '/..' . '/react/promise/src/functions_include.php',
@@ -921,6 +921,7 @@ class ComposerStaticInitb966d3587eb4fccb671e5e47dd36750d
         'RectorPrefix202612\\Entropy\\FileSystem\\FileFinder' => __DIR__ . '/..' . '/entropy/entropy/src/FileSystem/FileFinder.php',
         'RectorPrefix202612\\Entropy\\FileSystem\\FileInfo' => __DIR__ . '/..' . '/entropy/entropy/src/FileSystem/FileInfo.php',
         'RectorPrefix202612\\Entropy\\Reflection\\ClassNameResolver' => __DIR__ . '/..' . '/entropy/entropy/src/Reflection/ClassNameResolver.php',
+        'RectorPrefix202612\\Entropy\\Reflection\\OptionNameResolver' => __DIR__ . '/..' . '/entropy/entropy/src/Reflection/OptionNameResolver.php',
         'RectorPrefix202612\\Entropy\\Reflection\\ParameterDescriptionResolver' => __DIR__ . '/..' . '/entropy/entropy/src/Reflection/ParameterDescriptionResolver.php',
         'RectorPrefix202612\\Entropy\\Reflection\\ParameterOptionMarkerResolver' => __DIR__ . '/..' . '/entropy/entropy/src/Reflection/ParameterOptionMarkerResolver.php',
         'RectorPrefix202612\\Entropy\\Reflection\\ParameterTypesResolver' => __DIR__ . '/..' . '/entropy/entropy/src/Reflection/ParameterTypesResolver.php',
@@ -2959,9 +2960,9 @@ class ComposerStaticInitb966d3587eb4fccb671e5e47dd36750d
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitb966d3587eb4fccb671e5e47dd36750d::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitb966d3587eb4fccb671e5e47dd36750d::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitb966d3587eb4fccb671e5e47dd36750d::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit0665450081ce082b85d2ca2f1f083b8d::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit0665450081ce082b85d2ca2f1f083b8d::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit0665450081ce082b85d2ca2f1f083b8d::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -19,13 +19,12 @@ final class Option
      */
     public function __construct(string $name, string $type, ?string $description = null, bool $acceptsMultipleValues = \false, $defaultValue = null, ?string $shortName = null)
     {
+        $this->name = $name;
         $this->type = $type;
         $this->shortName = $shortName;
         $this->description = $description;
         $this->acceptsMultipleValues = $acceptsMultipleValues;
         $this->defaultValue = $defaultValue;
-        // rename parameter name to -- option name, camelCase to kebab-case conversion
-        $this->name = strtolower((string) preg_replace('/([a-z])([A-Z])/', '$1-$2', $name));
     }
     public function getName(): string
     {

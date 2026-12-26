@@ -712,6 +712,7 @@ return array(
     'RectorPrefix202612\\Entropy\\FileSystem\\FileFinder' => $vendorDir . '/entropy/entropy/src/FileSystem/FileFinder.php',
     'RectorPrefix202612\\Entropy\\FileSystem\\FileInfo' => $vendorDir . '/entropy/entropy/src/FileSystem/FileInfo.php',
     'RectorPrefix202612\\Entropy\\Reflection\\ClassNameResolver' => $vendorDir . '/entropy/entropy/src/Reflection/ClassNameResolver.php',
+    'RectorPrefix202612\\Entropy\\Reflection\\OptionNameResolver' => $vendorDir . '/entropy/entropy/src/Reflection/OptionNameResolver.php',
     'RectorPrefix202612\\Entropy\\Reflection\\ParameterDescriptionResolver' => $vendorDir . '/entropy/entropy/src/Reflection/ParameterDescriptionResolver.php',
     'RectorPrefix202612\\Entropy\\Reflection\\ParameterOptionMarkerResolver' => $vendorDir . '/entropy/entropy/src/Reflection/ParameterOptionMarkerResolver.php',
     'RectorPrefix202612\\Entropy\\Reflection\\ParameterTypesResolver' => $vendorDir . '/entropy/entropy/src/Reflection/ParameterTypesResolver.php',

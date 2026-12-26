@@ -464,17 +464,17 @@
         },
         {
             "name": "entropy\/entropy",
-            "version": "0.4.42",
-            "version_normalized": "0.4.42.0",
+            "version": "0.4.43",
+            "version_normalized": "0.4.43.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/TomasVotruba\/entropy.git",
-                "reference": "e7fc290706003ea24cedef41791acccaa912a613"
+                "reference": "265dd3a06b6ad0ca9bd808a13363bb4112d6327f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/TomasVotruba\/entropy\/zipball\/e7fc290706003ea24cedef41791acccaa912a613",
-                "reference": "e7fc290706003ea24cedef41791acccaa912a613",
+                "url": "https:\/\/api.github.com\/repos\/TomasVotruba\/entropy\/zipball\/265dd3a06b6ad0ca9bd808a13363bb4112d6327f",
+                "reference": "265dd3a06b6ad0ca9bd808a13363bb4112d6327f",
                 "shasum": ""
             },
             "require": {
@@ -497,8 +497,8 @@
                 "tomasvotruba\/type-coverage": "^2.2",
                 "tracy\/tracy": "^2.12"
             },
-            "time": "2026-12-26T11:25:18+00:00",
-            "published-time": "2026-12-26T11:26:07+00:00",
+            "time": "2026-12-26T12:21:43+00:00",
+            "published-time": "2026-12-26T12:32:47+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -513,7 +513,7 @@
             "description": "Entropy framework",
             "support": {
                 "issues": "https:\/\/github.com\/TomasVotruba\/entropy\/issues",
-                "source": "https:\/\/github.com\/TomasVotruba\/entropy\/tree\/0.4.42"
+                "source": "https:\/\/github.com\/TomasVotruba\/entropy\/tree\/0.4.43"
             },
             "install-path": "..\/entropy\/entropy"
         },

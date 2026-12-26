@@ -2,7 +2,7 @@
 
 A tiny framework with a dependency injection container and a console runner. No configuration, no YAML, no magic strings - just classes.
 
-Requires PHP 8.3+.
+Requires PHP 7.4+.
 
 <br>
 
