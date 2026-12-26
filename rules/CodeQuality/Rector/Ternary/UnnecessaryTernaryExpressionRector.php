@@ -51,47 +51,22 @@ final class UnnecessaryTernaryExpressionRector extends AbstractRector
         if (!$node->if instanceof Expr) {
             return null;
         }
-        $ifExpression = $node->if;
-        if (!$this->valueResolver->isTrueOrFalse($ifExpression)) {
-            return null;
-        }
-        $elseExpression = $node->else;
-        if (!$this->valueResolver->isTrueOrFalse($elseExpression)) {
-            return null;
-        }
         $condition = $node->cond;
+        if ($this->valueResolver->isTrue($node->if) && $this->valueResolver->isFalse($node->else)) {
+            return $this->processTrueIfExpressionWithFalseElseExpression($condition);
+        }
+        // includes same branches, where the condition does not matter
+        if (!$this->valueResolver->isFalse($node->if) || !$this->valueResolver->isTrue($node->else)) {
+            return null;
+        }
         if (!$condition instanceof BinaryOp) {
-            return $this->processNonBinaryCondition($ifExpression, $elseExpression, $condition);
+            return $this->processFalseIfExpressionWithTrueElseExpression($condition);
         }
-        if ($this->valueResolver->isNull($ifExpression)) {
-            return null;
-        }
-        if ($this->valueResolver->isNull($elseExpression)) {
-            return null;
-        }
-        /** @var BinaryOp $binaryOperation */
-        $binaryOperation = $node->cond;
-        if ($this->valueResolver->isTrue($ifExpression) && $this->valueResolver->isFalse($elseExpression)) {
-            return $binaryOperation;
-        }
-        $inversedBinaryClass = $this->binaryOpManipulator->resolveSafeInversedClass($binaryOperation);
+        $inversedBinaryClass = $this->binaryOpManipulator->resolveSafeInversedClass($condition);
         if ($inversedBinaryClass === null) {
             return null;
         }
-        return new $inversedBinaryClass($binaryOperation->left, $binaryOperation->right);
-    }
-    private function processNonBinaryCondition(Expr $ifExpression, Expr $elseExpression, Expr $condition): ?Node
-    {
-        if ($this->valueResolver->isTrue($ifExpression) && $this->valueResolver->isFalse($elseExpression)) {
-            return $this->processTrueIfExpressionWithFalseElseExpression($condition);
-        }
-        if (!$this->valueResolver->isFalse($ifExpression)) {
-            return null;
-        }
-        if (!$this->valueResolver->isTrue($elseExpression)) {
-            return null;
-        }
-        return $this->processFalseIfExpressionWithTrueElseExpression($condition);
+        return new $inversedBinaryClass($condition->left, $condition->right);
     }
     private function processTrueIfExpressionWithFalseElseExpression(Expr $expr): Expr
     {
