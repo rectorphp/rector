@@ -10,12 +10,14 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\NodeVisitor;
@@ -23,6 +25,7 @@ use PHPStan\Reflection\FunctionReflection;
 use PHPStan\Reflection\MethodReflection;
 use PHPStan\Reflection\ParameterReflection;
 use PHPStan\Reflection\ParametersAcceptor;
+use PHPStan\Type\ClosureType;
 use PHPStan\Type\MixedType;
 use PHPStan\Type\ObjectType;
 use Rector\NodeTypeResolver\PHPStan\ParametersAcceptorSelectorVariantsWrapper;
@@ -115,11 +118,11 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return [StaticCall::class, MethodCall::class, New_::class, ClassMethod::class];
+        return [StaticCall::class, MethodCall::class, New_::class, FuncCall::class, ClassMethod::class];
     }
     /**
-     * @param MethodCall|StaticCall|New_|ClassMethod $node
-     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Stmt\ClassMethod|null
+     * @param MethodCall|StaticCall|New_|FuncCall|ClassMethod $node
+     * @return \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Stmt\ClassMethod|null
      */
     public function refactor(Node $node)
     {
@@ -129,6 +132,9 @@ CODE_SAMPLE
         if ($node instanceof ClassMethod) {
             $refactoredClassMethod = $this->refactorArrayItems($node);
             return $this->refactorClassMethod($node) ?? $refactoredClassMethod;
+        }
+        if ($node instanceof FuncCall) {
+            return $this->refactorCallableCall($node);
         }
         $hasChanges = \false;
         if ($node->isPartialFunctionApplication()) {
@@ -165,6 +171,40 @@ CODE_SAMPLE
             return $node;
         }
         return null;
+    }
+    /**
+     * Handles callable in an expression, e.g. $callable($this->createMock(SomeClass::class))
+     */
+    private function refactorCallableCall(FuncCall $funcCall): ?FuncCall
+    {
+        // named functions can store or return the mock, e.g. array_push() or tap()
+        if ($funcCall->name instanceof Name || $funcCall->isPartialFunctionApplication()) {
+            return null;
+        }
+        // the mock can be configured inside a known closure
+        $callableType = $this->getType($funcCall->name);
+        if ($callableType instanceof ClosureType) {
+            return null;
+        }
+        $parametersAcceptors = $callableType->isCallable()->yes() ? $callableType->getCallableParametersAcceptors(ScopeFetcher::fetch($funcCall)) : [];
+        $mockObjectType = new ObjectType(PHPUnitClassName::MOCK_OBJECT);
+        $hasChanged = \false;
+        foreach ($funcCall->getArgs() as $key => $arg) {
+            $createMockMethodCall = $this->matchCreateMockMethodCall($arg->value);
+            if (!$createMockMethodCall instanceof MethodCall) {
+                continue;
+            }
+            $isMockObjectRequired = array_any($parametersAcceptors, function (ParametersAcceptor $parametersAcceptor) use ($arg, $key, $mockObjectType): bool {
+                $parameter = $this->matchParameter($parametersAcceptor, $arg, $key);
+                return $parameter instanceof ParameterReflection && $mockObjectType->isSuperTypeOf($parameter->getType())->yes();
+            });
+            if ($isMockObjectRequired) {
+                continue;
+            }
+            $createMockMethodCall->name = new Identifier('createStub');
+            $hasChanged = \true;
+        }
+        return $hasChanged ? $funcCall : null;
     }
     private function matchParameter(ParametersAcceptor $parametersAcceptor, Arg $arg, int $key): ?ParameterReflection
     {
