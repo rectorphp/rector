@@ -8,6 +8,8 @@ use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
@@ -18,6 +20,7 @@ use PHPStan\Reflection\ReflectionProvider;
 use Rector\NodeCollector\NodeAnalyzer\ArrayCallableMethodMatcher;
 use Rector\NodeCollector\ValueObject\ArrayCallable;
 use Rector\NodeTypeResolver\Node\AttributeKey;
+use Rector\Php81\NodeAnalyzer\ArrayReadParamAnalyzer;
 use Rector\PHPStan\ScopeFetcher;
 use Rector\Rector\AbstractRector;
 use Rector\Reflection\ReflectionResolver;
@@ -26,6 +29,7 @@ use Rector\RuleDoc\RuleDefinition;
 use Rector\StaticTypeMapper\ValueObject\Type\FullyQualifiedObjectType;
 use Rector\ValueObject\PhpVersion;
 use Rector\VersionBonding\Contract\MinPhpVersionInterface;
+use SplObjectStorage;
 /**
  * @see RFC https://wiki.php.net/rfc/first_class_callable_syntax
  * @see \Rector\Tests\Php81\Rector\Array_\ArrayToFirstClassCallableRector\ArrayToFirstClassCallableRectorTest
@@ -44,11 +48,22 @@ final class ArrayToFirstClassCallableRector extends AbstractRector implements Mi
      * @readonly
      */
     private ReflectionResolver $reflectionResolver;
-    public function __construct(ArrayCallableMethodMatcher $arrayCallableMethodMatcher, ReflectionProvider $reflectionProvider, ReflectionResolver $reflectionResolver)
+    /**
+     * @readonly
+     */
+    private ArrayReadParamAnalyzer $arrayReadParamAnalyzer;
+    /**
+     * @var SplObjectStorage<Array_, null>
+     * @readonly
+     */
+    private SplObjectStorage $arraysReadByCalledMethod;
+    public function __construct(ArrayCallableMethodMatcher $arrayCallableMethodMatcher, ReflectionProvider $reflectionProvider, ReflectionResolver $reflectionResolver, ArrayReadParamAnalyzer $arrayReadParamAnalyzer)
     {
         $this->arrayCallableMethodMatcher = $arrayCallableMethodMatcher;
         $this->reflectionProvider = $reflectionProvider;
         $this->reflectionResolver = $reflectionResolver;
+        $this->arrayReadParamAnalyzer = $arrayReadParamAnalyzer;
+        $this->arraysReadByCalledMethod = new SplObjectStorage();
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -85,14 +100,22 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return [Array_::class];
+        return [MethodCall::class, NullsafeMethodCall::class, StaticCall::class, New_::class, Array_::class];
     }
     /**
-     * @param Array_ $node
+     * @param MethodCall|NullsafeMethodCall|StaticCall|New_|Array_ $node
      * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|null
      */
     public function refactor(Node $node)
     {
+        if (!$node instanceof Array_) {
+            $this->collectArgsReadAsArray($node);
+            return null;
+        }
+        if ($this->arraysReadByCalledMethod->offsetExists($node)) {
+            $this->arraysReadByCalledMethod->offsetUnset($node);
+            return null;
+        }
         if (count($node->items) !== 2) {
             return null;
         }
@@ -150,6 +173,24 @@ CODE_SAMPLE
     public function provideMinPhpVersion(): int
     {
         return PhpVersion::PHP_81;
+    }
+    /**
+     * The call is visited before its args, so the collected arrays are skipped later
+     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\NullsafeMethodCall|\PhpParser\Node\Expr\StaticCall $call
+     */
+    private function collectArgsReadAsArray($call): void
+    {
+        if ($call->isPartialFunctionApplication()) {
+            return;
+        }
+        foreach ($call->getArgs() as $position => $arg) {
+            if (!$arg->value instanceof Array_ || count($arg->value->items) !== 2) {
+                continue;
+            }
+            if ($this->arrayReadParamAnalyzer->isArgReadAsArray($call, $arg, $position)) {
+                $this->arraysReadByCalledMethod->offsetSet($arg->value);
+            }
+        }
     }
     private function isNonStaticOtherObject(FullyQualifiedObjectType $fullyQualifiedObjectType, ArrayCallable $arrayCallable, Scope $scope): bool
     {
