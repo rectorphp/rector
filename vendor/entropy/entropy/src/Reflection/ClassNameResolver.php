@@ -42,9 +42,9 @@ final class ClassNameResolver
             return [];
         }
         $tokens = token_get_all($declarationsCode);
-        // T_ENUM exists on PHP 8.1+, T_NAME_QUALIFIED on PHP 8.0+
-        $enumTokenId = defined('T_ENUM') ? \T_ENUM : null;
-        $nameQualifiedTokenId = defined('T_NAME_QUALIFIED') ? \T_NAME_QUALIFIED : null;
+        // check the PHP version, not defined(): PHP_CodeSniffer polyfills missing tokens as strings
+        $enumTokenId = \PHP_VERSION_ID >= 80100 ? \T_ENUM : null;
+        $nameQualifiedTokenId = \PHP_VERSION_ID >= 80000 ? \T_NAME_QUALIFIED : null;
         $namespace = '';
         $fqns = [];
         // id of the previous token, whitespace and comments excluded
