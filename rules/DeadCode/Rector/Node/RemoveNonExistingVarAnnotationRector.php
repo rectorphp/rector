@@ -3,6 +3,7 @@
 declare (strict_types=1);
 namespace Rector\DeadCode\Rector\Node;
 
+use RectorPrefix202612\Nette\Utils\Strings;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\Assign;
@@ -76,7 +77,7 @@ final class RemoveNonExistingVarAnnotationRector extends AbstractRector
     }
     public function getRuleDefinition(): RuleDefinition
     {
-        return new RuleDefinition('Removes non-existing @var annotations above the code', [new CodeSample(<<<'CODE_SAMPLE'
+        return new RuleDefinition('Removes non-existing @var annotations above the code, or renames them to the assigned variable their type matches', [new CodeSample(<<<'CODE_SAMPLE'
 class SomeClass
 {
     public function get()
@@ -168,6 +169,12 @@ CODE_SAMPLE
                 if ($this->stmtsManipulator->isVariableUsedInNextStmt($node, $key + 1, $variableName, $parentNodes)) {
                     continue;
                 }
+                $assignedVariableName = $this->matchAssignedVariableName($stmt, $varTagValueNode);
+                if ($variableName !== '' && $assignedVariableName !== null && count($varTagValueNodes) === 1) {
+                    $varTagValueNode->variableName = '$' . $assignedVariableName;
+                    $hasChangedStmt = \true;
+                    continue;
+                }
                 if ($variableName === '') {
                     $phpDocInfo->removeByType(VarTagValueNode::class);
                 } else {
@@ -210,6 +217,37 @@ CODE_SAMPLE
             }
             return $this->isName($node, $variableName);
         });
+    }
+    /**
+     * Matches the variable assigned from a call, when it is named after the @var type,
+     * e.g. "ProductInterface" fits "$product" and "$firstProduct"
+     */
+    private function matchAssignedVariableName(Stmt $stmt, VarTagValueNode $varTagValueNode): ?string
+    {
+        if (!$stmt instanceof Expression || !$stmt->expr instanceof Assign) {
+            return null;
+        }
+        $assign = $stmt->expr;
+        if (!$assign->var instanceof Variable || !$assign->expr instanceof CallLike || $assign->expr instanceof New_) {
+            return null;
+        }
+        $variableName = $this->getName($assign->var);
+        if ($variableName === null) {
+            return null;
+        }
+        $typeNames = array_filter(explode('|', trim((string) $varTagValueNode->type, '?()')), static fn(string $typeName): bool => strtolower(trim($typeName)) !== 'null');
+        if (count($typeNames) !== 1) {
+            return null;
+        }
+        $shortName = Strings::after('\\' . trim(current($typeNames)), '\\', -1);
+        $shortName = (string) preg_replace('#Interface$#', '', (string) $shortName);
+        if ($shortName === '') {
+            return null;
+        }
+        if (strcasecmp($variableName, $shortName) === 0) {
+            return $variableName;
+        }
+        return ctype_upper($shortName[0]) && substr_compare($variableName, $shortName, -strlen($shortName)) === 0 ? $variableName : null;
     }
     private function isAllowedEmptyVariableName(Stmt $stmt, VarTagValueNode $varTagValueNode): bool
     {
