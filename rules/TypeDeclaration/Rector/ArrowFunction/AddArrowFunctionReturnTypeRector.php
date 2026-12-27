@@ -6,7 +6,9 @@ namespace Rector\TypeDeclaration\Rector\ArrowFunction;
 use PhpParser\Node;
 use PhpParser\Node\Expr\ArrowFunction;
 use PHPStan\Type\MixedType;
+use PHPStan\Type\NeverType;
 use Rector\NodeTypeResolver\Node\AttributeKey;
+use Rector\Php\PhpVersionProvider;
 use Rector\PHPStanStaticTypeMapper\Enum\TypeKind;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -28,10 +30,15 @@ final class AddArrowFunctionReturnTypeRector extends AbstractRector implements M
      * @readonly
      */
     private TooWideReturnTypeAnalyzer $tooWideReturnTypeAnalyzer;
-    public function __construct(StaticTypeMapper $staticTypeMapper, TooWideReturnTypeAnalyzer $tooWideReturnTypeAnalyzer)
+    /**
+     * @readonly
+     */
+    private PhpVersionProvider $phpVersionProvider;
+    public function __construct(StaticTypeMapper $staticTypeMapper, TooWideReturnTypeAnalyzer $tooWideReturnTypeAnalyzer, PhpVersionProvider $phpVersionProvider)
     {
         $this->staticTypeMapper = $staticTypeMapper;
         $this->tooWideReturnTypeAnalyzer = $tooWideReturnTypeAnalyzer;
+        $this->phpVersionProvider = $phpVersionProvider;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -65,6 +72,10 @@ CODE_SAMPLE
         }
         // "mixed" tells nothing new
         if ($type instanceof MixedType) {
+            return null;
+        }
+        // fatal error on arrow functions before PHP 8.2
+        if ($type instanceof NeverType && !$this->phpVersionProvider->isAtLeastPhpVersion(PhpVersion::PHP_82)) {
             return null;
         }
         if ($this->tooWideReturnTypeAnalyzer->isTooWide($type, [$node->expr])) {
