@@ -343,6 +343,8 @@ final class RectorConfigBuilder
     /**
      * Upgrade your annotations to attributes
      *
+     * @deprecated Use withComposerBased() instead, it picks the attributes by the installed package version.
+     *
      * @param bool $symfonyRoute Deprecated, included in $symfony
      * @param bool $symfonyValidator Deprecated, included in $symfony
      */
