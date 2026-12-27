@@ -63,8 +63,7 @@ final class ClassAnnotationMatcher
             throw new ShouldNotHappenException();
         }
         $uses = $this->useImportsResolver->resolve();
-        $fullyQualifiedClass = $this->resolveFullyQualifiedClass($uses, $node, $tag);
-        $fullyQualifiedClass ??= $tag;
+        $fullyQualifiedClass = $this->resolveFullyQualifiedClass($uses, $node, $tag) ?? $tag;
         $fullyQualifiedNames[$originalTag] = $fullyQualifiedClass;
         $this->fullyQualifiedNamesByObjectId[$objectId] = [WeakReference::create($node), $fullyQualifiedNames];
         return $fullyQualifiedClass;
