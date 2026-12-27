@@ -26,6 +26,10 @@ final class InstalledPackageResolver
      */
     private const ANY_VERSION_LOWER_BOUND = '0.0.0.0-dev';
     /**
+     * @var string
+     */
+    private const SYMFONY_MONOLITH = 'symfony/symfony';
+    /**
      * @var null|array<string, InstalledPackage>
      */
     private ?array $resolvedInstalledPackages = null;
@@ -113,7 +117,36 @@ final class InstalledPackageResolver
             }
             $installedPackages[$name] = new InstalledPackage($name, $version);
         }
-        return $installedPackages;
+        // the split packages installed on their own have priority over the ones replaced by the monolith
+        return $installedPackages + $this->resolveSymfonyMonolithPackages($packages, $installedPackages);
+    }
+    /**
+     * The "symfony/symfony" package ships split packages like "symfony/console" inside, without listing them as installed
+     *
+     * @param mixed[] $packages
+     * @param array<string, InstalledPackage> $installedPackages
+     * @return array<string, InstalledPackage>
+     */
+    private function resolveSymfonyMonolithPackages(array $packages, array $installedPackages): array
+    {
+        $symfonyMonolith = $installedPackages[self::SYMFONY_MONOLITH] ?? null;
+        if (!$symfonyMonolith instanceof InstalledPackage) {
+            return [];
+        }
+        $replacedPackages = [];
+        foreach ($packages as $package) {
+            if ($package['name'] !== self::SYMFONY_MONOLITH) {
+                continue;
+            }
+            foreach ($package['replace'] ?? [] as $replacedName => $replacedVersion) {
+                // packages versioned on their own, e.g. contracts or polyfills, do not share the monolith version
+                if ($replacedVersion !== 'self.version') {
+                    continue;
+                }
+                $replacedPackages[$replacedName] = new InstalledPackage($replacedName, $symfonyMonolith->getVersion());
+            }
+        }
+        return $replacedPackages;
     }
     /**
      * A library declares a compatibility range in its "composer.json"; the version-specific rules must target the
