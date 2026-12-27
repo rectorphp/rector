@@ -29,6 +29,23 @@ return RectorConfig::configure()
 
 Pest 5 has no code-level changes, only dependency and PHPUnit 13 updates.
 
+To use strict comparison and more specific matchers, with a clearer message when a test fails, add the code quality set:
+
+```php
+use Rector\Config\RectorConfig;
+use Rector\Pest\Set\PestSetList;
+
+return RectorConfig::configure()
+    ->withSets([PestSetList::PEST_CODE_QUALITY]);
+```
+
+| Rule | Change |
+| --- | --- |
+| `ToEqualToToBeRector` | `toEqual(12.5)` to strict `toBe(12.5)`, when the value is known to have the same scalar type |
+| `ExpectIdenticalToToBeRector` | `expect($a === $b)->toBeTrue()` to `expect($a)->toBe($b)` |
+| `ToBeToSpecificMatcherRector` | `toBe(true)`, `toBe(false)` and `toBe(null)` to `toBeTrue()`, `toBeFalse()` and `toBeNull()` |
+| `ExpectCountToHaveCountRector` | `expect(count($items))->toBe(2)` to `expect($items)->toHaveCount(2)` |
+
 ## Blueprint
 
 The `/blueprint` directory contains the [Pest upgrade guide](https://github.com/pestphp/docs/blob/master/upgrade-guide.md) and Pest release notes from 2.x onwards, used as the source for these rules.

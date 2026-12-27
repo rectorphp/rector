@@ -299,4 +299,9 @@ final class AttributeKey
      * @var string
      */
     public const SWITCH_SUBJECT = 'switch_subject';
+    /**
+     * Expression iterated by the foreach a key variable comes from
+     * @var string
+     */
+    public const FOREACH_KEY_ITERATED_EXPR = 'foreach_key_iterated_expr';
 }
