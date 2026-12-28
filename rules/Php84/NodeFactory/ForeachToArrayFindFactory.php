@@ -136,10 +136,6 @@ final class ForeachToArrayFindFactory
     }
     private function isValidForeachStructure(Foreach_ $foreach, Variable $assignedVariable, bool $compareKey): bool
     {
-        // the condition can change the item
-        if ($foreach->byRef) {
-            return \false;
-        }
         if (count($foreach->stmts) !== 1) {
             return \false;
         }

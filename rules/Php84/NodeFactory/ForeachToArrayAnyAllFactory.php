@@ -193,10 +193,6 @@ final class ForeachToArrayAnyAllFactory
     }
     private function isValidBooleanAssignmentForeachStructure(Foreach_ $foreach, Variable $assignedVariable, bool $initialBool): bool
     {
-        // the condition can change the item
-        if ($foreach->byRef) {
-            return \false;
-        }
         if (count($foreach->stmts) !== 1) {
             return \false;
         }
@@ -227,10 +223,6 @@ final class ForeachToArrayAnyAllFactory
     }
     private function isValidEarlyReturnForeachStructure(Foreach_ $foreach, bool $initialBool): bool
     {
-        // the condition can change the item
-        if ($foreach->byRef) {
-            return \false;
-        }
         if (count($foreach->stmts) !== 1) {
             return \false;
         }
