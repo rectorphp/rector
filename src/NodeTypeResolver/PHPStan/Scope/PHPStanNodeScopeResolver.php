@@ -42,7 +42,9 @@ use PhpParser\Node\Expr\YieldFrom;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;
+use PhpParser\Node\PropertyHook;
 use PhpParser\Node\Stmt;
+use PhpParser\Node\Stmt\Case_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Do_;
 use PhpParser\Node\Stmt\Echo_;
@@ -80,6 +82,8 @@ use PHPStan\ShouldNotHappenException;
 use Rector\Contract\PhpParser\DecoratingNodeVisitorInterface;
 use Rector\Contract\PhpParser\NodeTypeDecoratingNodeVisitorInterface;
 use Rector\NodeTypeResolver\Node\AttributeKey;
+use Rector\PhpDocParser\NodeTraverser\SimpleCallableNodeTraverser;
+use Rector\PhpParser\Enum\NodeGroup;
 use Rector\PhpParser\Node\FileNode;
 use Rector\PhpParser\NodeVisitor\NodeTypeDispatchingNodeVisitor;
 use Rector\Util\Reflection\PrivatesAccessor;
@@ -144,7 +148,8 @@ final class PHPStanNodeScopeResolver
      */
     private function fillScope(array $stmts, MutatingScope $scope): void
     {
-        $nodeCallback = function (Node $node, MutatingScope $mutatingScope) use (&$nodeCallback): void {
+        $hasSwitchWithoutDefault = \false;
+        $nodeCallback = function (Node $node, MutatingScope $mutatingScope) use (&$nodeCallback, &$hasSwitchWithoutDefault): void {
             if ($mutatingScope instanceof NodeCallbackScope) {
                 $mutatingScope = $mutatingScope->toWalkScope();
             }
@@ -222,6 +227,9 @@ final class PHPStanNodeScopeResolver
             }
             if ($node instanceof Switch_) {
                 $this->processSwitch($node, $mutatingScope);
+                if (array_all($node->cases, static fn(Case_ $case): bool => $case->cond instanceof Expr)) {
+                    $hasSwitchWithoutDefault = \true;
+                }
                 return;
             }
             if ($node instanceof TryCatch) {
@@ -277,6 +285,45 @@ final class PHPStanNodeScopeResolver
             }
         };
         $this->nodeScopeResolverProcessNodes($stmts, $scope, $nodeCallback);
+        if ($hasSwitchWithoutDefault) {
+            $this->processStmtsAfterExhaustiveSwitch($stmts);
+        }
+    }
+    /**
+     * PHPStan takes a throw or return below a switch that covers every value as its default case,
+     * and skips it without reporting an UnreachableStatementNode
+     *
+     * @see \PHPStan\Analyser\StatementsHandler::isImplicitDefaultCase()
+     *
+     * @param Stmt[] $stmts
+     */
+    private function processStmtsAfterExhaustiveSwitch(array $stmts): void
+    {
+        $stmtLists = [$stmts];
+        SimpleCallableNodeTraverser::traverse($stmts, static function (Node $node) use (&$stmtLists) {
+            if (NodeGroup::isStmtAwareNode($node)) {
+                $stmtLists[] = $node->stmts ?? [];
+            } elseif ($node instanceof PropertyHook && is_array($node->body)) {
+                $stmtLists[] = $node->body;
+            }
+            return null;
+        });
+        foreach ($stmtLists as $stmtList) {
+            $switchScope = null;
+            foreach ($stmtList as $stmt) {
+                if ($stmt instanceof Switch_) {
+                    $switchScope = $stmt->getAttribute(AttributeKey::SCOPE);
+                    continue;
+                }
+                if (!$stmt instanceof Return_ && !$stmt instanceof Expression) {
+                    continue;
+                }
+                if ($switchScope instanceof MutatingScope && !$stmt->getAttribute(AttributeKey::SCOPE) instanceof MutatingScope) {
+                    $this->fillScope([$stmt], $switchScope);
+                }
+                $switchScope = null;
+            }
+        }
     }
     private function processYield(Yield_ $yield, MutatingScope $mutatingScope): void
     {
