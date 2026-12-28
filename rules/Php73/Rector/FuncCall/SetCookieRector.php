@@ -8,6 +8,7 @@ use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Scalar\String_;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -75,6 +76,10 @@ CODE_SAMPLE
         $args = $funcCall->getArgs();
         $argsCount = count($args);
         if ($argsCount <= 2) {
+            return \true;
+        }
+        // option names are resolved by position
+        if (array_any($args, fn(Arg $arg): bool => $arg->unpack || $arg->name instanceof Identifier)) {
             return \true;
         }
         if ($args[2]->value instanceof Array_) {
