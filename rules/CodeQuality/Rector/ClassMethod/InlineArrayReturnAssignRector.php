@@ -3,6 +3,8 @@
 declare (strict_types=1);
 namespace Rector\CodeQuality\Rector\ClassMethod;
 
+use PhpParser\Comment;
+use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ArrayDimFetch;
@@ -16,6 +18,7 @@ use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
 use Rector\CodeQuality\NodeAnalyzer\VariableDimFetchAssignResolver;
 use Rector\Exception\NotImplementedYetException;
+use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\PhpParser\Enum\NodeGroup;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\Rector\AbstractRector;
@@ -82,6 +85,10 @@ CODE_SAMPLE
         if (count($stmts) < 3) {
             return null;
         }
+        // comments of single items would be lost
+        if (array_any(array_slice($stmts, 1), static fn(Stmt $stmt): bool => $stmt->getComments() !== [])) {
+            return null;
+        }
         $lastStmt = $node->stmts[count($stmts) - 1] ?? null;
         if (!$lastStmt instanceof Return_) {
             return null;
@@ -128,7 +135,10 @@ CODE_SAMPLE
             return null;
         }
         $array = $this->nodeFactory->createArray($keysAndExprsByKey);
-        $node->stmts = [new Return_($array)];
+        $return = new Return_($array);
+        // the @var of the variable would describe a variable that is gone
+        $return->setAttribute(AttributeKey::COMMENTS, array_values(array_filter($stmts[0]->getComments(), static fn(Comment $comment): bool => !$comment instanceof Doc || strpos($comment->getText(), '@var') === \false)));
+        $node->stmts = [$return];
         return $node;
     }
     /**
