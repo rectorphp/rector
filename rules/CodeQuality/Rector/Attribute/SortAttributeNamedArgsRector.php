@@ -91,7 +91,44 @@ CODE_SAMPLE
         if ($node->args === $args) {
             return null;
         }
+        // the comment would end up next to another argument
+        if ($this->hasCommentBehindArg($node)) {
+            return null;
+        }
         $node->args = $args;
         return $node;
+    }
+    /**
+     * php-parser gives a comment behind an argument to the next one, or to none
+     */
+    private function hasCommentBehindArg(Attribute $attribute): bool
+    {
+        $previousEndTokenPos = $attribute->name->getEndTokenPos();
+        foreach ($attribute->args as $arg) {
+            if ($this->isCommentOnSameLine($previousEndTokenPos + 1, $arg->getStartTokenPos())) {
+                return \true;
+            }
+            $previousEndTokenPos = $arg->getEndTokenPos();
+        }
+        return $this->isCommentOnSameLine($previousEndTokenPos + 1, $attribute->getEndTokenPos() + 1);
+    }
+    /**
+     * Comment that ends its line, or stands before a comma or closing bracket
+     */
+    private function isCommentOnSameLine(int $startTokenPos, int $endTokenPos): bool
+    {
+        $oldTokens = $this->getFile()->getOldTokens();
+        $hasComment = \false;
+        for ($i = $startTokenPos; $i < $endTokenPos; ++$i) {
+            $token = $oldTokens[$i];
+            if ($token->is([\T_COMMENT, \T_DOC_COMMENT])) {
+                $hasComment = \true;
+            } elseif ($hasComment && $token->is([',', ')'])) {
+                return \true;
+            } elseif ($token->is(\T_WHITESPACE) && strpos($token->text, "\n") !== \false) {
+                return $hasComment;
+            }
+        }
+        return \false;
     }
 }
