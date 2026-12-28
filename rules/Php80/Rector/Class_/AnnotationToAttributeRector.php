@@ -3,6 +3,7 @@
 declare (strict_types=1);
 namespace Rector\Php80\Rector\Class_;
 
+use RectorPrefix202612\Nette\Utils\Strings;
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
 use PhpParser\Node\AttributeGroup;
@@ -26,6 +27,8 @@ use Rector\BetterPhpDocParser\PhpDoc\DoctrineAnnotationTagValueNode;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfo;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\BetterPhpDocParser\PhpDocManipulator\PhpDocTagRemover;
+use Rector\BetterPhpDocParser\ValueObject\PhpDocAttributeKey;
+use Rector\BetterPhpDocParser\ValueObject\StartAndEnd;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
 use Rector\Configuration\Option;
 use Rector\Configuration\Parameter\SimpleParameterProvider;
@@ -100,6 +103,11 @@ final class AnnotationToAttributeRector extends AbstractRector implements Config
      */
     private const LETTER_REGEX = '#\p{L}#u';
     /**
+     * New lines with the leading "*" of a docblock
+     * @var string
+     */
+    private const DOCBLOCK_NEW_LINES_REGEX = '#(\R\h*\*\h?)+#';
+    /**
      * @var AnnotationToAttribute[]
      */
     private array $annotationsToAttributes = [];
@@ -107,6 +115,7 @@ final class AnnotationToAttributeRector extends AbstractRector implements Config
      * @var array<string, AnnotationToAttribute[]>
      */
     private array $annotationsToAttributesByTag = [];
+    private bool $hasValueAsAttributeArgument = \false;
     public function __construct(PhpAttributeGroupFactory $phpAttributeGroupFactory, AttrGroupsFactory $attrGroupsFactory, PhpDocTagRemover $phpDocTagRemover, AttributeGroupNamedArgumentManipulator $attributeGroupNamedArgumentManipulator, UseImportsResolver $useImportsResolver, PhpAttributeAnalyzer $phpAttributeAnalyzer, DocBlockUpdater $docBlockUpdater, PhpDocInfoFactory $phpDocInfoFactory, ReflectionProvider $reflectionProvider, \Rector\Php80\Rector\Class_\AttributeValueResolver $attributeValueResolver)
     {
         $this->phpAttributeGroupFactory = $phpAttributeGroupFactory;
@@ -171,6 +180,9 @@ CODE_SAMPLE
         if (!$phpDocInfo instanceof PhpDocInfo) {
             return null;
         }
+        if ($this->hasValueAsAttributeArgument) {
+            $this->joinTagsOnSameLine($phpDocInfo);
+        }
         $uses = $this->useImportsResolver->resolveBareUses();
         // 1. Doctrine annotation classes
         $annotationAttributeGroups = $this->processDoctrineAnnotationClasses($phpDocInfo, $uses);
@@ -200,6 +212,13 @@ CODE_SAMPLE
         $this->annotationsToAttributesByTag = [];
         foreach ($this->annotationsToAttributes as $annotationToAttribute) {
             $this->annotationsToAttributesByTag[strtolower($annotationToAttribute->getTag())][] = $annotationToAttribute;
+        }
+        $this->hasValueAsAttributeArgument = \false;
+        foreach ($this->annotationsToAttributes as $annotationToAttribute) {
+            if ($annotationToAttribute->getUseValueAsAttributeArgument()) {
+                $this->hasValueAsAttributeArgument = \true;
+                break;
+            }
         }
     }
     public function provideMinPhpVersion(): int
@@ -234,28 +253,66 @@ CODE_SAMPLE
             if (!$docNode->value instanceof GenericTagValueNode && !$docNode->value instanceof DoctrineAnnotationTagValueNode) {
                 return null;
             }
-            $tag = trim($docNode->name, '@');
-            // not a basic one
-            if (strpos($tag, '\\') !== \false) {
+            $annotationToAttribute = $this->matchGenericTag($docNode);
+            if (!$annotationToAttribute instanceof AnnotationToAttribute) {
                 return null;
             }
-            foreach ($this->annotationsToAttributesByTag[strtolower($tag)] ?? [] as $annotationToAttribute) {
-                // make sure the attribute class really exists to avoid error on early upgrade
-                if (!$this->reflectionProvider->hasClass($annotationToAttribute->getAttributeClass())) {
-                    continue;
-                }
-                $attributeValueAndDocComment = $this->attributeValueResolver->resolve($annotationToAttribute, $docNode);
-                $attributeGroups[] = $this->phpAttributeGroupFactory->createFromSimpleTag($annotationToAttribute, $attributeValueAndDocComment instanceof AttributeValueAndDocComment ? $attributeValueAndDocComment->attributeValue : null);
-                // keep partial original comment, if useful
-                if ($attributeValueAndDocComment instanceof AttributeValueAndDocComment && $attributeValueAndDocComment->docComment) {
-                    return new PhpDocTextNode($attributeValueAndDocComment->docComment);
-                }
-                return NodeTraverser::REMOVE_NODE;
+            $attributeValueAndDocComment = $this->attributeValueResolver->resolve($annotationToAttribute, $docNode);
+            $attributeGroups[] = $this->phpAttributeGroupFactory->createFromSimpleTag($annotationToAttribute, $attributeValueAndDocComment instanceof AttributeValueAndDocComment ? $attributeValueAndDocComment->attributeValue : null);
+            // keep partial original comment, if useful
+            if ($attributeValueAndDocComment instanceof AttributeValueAndDocComment && $attributeValueAndDocComment->docComment) {
+                return new PhpDocTextNode($attributeValueAndDocComment->docComment);
             }
-            return null;
+            return NodeTraverser::REMOVE_NODE;
         })]);
         $phpDocNodeTraverser->traverse([$phpDocInfo->getPhpDocNode()]);
         return $attributeGroups;
+    }
+    private function matchGenericTag(PhpDocTagNode $phpDocTagNode): ?AnnotationToAttribute
+    {
+        $tag = trim($phpDocTagNode->name, '@');
+        // not a basic one
+        if (strpos($tag, '\\') !== \false) {
+            return null;
+        }
+        foreach ($this->annotationsToAttributesByTag[strtolower($tag)] ?? [] as $annotationToAttribute) {
+            // make sure the attribute class really exists to avoid error on early upgrade
+            if ($this->reflectionProvider->hasClass($annotationToAttribute->getAttributeClass())) {
+                return $annotationToAttribute;
+            }
+        }
+        return null;
+    }
+    /**
+     * The parser starts a new tag on every "@", even inside a value, e.g. "@BeforeScenario @database".
+     * Put it back to the value of the tag it belongs to.
+     */
+    private function joinTagsOnSameLine(PhpDocInfo $phpDocInfo): void
+    {
+        $phpDocNode = $phpDocInfo->getPhpDocNode();
+        $tokenIterator = $phpDocInfo->getTokenIterator();
+        $valueTagNode = null;
+        $valueStart = 0;
+        $previousEnd = 0;
+        foreach ($phpDocNode->children as $key => $phpDocChildNode) {
+            $startAndEnd = $phpDocChildNode->getAttribute(PhpDocAttributeKey::START_AND_END);
+            if (!$phpDocChildNode instanceof PhpDocTagNode || !$startAndEnd instanceof StartAndEnd) {
+                $valueTagNode = null;
+                continue;
+            }
+            if ($valueTagNode instanceof PhpDocTagNode && strpos($tokenIterator->getContentBetween($previousEnd, $startAndEnd->getStart()), "\n") === \false) {
+                $value = $tokenIterator->getContentBetween($valueStart, $startAndEnd->getEnd());
+                $valueTagNode->value = new GenericTagValueNode(trim(Strings::replace($value, self::DOCBLOCK_NEW_LINES_REGEX, "\n")));
+                unset($phpDocNode->children[$key]);
+            } else {
+                $annotationToAttribute = $this->matchGenericTag($phpDocChildNode);
+                $valueTagNode = (($nullsafeVariable1 = $annotationToAttribute) ? $nullsafeVariable1->getUseValueAsAttributeArgument() : null) === \true ? $phpDocChildNode : null;
+                // the tag name is a single token
+                $valueStart = $startAndEnd->getStart() + 1;
+            }
+            $previousEnd = $startAndEnd->getEnd();
+        }
+        $phpDocNode->children = array_values($phpDocNode->children);
     }
     /**
      * @param Use_[] $uses
