@@ -4,9 +4,12 @@ declare (strict_types=1);
 namespace Rector\TypeDeclaration\Rector\ClassMethod;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PHPStan\Type\MixedType;
+use PHPStan\Type\TypeCombinator;
+use Rector\PhpParser\Node\Value\ValueResolver;
 use Rector\PHPStanStaticTypeMapper\Enum\TypeKind;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\Rector\AbstractRector;
@@ -43,16 +46,21 @@ final class AddParamTypeBasedOnPHPUnitDataProviderRector extends AbstractRector
      */
     private ParentClassMethodTypeOverrideGuard $parentClassMethodTypeOverrideGuard;
     /**
+     * @readonly
+     */
+    private ValueResolver $valueResolver;
+    /**
      * @var string
      */
     private const ERROR_MESSAGE = 'Adds param type declaration based on PHPUnit provider return type declaration';
-    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, DataProviderMethodsFinder $dataProviderMethodsFinder, ParameterTypeFromDataProviderResolver $parameterTypeFromDataProviderResolver, StaticTypeMapper $staticTypeMapper, ParentClassMethodTypeOverrideGuard $parentClassMethodTypeOverrideGuard)
+    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, DataProviderMethodsFinder $dataProviderMethodsFinder, ParameterTypeFromDataProviderResolver $parameterTypeFromDataProviderResolver, StaticTypeMapper $staticTypeMapper, ParentClassMethodTypeOverrideGuard $parentClassMethodTypeOverrideGuard, ValueResolver $valueResolver)
     {
         $this->testsNodeAnalyzer = $testsNodeAnalyzer;
         $this->dataProviderMethodsFinder = $dataProviderMethodsFinder;
         $this->parameterTypeFromDataProviderResolver = $parameterTypeFromDataProviderResolver;
         $this->staticTypeMapper = $staticTypeMapper;
         $this->parentClassMethodTypeOverrideGuard = $parentClassMethodTypeOverrideGuard;
+        $this->valueResolver = $valueResolver;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -148,6 +156,10 @@ CODE_SAMPLE
             $paramTypeDeclaration = $this->parameterTypeFromDataProviderResolver->resolve($parameterPosition, $dataProviderNodes->getClassMethods());
             if ($paramTypeDeclaration instanceof MixedType) {
                 continue;
+            }
+            // a data set can leave out the param, implicitly nullable type is deprecated since PHP 8.4
+            if ($param->default instanceof Expr && $this->valueResolver->isNull($param->default)) {
+                $paramTypeDeclaration = TypeCombinator::addNull($paramTypeDeclaration);
             }
             $typeNode = $this->staticTypeMapper->mapPHPStanTypeToPhpParserNode($paramTypeDeclaration, TypeKind::PARAM);
             if ($typeNode instanceof Node) {

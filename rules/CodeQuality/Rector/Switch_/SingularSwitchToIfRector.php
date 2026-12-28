@@ -15,7 +15,9 @@ use PhpParser\Node\Stmt\Continue_;
 use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Switch_;
 use PhpParser\NodeVisitor;
+use Rector\BetterPhpDocParser\Comment\CommentsMerger;
 use Rector\DeadCode\SideEffect\SideEffectNodeDetector;
+use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\Rector\AbstractRector;
 use Rector\Renaming\NodeManipulator\SwitchManipulator;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -33,10 +35,15 @@ final class SingularSwitchToIfRector extends AbstractRector
      * @readonly
      */
     private SideEffectNodeDetector $sideEffectNodeDetector;
-    public function __construct(SwitchManipulator $switchManipulator, SideEffectNodeDetector $sideEffectNodeDetector)
+    /**
+     * @readonly
+     */
+    private CommentsMerger $commentsMerger;
+    public function __construct(SwitchManipulator $switchManipulator, SideEffectNodeDetector $sideEffectNodeDetector, CommentsMerger $commentsMerger)
     {
         $this->switchManipulator = $switchManipulator;
         $this->sideEffectNodeDetector = $sideEffectNodeDetector;
+        $this->commentsMerger = $commentsMerger;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -100,10 +107,15 @@ CODE_SAMPLE
             }
             // remove default clause because it cause syntax error
             $stmts = $this->switchManipulator->removeBreakNodes($onlyCase->stmts);
-            return $stmts === [] ? null : $stmts;
+            if ($stmts === []) {
+                return null;
+            }
+            $stmts[0]->setAttribute(AttributeKey::COMMENTS, array_merge($node->getComments(), $onlyCase->getComments(), $stmts[0]->getComments()));
+            return $stmts;
         }
         $if = new If_($this->createComparison($node->cond, $onlyCase->cond));
         $if->stmts = $this->switchManipulator->removeBreakNodes($onlyCase->stmts);
+        $this->commentsMerger->keepComments($if, [$node, $onlyCase]);
         return $if;
     }
     /**
