@@ -44,9 +44,11 @@ final class AssertEqualsToSameRector extends AbstractRector
      */
     private TestsNodeAnalyzer $testsNodeAnalyzer;
     /**
+     * The assertNotEquals() is left out on purpose, as assertNotSame() is a weaker check, e.g. it passes on '' and null
+     *
      * @var array<string, string>
      */
-    private const RENAME_METHODS_MAP = ['assertEquals' => 'assertSame', 'assertNotEquals' => 'assertNotSame'];
+    private const RENAME_METHODS_MAP = ['assertEquals' => 'assertSame'];
     /**
      * We exclude
      * - bool because this is taken care of AssertEqualsParameterToSpecificMethodsTypeRector
