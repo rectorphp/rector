@@ -7,12 +7,17 @@ use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name\FullyQualified;
+use PhpParser\Node\Stmt\Expression;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\TypeCombinator;
 use PHPStan\Type\UnionType;
+use Rector\PhpParser\Enum\NodeGroup;
+use Rector\PHPUnit\CodeQuality\NodeAnalyser\LaterAssertInstanceOfFinder;
+use Rector\PHPUnit\CodeQuality\ValueObject\VariableNameToType;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -26,9 +31,14 @@ final class AssertEmptyNullableObjectToAssertInstanceofRector extends AbstractRe
      * @readonly
      */
     private TestsNodeAnalyzer $testsNodeAnalyzer;
-    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer)
+    /**
+     * @readonly
+     */
+    private LaterAssertInstanceOfFinder $laterAssertInstanceOfFinder;
+    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, LaterAssertInstanceOfFinder $laterAssertInstanceOfFinder)
     {
         $this->testsNodeAnalyzer = $testsNodeAnalyzer;
+        $this->laterAssertInstanceOfFinder = $laterAssertInstanceOfFinder;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -65,23 +75,56 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return [MethodCall::class];
+        return NodeGroup::STMTS_AWARE;
     }
     /**
-     * @param MethodCall $node
+     * @param StmtsAware $node
      */
     public function refactor(Node $node): ?Node
     {
-        if (!$this->testsNodeAnalyzer->isInTestClass($node)) {
+        if ($node->stmts === null || !$this->testsNodeAnalyzer->isInTestClass($node)) {
             return null;
         }
-        if (!$this->isNames($node->name, ['assertNotEmpty', 'assertNotNull'])) {
+        $hasChanged = \false;
+        foreach ($node->stmts as $key => $stmt) {
+            if (!$stmt instanceof Expression || !$stmt->expr instanceof MethodCall) {
+                continue;
+            }
+            $methodCall = $stmt->expr;
+            $className = $this->matchNullableObjectClassName($methodCall);
+            if ($className === null) {
+                continue;
+            }
+            $nextStmt = $node->stmts[$key + 1] ?? null;
+            if ($nextStmt instanceof Expression && $this->isSameAssertInstanceOf($nextStmt, $methodCall, $className)) {
+                // keep the custom message and comments
+                if (count($methodCall->getArgs()) > 1 || $stmt->getComments() !== [] || $nextStmt->getComments() !== []) {
+                    continue;
+                }
+                // move the next assert here, to keep the blank line above
+                $stmt->expr = $nextStmt->expr;
+                unset($node->stmts[$key + 1]);
+                $hasChanged = \true;
+                continue;
+            }
+            $this->refactorToAssertInstanceOf($methodCall, $className);
+            $hasChanged = \true;
+        }
+        if (!$hasChanged) {
             return null;
         }
-        if ($node->isPartialFunctionApplication()) {
+        $node->stmts = array_values($node->stmts);
+        return $node;
+    }
+    private function matchNullableObjectClassName(MethodCall $methodCall): ?string
+    {
+        if (!$this->isNames($methodCall->name, ['assertNotEmpty', 'assertNotNull'])) {
             return null;
         }
-        $firstArg = $node->getArgs()[0] ?? null;
+        if ($methodCall->isPartialFunctionApplication()) {
+            return null;
+        }
+        $firstArg = $methodCall->getArgs()[0] ?? null;
         if (!$firstArg instanceof Arg) {
             return null;
         }
@@ -97,14 +140,28 @@ CODE_SAMPLE
         if ($pureType->getClassReflection() instanceof ClassReflection && $pureType->getClassReflection()->isAnonymous()) {
             return null;
         }
-        $node->name = new Identifier('assertInstanceOf');
-        $fullyQualified = new FullyQualified($pureType->getClassName());
-        $customMessageArg = $node->getArgs()[1] ?? null;
-        $node->args[0] = new Arg(new ClassConstFetch($fullyQualified, 'class'));
-        $node->args[1] = $firstArg;
-        if ($customMessageArg instanceof Arg) {
-            $node->args[] = $customMessageArg;
+        return $pureType->getClassName();
+    }
+    private function isSameAssertInstanceOf(Expression $nextStmt, MethodCall $methodCall, string $className): bool
+    {
+        $assertedExpr = $methodCall->getArgs()[0]->value;
+        if (!$assertedExpr instanceof Variable) {
+            return \false;
         }
-        return $node;
+        $variableName = $this->getName($assertedExpr);
+        if ($variableName === null) {
+            return \false;
+        }
+        return $this->laterAssertInstanceOfFinder->find([$nextStmt], 0, new VariableNameToType($variableName, $className)) instanceof Expression;
+    }
+    private function refactorToAssertInstanceOf(MethodCall $methodCall, string $className): void
+    {
+        $firstArg = $methodCall->getArgs()[0];
+        $customMessageArg = $methodCall->getArgs()[1] ?? null;
+        $methodCall->name = new Identifier('assertInstanceOf');
+        $methodCall->args = [new Arg(new ClassConstFetch(new FullyQualified($className), 'class')), $firstArg];
+        if ($customMessageArg instanceof Arg) {
+            $methodCall->args[] = $customMessageArg;
+        }
     }
 }
