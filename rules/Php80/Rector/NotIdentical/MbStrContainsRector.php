@@ -4,6 +4,7 @@ declare (strict_types=1);
 namespace Rector\Php80\Rector\NotIdentical;
 
 use PhpParser\Node;
+use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\BinaryOp\Equal;
 use PhpParser\Node\Expr\BinaryOp\Identical;
 use PhpParser\Node\Expr\BinaryOp\NotEqual;
@@ -87,7 +88,15 @@ CODE_SAMPLE
         if ($funcCall->isPartialFunctionApplication()) {
             return null;
         }
+        // str_contains() has no encoding
+        if ($funcCall->getArg('encoding', 3) instanceof Arg) {
+            return null;
+        }
         $args = $funcCall->getArgs();
+        // unpacked args can hold the offset or the encoding
+        if (array_any($args, fn(Arg $arg): bool => $arg->unpack)) {
+            return null;
+        }
         if (isset($args[2])) {
             // str_contains() has no offset, and mb_substr() would copy the haystack on every call
             if ($this->isName($funcCall->name, 'mb_strpos') && !$this->valueResolver->isValue($args[2]->value, 0)) {
