@@ -32,6 +32,7 @@ use PHPStan\Type\StringType;
 use PHPStan\Type\TypeCombinator;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\Php\PhpVersionProvider;
+use Rector\Php80\NodeAnalyzer\ChangedVariableAnalyzer;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PhpParser\Node\FileNode;
 use Rector\Rector\AbstractRector;
@@ -58,14 +59,19 @@ final class ThrowWithPreviousExceptionRector extends AbstractRector
      */
     private PhpVersionProvider $phpVersionProvider;
     /**
+     * @readonly
+     */
+    private ChangedVariableAnalyzer $changedVariableAnalyzer;
+    /**
      * @var int
      */
     private const DEFAULT_EXCEPTION_ARGUMENT_POSITION = 2;
-    public function __construct(ReflectionProvider $reflectionProvider, BetterNodeFinder $betterNodeFinder, PhpVersionProvider $phpVersionProvider)
+    public function __construct(ReflectionProvider $reflectionProvider, BetterNodeFinder $betterNodeFinder, PhpVersionProvider $phpVersionProvider, ChangedVariableAnalyzer $changedVariableAnalyzer)
     {
         $this->reflectionProvider = $reflectionProvider;
         $this->betterNodeFinder = $betterNodeFinder;
         $this->phpVersionProvider = $phpVersionProvider;
+        $this->changedVariableAnalyzer = $changedVariableAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -116,6 +122,11 @@ CODE_SAMPLE
             return $node;
         }
         if (!$node->var instanceof Variable) {
+            return null;
+        }
+        // the variable can hold another value when thrown
+        $variableName = (string) $this->getName($node->var);
+        if ($this->changedVariableAnalyzer->isChangedInStmts($node->stmts, $variableName)) {
             return null;
         }
         if (!$this->refactorCatch($node, $node->var)) {
@@ -219,6 +230,10 @@ CODE_SAMPLE
             return null;
         }
         if ($new->isPartialFunctionApplication()) {
+            return null;
+        }
+        // unpacked arguments can already contain the previous exception
+        if (array_any($new->getArgs(), fn(Arg $arg): bool => $arg->unpack)) {
             return null;
         }
         $exceptionArgumentPosition = $this->resolveExceptionArgumentPosition($new->class);
