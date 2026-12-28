@@ -396,12 +396,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/driftingly\/rector-laravel.git",
-                "reference": "06dc5bf00af862b7a05218f71781281408527649"
+                "reference": "486e56ac77af9139bd84eff30a6f6df21f29b973"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/driftingly\/rector-laravel\/zipball\/06dc5bf00af862b7a05218f71781281408527649",
-                "reference": "06dc5bf00af862b7a05218f71781281408527649",
+                "url": "https:\/\/api.github.com\/repos\/driftingly\/rector-laravel\/zipball\/486e56ac77af9139bd84eff30a6f6df21f29b973",
+                "reference": "486e56ac77af9139bd84eff30a6f6df21f29b973",
                 "shasum": ""
             },
             "require": {
@@ -434,8 +434,8 @@
                 "tomasvotruba\/type-coverage": "^2.5",
                 "tracy\/tracy": "^2.10"
             },
-            "time": "2026-12-25T23:32:57+00:00",
-            "published-time": "2026-12-25T23:33:02+00:00",
+            "time": "2026-12-28T11:02:56+00:00",
+            "published-time": "2026-12-28T11:03:01+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",

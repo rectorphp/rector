@@ -24,11 +24,13 @@ $query->where('foo', null);
 $query->where('foo', '=', null);
 $query->where('foo');
 $query->where('foo', '!=', null);
+$query->where('foo', '<>', null);
 CODE_SAMPLE
 , <<<'CODE_SAMPLE'
 $query->whereNull('foo');
 $query->whereNull('foo');
 $query->whereNull('foo');
+$query->whereNotNull('foo');
 $query->whereNotNull('foo');
 CODE_SAMPLE
 )]);
@@ -64,10 +66,22 @@ CODE_SAMPLE
             $type = $this->getType($args[1]->value);
         }
         if (count($args) === 3 && $args[2] instanceof Arg && $args[1] instanceof Arg) {
-            $comparisonType = $this->getType($args[1]->value);
-            /** @phpstan-ignore method.notFound */
-            if ($comparisonType->isString()->yes() && $comparisonType->getValue() === '!=') {
-                $replacementMethod = 'whereNotNull';
+            switch ($this->getType($args[1]->value)->getConstantScalarValues()) {
+                case ['=']:
+                case ['<=>']:
+                    $replacementMethod = 'whereNull';
+                    break;
+                case ['!=']:
+                case ['<>']:
+                    $replacementMethod = 'whereNotNull';
+                    break;
+                default:
+                    $replacementMethod = null;
+                    break;
+            }
+            // any other operator, or one only known at runtime, is not safe to change
+            if ($replacementMethod === null) {
+                return null;
             }
             $type = $this->getType($args[2]->value);
         }

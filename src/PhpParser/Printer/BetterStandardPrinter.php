@@ -248,6 +248,14 @@ final class BetterStandardPrinter extends Standard
         }
         return Strings::replace($content, self::EXTRA_SPACE_BEFORE_NOP_REGEX);
     }
+    /**
+     * php-parser does not know how to insert attribute args, so it reprints them all on a single line
+     */
+    protected function initializeListInsertionMap(): void
+    {
+        parent::initializeListInsertionMap();
+        $this->listInsertionMap[Attribute::class . '->args'] = ', ';
+    }
     protected function pStmt_Use(Use_ $use): string
     {
         $content = parent::pStmt_Use($use);
