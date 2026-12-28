@@ -214,6 +214,11 @@ final class AttributeKey
      */
     public const IS_CLASS_IMPLEMENT = 'is_class_implement';
     /**
+     * String in the text passed to __(), the key of its translation
+     * @var string
+     */
+    public const IS_TRANSLATED_TEXT = 'is_translated_text';
+    /**
      * @var string
      */
     public const FROM_FUNC_CALL_NAME = 'from_func_call_name';
