@@ -82,7 +82,6 @@ use PHPStan\ShouldNotHappenException;
 use Rector\Contract\PhpParser\DecoratingNodeVisitorInterface;
 use Rector\Contract\PhpParser\NodeTypeDecoratingNodeVisitorInterface;
 use Rector\NodeTypeResolver\Node\AttributeKey;
-use Rector\PhpDocParser\NodeTraverser\SimpleCallableNodeTraverser;
 use Rector\PhpParser\Enum\NodeGroup;
 use Rector\PhpParser\Node\FileNode;
 use Rector\PhpParser\NodeVisitor\NodeTypeDispatchingNodeVisitor;
@@ -148,8 +147,8 @@ final class PHPStanNodeScopeResolver
      */
     private function fillScope(array $stmts, MutatingScope $scope): void
     {
-        $hasSwitchWithoutDefault = \false;
-        $nodeCallback = function (Node $node, MutatingScope $mutatingScope) use (&$nodeCallback, &$hasSwitchWithoutDefault): void {
+        $stmtsBelowSwitch = $this->resolveStmtsBelowSwitchWithoutDefault($stmts);
+        $nodeCallback = function (Node $node, MutatingScope $mutatingScope) use (&$nodeCallback, &$stmtsBelowSwitch): void {
             if ($mutatingScope instanceof NodeCallbackScope) {
                 $mutatingScope = $mutatingScope->toWalkScope();
             }
@@ -175,6 +174,11 @@ final class PHPStanNodeScopeResolver
             // do not return early, as its properties will be checked next
             if (!$node instanceof VirtualNode) {
                 $node->setAttribute(AttributeKey::SCOPE, $mutatingScope);
+            }
+            foreach ($this->resolveStmtLists($node) as $stmtList) {
+                foreach ($this->resolveStmtsBelowSwitchWithoutDefault($stmtList) as $stmtBelowSwitch) {
+                    $stmtsBelowSwitch[] = $stmtBelowSwitch;
+                }
             }
             // handle unwrapped stmts
             if ($node instanceof FileNode) {
@@ -227,9 +231,6 @@ final class PHPStanNodeScopeResolver
             }
             if ($node instanceof Switch_) {
                 $this->processSwitch($node, $mutatingScope);
-                if (array_all($node->cases, static fn(Case_ $case): bool => $case->cond instanceof Expr)) {
-                    $hasSwitchWithoutDefault = \true;
-                }
                 return;
             }
             if ($node instanceof TryCatch) {
@@ -285,45 +286,67 @@ final class PHPStanNodeScopeResolver
             }
         };
         $this->nodeScopeResolverProcessNodes($stmts, $scope, $nodeCallback);
-        if ($hasSwitchWithoutDefault) {
-            $this->processStmtsAfterExhaustiveSwitch($stmts);
+        // PHPStan takes a throw or return below a switch that covers every value as its default case,
+        // and skips it without reporting an UnreachableStatementNode
+        // @see \PHPStan\Analyser\StatementsHandler::isImplicitDefaultCase()
+        foreach ($stmtsBelowSwitch as [$firstCaseCond, $stmt]) {
+            if ($stmt->getAttribute(AttributeKey::SCOPE) instanceof MutatingScope) {
+                continue;
+            }
+            // unlike the switch itself, the first case knows variables assigned in the switch condition
+            $switchScope = $firstCaseCond->getAttribute(AttributeKey::SCOPE);
+            if ($switchScope instanceof MutatingScope) {
+                $this->fillScope([$stmt], $switchScope);
+            }
         }
     }
     /**
-     * PHPStan takes a throw or return below a switch that covers every value as its default case,
-     * and skips it without reporting an UnreachableStatementNode
+     * PHPStan does not report case and finally nodes, so their stmts are resolved from the parent node
      *
-     * @see \PHPStan\Analyser\StatementsHandler::isImplicitDefaultCase()
-     *
-     * @param Stmt[] $stmts
+     * @return array<Stmt[]>
      */
-    private function processStmtsAfterExhaustiveSwitch(array $stmts): void
+    private function resolveStmtLists(Node $node): array
     {
-        $stmtLists = [$stmts];
-        SimpleCallableNodeTraverser::traverse($stmts, static function (Node $node) use (&$stmtLists) {
-            if (NodeGroup::isStmtAwareNode($node)) {
-                $stmtLists[] = $node->stmts ?? [];
-            } elseif ($node instanceof PropertyHook && is_array($node->body)) {
-                $stmtLists[] = $node->body;
-            }
-            return null;
-        });
-        foreach ($stmtLists as $stmtList) {
-            $switchScope = null;
-            foreach ($stmtList as $stmt) {
-                if ($stmt instanceof Switch_) {
-                    $switchScope = $stmt->getAttribute(AttributeKey::SCOPE);
-                    continue;
-                }
-                if (!$stmt instanceof Return_ && !$stmt instanceof Expression) {
-                    continue;
-                }
-                if ($switchScope instanceof MutatingScope && !$stmt->getAttribute(AttributeKey::SCOPE) instanceof MutatingScope) {
-                    $this->fillScope([$stmt], $switchScope);
-                }
-                $switchScope = null;
-            }
+        if ($node instanceof Switch_) {
+            return array_map(static fn(Case_ $case): array => $case->stmts, $node->cases);
         }
+        if ($node instanceof TryCatch) {
+            return [$node->stmts, $node->finally->stmts ?? []];
+        }
+        if ($node instanceof PropertyHook) {
+            return is_array($node->body) ? [$node->body] : [];
+        }
+        return NodeGroup::isStmtAwareNode($node) ? [$node->stmts ?? []] : [];
+    }
+    /**
+     * @param Stmt[] $stmts
+     * @return list<array{Expr, Return_|Expression}>
+     */
+    private function resolveStmtsBelowSwitchWithoutDefault(array $stmts): array
+    {
+        $stmtsBelowSwitch = [];
+        $firstCaseCond = null;
+        foreach ($stmts as $stmt) {
+            if ($stmt instanceof Switch_) {
+                $hasDefault = \false;
+                foreach ($stmt->cases as $case) {
+                    if (!$case->cond instanceof Expr) {
+                        $hasDefault = \true;
+                        break;
+                    }
+                }
+                $firstCaseCond = $hasDefault ? null : $stmt->cases[0]->cond ?? null;
+                continue;
+            }
+            if (!$stmt instanceof Return_ && !$stmt instanceof Expression) {
+                continue;
+            }
+            if ($firstCaseCond instanceof Expr) {
+                $stmtsBelowSwitch[] = [$firstCaseCond, $stmt];
+            }
+            $firstCaseCond = null;
+        }
+        return $stmtsBelowSwitch;
     }
     private function processYield(Yield_ $yield, MutatingScope $mutatingScope): void
     {
