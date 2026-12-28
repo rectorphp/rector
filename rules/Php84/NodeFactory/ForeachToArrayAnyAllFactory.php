@@ -21,6 +21,7 @@ use Rector\NodeNameResolver\NodeNameResolver;
 use Rector\NodeTypeResolver\NodeTypeResolver;
 use Rector\Php84\NodeAnalyzer\ExprModifiedInConditionalAnalyzer;
 use Rector\Php84\NodeAnalyzer\ForeachKeyUsedInConditionalAnalyzer;
+use Rector\Php84\NodeManipulator\ForeachCommentsKeeper;
 use Rector\PhpParser\Comparing\NodeComparator;
 use Rector\PhpParser\Node\NodeFactory;
 use Rector\PhpParser\Node\Value\ValueResolver;
@@ -61,7 +62,11 @@ final class ForeachToArrayAnyAllFactory
      * @readonly
      */
     private ExprModifiedInConditionalAnalyzer $exprModifiedInConditionalAnalyzer;
-    public function __construct(ValueResolver $valueResolver, StmtsManipulator $stmtsManipulator, ForeachKeyUsedInConditionalAnalyzer $foreachKeyUsedInConditionalAnalyzer, NodeComparator $nodeComparator, NodeTypeResolver $nodeTypeResolver, NodeFactory $nodeFactory, NodeNameResolver $nodeNameResolver, ExprModifiedInConditionalAnalyzer $exprModifiedInConditionalAnalyzer)
+    /**
+     * @readonly
+     */
+    private ForeachCommentsKeeper $foreachCommentsKeeper;
+    public function __construct(ValueResolver $valueResolver, StmtsManipulator $stmtsManipulator, ForeachKeyUsedInConditionalAnalyzer $foreachKeyUsedInConditionalAnalyzer, NodeComparator $nodeComparator, NodeTypeResolver $nodeTypeResolver, NodeFactory $nodeFactory, NodeNameResolver $nodeNameResolver, ExprModifiedInConditionalAnalyzer $exprModifiedInConditionalAnalyzer, ForeachCommentsKeeper $foreachCommentsKeeper)
     {
         $this->valueResolver = $valueResolver;
         $this->stmtsManipulator = $stmtsManipulator;
@@ -71,20 +76,21 @@ final class ForeachToArrayAnyAllFactory
         $this->nodeFactory = $nodeFactory;
         $this->nodeNameResolver = $nodeNameResolver;
         $this->exprModifiedInConditionalAnalyzer = $exprModifiedInConditionalAnalyzer;
+        $this->foreachCommentsKeeper = $foreachCommentsKeeper;
     }
     /**
      * @param StmtsAware $node
      * @param Node[] $parentNodes
      */
-    public function refactorToArrayAnyAll(Node $node, string $functionName, bool $negateCondition, bool $initialBool, bool $rejectElseBranches, array $parentNodes): ?Node
+    public function refactorToArrayAnyAll(Node $node, string $functionName, bool $negateCondition, bool $initialBool, array $parentNodes): ?Node
     {
-        return $this->refactorBooleanAssignmentPattern($node, $functionName, $negateCondition, $initialBool, $rejectElseBranches, $parentNodes) ?? $this->refactorEarlyReturnPattern($node, $functionName, $negateCondition, $initialBool, $rejectElseBranches);
+        return $this->refactorBooleanAssignmentPattern($node, $functionName, $negateCondition, $initialBool, $parentNodes) ?? $this->refactorEarlyReturnPattern($node, $functionName, $negateCondition, $initialBool);
     }
     /**
      * @param StmtsAware $node
      * @param Node[] $parentNodes
      */
-    private function refactorBooleanAssignmentPattern(Node $node, string $functionName, bool $negateCondition, bool $initialBool, bool $rejectElseBranches, array $parentNodes): ?Node
+    private function refactorBooleanAssignmentPattern(Node $node, string $functionName, bool $negateCondition, bool $initialBool, array $parentNodes): ?Node
     {
         if ($node->stmts === null) {
             return null;
@@ -109,7 +115,7 @@ final class ForeachToArrayAnyAllFactory
                 continue;
             }
             $assignedVariable = $prevAssign->var;
-            if (!$this->isValidBooleanAssignmentForeachStructure($foreach, $assignedVariable, $initialBool, $rejectElseBranches)) {
+            if (!$this->isValidBooleanAssignmentForeachStructure($foreach, $assignedVariable, $initialBool)) {
                 continue;
             }
             if ($this->stmtsManipulator->isVariableUsedInNextStmt($node, $key + 1, (string) $this->nodeNameResolver->getName($foreach->valueVar), $parentNodes)) {
@@ -130,6 +136,7 @@ final class ForeachToArrayAnyAllFactory
             $funcCall = $this->nodeFactory->createFuncCall($functionName, [$foreach->expr, $arrowFunction]);
             $newAssign = new Assign($assignedVariable, $funcCall);
             $newExpression = new Expression($newAssign);
+            $this->foreachCommentsKeeper->keep($newExpression, $foreach, $firstNodeInsideForeach, $prevStmt, null);
             unset($node->stmts[$key - 1]);
             $node->stmts[$key] = $newExpression;
             $node->stmts = array_values($node->stmts);
@@ -140,7 +147,7 @@ final class ForeachToArrayAnyAllFactory
     /**
      * @param StmtsAware $node
      */
-    private function refactorEarlyReturnPattern(Node $node, string $functionName, bool $negateCondition, bool $initialBool, bool $rejectElseBranches): ?Node
+    private function refactorEarlyReturnPattern(Node $node, string $functionName, bool $negateCondition, bool $initialBool): ?Node
     {
         if ($node->stmts === null) {
             return null;
@@ -160,7 +167,7 @@ final class ForeachToArrayAnyAllFactory
             if (!$this->isExpectedBool($nextStmt->expr, $initialBool)) {
                 continue;
             }
-            if (!$this->isValidEarlyReturnForeachStructure($foreach, $initialBool, $rejectElseBranches)) {
+            if (!$this->isValidEarlyReturnForeachStructure($foreach, $initialBool)) {
                 continue;
             }
             /** @var If_ $firstNodeInsideForeach */
@@ -175,14 +182,16 @@ final class ForeachToArrayAnyAllFactory
             }
             $arrowFunction = new ArrowFunction(['params' => $params, 'expr' => $this->applyNegation($condition, $negateCondition)]);
             $funcCall = $this->nodeFactory->createFuncCall($functionName, [$foreach->expr, $arrowFunction]);
-            $node->stmts[$key] = new Return_($funcCall);
+            $newReturn = new Return_($funcCall);
+            $this->foreachCommentsKeeper->keep($newReturn, $foreach, $firstNodeInsideForeach, null, $nextStmt);
+            $node->stmts[$key] = $newReturn;
             unset($node->stmts[$key + 1]);
             $node->stmts = array_values($node->stmts);
             return $node;
         }
         return null;
     }
-    private function isValidBooleanAssignmentForeachStructure(Foreach_ $foreach, Variable $assignedVariable, bool $initialBool, bool $rejectElseBranches): bool
+    private function isValidBooleanAssignmentForeachStructure(Foreach_ $foreach, Variable $assignedVariable, bool $initialBool): bool
     {
         if (count($foreach->stmts) !== 1) {
             return \false;
@@ -194,7 +203,7 @@ final class ForeachToArrayAnyAllFactory
         if ($this->exprModifiedInConditionalAnalyzer->isModified($firstStmt->cond)) {
             return \false;
         }
-        if ($rejectElseBranches && ($firstStmt->elseifs !== [] || $firstStmt->else instanceof Else_)) {
+        if ($firstStmt->elseifs !== [] || $firstStmt->else instanceof Else_) {
             return \false;
         }
         $assignmentStmt = $firstStmt->stmts[0];
@@ -212,7 +221,7 @@ final class ForeachToArrayAnyAllFactory
         $type = $this->nodeTypeResolver->getNativeType($foreach->expr);
         return $type->isArray()->yes();
     }
-    private function isValidEarlyReturnForeachStructure(Foreach_ $foreach, bool $initialBool, bool $rejectElseBranches): bool
+    private function isValidEarlyReturnForeachStructure(Foreach_ $foreach, bool $initialBool): bool
     {
         if (count($foreach->stmts) !== 1) {
             return \false;
@@ -224,7 +233,7 @@ final class ForeachToArrayAnyAllFactory
         if ($this->exprModifiedInConditionalAnalyzer->isModified($ifStmt->cond)) {
             return \false;
         }
-        if ($rejectElseBranches && ($ifStmt->elseifs !== [] || $ifStmt->else instanceof Else_)) {
+        if ($ifStmt->elseifs !== [] || $ifStmt->else instanceof Else_) {
             return \false;
         }
         if (count($ifStmt->stmts) !== 1) {

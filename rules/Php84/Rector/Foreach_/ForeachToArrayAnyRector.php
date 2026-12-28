@@ -75,7 +75,7 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
-        $hasChanged = $this->stmtsManipulator->traverseStmtsAwareInScope($node, fn(Node $stmtsAware, array $parentNodes): bool => $this->foreachToArrayAnyAllFactory->refactorToArrayAnyAll($stmtsAware, 'array_any', \false, \false, \true, $parentNodes) instanceof Node);
+        $hasChanged = $this->stmtsManipulator->traverseStmtsAwareInScope($node, fn(Node $stmtsAware, array $parentNodes): bool => $this->foreachToArrayAnyAllFactory->refactorToArrayAnyAll($stmtsAware, 'array_any', \false, \false, $parentNodes) instanceof Node);
         return $hasChanged ? $node : null;
     }
     public function provideMinPhpVersion(): int

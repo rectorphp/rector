@@ -2304,6 +2304,7 @@ class ComposerStaticInit0665450081ce082b85d2ca2f1f083b8d
         'Rector\\Php84\\NodeAnalyzer\\ForeachKeyUsedInConditionalAnalyzer' => __DIR__ . '/../..' . '/rules/Php84/NodeAnalyzer/ForeachKeyUsedInConditionalAnalyzer.php',
         'Rector\\Php84\\NodeFactory\\ForeachToArrayAnyAllFactory' => __DIR__ . '/../..' . '/rules/Php84/NodeFactory/ForeachToArrayAnyAllFactory.php',
         'Rector\\Php84\\NodeFactory\\ForeachToArrayFindFactory' => __DIR__ . '/../..' . '/rules/Php84/NodeFactory/ForeachToArrayFindFactory.php',
+        'Rector\\Php84\\NodeManipulator\\ForeachCommentsKeeper' => __DIR__ . '/../..' . '/rules/Php84/NodeManipulator/ForeachCommentsKeeper.php',
         'Rector\\Php84\\Rector\\Foreach_\\ForeachToArrayAllRector' => __DIR__ . '/../..' . '/rules/Php84/Rector/Foreach_/ForeachToArrayAllRector.php',
         'Rector\\Php84\\Rector\\Foreach_\\ForeachToArrayAnyRector' => __DIR__ . '/../..' . '/rules/Php84/Rector/Foreach_/ForeachToArrayAnyRector.php',
         'Rector\\Php84\\Rector\\Foreach_\\ForeachToArrayFindKeyRector' => __DIR__ . '/../..' . '/rules/Php84/Rector/Foreach_/ForeachToArrayFindKeyRector.php',
