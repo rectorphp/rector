@@ -42,6 +42,9 @@ final class IfManipulator
      */
     public function matchIfNotNullReturnValue(If_ $if): ?Expr
     {
+        if ($if->else instanceof Else_ || $if->elseifs !== []) {
+            return null;
+        }
         if (count($if->stmts) !== 1) {
             return null;
         }
