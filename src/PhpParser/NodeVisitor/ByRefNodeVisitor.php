@@ -4,12 +4,19 @@ declare (strict_types=1);
 namespace Rector\PhpParser\NodeVisitor;
 
 use PhpParser\Node;
+use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\AssignRef;
+use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\NullsafeMethodCall;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt\Foreach_;
@@ -37,7 +44,7 @@ final class ByRefNodeVisitor extends NodeVisitorAbstract implements NodeTypeDeco
      */
     public function getNodeTypes(): array
     {
-        return [ArrayItem::class, AssignRef::class, Foreach_::class, FunctionLike::class, Return_::class, Variable::class];
+        return [ArrayItem::class, AssignRef::class, CallLike::class, Foreach_::class, FunctionLike::class, Return_::class, Variable::class];
     }
     /**
      * @param Node[] $nodes
@@ -73,6 +80,15 @@ final class ByRefNodeVisitor extends NodeVisitorAbstract implements NodeTypeDeco
         }
         if ($node instanceof ArrowFunction && $node->byRef) {
             $this->markArrayDimFetchChain($node->expr, AttributeKey::IS_BYREF_VAR);
+        }
+        // a function, method or class called by a dynamic name is unknown, so it can accept the arg by reference
+        if ($node instanceof CallLike && $this->isCalledByDynamicName($node)) {
+            foreach ($node->getRawArgs() as $arg) {
+                if ($arg instanceof Arg) {
+                    $this->rememberByRefVariable($arg->value);
+                }
+            }
+            return null;
         }
         if ($node instanceof Variable) {
             $this->decorateByRefVariable($node);
@@ -136,6 +152,16 @@ final class ByRefNodeVisitor extends NodeVisitorAbstract implements NodeTypeDeco
             return;
         }
         $this->byRefVariableNamesStack[$lastKey][] = $expr->name;
+    }
+    private function isCalledByDynamicName(CallLike $callLike): bool
+    {
+        if ($callLike instanceof New_) {
+            return $callLike->class instanceof Expr;
+        }
+        if ($callLike instanceof FuncCall || $callLike instanceof MethodCall || $callLike instanceof NullsafeMethodCall || $callLike instanceof StaticCall) {
+            return $callLike->name instanceof Expr;
+        }
+        return \false;
     }
     private function decorateByRefVariable(Variable $variable): void
     {
