@@ -19,6 +19,8 @@ use PHPStan\BetterReflection\SourceLocator\Ast\Strategy\NodeToReflection;
 use PHPStan\BetterReflection\SourceLocator\Located\LocatedSource;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Reflection\ClassReflectionFactory;
+use Rector\Application\Provider\CurrentFileProvider;
+use Rector\ValueObject\Application\File;
 /**
  * The class reflection from the reflection provider is built from the original file,
  * so it does not know about members a rule added or removed; build it from the current class node instead
@@ -40,17 +42,22 @@ final class AstClassReflectionFactory
      */
     private Standard $standardPrinter;
     /**
+     * @readonly
+     */
+    private CurrentFileProvider $currentFileProvider;
+    /**
      * Last rebuilt reflection per class of the current file, keyed by class name, with the hash of the class content it was built from
      *
      * @var array<string, array{string, ClassReflection}>
      */
     private array $classReflectionsByClass = [];
     private ?string $currentFilePath = null;
-    public function __construct(Reflector $reflector, ClassReflectionFactory $classReflectionFactory, Standard $standardPrinter)
+    public function __construct(Reflector $reflector, ClassReflectionFactory $classReflectionFactory, Standard $standardPrinter, CurrentFileProvider $currentFileProvider)
     {
         $this->reflector = $reflector;
         $this->classReflectionFactory = $classReflectionFactory;
         $this->standardPrinter = $standardPrinter;
+        $this->currentFileProvider = $currentFileProvider;
     }
     /**
      * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Enum_|\PhpParser\Node\Stmt\Interface_ $classLike
@@ -73,7 +80,7 @@ final class AstClassReflectionFactory
         if (isset($this->classReflectionsByClass[$classKey]) && $this->classReflectionsByClass[$classKey][0] === $contentHash) {
             return $this->classReflectionsByClass[$classKey][1];
         }
-        $betterReflectionClass = (new NodeToReflection())->__invoke($this->reflector, $classLike, new LocatedSource(null, null, $filePath), $namespace !== null ? new Namespace_(new Name($namespace)) : null);
+        $betterReflectionClass = (new NodeToReflection())->__invoke($this->reflector, $classLike, new LocatedSource($this->resolveOriginalSource($filePath), null, $filePath), $namespace !== null ? new Namespace_(new Name($namespace)) : null);
         if (!$betterReflectionClass instanceof ReflectionClass) {
             return null;
         }
@@ -83,5 +90,16 @@ final class AstClassReflectionFactory
         $classReflection = $this->classReflectionFactory->create($betterReflectionClass->getName(), $reflectionClassAdapter, null, null, null, $filePath . ':' . $contentHash);
         $this->classReflectionsByClass[$classKey] = [$contentHash, $classReflection];
         return $classReflection;
+    }
+    /**
+     * Node positions belong to the original content, while the file on disk is already rewritten by the previous pass
+     */
+    private function resolveOriginalSource(string $filePath): ?string
+    {
+        $file = $this->currentFileProvider->getFile();
+        if (!$file instanceof File || $file->getFilePath() !== $filePath) {
+            return null;
+        }
+        return $file->getOriginalFileContent();
     }
 }
