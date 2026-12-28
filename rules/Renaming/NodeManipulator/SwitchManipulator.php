@@ -19,8 +19,8 @@ final class SwitchManipulator
                 continue;
             }
             if (!$node->num instanceof Int_ || $node->num->value === 1) {
-                unset($stmts[$key]);
-                continue;
+                // the stmts after break are never reached
+                return array_slice($stmts, 0, $key);
             }
             $node->num = $node->num->value === 2 ? null : new Int_($node->num->value - 1);
         }

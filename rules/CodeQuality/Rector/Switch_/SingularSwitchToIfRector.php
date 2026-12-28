@@ -15,6 +15,7 @@ use PhpParser\Node\Stmt\Continue_;
 use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Switch_;
 use PhpParser\NodeVisitor;
+use Rector\DeadCode\SideEffect\SideEffectNodeDetector;
 use Rector\Rector\AbstractRector;
 use Rector\Renaming\NodeManipulator\SwitchManipulator;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -28,9 +29,14 @@ final class SingularSwitchToIfRector extends AbstractRector
      * @readonly
      */
     private SwitchManipulator $switchManipulator;
-    public function __construct(SwitchManipulator $switchManipulator)
+    /**
+     * @readonly
+     */
+    private SideEffectNodeDetector $sideEffectNodeDetector;
+    public function __construct(SwitchManipulator $switchManipulator, SideEffectNodeDetector $sideEffectNodeDetector)
     {
         $this->switchManipulator = $switchManipulator;
+        $this->sideEffectNodeDetector = $sideEffectNodeDetector;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -88,8 +94,13 @@ CODE_SAMPLE
         }
         // only default → basically unwrap
         if (!$onlyCase->cond instanceof Expr) {
+            // the condition would not be evaluated anymore
+            if ($this->sideEffectNodeDetector->detectWithVariableChange($node->cond)) {
+                return null;
+            }
             // remove default clause because it cause syntax error
-            return array_filter($onlyCase->stmts, static fn(Stmt $stmt): bool => !$stmt instanceof Break_);
+            $stmts = $this->switchManipulator->removeBreakNodes($onlyCase->stmts);
+            return $stmts === [] ? null : $stmts;
         }
         $if = new If_($this->createComparison($node->cond, $onlyCase->cond));
         $if->stmts = $this->switchManipulator->removeBreakNodes($onlyCase->stmts);
