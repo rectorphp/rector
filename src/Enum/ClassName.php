@@ -21,4 +21,8 @@ final class ClassName
      * @var string
      */
     public const DOCTRINE_ENTITY = 'Doctrine\ORM\Mapping\Entity';
+    /**
+     * @var string
+     */
+    public const NETTE_HOOK_ATTRIBUTE = 'Nette\DI\Attributes\Hook';
 }

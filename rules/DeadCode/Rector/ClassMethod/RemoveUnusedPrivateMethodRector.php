@@ -14,6 +14,8 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PHPStan\Reflection\ClassReflection;
 use Rector\DeadCode\NodeAnalyzer\IncludedFileAnalyzer;
 use Rector\DeadCode\NodeAnalyzer\IsClassMethodUsedAnalyzer;
+use Rector\Enum\ClassName;
+use Rector\Php80\NodeAnalyzer\PhpAttributeAnalyzer;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPStan\ScopeFetcher;
 use Rector\Rector\AbstractRector;
@@ -47,13 +49,18 @@ final class RemoveUnusedPrivateMethodRector extends AbstractRector
      * @readonly
      */
     private IncludedFileAnalyzer $includedFileAnalyzer;
-    public function __construct(IsClassMethodUsedAnalyzer $isClassMethodUsedAnalyzer, ReflectionResolver $reflectionResolver, BetterNodeFinder $betterNodeFinder, DataProviderMethodsFinder $dataProviderMethodsFinder, IncludedFileAnalyzer $includedFileAnalyzer)
+    /**
+     * @readonly
+     */
+    private PhpAttributeAnalyzer $phpAttributeAnalyzer;
+    public function __construct(IsClassMethodUsedAnalyzer $isClassMethodUsedAnalyzer, ReflectionResolver $reflectionResolver, BetterNodeFinder $betterNodeFinder, DataProviderMethodsFinder $dataProviderMethodsFinder, IncludedFileAnalyzer $includedFileAnalyzer, PhpAttributeAnalyzer $phpAttributeAnalyzer)
     {
         $this->isClassMethodUsedAnalyzer = $isClassMethodUsedAnalyzer;
         $this->reflectionResolver = $reflectionResolver;
         $this->betterNodeFinder = $betterNodeFinder;
         $this->dataProviderMethodsFinder = $dataProviderMethodsFinder;
         $this->includedFileAnalyzer = $includedFileAnalyzer;
+        $this->phpAttributeAnalyzer = $phpAttributeAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -159,6 +166,10 @@ CODE_SAMPLE
     }
     private function shouldSkip(ClassMethod $classMethod, ClassReflection $classReflection): bool
     {
+        // called via reflection by nette/di
+        if ($this->phpAttributeAnalyzer->hasPhpAttribute($classMethod, ClassName::NETTE_HOOK_ATTRIBUTE)) {
+            return \true;
+        }
         // unreliable to detect trait, interface: doesn't make sense
         if ($classReflection->isTrait()) {
             return \true;
