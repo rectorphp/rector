@@ -3,6 +3,7 @@
 declare (strict_types=1);
 namespace Rector\Php80\NodeResolver;
 
+use PhpParser\Comment;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\Throw_;
@@ -26,6 +27,8 @@ final class SwitchExprsResolver
         if (!$this->areCasesValid($newSwitch)) {
             return [];
         }
+        // resolve before the default case is moved, as comments depend on the original order
+        $commentsByCaseId = $this->resolveCommentsByCaseId($newSwitch);
         $this->moveDefaultCaseToLast($newSwitch);
         foreach ($newSwitch->cases as $key => $case) {
             if ($case->stmts !== []) {
@@ -41,7 +44,7 @@ final class SwitchExprsResolver
                 continue;
             }
             $expr = $case->stmts[0];
-            $comments = $expr->getComments();
+            $comments = $commentsByCaseId[spl_object_id($case)] ?? [];
             if ($expr instanceof Expression) {
                 $expr = $expr->expr;
             }
@@ -75,6 +78,34 @@ final class SwitchExprsResolver
             }
         }
         return $condAndExpr;
+    }
+    /**
+     * Comments of empty cases belong to the next case with a body
+     *
+     * @return array<int, Comment[]>
+     */
+    private function resolveCommentsByCaseId(Switch_ $switch): array
+    {
+        $commentsByCaseId = [];
+        $pendingComments = [];
+        $previousCase = null;
+        foreach ($switch->cases as $case) {
+            foreach ($case->getComments() as $comment) {
+                // "return 1; // comment" is parsed as a comment of the next case
+                if ($previousCase instanceof Case_ && $previousCase->stmts !== [] && $comment->getStartLine() === $previousCase->getEndLine()) {
+                    $commentsByCaseId[spl_object_id($previousCase)][] = $comment;
+                    continue;
+                }
+                $pendingComments[] = $comment;
+            }
+            $previousCase = $case;
+            if ($case->stmts === []) {
+                continue;
+            }
+            $commentsByCaseId[spl_object_id($case)] = array_merge($pendingComments, $case->stmts[0]->getComments());
+            $pendingComments = [];
+        }
+        return $commentsByCaseId;
     }
     private function moveDefaultCaseToLast(Switch_ $switch): void
     {
