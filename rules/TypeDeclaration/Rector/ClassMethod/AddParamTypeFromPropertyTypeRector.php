@@ -4,6 +4,7 @@ declare (strict_types=1);
 namespace Rector\TypeDeclaration\Rector\ClassMethod;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -119,6 +120,10 @@ CODE_SAMPLE
             $possibleParamType = $this->typeFactory->createMixedPassedOrUnionType($propertyStaticTypes);
             $paramType = $this->staticTypeMapper->mapPHPStanTypeToPhpParserNode($possibleParamType, TypeKind::PARAM);
             if (!$paramType instanceof Node) {
+                continue;
+            }
+            // default value of a different type is a fatal error
+            if ($param->default instanceof Expr && !$possibleParamType->accepts($this->getNativeType($param->default), \true)->yes()) {
                 continue;
             }
             if ($this->parentClassMethodTypeOverrideGuard->hasParentClassMethod($node)) {
