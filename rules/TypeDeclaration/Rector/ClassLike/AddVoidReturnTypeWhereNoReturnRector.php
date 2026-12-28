@@ -6,9 +6,11 @@ namespace Rector\TypeDeclaration\Rector\ClassLike;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Throw_;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\Nop;
 use PHPStan\Reflection\ClassReflection;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -115,13 +117,24 @@ CODE_SAMPLE
             return \true;
         }
         // possibly required by child implementation
-        if ($canBeOverridden && $classMethod->stmts === []) {
+        if ($canBeOverridden && $this->isEmptyOrCommentOnly($classMethod)) {
             return \true;
         }
         if ($classMethod->isProtected()) {
             return $canBeOverridden;
         }
         return !$classMethod->isFinal() && $classReflection->isAbstract();
+    }
+    private function isEmptyOrCommentOnly(ClassMethod $classMethod): bool
+    {
+        $found = \true;
+        foreach ((array) $classMethod->stmts as $stmt) {
+            if (!$stmt instanceof Nop) {
+                $found = \false;
+                break;
+            }
+        }
+        return $found;
     }
     private function hasExceptionOnly(ClassMethod $classMethod): bool
     {
