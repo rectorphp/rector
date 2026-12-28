@@ -15,6 +15,7 @@ use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Return_;
+use Rector\BetterPhpDocParser\Comment\CommentsMerger;
 use Rector\PhpParser\Enum\NodeGroup;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -26,6 +27,14 @@ use Rector\VersionBonding\Contract\MinPhpVersionInterface;
  */
 final class SimplifyForeachToCoalescingRector extends AbstractRector implements MinPhpVersionInterface
 {
+    /**
+     * @readonly
+     */
+    private CommentsMerger $commentsMerger;
+    public function __construct(CommentsMerger $commentsMerger)
+    {
+        $this->commentsMerger = $commentsMerger;
+    }
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition('Changes foreach that returns set value to ??', [new CodeSample(<<<'CODE_SAMPLE'
@@ -77,7 +86,9 @@ CODE_SAMPLE
                 if (!$assign instanceof Assign) {
                     return null;
                 }
-                $node->stmts[$key] = new Expression($assign);
+                $newExpression = new Expression($assign);
+                $this->commentsMerger->keepComments($newExpression, [$foreach, $foreach->stmts[0], $foreachReturnOrAssign]);
+                $node->stmts[$key] = $newExpression;
                 $hasChanged = \true;
                 continue;
             }
@@ -93,6 +104,7 @@ CODE_SAMPLE
                 if (!$return instanceof Return_) {
                     continue;
                 }
+                $this->commentsMerger->keepComments($return, [$foreach, $foreach->stmts[0], $foreachReturnOrAssign, $nextStmt]);
                 $node->stmts[$key] = $return;
                 // cleanup next return
                 unset($node->stmts[$key + 1]);

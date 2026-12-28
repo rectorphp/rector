@@ -10,10 +10,12 @@ use PhpParser\Node\Expr\BinaryOp\Identical;
 use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Stmt\Else_;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeFinder;
+use Rector\BetterPhpDocParser\Comment\CommentsMerger;
 use Rector\NodeManipulator\BinaryOpManipulator;
 use Rector\Php71\ValueObject\TwoNodeMatch;
 use Rector\PhpParser\Enum\NodeGroup;
@@ -38,11 +40,16 @@ final class ForeachToInArrayRector extends AbstractRector
      * @readonly
      */
     private NodeFinder $nodeFinder;
-    public function __construct(BinaryOpManipulator $binaryOpManipulator, ValueResolver $valueResolver, NodeFinder $nodeFinder)
+    /**
+     * @readonly
+     */
+    private CommentsMerger $commentsMerger;
+    public function __construct(BinaryOpManipulator $binaryOpManipulator, ValueResolver $valueResolver, NodeFinder $nodeFinder, CommentsMerger $commentsMerger)
     {
         $this->binaryOpManipulator = $binaryOpManipulator;
         $this->valueResolver = $valueResolver;
         $this->nodeFinder = $nodeFinder;
+        $this->commentsMerger = $commentsMerger;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -131,6 +138,7 @@ CODE_SAMPLE
             // 2. make return of in_array()
             $funcCall = $this->createInArrayFunction($comparedExpr, $ifCondition, $foreach);
             $return = $this->createReturn($foreachReturn->expr, $funcCall);
+            $this->commentsMerger->keepComments($return, [$foreach, $firstNodeInsideForeach, $foreachReturn, $stmt]);
             $node->stmts[$key] = $return;
             return $node;
         }
@@ -151,6 +159,10 @@ CODE_SAMPLE
     }
     private function shouldSkipIf(If_ $if): bool
     {
+        // the else and elseif branches would be removed
+        if ($if->else instanceof Else_ || $if->elseifs !== []) {
+            return \true;
+        }
         $ifCondition = $if->cond;
         if ($ifCondition instanceof Identical) {
             return \false;

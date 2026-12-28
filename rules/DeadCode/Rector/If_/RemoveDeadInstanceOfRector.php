@@ -5,6 +5,7 @@ namespace Rector\DeadCode\Rector\If_;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
 use PhpParser\Node\Expr\BooleanNot;
@@ -149,7 +150,11 @@ CODE_SAMPLE
             return null;
         }
         // value can be changed from outside, e.g. after a closure is created
-        if ($instanceof->expr instanceof Variable && $this->variableAnalyzer->isUsedByReference($instanceof->expr)) {
+        $rootExpr = $instanceof->expr;
+        while ($rootExpr instanceof ArrayDimFetch) {
+            $rootExpr = $rootExpr->var;
+        }
+        if ($rootExpr instanceof Variable && $this->variableAnalyzer->isUsedByReference($rootExpr)) {
             return null;
         }
         $exprType = $this->nodeTypeResolver->getNativeType($instanceof->expr);
