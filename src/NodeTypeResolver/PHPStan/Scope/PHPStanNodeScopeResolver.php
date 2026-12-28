@@ -63,6 +63,7 @@ use PhpParser\Node\Stmt\Unset_;
 use PhpParser\Node\Stmt\While_;
 use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
+use PHPStan\Analyser\CalledMethodProcessor;
 use PHPStan\Analyser\MutatingScope;
 use PHPStan\Analyser\NodeCallbackScope;
 use PHPStan\Analyser\NodeScopeResolver;
@@ -72,11 +73,13 @@ use PHPStan\Node\FunctionCallableNode;
 use PHPStan\Node\InClassNode;
 use PHPStan\Node\InstantiationCallableNode;
 use PHPStan\Node\MethodCallableNode;
+use PHPStan\Node\MethodReturnStatementsNode;
 use PHPStan\Node\StaticMethodCallableNode;
 use PHPStan\Node\UnreachableStatementNode;
 use PHPStan\Node\VirtualNode;
 use PHPStan\Parser\ParserErrorsException;
 use PHPStan\PhpDocParser\Parser\ParserException;
+use PHPStan\Reflection\ClassReflection;
 use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\ShouldNotHappenException;
 use Rector\Contract\PhpParser\DecoratingNodeVisitorInterface;
@@ -109,6 +112,10 @@ final class PHPStanNodeScopeResolver
      */
     private PrivatesAccessor $privatesAccessor;
     /**
+     * @readonly
+     */
+    private CalledMethodProcessor $calledMethodProcessor;
+    /**
      * @var string
      */
     private const CONTEXT = 'context';
@@ -119,12 +126,13 @@ final class PHPStanNodeScopeResolver
     /**
      * @param DecoratingNodeVisitorInterface[] $decoratingNodeVisitors
      */
-    public function __construct(NodeScopeResolver $nodeScopeResolver, ReflectionProvider $reflectionProvider, array $decoratingNodeVisitors, \Rector\NodeTypeResolver\PHPStan\Scope\ScopeFactory $scopeFactory, PrivatesAccessor $privatesAccessor)
+    public function __construct(NodeScopeResolver $nodeScopeResolver, ReflectionProvider $reflectionProvider, array $decoratingNodeVisitors, \Rector\NodeTypeResolver\PHPStan\Scope\ScopeFactory $scopeFactory, PrivatesAccessor $privatesAccessor, CalledMethodProcessor $calledMethodProcessor)
     {
         $this->nodeScopeResolver = $nodeScopeResolver;
         $this->reflectionProvider = $reflectionProvider;
         $this->scopeFactory = $scopeFactory;
         $this->privatesAccessor = $privatesAccessor;
+        $this->calledMethodProcessor = $calledMethodProcessor;
         $nodeTypeNodeVisitors = array_values(array_filter($decoratingNodeVisitors, static fn(DecoratingNodeVisitorInterface $decoratingNodeVisitor): bool => $decoratingNodeVisitor instanceof NodeTypeDecoratingNodeVisitorInterface));
         $everyNodeVisitors = array_filter($decoratingNodeVisitors, static fn(DecoratingNodeVisitorInterface $decoratingNodeVisitor): bool => !$decoratingNodeVisitor instanceof NodeTypeDecoratingNodeVisitorInterface);
         $this->nodeTraverser = new NodeTraverser(new NodeTypeDispatchingNodeVisitor($nodeTypeNodeVisitors), ...$everyNodeVisitors);
@@ -149,7 +157,14 @@ final class PHPStanNodeScopeResolver
     {
         $stmtsBelowSwitch = $this->resolveStmtsBelowSwitchWithoutDefault($stmts);
         $walkedStmtIds = [];
-        $nodeCallback = function (Node $node, MutatingScope $mutatingScope) use (&$nodeCallback, &$stmtsBelowSwitch, &$walkedStmtIds): void {
+        /** @var array<string, ClassReflection> $walkedClassReflections */
+        $walkedClassReflections = [];
+        $nodeCallback = function (Node $node, MutatingScope $mutatingScope) use (&$nodeCallback, &$stmtsBelowSwitch, &$walkedStmtIds, &$walkedClassReflections): void {
+            if ($node instanceof MethodReturnStatementsNode) {
+                $classReflection = $node->getClassReflection();
+                $walkedClassReflections[$classReflection->getName()] = $classReflection;
+                return;
+            }
             if ($mutatingScope instanceof NodeCallbackScope) {
                 $mutatingScope = $mutatingScope->toWalkScope();
             }
@@ -290,6 +305,11 @@ final class PHPStanNodeScopeResolver
             }
         };
         $this->nodeScopeResolverProcessNodes($stmts, $scope, $nodeCallback);
+        // PHPStan keeps the walk of a method, with its nodes and scopes, until the walk of its class is done.
+        // The walk of a trait, or of a class method on scope refresh, never gets there
+        foreach ($walkedClassReflections as $walkedClassReflection) {
+            $this->calledMethodProcessor->clearCalledMethodResults($walkedClassReflection);
+        }
         // PHPStan takes a throw or return below a switch that covers every value as its default case,
         // and skips it without reporting an UnreachableStatementNode
         // @see \PHPStan\Analyser\StatementsHandler::isImplicitDefaultCase()
