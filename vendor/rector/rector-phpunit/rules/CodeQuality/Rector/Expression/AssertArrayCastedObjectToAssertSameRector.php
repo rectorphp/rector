@@ -96,6 +96,10 @@ CODE_SAMPLE
             return null;
         }
         $args = $methodCall->getArgs();
+        // custom message would be lost
+        if (count($args) !== 2) {
+            return null;
+        }
         $firstArg = $args[0];
         if (!$firstArg->value instanceof Node\Expr\Array_) {
             return null;
@@ -117,6 +121,10 @@ CODE_SAMPLE
         $castedExpr = $castArray->expr;
         $castedExprType = $this->getType($castedExpr);
         if (!$castedExprType instanceof ObjectType) {
+            return null;
+        }
+        // can have extra properties, only the whole array assert detects them
+        if ((new ObjectType('stdClass'))->isSuperTypeOf($castedExprType)->yes()) {
             return null;
         }
         $assertedArrayValues = $this->valueResolver->getValue($array);

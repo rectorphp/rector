@@ -121,7 +121,7 @@ CODE_SAMPLE
             }
             $innerFunctionLike = $argAndFunctionLike->getFunctionLike();
             $isStaticClosure = $innerFunctionLike instanceof Closure && $innerFunctionLike->static;
-            $assertExprStmts = $this->fromBinaryAndAssertExpressionsFactory->create($joinedExprs, $isStaticClosure);
+            $assertExprStmts = $this->fromBinaryAndAssertExpressionsFactory->create($joinedExprs, $isStaticClosure, $this->resolveOuterVariableNames($innerFunctionLike));
             if ($assertExprStmts === []) {
                 continue;
             }
@@ -143,6 +143,21 @@ CODE_SAMPLE
             return null;
         }
         return $node;
+    }
+    /**
+     * Variables the callback reads from the test method
+     *
+     * @return string[]
+     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure $functionLike
+     */
+    private function resolveOuterVariableNames($functionLike): array
+    {
+        $closureUses = $functionLike instanceof Closure ? $functionLike->uses : $this->closureUsesResolver->resolveFromArrowFunction($functionLike);
+        $variableNames = ['this'];
+        foreach ($closureUses as $closureUse) {
+            $variableNames[] = (string) $this->getName($closureUse->var);
+        }
+        return $variableNames;
     }
     /**
      * @return Expr[]
