@@ -77,7 +77,9 @@ CODE_SAMPLE
             return null;
         }
         if ($this->contextAnalyzer->isInIf($node)) {
-            return new Return_();
+            $return = new Return_();
+            $this->mirrorComments($return, $node);
+            return $return;
         }
         return NodeVisitor::REMOVE_NODE;
     }

@@ -113,13 +113,13 @@ CODE_SAMPLE
             }
             if (!$subNode->num instanceof Expr) {
                 $this->hasChanged = \true;
-                return new Break_();
+                return $this->createBreak($subNode);
             }
             if ($subNode->num instanceof Int_) {
                 $continueNumber = $this->valueResolver->getValue($subNode->num);
                 if ($continueNumber <= 1) {
                     $this->hasChanged = \true;
-                    return new Break_();
+                    return $this->createBreak($subNode);
                 }
             } elseif ($subNode->num instanceof Variable) {
                 $processVariableNum = $this->processVariableNum($subNode, $subNode->num);
@@ -146,6 +146,12 @@ CODE_SAMPLE
         if ($staticType->getValue() > 1) {
             return $continue;
         }
-        return new Break_();
+        return $this->createBreak($continue);
+    }
+    private function createBreak(Continue_ $continue): Break_
+    {
+        $break = new Break_();
+        $this->mirrorComments($break, $continue);
+        return $break;
     }
 }
