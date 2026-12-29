@@ -9,6 +9,7 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\Int_;
 use PHPStan\Type\Constant\ConstantIntegerType;
+use Rector\FileSystem\FilePathHelper;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -25,12 +26,17 @@ final class RandomFunctionRector extends AbstractRector implements MinPhpVersion
      */
     private BetterNodeFinder $betterNodeFinder;
     /**
+     * @readonly
+     */
+    private FilePathHelper $filePathHelper;
+    /**
      * @var array<string, string>
      */
     private const OLD_TO_NEW_FUNCTION_NAMES = ['getrandmax' => 'mt_getrandmax', 'srand' => 'mt_srand', 'rand' => 'random_int'];
-    public function __construct(BetterNodeFinder $betterNodeFinder)
+    public function __construct(BetterNodeFinder $betterNodeFinder, FilePathHelper $filePathHelper)
     {
         $this->betterNodeFinder = $betterNodeFinder;
+        $this->filePathHelper = $filePathHelper;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -72,6 +78,10 @@ final class RandomFunctionRector extends AbstractRector implements MinPhpVersion
      */
     private function refactorRandArgs(FuncCall $funcCall): bool
     {
+        // secure randomness is not relevant in tests
+        if ($this->isTestFile()) {
+            return \false;
+        }
         if ($this->isSeededFile()) {
             return \false;
         }
@@ -94,6 +104,18 @@ final class RandomFunctionRector extends AbstractRector implements MinPhpVersion
             $funcCall->args = [$funcCall->args[1], $funcCall->args[0]];
         }
         return \true;
+    }
+    /**
+     * Matched by path, as Pest tests have no class
+     */
+    private function isTestFile(): bool
+    {
+        $relativeFilePath = $this->filePathHelper->relativePath($this->getFile()->getFilePath());
+        if (substr_compare($relativeFilePath, 'Test.php', -strlen('Test.php')) === 0 || substr_compare($relativeFilePath, 'TestCase.php', -strlen('TestCase.php')) === 0) {
+            return \true;
+        }
+        $directories = explode('/', strtolower(dirname($relativeFilePath)));
+        return array_intersect($directories, ['test', 'tests']) !== [];
     }
     private function isSeededFile(): bool
     {
