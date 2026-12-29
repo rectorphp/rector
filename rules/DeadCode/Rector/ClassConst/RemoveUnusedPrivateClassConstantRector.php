@@ -4,12 +4,15 @@ declare (strict_types=1);
 namespace Rector\DeadCode\Rector\ClassConst;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\Enum_;
 use PHPStan\Reflection\ClassReflection;
 use Rector\DeadCode\NodeAnalyzer\IncludedFileAnalyzer;
 use Rector\NodeManipulator\ClassConstManipulator;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\Rector\AbstractRector;
 use Rector\Reflection\ReflectionResolver;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -31,11 +34,16 @@ final class RemoveUnusedPrivateClassConstantRector extends AbstractRector
      * @readonly
      */
     private IncludedFileAnalyzer $includedFileAnalyzer;
-    public function __construct(ClassConstManipulator $classConstManipulator, ReflectionResolver $reflectionResolver, IncludedFileAnalyzer $includedFileAnalyzer)
+    /**
+     * @readonly
+     */
+    private BetterNodeFinder $betterNodeFinder;
+    public function __construct(ClassConstManipulator $classConstManipulator, ReflectionResolver $reflectionResolver, IncludedFileAnalyzer $includedFileAnalyzer, BetterNodeFinder $betterNodeFinder)
     {
         $this->classConstManipulator = $classConstManipulator;
         $this->reflectionResolver = $reflectionResolver;
         $this->includedFileAnalyzer = $includedFileAnalyzer;
+        $this->betterNodeFinder = $betterNodeFinder;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -94,11 +102,29 @@ CODE_SAMPLE
         if ($this->includedFileAnalyzer->hasIncludedFile($node)) {
             return null;
         }
+        if ($this->hasClassConstantFuncCall($node)) {
+            return null;
+        }
         // remove only after all constants are checked, so a constant used by another removed one is kept
         foreach ($unusedClassConstKeys as $unusedClassConstKey) {
             unset($node->stmts[$unusedClassConstKey]);
         }
         return $node;
+    }
+    /**
+     * The constant name is mostly known only at runtime, e.g. constant('self::' . $name)
+     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Enum_ $classLike
+     */
+    private function hasClassConstantFuncCall($classLike): bool
+    {
+        return $this->betterNodeFinder->findFirst($classLike->stmts, function (Node $node): bool {
+            if (!$node instanceof FuncCall || !$this->isName($node, 'constant')) {
+                return \false;
+            }
+            $nameExpr = ($nullsafeVariable1 = $node->getArg('name', 0)) ? $nullsafeVariable1->value : null;
+            // constant('PHP_EOL') is a global one
+            return !$nameExpr instanceof String_ || strpos($nameExpr->value, '::') !== \false;
+        }) instanceof Node;
     }
     private function shouldSkipClassConst(ClassReflection $classReflection, ClassConst $classConst): bool
     {
