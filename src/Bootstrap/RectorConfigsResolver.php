@@ -5,6 +5,9 @@ namespace Rector\Bootstrap;
 
 use Rector\ValueObject\Bootstrap\BootstrapConfigs;
 use RectorPrefix202612\Webmozart\Assert\Assert;
+/**
+ * @see \Rector\Tests\Bootstrap\RectorConfigsResolverTest
+ */
 final class RectorConfigsResolver
 {
     /**

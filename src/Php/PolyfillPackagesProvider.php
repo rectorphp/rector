@@ -8,6 +8,9 @@ use RectorPrefix202612\Nette\Utils\Json;
 use Rector\Configuration\Option;
 use Rector\Configuration\Parameter\SimpleParameterProvider;
 use Rector\ValueObject\PolyfillPackage;
+/**
+ * @see \Rector\Tests\Php\PolyfillPackagesProviderTest
+ */
 final class PolyfillPackagesProvider
 {
     /**
