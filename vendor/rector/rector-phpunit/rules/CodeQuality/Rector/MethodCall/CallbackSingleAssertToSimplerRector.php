@@ -8,6 +8,7 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
@@ -86,7 +87,7 @@ CODE_SAMPLE
             if (!$expectedExpr instanceof Expr) {
                 continue;
             }
-            $arg->value = $this->nodeFactory->createMethodCall('this', 'equalTo', [$expectedExpr]);
+            $arg->value = $arg->value instanceof StaticCall ? new StaticCall($arg->value->class, 'equalTo', $this->nodeFactory->createArgs([$expectedExpr])) : $this->nodeFactory->createMethodCall('this', 'equalTo', [$expectedExpr]);
             $hasChanged = \true;
         }
         if (!$hasChanged) {
@@ -96,7 +97,7 @@ CODE_SAMPLE
     }
     private function matchCallbackSoleAssertSameExpected(Expr $expr): ?Expr
     {
-        if (!$expr instanceof MethodCall || !$this->isName($expr->name, 'callback')) {
+        if (!$this->testsNodeAnalyzer->isMethodCallOrTestCaseStaticCall($expr) || !$this->isName($expr->name, 'callback')) {
             return null;
         }
         $callbackArgs = $expr->getArgs();
@@ -129,7 +130,7 @@ CODE_SAMPLE
             return null;
         }
         $firstStmtExpr = $firstStmt->expr;
-        if (!$firstStmtExpr instanceof MethodCall || !$this->isName($firstStmtExpr->name, 'assertSame')) {
+        if (!$this->testsNodeAnalyzer->isMethodCallOrTestCaseStaticCall($firstStmtExpr) || !$this->isName($firstStmtExpr->name, 'assertSame')) {
             return null;
         }
         $assertSameArgs = $firstStmtExpr->getArgs();

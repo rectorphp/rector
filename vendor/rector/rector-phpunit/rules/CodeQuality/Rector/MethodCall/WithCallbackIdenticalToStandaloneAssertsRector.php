@@ -196,7 +196,7 @@ CODE_SAMPLE
     }
     private function matchCallbackArgAndFunctionLike(Arg $arg): ?ArgAndFunctionLike
     {
-        if (!$arg->value instanceof MethodCall) {
+        if (!$this->testsNodeAnalyzer->isMethodCallOrTestCaseStaticCall($arg->value)) {
             return null;
         }
         if (!$this->isName($arg->value->name, 'callback')) {

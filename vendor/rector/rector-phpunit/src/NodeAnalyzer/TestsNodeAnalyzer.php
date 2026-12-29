@@ -143,6 +143,26 @@ final class TestsNodeAnalyzer
         }
         return $this->isPHPUnitTestCaseCall($node);
     }
+    /**
+     * To be used inside a test class. A static call must be on the test case, e.g. "self::assertSame()",
+     * not on another class that has a method of the same name.
+     *
+     * @phpstan-assert-if-true MethodCall|StaticCall $node
+     */
+    public function isMethodCallOrTestCaseStaticCall(Node $node): bool
+    {
+        if ($node instanceof MethodCall) {
+            return \true;
+        }
+        if (!$node instanceof StaticCall) {
+            return \false;
+        }
+        // type of "self" in a trait is the trait itself, not the test case
+        if ($this->nodeNameResolver->isNames($node->class, ['self', 'static'])) {
+            return \true;
+        }
+        return $this->isPHPUnitTestCaseCall($node);
+    }
     public function isPHPUnitTestCaseCall(Node $node): bool
     {
         if ($node instanceof MethodCall) {

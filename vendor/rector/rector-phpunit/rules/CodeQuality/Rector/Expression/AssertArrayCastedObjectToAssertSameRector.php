@@ -7,6 +7,7 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\Cast\Array_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\Expression;
@@ -82,10 +83,10 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?array
     {
-        if (!$node->expr instanceof MethodCall) {
+        $methodCall = $node->expr;
+        if (!$this->testsNodeAnalyzer->isMethodCallOrTestCaseStaticCall($methodCall)) {
             return null;
         }
-        $methodCall = $node->expr;
         if ($methodCall->isPartialFunctionApplication()) {
             return null;
         }
@@ -134,7 +135,7 @@ CODE_SAMPLE
         $standaloneExpressions = [];
         foreach ($assertedArrayValues as $propertyName => $expectedValue) {
             $args = $this->nodeFactory->createArgs([$expectedValue, new PropertyFetch($castedExpr, new Identifier($propertyName))]);
-            $assertSameMethodCall = new MethodCall(new Variable('this'), 'assertSame', $args);
+            $assertSameMethodCall = $methodCall instanceof StaticCall ? new StaticCall($methodCall->class, 'assertSame', $args) : new MethodCall(new Variable('this'), 'assertSame', $args);
             $standaloneExpressions[] = new Expression($assertSameMethodCall);
         }
         return $standaloneExpressions;
