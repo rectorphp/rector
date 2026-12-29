@@ -373,8 +373,8 @@ final class RectorConfig extends Container
     }
     public function containerCacheDirectory(string $directoryPath): void
     {
-        // container cache directory path must be a directory on the first place
-        Assert::directory($directoryPath);
+        // container cache directory path is created by PHPStan when it dumps the container,
+        // so no need to validate $directoryPath is a directory
         SimpleParameterProvider::setParameter(Option::CONTAINER_CACHE_DIRECTORY, $directoryPath);
     }
     /**
