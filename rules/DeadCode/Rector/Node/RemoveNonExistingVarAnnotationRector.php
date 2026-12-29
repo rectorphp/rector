@@ -28,6 +28,7 @@ use PhpParser\Node\Stmt\While_;
 use PHPStan\PhpDocParser\Ast\PhpDoc\VarTagValueNode;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\NameNode;
+use PHPStan\PhpDocParser\Ast\Type\ThisTypeNode;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
 use Rector\NodeManipulator\StmtsManipulator;
@@ -110,14 +111,15 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
-        $hasChanged = $this->stmtsManipulator->traverseStmtsAwareInScope($node, \Closure::fromCallable([$this, 'refactorStmtsAware']));
+        $isFileScope = $node instanceof FileNode;
+        $hasChanged = $this->stmtsManipulator->traverseStmtsAwareInScope($node, fn(Node $stmtsAware, array $parentNodes): bool => $this->refactorStmtsAware($stmtsAware, $parentNodes, $isFileScope));
         return $hasChanged ? $node : null;
     }
     /**
      * @param StmtsAware $node
      * @param Node[] $parentNodes
      */
-    private function refactorStmtsAware(Node $node, array $parentNodes): bool
+    private function refactorStmtsAware(Node $node, array $parentNodes, bool $isFileScope): bool
     {
         if ($node->stmts === null) {
             return \false;
@@ -155,6 +157,10 @@ CODE_SAMPLE
             $varTagValueNodes = $phpDocInfo->getPhpDocNode()->getVarTagValues();
             foreach ($varTagValueNodes as $varTagValueNode) {
                 $variableName = ltrim($varTagValueNode->variableName, '$');
+                // the object rendering a view or template, known only to the IDE
+                if ($isFileScope && $this->isThisVarTag($varTagValueNode)) {
+                    continue;
+                }
                 if ($variableName === '' && $this->isAllowedEmptyVariableName($stmt, $varTagValueNode)) {
                     continue;
                 }
@@ -208,6 +214,14 @@ CODE_SAMPLE
             }
         }
         return isset($stmtsAware->stmts[$key + 1]) && $stmtsAware->stmts[$key + 1] instanceof InlineHTML;
+    }
+    private function isThisVarTag(VarTagValueNode $varTagValueNode): bool
+    {
+        if ($varTagValueNode->variableName === '$this') {
+            return \true;
+        }
+        // type and name in reversed order are parsed as a "$this" type with a description
+        return $varTagValueNode->variableName === '' && $varTagValueNode->type instanceof ThisTypeNode && $varTagValueNode->description !== '';
     }
     private function hasVariableName(Stmt $stmt, string $variableName): bool
     {
