@@ -160,8 +160,8 @@ CODE_SAMPLE
             if (!$this->isName($methodCall->name, 'createMock')) {
                 continue;
             }
-            // the mock can be configured later through the property
-            if ($parameter instanceof ParameterReflection && $this->isStoredInProperty($node, $reflection, $parameter->getName())) {
+            // the mock can be configured in the called method, or later through the property
+            if ($parameter instanceof ParameterReflection && $this->isConfiguredOrStoredInOwnMethod($node, $reflection, $parameter->getName())) {
                 continue;
             }
             $methodCall->name = new Identifier('createStub');
@@ -301,12 +301,12 @@ CODE_SAMPLE
      * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\StaticCall $callLike
      * @param \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection $reflection
      */
-    private function isStoredInProperty($callLike, $reflection, string $parameterName): bool
+    private function isConfiguredOrStoredInOwnMethod($callLike, $reflection, string $parameterName): bool
     {
         if (!$reflection instanceof MethodReflection) {
             return \false;
         }
-        $isSelfCall = $callLike instanceof MethodCall && $this->isName($callLike->var, 'this') || $callLike instanceof StaticCall && $this->isName($callLike->class, 'parent');
+        $isSelfCall = $callLike instanceof MethodCall && $this->isName($callLike->var, 'this') || $callLike instanceof StaticCall && $this->isNames($callLike->class, ['self', 'static', 'parent']);
         if (!$isSelfCall) {
             return \false;
         }
@@ -314,10 +314,14 @@ CODE_SAMPLE
         if (!$classMethod instanceof ClassMethod) {
             return \false;
         }
+        return $this->isCalledOn($parameterName, $classMethod) || $this->isStoredInProperty($parameterName, $classMethod);
+    }
+    private function isStoredInProperty(string $variableName, ClassMethod $classMethod): bool
+    {
         $assigns = $this->betterNodeFinder->findInstanceOf((array) $classMethod->stmts, Assign::class);
         $found = \false;
         foreach ($assigns as $assign) {
-            if ($this->isPropertyAssignVar($assign->var) && $this->betterNodeFinder->findFirst($assign->expr, fn(Node $node): bool => $node instanceof Variable && $this->isName($node, $parameterName)) instanceof Node) {
+            if ($this->isPropertyAssignVar($assign->var) && $this->betterNodeFinder->findFirst($assign->expr, fn(Node $node): bool => $node instanceof Variable && $this->isName($node, $variableName)) instanceof Node) {
                 $found = \true;
                 break;
             }
@@ -356,7 +360,7 @@ CODE_SAMPLE
                 if (!$parameter instanceof ParameterReflection || $parameter->isVariadic()) {
                     return \true;
                 }
-                if ($this->isCalledOn($parameter->getName(), $localClassMethod)) {
+                if ($this->isCalledOn($parameter->getName(), $localClassMethod) || $this->isStoredInProperty($parameter->getName(), $localClassMethod)) {
                     return \true;
                 }
             }

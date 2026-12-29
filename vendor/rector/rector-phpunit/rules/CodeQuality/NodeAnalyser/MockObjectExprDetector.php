@@ -3,10 +3,12 @@
 declare (strict_types=1);
 namespace Rector\PHPUnit\CodeQuality\NodeAnalyser;
 
+use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
+use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\AssignRef;
 use PhpParser\Node\Expr\Closure;
@@ -196,7 +198,11 @@ final class MockObjectExprDetector
                     continue;
                 }
                 $param = $this->matchParam($localClassMethod, $arg, $argIndex);
-                if ($param instanceof Param && $this->isParamExpected($param, $localClassMethod)) {
+                if (!$param instanceof Param) {
+                    continue;
+                }
+                // stored in a property, the mock can be configured later through it
+                if ($this->isParamExpected($param, $localClassMethod) || $this->isParamStoredInProperty($param, $localClassMethod)) {
                     return \true;
                 }
             }
@@ -347,6 +353,26 @@ final class MockObjectExprDetector
             }
         }
         return $found;
+    }
+    private function isParamStoredInProperty(Param $param, ClassMethod $classMethod): bool
+    {
+        /** @var Assign[] $assigns */
+        $assigns = $this->betterNodeFinder->findInstancesOf((array) $classMethod->stmts, [Assign::class]);
+        $found = \false;
+        foreach ($assigns as $assign) {
+            if ($this->isPropertyOrItsItem($assign->var) && $this->betterNodeFinder->findFirst($assign->expr, fn(Node $node): bool => $this->nodeComparator->areNodesEqual($node, $param->var)) instanceof Node) {
+                $found = \true;
+                break;
+            }
+        }
+        return $found;
+    }
+    private function isPropertyOrItsItem(Expr $expr): bool
+    {
+        while ($expr instanceof ArrayDimFetch) {
+            $expr = $expr->var;
+        }
+        return $expr instanceof PropertyFetch;
     }
     private function isVariableNamed(Expr $expr, string $variableName): bool
     {
