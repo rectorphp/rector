@@ -81,15 +81,6 @@ final class ByRefNodeVisitor extends NodeVisitorAbstract implements NodeTypeDeco
         if ($node instanceof ArrowFunction && $node->byRef) {
             $this->markArrayDimFetchChain($node->expr, AttributeKey::IS_BYREF_VAR);
         }
-        // a function, method or class called by a dynamic name is unknown, so it can accept the arg by reference
-        if ($node instanceof CallLike && $this->isCalledByDynamicName($node)) {
-            foreach ($node->getRawArgs() as $arg) {
-                if ($arg instanceof Arg) {
-                    $this->rememberByRefVariable($arg->value);
-                }
-            }
-            return null;
-        }
         if ($node instanceof Variable) {
             $this->decorateByRefVariable($node);
             return null;
@@ -125,6 +116,15 @@ final class ByRefNodeVisitor extends NodeVisitorAbstract implements NodeTypeDeco
     {
         if ($node instanceof FunctionLike) {
             array_pop($this->byRefVariableNamesStack);
+        }
+        // a function, method or class called by a dynamic name is unknown, so it can accept the arg by reference
+        // the args are read before the call, so only the variables after it are marked
+        if ($node instanceof CallLike && $this->isCalledByDynamicName($node)) {
+            foreach ($node->getRawArgs() as $arg) {
+                if ($arg instanceof Arg) {
+                    $this->rememberByRefVariable($arg->value);
+                }
+            }
         }
         return null;
     }
