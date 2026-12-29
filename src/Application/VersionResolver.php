@@ -19,12 +19,12 @@ final class VersionResolver
      * @api
      * @var string
      */
-    public const PACKAGE_VERSION = '9ca482f7988835edb421123e8cf253c8b06e7d4c';
+    public const PACKAGE_VERSION = 'f768407a462cd5671e678dc644b3191fd0be3c27';
     /**
      * @api
      * @var string
      */
-    public const RELEASE_DATE = '2026-12-29 21:40:04';
+    public const RELEASE_DATE = '2026-12-29 21:47:52';
     /**
      * @var int
      */
