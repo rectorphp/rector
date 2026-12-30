@@ -27,7 +27,7 @@ use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\PhpParser\NodeTraverser\SimpleNodeTraverser;
 /**
  * Marks by-ref returns IS_INSIDE_BYREF_FUNCTION_LIKE and by-ref variables
- * (IS_BYREF_VAR) from a single FunctionLike entry, sharing the one node subscription.
+ * (IS_BYREF_VAR, IS_DYNAMIC_CALL_ARG_VAR) from a single FunctionLike entry, sharing the one node subscription.
  */
 final class ByRefNodeVisitor extends NodeVisitorAbstract implements NodeTypeDecoratingNodeVisitorInterface
 {
@@ -39,6 +39,12 @@ final class ByRefNodeVisitor extends NodeVisitorAbstract implements NodeTypeDeco
      * @var array<string[]>
      */
     private array $byRefVariableNamesStack = [];
+    /**
+     * Names of variables passed to a call by a dynamic name, per entered function-like as above
+     *
+     * @var array<string[]>
+     */
+    private array $dynamicCallArgNamesStack = [];
     /**
      * @return array<class-string<Node>>
      */
@@ -53,6 +59,7 @@ final class ByRefNodeVisitor extends NodeVisitorAbstract implements NodeTypeDeco
     public function beforeTraverse(array $nodes)
     {
         $this->byRefVariableNamesStack = [[]];
+        $this->dynamicCallArgNamesStack = [[]];
         return null;
     }
     public function enterNode(Node $node): ?Node
@@ -88,6 +95,7 @@ final class ByRefNodeVisitor extends NodeVisitorAbstract implements NodeTypeDeco
         if (!$node instanceof FunctionLike) {
             return null;
         }
+        $this->dynamicCallArgNamesStack[] = [];
         $stmts = $node->getStmts();
         if ($stmts === null) {
             // keep the stack in sync with leaveNode()
@@ -116,13 +124,18 @@ final class ByRefNodeVisitor extends NodeVisitorAbstract implements NodeTypeDeco
     {
         if ($node instanceof FunctionLike) {
             array_pop($this->byRefVariableNamesStack);
+            array_pop($this->dynamicCallArgNamesStack);
         }
         // a function, method or class called by a dynamic name is unknown, so it can accept the arg by reference
         // the args are read before the call, so only the variables after it are marked
         if ($node instanceof CallLike && $this->isCalledByDynamicName($node)) {
             foreach ($node->getRawArgs() as $arg) {
-                if ($arg instanceof Arg) {
-                    $this->rememberByRefVariable($arg->value);
+                if (!$arg instanceof Arg) {
+                    continue;
+                }
+                $variableName = $this->resolveBaseVariableName($arg->value);
+                if ($variableName !== null) {
+                    $this->dynamicCallArgNamesStack[array_key_last($this->dynamicCallArgNamesStack)][] = $variableName;
                 }
             }
         }
@@ -144,14 +157,21 @@ final class ByRefNodeVisitor extends NodeVisitorAbstract implements NodeTypeDeco
      */
     private function rememberByRefVariable(Expr $expr): void
     {
+        $variableName = $this->resolveBaseVariableName($expr);
+        if ($variableName === null) {
+            return;
+        }
+        $this->byRefVariableNamesStack[array_key_last($this->byRefVariableNamesStack)][] = $variableName;
+    }
+    private function resolveBaseVariableName(Expr $expr): ?string
+    {
         while ($expr instanceof ArrayDimFetch) {
             $expr = $expr->var;
         }
-        $lastKey = array_key_last($this->byRefVariableNamesStack);
-        if ($lastKey === null || !$expr instanceof Variable || !is_string($expr->name)) {
-            return;
+        if (!$expr instanceof Variable || !is_string($expr->name)) {
+            return null;
         }
-        $this->byRefVariableNamesStack[$lastKey][] = $expr->name;
+        return $expr->name;
     }
     private function isCalledByDynamicName(CallLike $callLike): bool
     {
@@ -171,6 +191,12 @@ final class ByRefNodeVisitor extends NodeVisitorAbstract implements NodeTypeDeco
         foreach ($this->byRefVariableNamesStack as $byRefVariableNames) {
             if (in_array($variable->name, $byRefVariableNames, \true)) {
                 $variable->setAttribute(AttributeKey::IS_BYREF_VAR, \true);
+                break;
+            }
+        }
+        foreach ($this->dynamicCallArgNamesStack as $dynamicCallArgNames) {
+            if (in_array($variable->name, $dynamicCallArgNames, \true)) {
+                $variable->setAttribute(AttributeKey::IS_DYNAMIC_CALL_ARG_VAR, \true);
                 return;
             }
         }

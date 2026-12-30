@@ -240,7 +240,7 @@ CODE_SAMPLE
      */
     private function hasByRefVariable(array $returnStatements): bool
     {
-        return (bool) $this->betterNodeFinder->findFirst($returnStatements, fn(Node $node): bool => $node instanceof Variable && $this->variableAnalyzer->isUsedByReference($node));
+        return (bool) $this->betterNodeFinder->findFirst($returnStatements, fn(Node $node): bool => $node instanceof Variable && $this->variableAnalyzer->isBoundByReference($node));
     }
     /**
      * @param Return_[] $returnStatements
