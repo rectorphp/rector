@@ -25,6 +25,12 @@ final class ExplicitAttributeNamedArgsRector extends AbstractRector implements M
      * @readonly
      */
     private ReflectionResolver $reflectionResolver;
+    /**
+     * PHP's own attributes with arguments, clear enough without names
+     *
+     * @var string[]
+     */
+    private const NATIVE_ATTRIBUTES = ['Attribute', 'Deprecated', 'NoDiscard'];
     public function __construct(ReflectionResolver $reflectionResolver)
     {
         $this->reflectionResolver = $reflectionResolver;
@@ -59,6 +65,9 @@ CODE_SAMPLE
     {
         // no arguments to name
         if ($node->args === []) {
+            return null;
+        }
+        if ($this->isNames($node->name, self::NATIVE_ATTRIBUTES)) {
             return null;
         }
         $methodReflection = $this->reflectionResolver->resolveConstructorReflectionFromAttribute($node);
