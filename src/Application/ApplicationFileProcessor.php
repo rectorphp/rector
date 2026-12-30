@@ -6,6 +6,7 @@ namespace Rector\Application;
 use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
 use RectorPrefix202612\Entropy\Console\Output\ProgressBar;
 use RectorPrefix202612\Nette\Utils\FileSystem as UtilsFileSystem;
+use PhpParser\Node;
 use PHPStan\Analyser\NodeScopeResolver;
 use PHPStan\Parser\ParserErrorsException;
 use Rector\Application\Provider\CurrentFileProvider;
@@ -14,10 +15,12 @@ use Rector\Caching\Detector\FileDependencyResolver;
 use Rector\Configuration\Option;
 use Rector\Configuration\Parameter\SimpleParameterProvider;
 use Rector\FileSystem\FilesFinder;
+use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\Parallel\Application\ParallelFileProcessor;
 use Rector\Parallel\CpuCoreCountProvider;
 use Rector\Parallel\Exception\ParallelShouldNotHappenException;
 use Rector\Parallel\ScheduleFactory;
+use Rector\PhpDocParser\NodeTraverser\SimpleCallableNodeTraverser;
 use Rector\PhpParser\Parser\ParserErrors;
 use Rector\Reporting\MissConfigurationReporter;
 use Rector\Skipper\Skipper\Skipper;
@@ -208,8 +211,21 @@ final class ApplicationFileProcessor
             }
             // PHPStan resets its results keyed by the nodes of a file in FileAnalyser, that Rector does not use
             $this->nodeScopeResolver->resetPerFileAnalysisState();
+            $this->removeScopeFromFinishedFile($file);
         }
         return new ProcessResult($systemErrors, $fileDiffs, $totalChanged, $this->skipper->provideUsedSkips(), $this->skipper->provideSkippedFilePathsByRule());
+    }
+    /**
+     * A node holds its scope, and the scope holds the node back,
+     * so the nodes of a finished file stay in memory until the node lets its scope go.
+     */
+    private function removeScopeFromFinishedFile(File $file): void
+    {
+        $stmts = array_merge($file->getNewStmts(), $file->getOldStmts());
+        SimpleCallableNodeTraverser::traverse($stmts, static function (Node $node) {
+            $node->setAttribute(AttributeKey::SCOPE, null);
+            return null;
+        });
     }
     private function processFile(File $file, Configuration $configuration): FileProcessResult
     {
