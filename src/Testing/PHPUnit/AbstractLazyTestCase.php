@@ -3,6 +3,8 @@
 declare (strict_types=1);
 namespace Rector\Testing\PHPUnit;
 
+use PHPStan\Reflection\ReflectionProvider;
+use PHPStan\Reflection\ReflectionProviderStaticAccessor;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Runner\Version;
 use Rector\Config\RectorConfig;
@@ -10,6 +12,20 @@ use Rector\DependencyInjection\LazyContainerFactory;
 abstract class AbstractLazyTestCase extends TestCase
 {
     protected static ?RectorConfig $rectorConfig = null;
+    /**
+     * PHPStan keeps some services static, the last created container wins. If a previous test class created
+     * its own container, the shared one would use services of the other, so start with a new one.
+     */
+    public static function setUpBeforeClass(): void
+    {
+        if (!self::$rectorConfig instanceof RectorConfig) {
+            return;
+        }
+        $reflectionProvider = self::$rectorConfig->make(ReflectionProvider::class);
+        if ($reflectionProvider !== ReflectionProviderStaticAccessor::getInstance()) {
+            self::$rectorConfig = null;
+        }
+    }
     protected function setUp(): void
     {
         // this is needed to have always the same preloaded nikic/php-parser classes
