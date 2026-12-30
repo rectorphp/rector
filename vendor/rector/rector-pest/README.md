@@ -25,9 +25,9 @@ return RectorConfig::configure()
 | `ExpectObjectToHaveMethodToClassRector` | object to class name in `toHaveMethod()`/`toHaveMethods()` | `>=3.0` |
 | `ThemeToPrinterRector` | `pest()->theme()` to `pest()->printer()` | `>=3.0.3` |
 | `UsesCompactToPrinterCompactRector` | deprecated `uses()->compact()` to `pest()->printer()->compact()` | `>=3.0.3` |
-| `RemoveCoversNothingRector` | remove `->coversNothing()`, dropped with PHPUnit 12 | `>=4.0` |
+| `RemoveCoversNothingRector` | remove `->coversNothing()`, dropped with PHPUnit 12 and restored in Pest 5.3.4 | `>=4.0 <5.3.4` |
 
-Pest 5 has no code-level changes, only dependency and PHPUnit 13 updates.
+Pest 5 has no code-level changes, only dependency and PHPUnit 13 updates. Pest 5.3.4 brings back `->coversNothing()`, so `RemoveCoversNothingRector` leaves it in place from that version on.
 
 To use strict comparison and more specific matchers, with a clearer message when a test fails, add the code quality set:
 

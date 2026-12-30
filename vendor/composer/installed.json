@@ -1714,12 +1714,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-pest.git",
-                "reference": "248b304593b60f13c0bd76dd0cfe5e13b428dcea"
+                "reference": "f27198f6752258005647e12177175762dbcc60dc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-pest\/zipball\/248b304593b60f13c0bd76dd0cfe5e13b428dcea",
-                "reference": "248b304593b60f13c0bd76dd0cfe5e13b428dcea",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-pest\/zipball\/f27198f6752258005647e12177175762dbcc60dc",
+                "reference": "f27198f6752258005647e12177175762dbcc60dc",
                 "shasum": ""
             },
             "require": {
@@ -1742,8 +1742,8 @@
                 "symplify\/phpstan-rules": "^14.13.1",
                 "tomasvotruba\/class-leak": "^2.1"
             },
-            "time": "2026-12-30T10:58:15+00:00",
-            "published-time": "2026-12-30T10:58:20+00:00",
+            "time": "2026-12-30T19:25:18+00:00",
+            "published-time": "2026-12-30T19:25:23+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",

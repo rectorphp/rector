@@ -19,11 +19,11 @@ final class RemoveCoversNothingRector extends AbstractRector implements Composer
 {
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
-        return new ComposerPackageConstraint('pestphp/pest', '>=4.0');
+        return new ComposerPackageConstraint('pestphp/pest', '>=4.0 <5.3.4');
     }
     public function getRuleDefinition(): RuleDefinition
     {
-        return new RuleDefinition('Remove coversNothing() test call, removed in Pest 4 with PHPUnit 12', [new CodeSample(<<<'CODE_SAMPLE'
+        return new RuleDefinition('Remove coversNothing() test call, removed in Pest 4 with PHPUnit 12 and restored in Pest 5.3.4', [new CodeSample(<<<'CODE_SAMPLE'
 it('works', function () {
     expect(true)->toBeTrue();
 })->coversNothing();
