@@ -470,7 +470,7 @@ final class RectorConfigBuilder
      * Call it with no argument to load the sets of every package installed in the project.
      * Any argument switches the detection off, and only the passed sets are loaded.
      */
-    public function withComposerBased(bool $twig = \false, bool $doctrine = \false, bool $phpunit = \false, bool $symfony = \false, bool $netteUtils = \false, bool $laravel = \false, bool $drupal = \false, bool $pest = \false, bool $behat = \false, bool $codeception = \false, bool $livewire = \false): self
+    public function withComposerBased(bool $twig = \false, bool $doctrine = \false, bool $phpunit = \false, bool $symfony = \false, bool $netteUtils = \false, bool $laravel = \false, bool $drupal = \false, bool $pest = \false, bool $behat = \false, bool $codeception = \false, bool $livewire = \false, bool $carbon = \false): self
     {
         if (func_num_args() === 0) {
             return $this->withComposerBased(...$this->resolveInstalledComposerBasedPackages());
@@ -511,6 +511,10 @@ final class RectorConfigBuilder
         if ($livewire) {
             // also part of the Laravel set, this one is for upgrading Livewire alone
             $this->sets[] = LivewireSetList::COMPOSER_BASED;
+        }
+        if ($carbon || $laravel) {
+            // Laravel always installs Carbon; every rule inside is bound to the installed Carbon version on its own
+            $this->sets[] = SetList::CARBON_COMPOSER_BASED;
         }
         // deprecated, no longer applied - it only added named args to 2 methods of a single package
         if ($netteUtils) {

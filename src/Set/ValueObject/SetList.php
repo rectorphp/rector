@@ -45,6 +45,10 @@ final class SetList
     /**
      * @var string
      */
+    public const CARBON_COMPOSER_BASED = __DIR__ . '/../../../config/set/carbon/composer-based.php';
+    /**
+     * @var string
+     */
     public const BEHAT_ANNOTATIONS_TO_ATTRIBUTES = __DIR__ . '/../../../config/set/behat-annotations-to-attributes.php';
     /**
      * @var string

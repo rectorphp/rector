@@ -3,6 +3,7 @@
 namespace RectorLaravel\Rector\MethodCall;
 
 use PhpParser\Node;
+use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use PHPStan\Type\ObjectType;
@@ -63,7 +64,19 @@ CODE_SAMPLE
         if (!$this->isObjectType($node->var, new ObjectType('Illuminate\Database\Schema\Blueprint'))) {
             return null;
         }
+        // double() and float() no longer accept total digits and places
+        if ($newMethodName !== 'decimal') {
+            $node->args = $this->filterColumnArg($node->getArgs());
+        }
         $node->name = new Identifier($newMethodName);
         return new MethodCall($node, 'unsigned');
+    }
+    /**
+     * @param  Arg[]  $args
+     * @return Arg[]
+     */
+    private function filterColumnArg(array $args): array
+    {
+        return array_values(array_filter($args, fn(Arg $arg, int $position): bool => $arg->name instanceof Identifier ? $this->isName($arg->name, 'column') : $position === 0, \ARRAY_FILTER_USE_BOTH));
     }
 }
