@@ -89,8 +89,15 @@ CODE_SAMPLE
     /** @return array{0: MethodCall|StaticCall|null, 1: Expr|null} */
     private function handleBinaryOp(BinaryOp $binaryOp): array
     {
-        $methodCall = array_values(array_filter([$binaryOp->left, $binaryOp->right], \Closure::fromCallable([$this, 'validMethodCall'])))[0] ?? null;
-        $otherNode = array_values(array_filter([$binaryOp->left, $binaryOp->right], static fn(Expr $node): bool => $node !== $methodCall))[0] ?? null;
+        $operands = [$binaryOp->left, $binaryOp->right];
+        $methodCall = array_find($operands, \Closure::fromCallable([$this, 'validMethodCall']));
+        $otherNode = null;
+        foreach ($operands as $node) {
+            if ($node !== $methodCall) {
+                $otherNode = $node;
+                break;
+            }
+        }
         return [$methodCall, $otherNode];
     }
     /** @phpstan-assert-if-true MethodCall|StaticCall $node */

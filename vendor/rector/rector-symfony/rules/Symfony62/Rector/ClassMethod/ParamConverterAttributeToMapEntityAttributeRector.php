@@ -125,9 +125,9 @@ CODE_SAMPLE
             return null;
         }
         $name = $firstArg->value->value;
-        $mappingArg = $attribute->args[$optionsIndex] ?? null;
+        $mappingArg = $optionsIndex === null ? null : $attribute->args[$optionsIndex];
         $mappingExpr = $mappingArg instanceof Arg ? $mappingArg->value : null;
-        $exprArg = $attribute->args[$exprIndex] ?? null;
+        $exprArg = $exprIndex === null ? null : $attribute->args[$exprIndex];
         $exprValue = $exprArg instanceof Arg ? $exprArg->value : null;
         $newArguments = $this->getNewArguments($mappingExpr, $exprValue);
         if ($newArguments === []) {

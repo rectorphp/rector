@@ -21,7 +21,11 @@ final class ServiceNameToTypeUniqueProvider
         $serviceMap = $this->serviceMapProvider->provide();
         $servicesNamesByType = [];
         foreach ($serviceMap->getServices() as $serviceDefinition) {
-            $servicesNamesByType[$serviceDefinition->getClass()][] = $serviceDefinition->getId();
+            $serviceClass = $serviceDefinition->getClass();
+            if ($serviceClass === null) {
+                continue;
+            }
+            $servicesNamesByType[$serviceClass][] = $serviceDefinition->getId();
         }
         $uniqueServiceNameToType = [];
         foreach ($servicesNamesByType as $serviceType => $serviceNames) {

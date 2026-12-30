@@ -2107,6 +2107,7 @@ return array(
     'Rector\\Php84\\Rector\\MethodCall\\NewMethodCallWithoutParenthesesRector' => $baseDir . '/rules/Php84/Rector/MethodCall/NewMethodCallWithoutParenthesesRector.php',
     'Rector\\Php84\\Rector\\Param\\ExplicitNullableParamTypeRector' => $baseDir . '/rules/Php84/Rector/Param/ExplicitNullableParamTypeRector.php',
     'Rector\\Php85\\Rector\\ArrayDimFetch\\ArrayFirstLastRector' => $baseDir . '/rules/Php85/Rector/ArrayDimFetch/ArrayFirstLastRector.php',
+    'Rector\\Php85\\Rector\\ArrayDimFetch\\NullArrayOffsetToEmptyStringRector' => $baseDir . '/rules/Php85/Rector/ArrayDimFetch/NullArrayOffsetToEmptyStringRector.php',
     'Rector\\Php85\\Rector\\ClassMethod\\NullDebugInfoReturnRector' => $baseDir . '/rules/Php85/Rector/ClassMethod/NullDebugInfoReturnRector.php',
     'Rector\\Php85\\Rector\\Class_\\SleepToSerializeRector' => $baseDir . '/rules/Php85/Rector/Class_/SleepToSerializeRector.php',
     'Rector\\Php85\\Rector\\Class_\\WakeupToUnserializeRector' => $baseDir . '/rules/Php85/Rector/Class_/WakeupToUnserializeRector.php',

@@ -214,6 +214,9 @@ final class PromotedPropertyCandidateResolver
     private function isParamUsedBeforeAssign(Variable $variable, array $firstParamAsVariable): bool
     {
         $variableName = $this->nodeNameResolver->getName($variable);
+        if ($variableName === null) {
+            return \false;
+        }
         $firstVariablePosition = $firstParamAsVariable[$variableName] ?? null;
         if ($firstVariablePosition === null) {
             return \false;

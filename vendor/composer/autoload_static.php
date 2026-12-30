@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit0665450081ce082b85d2ca2f1f083b8d
+class ComposerStaticInitc8aa0d77c4a9ab4e96bd2fc6c9c0e88d
 {
     public static $files = array (
         'ad155f8f1cf0d418fe49e248db8c661b' => __DIR__ . '/..' . '/react/promise/src/functions_include.php',
@@ -2316,6 +2316,7 @@ class ComposerStaticInit0665450081ce082b85d2ca2f1f083b8d
         'Rector\\Php84\\Rector\\MethodCall\\NewMethodCallWithoutParenthesesRector' => __DIR__ . '/../..' . '/rules/Php84/Rector/MethodCall/NewMethodCallWithoutParenthesesRector.php',
         'Rector\\Php84\\Rector\\Param\\ExplicitNullableParamTypeRector' => __DIR__ . '/../..' . '/rules/Php84/Rector/Param/ExplicitNullableParamTypeRector.php',
         'Rector\\Php85\\Rector\\ArrayDimFetch\\ArrayFirstLastRector' => __DIR__ . '/../..' . '/rules/Php85/Rector/ArrayDimFetch/ArrayFirstLastRector.php',
+        'Rector\\Php85\\Rector\\ArrayDimFetch\\NullArrayOffsetToEmptyStringRector' => __DIR__ . '/../..' . '/rules/Php85/Rector/ArrayDimFetch/NullArrayOffsetToEmptyStringRector.php',
         'Rector\\Php85\\Rector\\ClassMethod\\NullDebugInfoReturnRector' => __DIR__ . '/../..' . '/rules/Php85/Rector/ClassMethod/NullDebugInfoReturnRector.php',
         'Rector\\Php85\\Rector\\Class_\\SleepToSerializeRector' => __DIR__ . '/../..' . '/rules/Php85/Rector/Class_/SleepToSerializeRector.php',
         'Rector\\Php85\\Rector\\Class_\\WakeupToUnserializeRector' => __DIR__ . '/../..' . '/rules/Php85/Rector/Class_/WakeupToUnserializeRector.php',
@@ -2972,9 +2973,9 @@ class ComposerStaticInit0665450081ce082b85d2ca2f1f083b8d
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit0665450081ce082b85d2ca2f1f083b8d::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit0665450081ce082b85d2ca2f1f083b8d::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit0665450081ce082b85d2ca2f1f083b8d::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitc8aa0d77c4a9ab4e96bd2fc6c9c0e88d::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitc8aa0d77c4a9ab4e96bd2fc6c9c0e88d::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitc8aa0d77c4a9ab4e96bd2fc6c9c0e88d::$classMap;
 
         }, null, ClassLoader::class);
     }

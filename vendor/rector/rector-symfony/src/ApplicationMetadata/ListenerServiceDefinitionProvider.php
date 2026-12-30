@@ -38,8 +38,12 @@ final class ListenerServiceDefinitionProvider
         $serviceMap = $this->serviceMapProvider->provide();
         $eventListeners = $serviceMap->getServicesByTag('kernel.event_listener');
         foreach ($eventListeners as $eventListener) {
+            $listenerClass = $eventListener->getClass();
+            if ($listenerClass === null) {
+                continue;
+            }
             // skip Symfony core listeners
-            if (StringUtils::isMatch((string) $eventListener->getClass(), self::SYMFONY_FAMILY_REGEX)) {
+            if (StringUtils::isMatch($listenerClass, self::SYMFONY_FAMILY_REGEX)) {
                 continue;
             }
             foreach ($eventListener->getTags() as $tag) {
@@ -53,7 +57,7 @@ final class ListenerServiceDefinitionProvider
                     $methodName = 'onKernel' . ucfirst($event);
                     $tag->changeMethod($methodName);
                 }
-                $this->listenerClassesToEvents[$eventListener->getClass()][$eventName][] = $eventListener;
+                $this->listenerClassesToEvents[$listenerClass][$eventName][] = $eventListener;
             }
         }
         $this->areListenerClassesLoaded = \true;

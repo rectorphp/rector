@@ -6,6 +6,7 @@ use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrayDimFetch;
+use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
 use PhpParser\Node\Expr\BinaryOp\NotIdentical;
 use PhpParser\Node\Expr\Isset_;
 use PhpParser\Node\Expr\StaticCall;
@@ -36,6 +37,7 @@ $_REQUEST;
 isset($_GET['value']);
 isset($_POST['value']);
 isset($_REQUEST['value']);
+isset($_POST['first'], $_POST['second']);
 CODE_SAMPLE
 , <<<'CODE_SAMPLE'
 \Illuminate\Support\Facades\Request::query('value');
@@ -47,6 +49,7 @@ CODE_SAMPLE
 \Illuminate\Support\Facades\Request::query('value') !== null;
 \Illuminate\Support\Facades\Request::post('value') !== null;
 \Illuminate\Support\Facades\Request::exists('value');
+\Illuminate\Support\Facades\Request::post('first') !== null && \Illuminate\Support\Facades\Request::post('second') !== null;
 CODE_SAMPLE
 )]);
     }
@@ -56,7 +59,7 @@ CODE_SAMPLE
     }
     /**
      * @param  ArrayDimFetch|Variable|Isset_  $node
-     * @return \PhpParser\Node\Expr\BinaryOp\NotIdentical|\PhpParser\Node\Expr\StaticCall|null
+     * @return \PhpParser\Node\Expr\BinaryOp\BooleanAnd|\PhpParser\Node\Expr\BinaryOp\NotIdentical|\PhpParser\Node\Expr\StaticCall|null
      */
     public function refactor(Node $node)
     {
@@ -143,14 +146,26 @@ CODE_SAMPLE
         }
     }
     /**
-     * @return \PhpParser\Node\Expr\BinaryOp\NotIdentical|\PhpParser\Node\Expr\StaticCall|null
+     * @return \PhpParser\Node\Expr\BinaryOp\BooleanAnd|\PhpParser\Node\Expr\BinaryOp\NotIdentical|\PhpParser\Node\Expr\StaticCall|null
      */
     private function processIsset(Isset_ $isset)
     {
-        if (count($isset->vars) < 1) {
-            return null;
+        $condition = null;
+        foreach ($isset->vars as $var) {
+            $issetVar = $this->processIssetVar($var);
+            // keep the whole isset(), any other value would be lost
+            if ($issetVar === null) {
+                return null;
+            }
+            $condition = $condition === null ? $issetVar : new BooleanAnd($condition, $issetVar);
         }
-        $var = $isset->vars[0];
+        return $condition;
+    }
+    /**
+     * @return \PhpParser\Node\Expr\BinaryOp\NotIdentical|\PhpParser\Node\Expr\StaticCall|null
+     */
+    private function processIssetVar(Expr $var)
+    {
         if (!$var instanceof ArrayDimFetch) {
             return null;
         }
@@ -166,7 +181,7 @@ CODE_SAMPLE
         }
         $replaceValue = $this->findAllKeys($var);
         if (!$replaceValue instanceof ReplaceRequestKeyAndMethodValue) {
-            return $replaceValue;
+            return null;
         }
         $args = [new Arg(new String_($replaceValue->getKey()))];
         if ($method === 'input') {

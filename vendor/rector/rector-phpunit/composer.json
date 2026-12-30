@@ -4,7 +4,7 @@
     "license": "MIT",
     "description": "Rector upgrades rules for PHPUnit",
     "require": {
-        "php": ">=8.4",
+        "php": ">=8.5",
         "ext-ctype": "*",
         "nette\/utils": "^4.1.5",
         "nikic\/php-parser": "^5.10",

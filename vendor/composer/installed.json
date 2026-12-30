@@ -396,18 +396,18 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/driftingly\/rector-laravel.git",
-                "reference": "86c545a63946d7f8646eb852655f5b0942d6a2e9"
+                "reference": "c84016e05c07fa518aa51fe8930912d5ee30521a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/driftingly\/rector-laravel\/zipball\/86c545a63946d7f8646eb852655f5b0942d6a2e9",
-                "reference": "86c545a63946d7f8646eb852655f5b0942d6a2e9",
+                "url": "https:\/\/api.github.com\/repos\/driftingly\/rector-laravel\/zipball\/c84016e05c07fa518aa51fe8930912d5ee30521a",
+                "reference": "c84016e05c07fa518aa51fe8930912d5ee30521a",
                 "shasum": ""
             },
             "require": {
                 "doctrine\/inflector": "^2.0",
                 "nikic\/php-parser": "^5.6",
-                "php": ">=8.4",
+                "php": ">=8.5",
                 "phpstan\/phpdoc-parser": "^2.6",
                 "phpstan\/phpstan": "^2.2",
                 "webmozart\/assert": "^2.5"
@@ -434,8 +434,8 @@
                 "tomasvotruba\/type-coverage": "^2.5",
                 "tracy\/tracy": "^2.10"
             },
-            "time": "2026-12-29T12:10:23+00:00",
-            "published-time": "2026-12-29T12:10:27+00:00",
+            "time": "2026-12-30T11:27:09+00:00",
+            "published-time": "2026-12-30T11:27:14+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -1585,18 +1585,18 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-doctrine.git",
-                "reference": "82ac04f8c573ecf46d70387c4e315b321afb4623"
+                "reference": "7e5697bf644601bebb160e64fc7c5f5ed8df4ace"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-doctrine\/zipball\/82ac04f8c573ecf46d70387c4e315b321afb4623",
-                "reference": "82ac04f8c573ecf46d70387c4e315b321afb4623",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-doctrine\/zipball\/7e5697bf644601bebb160e64fc7c5f5ed8df4ace",
+                "reference": "7e5697bf644601bebb160e64fc7c5f5ed8df4ace",
                 "shasum": ""
             },
             "require": {
                 "nette\/utils": "^4.1.5",
                 "nikic\/php-parser": "^5.10",
-                "php": ">=8.4",
+                "php": ">=8.5",
                 "phpstan\/phpdoc-parser": "^2.6",
                 "phpstan\/phpstan": "^2.3"
             },
@@ -1619,8 +1619,8 @@
                 "tomasvotruba\/class-leak": "^2.3",
                 "tomasvotruba\/type-coverage": "^2.3"
             },
-            "time": "2026-12-26T00:05:19+00:00",
-            "published-time": "2026-12-26T00:05:23+00:00",
+            "time": "2026-12-30T10:58:26+00:00",
+            "published-time": "2026-12-30T10:58:31+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -1649,18 +1649,18 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-downgrade-php.git",
-                "reference": "6f2ed554672ed318a6ce953e04a7860ff28642fe"
+                "reference": "0ffecd046ae83fdba13d300a3989b92757ebb93c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-downgrade-php\/zipball\/6f2ed554672ed318a6ce953e04a7860ff28642fe",
-                "reference": "6f2ed554672ed318a6ce953e04a7860ff28642fe",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-downgrade-php\/zipball\/0ffecd046ae83fdba13d300a3989b92757ebb93c",
+                "reference": "0ffecd046ae83fdba13d300a3989b92757ebb93c",
                 "shasum": ""
             },
             "require": {
                 "ext-tokenizer": "*",
                 "nikic\/php-parser": "^5.10",
-                "php": ">=8.4",
+                "php": ">=8.5",
                 "phpstan\/phpdoc-parser": "^2.6",
                 "phpstan\/phpstan": "^2.2",
                 "webmozart\/assert": "^2.5"
@@ -1684,8 +1684,8 @@
                 "tomasvotruba\/type-coverage": "^2.3",
                 "tracy\/tracy": "^2.12"
             },
-            "time": "2026-12-25T23:54:31+00:00",
-            "published-time": "2026-12-25T23:54:35+00:00",
+            "time": "2026-12-30T10:58:34+00:00",
+            "published-time": "2026-12-30T10:58:40+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -1714,17 +1714,17 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-pest.git",
-                "reference": "527d6b41d98ad696f61746525c09382d006153cb"
+                "reference": "248b304593b60f13c0bd76dd0cfe5e13b428dcea"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-pest\/zipball\/527d6b41d98ad696f61746525c09382d006153cb",
-                "reference": "527d6b41d98ad696f61746525c09382d006153cb",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-pest\/zipball\/248b304593b60f13c0bd76dd0cfe5e13b428dcea",
+                "reference": "248b304593b60f13c0bd76dd0cfe5e13b428dcea",
                 "shasum": ""
             },
             "require": {
                 "nikic\/php-parser": "^5.10",
-                "php": ">=8.4"
+                "php": ">=8.5"
             },
             "conflict": {
                 "rector\/rector": "<2.0"
@@ -1742,8 +1742,8 @@
                 "symplify\/phpstan-rules": "^14.13.1",
                 "tomasvotruba\/class-leak": "^2.1"
             },
-            "time": "2026-12-27T12:58:38+00:00",
-            "published-time": "2026-12-27T12:58:43+00:00",
+            "time": "2026-12-30T10:58:15+00:00",
+            "published-time": "2026-12-30T10:58:20+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -1773,19 +1773,19 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-phpunit.git",
-                "reference": "5b363635b7db3a5c2caa5a5cf925fb49ef1bbcaf"
+                "reference": "277b1685fc4f5d7bc7f4fa4b377b90fb08b79d7e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-phpunit\/zipball\/5b363635b7db3a5c2caa5a5cf925fb49ef1bbcaf",
-                "reference": "5b363635b7db3a5c2caa5a5cf925fb49ef1bbcaf",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-phpunit\/zipball\/277b1685fc4f5d7bc7f4fa4b377b90fb08b79d7e",
+                "reference": "277b1685fc4f5d7bc7f4fa4b377b90fb08b79d7e",
                 "shasum": ""
             },
             "require": {
                 "ext-ctype": "*",
                 "nette\/utils": "^4.1.5",
                 "nikic\/php-parser": "^5.10",
-                "php": ">=8.4",
+                "php": ">=8.5",
                 "phpstan\/phpdoc-parser": "^2.6",
                 "phpstan\/phpstan": "^2.2",
                 "webmozart\/assert": "^2.5"
@@ -1810,8 +1810,8 @@
                 "tomasvotruba\/type-coverage": "^2.3",
                 "tracy\/tracy": "^2.12"
             },
-            "time": "2026-12-29T14:39:46+00:00",
-            "published-time": "2026-12-29T14:39:50+00:00",
+            "time": "2026-12-30T10:58:08+00:00",
+            "published-time": "2026-12-30T10:58:12+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -1840,12 +1840,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-symfony.git",
-                "reference": "640bfdfc4dcb751960085397e71d7365c18a7615"
+                "reference": "a8f8939b6e0be9993f51a7b6dc63dc76b82ba725"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-symfony\/zipball\/640bfdfc4dcb751960085397e71d7365c18a7615",
-                "reference": "640bfdfc4dcb751960085397e71d7365c18a7615",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-symfony\/zipball\/a8f8939b6e0be9993f51a7b6dc63dc76b82ba725",
+                "reference": "a8f8939b6e0be9993f51a7b6dc63dc76b82ba725",
                 "shasum": ""
             },
             "require": {
@@ -1853,7 +1853,7 @@
                 "ext-tokenizer": "*",
                 "nette\/utils": "^4.1.5",
                 "nikic\/php-parser": "^5.10",
-                "php": ">=8.4",
+                "php": ">=8.5",
                 "phpstan\/phpdoc-parser": "^2.6",
                 "phpstan\/phpstan": "^2.2",
                 "symfony\/filesystem": "^8.2",
@@ -1886,8 +1886,8 @@
                 "tomasvotruba\/type-coverage": "^2.5",
                 "twig\/twig": "^3.21"
             },
-            "time": "2026-12-27T00:19:19+00:00",
-            "published-time": "2026-12-27T00:19:23+00:00",
+            "time": "2026-12-30T10:57:54+00:00",
+            "published-time": "2026-12-30T10:57:58+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -2065,17 +2065,17 @@
         },
         {
             "name": "symfony\/filesystem",
-            "version": "v8.2.2",
-            "version_normalized": "8.2.2.0",
+            "version": "v8.2.3",
+            "version_normalized": "8.2.3.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/symfony\/filesystem.git",
-                "reference": "600ad97ef5c2c8eebc200f0e962b049b1a1df43a"
+                "reference": "e07f57c3bb3ac9251ac60ac18fbb6bc92c139411"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/symfony\/filesystem\/zipball\/600ad97ef5c2c8eebc200f0e962b049b1a1df43a",
-                "reference": "600ad97ef5c2c8eebc200f0e962b049b1a1df43a",
+                "url": "https:\/\/api.github.com\/repos\/symfony\/filesystem\/zipball\/e07f57c3bb3ac9251ac60ac18fbb6bc92c139411",
+                "reference": "e07f57c3bb3ac9251ac60ac18fbb6bc92c139411",
                 "shasum": ""
             },
             "require": {
@@ -2087,8 +2087,8 @@
             "require-dev": {
                 "symfony\/process": "^7.4|^8.0"
             },
-            "time": "2026-12-15T14:03:18+00:00",
-            "published-time": "2026-12-16T08:39:34+00:00",
+            "time": "2026-12-29T09:13:00+00:00",
+            "published-time": "2026-12-30T11:12:28+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -2116,7 +2116,7 @@
             "description": "Provides basic utilities for the filesystem",
             "homepage": "https:\/\/symfony.com",
             "support": {
-                "source": "https:\/\/github.com\/symfony\/filesystem\/tree\/v8.2.2"
+                "source": "https:\/\/github.com\/symfony\/filesystem\/tree\/v8.2.3"
             },
             "funding": [
                 {
@@ -2140,17 +2140,17 @@
         },
         {
             "name": "symfony\/finder",
-            "version": "v8.2.2",
-            "version_normalized": "8.2.2.0",
+            "version": "v8.2.3",
+            "version_normalized": "8.2.3.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/symfony\/finder.git",
-                "reference": "56d63a0e663c8369e06d3a53db022426afc9246a"
+                "reference": "df0eafa2bb500673bbaf31f3ec1bc4a2f7c96752"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/symfony\/finder\/zipball\/56d63a0e663c8369e06d3a53db022426afc9246a",
-                "reference": "56d63a0e663c8369e06d3a53db022426afc9246a",
+                "url": "https:\/\/api.github.com\/repos\/symfony\/finder\/zipball\/df0eafa2bb500673bbaf31f3ec1bc4a2f7c96752",
+                "reference": "df0eafa2bb500673bbaf31f3ec1bc4a2f7c96752",
                 "shasum": ""
             },
             "require": {
@@ -2159,8 +2159,8 @@
             "require-dev": {
                 "symfony\/filesystem": "^7.4|^8.0"
             },
-            "time": "2026-12-14T11:32:11+00:00",
-            "published-time": "2026-12-16T08:38:22+00:00",
+            "time": "2026-12-29T17:44:58+00:00",
+            "published-time": "2026-12-30T11:13:14+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -2188,7 +2188,7 @@
             "description": "Finds files and directories via an intuitive fluent interface",
             "homepage": "https:\/\/symfony.com",
             "support": {
-                "source": "https:\/\/github.com\/symfony\/finder\/tree\/v8.2.2"
+                "source": "https:\/\/github.com\/symfony\/finder\/tree\/v8.2.3"
             },
             "funding": [
                 {

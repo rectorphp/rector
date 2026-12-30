@@ -107,6 +107,9 @@ CODE_SAMPLE
     {
         $positions = [];
         $functionName = $this->getName($funcCall);
+        if ($functionName === null) {
+            return [];
+        }
         $argNames = NameNullToStrictNullFunctionMap::FUNCTION_TO_PARAM_NAMES[$functionName] ?? [];
         $excludedArgNames = [];
         foreach ($args as $position => $arg) {

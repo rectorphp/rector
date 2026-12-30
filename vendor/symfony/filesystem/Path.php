@@ -66,11 +66,11 @@ final class Path
         if (isset(self::$buffer[$path])) {
             return self::$buffer[$path];
         }
-        // Replace "~" with user's home directory.
-        if ('~' === $path[0]) {
+        $path = self::normalize($path);
+        // Replace "~" with user's home directory, but not in names that only start with it, like "~$report.docx".
+        if ('~' === $path || strncmp($path, '~/', strlen('~/')) === 0) {
             $path = self::getHomeDirectory() . substr($path, 1);
         }
-        $path = self::normalize($path);
         [$root, $pathWithoutRoot] = self::split($path);
         $canonicalParts = self::findCanonicalParts($root, $pathWithoutRoot);
         // Add the root directory again
@@ -229,8 +229,11 @@ final class Path
         }
         if (null !== $extension) {
             $filename = basename($path);
-            if (strncmp($extension, '.', strlen('.')) === 0 || substr_compare($filename, '.' . $extension, -strlen('.' . $extension)) === 0) {
-                $filename = basename($filename, $extension);
+            if (strncmp($extension, '.', strlen('.')) !== 0) {
+                $extension = '.' . $extension;
+            }
+            if (substr_compare($filename, $extension, -strlen($extension)) === 0) {
+                $filename = (string) substr($filename, 0, -\strlen($extension));
             }
             return rtrim($filename, '.');
         }

@@ -4,7 +4,7 @@
     "license": "MIT",
     "description": "Rector downgrade PHP rules",
     "require": {
-        "php": ">=8.4",
+        "php": ">=8.5",
         "ext-tokenizer": "*",
         "nikic\/php-parser": "^5.10",
         "phpstan\/phpdoc-parser": "^2.6",

@@ -55,7 +55,7 @@ final class ParentClassMagicCallGuard
         }
         // cache as heavy AST parsing here
         $className = $this->nodeNameResolver->getName($class);
-        if (isset($this->cachedContainsByClassName[$className])) {
+        if ($className !== null && isset($this->cachedContainsByClassName[$className])) {
             return $this->cachedContainsByClassName[$className];
         }
         $parentClassName = $this->nodeNameResolver->getName($class->extends);

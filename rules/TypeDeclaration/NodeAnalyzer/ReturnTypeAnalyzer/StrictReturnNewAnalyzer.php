@@ -72,6 +72,9 @@ final class StrictReturnNewAnalyzer
                 return null;
             }
             $returnedVariableName = $this->nodeNameResolver->getName($return->expr);
+            if ($returnedVariableName === null) {
+                return null;
+            }
             $className = $createdVariablesToTypes[$returnedVariableName] ?? null;
             if (!is_string($className)) {
                 return null;

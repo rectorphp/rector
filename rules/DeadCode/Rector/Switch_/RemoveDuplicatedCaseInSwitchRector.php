@@ -108,7 +108,7 @@ CODE_SAMPLE
         $processedCasesKeys = [];
         $fallThroughCasesKeys = $this->resolveFallThroughCasesKeys($switch);
         // cases after the default are not seen as cases between, once a group moved to the default
-        $isDefaultLast = !$switch->cases[array_key_last($switch->cases)]->cond instanceof Expr;
+        $isDefaultLast = !(($nullsafeVariable1 = $switch->cases[array_key_last($switch->cases)]) ? $nullsafeVariable1->cond : null) instanceof Expr;
         /** @var int[] $emptyCasesKeys cases without stmts right above the outer case, they run its stmts */
         $emptyCasesKeys = [];
         foreach ($switch->cases as $outerCaseKey => $outerCase) {

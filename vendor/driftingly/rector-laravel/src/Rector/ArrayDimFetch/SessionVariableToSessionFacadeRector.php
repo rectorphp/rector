@@ -13,6 +13,7 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Unset_;
+use Rector\DeadCode\SideEffect\SideEffectNodeDetector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
@@ -23,6 +24,14 @@ use RectorLaravel\Tests\Rector\ArrayDimFetch\SessionVariableToSessionFacadeRecto
  */
 final class SessionVariableToSessionFacadeRector extends AbstractRector
 {
+    /**
+     * @readonly
+     */
+    private SideEffectNodeDetector $sideEffectNodeDetector;
+    public function __construct(SideEffectNodeDetector $sideEffectNodeDetector)
+    {
+        $this->sideEffectNodeDetector = $sideEffectNodeDetector;
+    }
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition('Change PHP session usage to Session Facade methods', [new CodeSample(<<<'CODE_SAMPLE'
@@ -34,7 +43,9 @@ session_unset();
 session_destroy();
 session_start();
 unset($_SESSION['key']);
-isset($_SESSION['key'])
+isset($_SESSION['key']);
+unset($_SESSION['first'], $_SESSION['second']);
+isset($_SESSION['first'], $_SESSION['second']);
 CODE_SAMPLE
 , <<<'CODE_SAMPLE'
 \Illuminate\Support\Facades\Session::get('key');
@@ -46,6 +57,8 @@ CODE_SAMPLE
 \Illuminate\Support\Facades\Session::start();
 \Illuminate\Support\Facades\Session::forget('key');
 \Illuminate\Support\Facades\Session::has('key');
+\Illuminate\Support\Facades\Session::forget(['first', 'second']);
+\Illuminate\Support\Facades\Session::has(['first', 'second']);
 CODE_SAMPLE
 )]);
     }
@@ -139,37 +152,35 @@ CODE_SAMPLE
     }
     private function processIsset(Isset_ $isset): ?StaticCall
     {
-        if (count($isset->vars) < 1) {
-            return null;
+        // isset() stops at the first missing value, but an array evaluates all its keys
+        foreach (array_slice($isset->vars, 1) as $var) {
+            if ($this->sideEffectNodeDetector->detect($var)) {
+                return null;
+            }
         }
-        $var = $isset->vars[0];
-        if (!$var instanceof ArrayDimFetch) {
-            return null;
-        }
-        if (!$this->isName($var->var, '_SESSION')) {
-            return null;
-        }
-        if (!$var->dim instanceof Expr) {
-            return null;
-        }
-        return $this->nodeFactory->createStaticCall('Illuminate\Support\Facades\Session', 'has', [new Arg($var->dim)]);
+        return $this->createSessionCallWithKeys('has', $isset->vars);
     }
     private function processUnset(Unset_ $unset): ?StaticCall
     {
-        if (count($unset->vars) < 1) {
-            return null;
+        return $this->createSessionCallWithKeys('forget', $unset->vars);
+    }
+    /**
+     * @param  Expr[]  $vars
+     */
+    private function createSessionCallWithKeys(string $method, array $vars): ?StaticCall
+    {
+        $keys = [];
+        foreach ($vars as $var) {
+            // any other value would be lost, e.g. $user in unset($_SESSION['user_id'], $user)
+            if (!$var instanceof ArrayDimFetch || !$this->isName($var->var, '_SESSION')) {
+                return null;
+            }
+            if (!$var->dim instanceof Expr) {
+                return null;
+            }
+            $keys[] = $var->dim;
         }
-        $var = $unset->vars[0];
-        if (!$var instanceof ArrayDimFetch) {
-            return null;
-        }
-        if (!$this->isName($var->var, '_SESSION')) {
-            return null;
-        }
-        if (!$var->dim instanceof Expr) {
-            return null;
-        }
-        return $this->nodeFactory->createStaticCall('Illuminate\Support\Facades\Session', 'forget', [new Arg($var->dim)]);
+        return $this->nodeFactory->createStaticCall('Illuminate\Support\Facades\Session', $method, [new Arg(count($keys) === 1 ? $keys[0] : $this->nodeFactory->createArray($keys))]);
     }
     private function processVariable(Variable $variable): ?StaticCall
     {

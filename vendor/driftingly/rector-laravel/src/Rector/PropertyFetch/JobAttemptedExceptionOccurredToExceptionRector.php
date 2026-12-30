@@ -10,13 +10,19 @@ use PHPStan\Type\ObjectType;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
+use Rector\VersionBonding\Contract\ComposerPackageConstraintInterface;
+use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
 use RectorLaravel\AbstractRector;
 use RectorLaravel\Tests\Rector\PropertyFetch\JobAttemptedExceptionOccurredToExceptionRector\JobAttemptedExceptionOccurredToExceptionRectorTest;
 /**
  * @see JobAttemptedExceptionOccurredToExceptionRectorTest
  */
-final class JobAttemptedExceptionOccurredToExceptionRector extends AbstractRector
+final class JobAttemptedExceptionOccurredToExceptionRector extends AbstractRector implements ComposerPackageConstraintInterface
 {
+    public function provideComposerPackageConstraint(): ComposerPackageConstraint
+    {
+        return new ComposerPackageConstraint('laravel/framework', '>=13.0');
+    }
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition('Replace JobAttempted::$exceptionOccurred with a null check on JobAttempted::$exception', [new CodeSample(<<<'CODE_SAMPLE'

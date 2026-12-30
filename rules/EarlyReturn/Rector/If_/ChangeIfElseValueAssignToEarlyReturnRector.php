@@ -97,6 +97,9 @@ CODE_SAMPLE
                 continue;
             }
             $lastIfStmtKey = array_key_last($if->stmts);
+            if ($lastIfStmtKey === null) {
+                continue;
+            }
             /** @var Assign $assign */
             $assign = $this->stmtsManipulator->getUnwrappedLastStmt($if->stmts);
             $return = new Return_($assign->expr);

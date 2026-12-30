@@ -57,6 +57,9 @@ final class UsedVariablesResolver
                 continue;
             }
             $usedVariableName = $this->nodeNameResolver->getName($usedVariable);
+            if ($usedVariableName === null) {
+                continue;
+            }
             $uniqueUsedVariables[$usedVariableName] = $usedVariable;
         }
         return $uniqueUsedVariables;

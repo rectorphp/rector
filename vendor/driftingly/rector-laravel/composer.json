@@ -11,7 +11,7 @@
         "dev"
     ],
     "require": {
-        "php": ">=8.4",
+        "php": ">=8.5",
         "doctrine\/inflector": "^2.0",
         "nikic\/php-parser": "^5.6",
         "phpstan\/phpdoc-parser": "^2.6",

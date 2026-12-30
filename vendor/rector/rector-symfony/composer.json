@@ -4,7 +4,7 @@
     "license": "MIT",
     "description": "Rector upgrades rules for Symfony Framework",
     "require": {
-        "php": ">=8.4",
+        "php": ">=8.5",
         "ext-simplexml": "*",
         "ext-tokenizer": "*",
         "nette\/utils": "^4.1.5",

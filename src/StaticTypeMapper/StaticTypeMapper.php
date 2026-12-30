@@ -153,10 +153,12 @@ final class StaticTypeMapper
         $genericTypeNodes = array_map(\Closure::fromCallable([$this, 'styleTypeNode']), $typeNode->genericTypes);
         if ($typeNode->type instanceof IdentifierTypeNode && $typeNode->type->name === 'array' && $this->isArrayOfItemsOnly($genericTypeNodes)) {
             $itemTypeNode = $genericTypeNodes[array_key_last($genericTypeNodes)];
-            if (!$itemTypeNode instanceof UnionTypeNode) {
+            if ($itemTypeNode instanceof UnionTypeNode) {
+                return new UnionTypeNode(array_map(static fn(TypeNode $unionedTypeNode): ArrayTypeNode => new ArrayTypeNode($unionedTypeNode), $itemTypeNode->types));
+            }
+            if ($itemTypeNode instanceof TypeNode) {
                 return new ArrayTypeNode($itemTypeNode);
             }
-            return new UnionTypeNode(array_map(static fn(TypeNode $unionedTypeNode): ArrayTypeNode => new ArrayTypeNode($unionedTypeNode), $itemTypeNode->types));
         }
         $typeNode->genericTypes = $genericTypeNodes;
         return $typeNode;

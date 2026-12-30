@@ -33,11 +33,7 @@ class FilecontentFilterIterator extends MultiplePcreFilterIterator
         if ($fileinfo->isDir() || !$fileinfo->isReadable()) {
             return \false;
         }
-        $content = $fileinfo->getContents();
-        if (!$content) {
-            return \false;
-        }
-        return $this->isAccepted($content);
+        return $this->isAccepted($fileinfo->getContents());
     }
     /**
      * Converts string to regexp if necessary.

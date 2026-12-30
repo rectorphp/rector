@@ -161,6 +161,9 @@ CODE_SAMPLE
             $accessor = $this->findPossibleAccessor($allClassMethods, $attributeName);
             $mutator = $classMethod;
         }
+        if ($this->hasMultipleParams($accessor) || $this->hasMultipleParams($mutator)) {
+            return null;
+        }
         if ($mutator instanceof ClassMethod && !$this->canMigrateMutator($mutator)) {
             return null;
         }
@@ -242,6 +245,17 @@ CODE_SAMPLE
             }
         }
         return null;
+    }
+    /**
+     * Eloquent only passes the value to these methods, so extra parameters mean the method is also called directly.
+     * An Attribute closure would receive the attributes array as its second argument.
+     */
+    private function hasMultipleParams(?ClassMethod $classMethod): bool
+    {
+        if (!$classMethod instanceof ClassMethod || $classMethod->params === []) {
+            return \false;
+        }
+        return count($classMethod->params) > 1 || $classMethod->params[0]->variadic;
     }
     /**
      * Only top-level attribute assignments can be turned into returned array items

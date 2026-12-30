@@ -225,6 +225,9 @@ CODE_SAMPLE
         }
         $queryName = $args[0]->value->value;
         $methodName = $this->getName($methodCall->name);
+        if ($methodName === null) {
+            return null;
+        }
         if (isset(self::SCALAR_GETTER_TYPES[$methodName])) {
             $type = new Identifier(self::SCALAR_GETTER_TYPES[$methodName]);
             $default = isset($args[1]) ? $args[1]->value : $this->createScalarDefault($methodName);

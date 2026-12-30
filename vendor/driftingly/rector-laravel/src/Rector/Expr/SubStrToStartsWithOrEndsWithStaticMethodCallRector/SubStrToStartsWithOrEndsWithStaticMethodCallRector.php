@@ -53,13 +53,24 @@ CODE_SAMPLE
         if (!$node instanceof Identical && !$node instanceof Equal) {
             return null;
         }
-        /** @var FuncCall|null $functionCall */
-        $functionCall = array_values(array_filter([$node->left, $node->right], fn(Expr $node): bool => $node instanceof FuncCall && $this->isName($node, 'substr')))[0] ?? null;
+        $operands = [$node->left, $node->right];
+        $functionCall = null;
+        foreach ($operands as $node) {
+            if ($node instanceof FuncCall && $this->isName($node, 'substr')) {
+                $functionCall = $node;
+                break;
+            }
+        }
         if (!$functionCall instanceof FuncCall) {
             return null;
         }
-        /** @var Expr $otherNode */
-        $otherNode = array_values(array_filter([$node->left, $node->right], static fn(Expr $node): bool => $node !== $functionCall))[0] ?? null;
+        $otherNode = null;
+        foreach ($operands as $node) {
+            if ($node !== $functionCall) {
+                $otherNode = $node;
+                break;
+            }
+        }
         // get the function call second argument value
         if (count($functionCall->getArgs()) < 2) {
             return null;

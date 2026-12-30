@@ -81,6 +81,7 @@ use RectorLaravel\Rector\ClassMethod\AddParentBootToModelClassMethodRector;
 use RectorLaravel\Rector\ClassMethod\AddParentRegisterToEventServiceProviderRector;
 use RectorLaravel\Rector\ClassMethod\MigrateToSimplifiedAttributeRector;
 use RectorLaravel\Rector\ClassMethod\ScopeNamedClassMethodToScopeAttributedClassMethodRector;
+use RectorLaravel\Rector\Expr\PaginationBootstrap3ViewNameRector;
 use RectorLaravel\Rector\FuncCall\DispatchNonShouldQueueToDispatchSyncRector;
 use RectorLaravel\Rector\FuncCall\FuncCallToStaticCallRector;
 use RectorLaravel\Rector\MethodCall\AssertSeeToAssertSeeHtmlRector;
@@ -89,8 +90,10 @@ use RectorLaravel\Rector\MethodCall\ContainerBindConcreteWithClosureOnlyRector;
 use RectorLaravel\Rector\MethodCall\DatabaseExpressionToStringToMethodCallRector;
 use RectorLaravel\Rector\MethodCall\RefactorBlueprintGeometryColumnsRector;
 use RectorLaravel\Rector\MethodCall\ReplaceWithoutJobsEventsAndNotificationsWithFacadeFakeRector;
+use RectorLaravel\Rector\MethodCall\UnsignedDecimalDoubleFloatToUnsignedRector;
 use RectorLaravel\Rector\MethodCall\ValidateToValidateResolvedRector;
 use RectorLaravel\Rector\New_\AddGuardToLoginEventRector;
+use RectorLaravel\Rector\PropertyFetch\JobAttemptedExceptionOccurredToExceptionRector;
 use RectorLaravel\Rector\PropertyFetch\ReplaceFakerInstanceWithHelperRector;
 use RectorLaravel\Rector\PropertyFetch\ReplaceFakerPropertyFetchWithMethodCallRector;
 use RectorLaravel\Rector\StaticCall\EventStringToClassConstantRector;
@@ -131,6 +134,7 @@ return RectorConfig::configure()->withSets([__DIR__ . '/../config.php', Livewire
     // ---------------------------------------------------------------------------------------------
     ModelCastsPropertyToCastsMethodRector::class,
     RefactorBlueprintGeometryColumnsRector::class,
+    UnsignedDecimalDoubleFloatToUnsignedRector::class,
     AssertSeeToAssertSeeHtmlRector::class,
     ReplaceQueueTraitsWithQueueableRector::class,
     // ---------------------------------------------------------------------------------------------
@@ -138,7 +142,9 @@ return RectorConfig::configure()->withSets([__DIR__ . '/../config.php', Livewire
     // ---------------------------------------------------------------------------------------------
     ContainerBindConcreteWithClosureOnlyRector::class,
     ScopeNamedClassMethodToScopeAttributedClassMethodRector::class,
-])->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Illuminate\Http\Request', 'get', 'input'), new MethodCallRename('Illuminate\Support\Facades\Request', 'get', 'input')], 'laravel/framework', '>=12.0')->withComposerBasedRule(RenameClassRector::class, ['Illuminate\Foundation\Http\Middleware\VerifyCsrfToken' => 'Illuminate\Foundation\Http\Middleware\PreventRequestForgery', 'Illuminate\Foundation\Http\Middleware\ValidateCsrfToken' => 'Illuminate\Foundation\Http\Middleware\PreventRequestForgery'], 'laravel/framework', '>=13.0')->withRules([
+])->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Illuminate\Http\Request', 'get', 'input'), new MethodCallRename('Illuminate\Support\Facades\Request', 'get', 'input')], 'laravel/framework', '>=12.0')->withComposerBasedRule(RenameClassRector::class, ['Illuminate\Database\Eloquent\Concerns\HasVersion7Uuids' => 'Illuminate\Database\Eloquent\Concerns\HasUuids'], 'laravel/framework', '>=12.0')->withComposerBasedRule(RenameClassRector::class, ['Illuminate\Foundation\Http\Middleware\VerifyCsrfToken' => 'Illuminate\Foundation\Http\Middleware\PreventRequestForgery', 'Illuminate\Foundation\Http\Middleware\ValidateCsrfToken' => 'Illuminate\Foundation\Http\Middleware\PreventRequestForgery'], 'laravel/framework', '>=13.0')->withComposerBasedRule(RenamePropertyRector::class, [new RenameProperty('Illuminate\Queue\Events\QueueBusy', 'connection', 'connectionName')], 'laravel/framework', '>=13.0')->withRules([
+    PaginationBootstrap3ViewNameRector::class,
+    JobAttemptedExceptionOccurredToExceptionRector::class,
     // Console
     AliasesPropertyToAliasesAttributeRector::class,
     CommandHiddenPropertyToHiddenAttributeRector::class,

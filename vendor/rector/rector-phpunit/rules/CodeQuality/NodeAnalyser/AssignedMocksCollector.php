@@ -69,6 +69,9 @@ final class AssignedMocksCollector
                 continue;
             }
             $mockedVariableName = $this->nodeNameResolver->getName($assign->var);
+            if ($mockedVariableName === null) {
+                continue;
+            }
             $mockedVariablesToTypes[$mockedVariableName] = $mockedClass;
         }
         return $mockedVariablesToTypes;

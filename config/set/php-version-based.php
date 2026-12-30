@@ -127,6 +127,7 @@ use Rector\Php84\Rector\FuncCall\AddEscapeArgumentRector;
 use Rector\Php84\Rector\FuncCall\RoundingModeEnumRector;
 use Rector\Php84\Rector\Param\ExplicitNullableParamTypeRector;
 use Rector\Php85\Rector\ArrayDimFetch\ArrayFirstLastRector;
+use Rector\Php85\Rector\ArrayDimFetch\NullArrayOffsetToEmptyStringRector;
 use Rector\Php85\Rector\Class_\SleepToSerializeRector;
 use Rector\Php85\Rector\Class_\WakeupToUnserializeRector;
 use Rector\Php85\Rector\ClassMethod\NullDebugInfoReturnRector;
@@ -298,6 +299,7 @@ return static function (RectorConfig $rectorConfig): void {
         NullDebugInfoReturnRector::class,
         ColonAfterSwitchCaseRector::class,
         ArrayKeyExistsNullToEmptyStringRector::class,
+        NullArrayOffsetToEmptyStringRector::class,
         ChrArgModuloRector::class,
         SleepToSerializeRector::class,
         OrdSingleByteRector::class,
