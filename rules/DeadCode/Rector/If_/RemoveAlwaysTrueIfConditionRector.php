@@ -54,13 +54,13 @@ final class RemoveAlwaysTrueIfConditionRector extends AbstractRector
      */
     private VariableAnalyzer $variableAnalyzer;
     /**
-     * Functions that depend on runtime state (autoloading, eval(), loaded extensions).
+     * Functions that depend on runtime state (autoloading, eval(), loaded extensions, files on the disk).
      * PHPStan may narrow their result to a constant true, but it can change at runtime,
      * so the condition must not be treated as always true.
      *
      * @var string[]
      */
-    private const RUNTIME_STATE_FUNCTIONS = ['class_exists', 'interface_exists', 'trait_exists', 'enum_exists', 'function_exists', 'method_exists', 'property_exists', 'defined', 'extension_loaded'];
+    private const RUNTIME_STATE_FUNCTIONS = ['class_exists', 'interface_exists', 'trait_exists', 'enum_exists', 'function_exists', 'method_exists', 'property_exists', 'defined', 'extension_loaded', 'file_exists', 'is_dir', 'is_file', 'is_link', 'is_readable', 'is_writable', 'is_writeable', 'is_executable'];
     public function __construct(ExprAnalyzer $exprAnalyzer, BetterNodeFinder $betterNodeFinder, SafeLeftTypeBooleanAndOrAnalyzer $safeLeftTypeBooleanAndOrAnalyzer, VariableAnalyzer $variableAnalyzer)
     {
         $this->exprAnalyzer = $exprAnalyzer;
