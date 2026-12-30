@@ -453,6 +453,7 @@ return array(
     'RectorLaravel\\Rector\\Class_\\FailOnTimeoutPropertyToFailOnTimeoutAttributeRector' => $vendorDir . '/driftingly/rector-laravel/src/Rector/Class_/FailOnTimeoutPropertyToFailOnTimeoutAttributeRector.php',
     'RectorLaravel\\Rector\\Class_\\FillablePropertyToFillableAttributeRector' => $vendorDir . '/driftingly/rector-laravel/src/Rector/Class_/FillablePropertyToFillableAttributeRector.php',
     'RectorLaravel\\Rector\\Class_\\GuardedPropertyToGuardedAttributeRector' => $vendorDir . '/driftingly/rector-laravel/src/Rector/Class_/GuardedPropertyToGuardedAttributeRector.php',
+    'RectorLaravel\\Rector\\Class_\\HasUuidsToHasVersion4UuidsRector' => $vendorDir . '/driftingly/rector-laravel/src/Rector/Class_/HasUuidsToHasVersion4UuidsRector.php',
     'RectorLaravel\\Rector\\Class_\\HelpPropertyToHelpAttributeRector' => $vendorDir . '/driftingly/rector-laravel/src/Rector/Class_/HelpPropertyToHelpAttributeRector.php',
     'RectorLaravel\\Rector\\Class_\\HiddenPropertyToHiddenAttributeRector' => $vendorDir . '/driftingly/rector-laravel/src/Rector/Class_/HiddenPropertyToHiddenAttributeRector.php',
     'RectorLaravel\\Rector\\Class_\\JobConnectionPropertyToJobConnectionAttributeRector' => $vendorDir . '/driftingly/rector-laravel/src/Rector/Class_/JobConnectionPropertyToJobConnectionAttributeRector.php',

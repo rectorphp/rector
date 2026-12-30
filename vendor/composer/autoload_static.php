@@ -662,6 +662,7 @@ class ComposerStaticInitc8aa0d77c4a9ab4e96bd2fc6c9c0e88d
         'RectorLaravel\\Rector\\Class_\\FailOnTimeoutPropertyToFailOnTimeoutAttributeRector' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/Rector/Class_/FailOnTimeoutPropertyToFailOnTimeoutAttributeRector.php',
         'RectorLaravel\\Rector\\Class_\\FillablePropertyToFillableAttributeRector' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/Rector/Class_/FillablePropertyToFillableAttributeRector.php',
         'RectorLaravel\\Rector\\Class_\\GuardedPropertyToGuardedAttributeRector' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/Rector/Class_/GuardedPropertyToGuardedAttributeRector.php',
+        'RectorLaravel\\Rector\\Class_\\HasUuidsToHasVersion4UuidsRector' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/Rector/Class_/HasUuidsToHasVersion4UuidsRector.php',
         'RectorLaravel\\Rector\\Class_\\HelpPropertyToHelpAttributeRector' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/Rector/Class_/HelpPropertyToHelpAttributeRector.php',
         'RectorLaravel\\Rector\\Class_\\HiddenPropertyToHiddenAttributeRector' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/Rector/Class_/HiddenPropertyToHiddenAttributeRector.php',
         'RectorLaravel\\Rector\\Class_\\JobConnectionPropertyToJobConnectionAttributeRector' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/Rector/Class_/JobConnectionPropertyToJobConnectionAttributeRector.php',

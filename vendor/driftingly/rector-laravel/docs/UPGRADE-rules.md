@@ -69,7 +69,7 @@ Also in the set, but not in the guide:
 | [Container Class Dependency Resolution](https://laravel.com/docs/12.x/upgrade#container-class-dependency-resolution) | Low | - |
 | [Multi-Schema Database Inspecting](https://laravel.com/docs/12.x/upgrade#multi-schema-database-inspecting) | Low | - |
 | [Database Constructor Signature Changes](https://laravel.com/docs/12.x/upgrade#database-constructor-signature-changes) | Very Low | - |
-| [Models and UUIDv7](https://laravel.com/docs/12.x/upgrade#models-and-uuidv7) | Medium | `RenameClassRector`: `HasVersion7Uuids` to `HasUuids` |
+| [Models and UUIDv7](https://laravel.com/docs/12.x/upgrade#models-and-uuidv7) | Medium | `RenameClassRector`: `HasVersion7Uuids` to `HasUuids`<br>`HasUuidsToHasVersion4UuidsRector`, only in the `LARAVEL_120` set |
 | [Nested Array Request Merging](https://laravel.com/docs/12.x/upgrade#nested-array-request-merging) | Low | - |
 | [Route Precedence](https://laravel.com/docs/12.x/upgrade#route-precedence) | Low | - |
 | [Local Filesystem Disk Default Root Path](https://laravel.com/docs/12.x/upgrade#local-filesystem-disk-default-root-path) | Low | - |
