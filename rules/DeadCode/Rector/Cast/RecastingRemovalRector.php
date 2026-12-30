@@ -4,9 +4,11 @@ declare (strict_types=1);
 namespace Rector\DeadCode\Rector\Cast;
 
 use PhpParser\Node;
+use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\BinaryOp\Coalesce;
 use PhpParser\Node\Expr\Cast;
 use PhpParser\Node\Expr\Cast\Array_;
 use PhpParser\Node\Expr\Cast\Bool_;
@@ -14,6 +16,7 @@ use PhpParser\Node\Expr\Cast\Double;
 use PhpParser\Node\Expr\Cast\Int_;
 use PhpParser\Node\Expr\Cast\Object_;
 use PhpParser\Node\Expr\Cast\String_;
+use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
@@ -34,6 +37,7 @@ use Rector\NodeAnalyzer\ExprAnalyzer;
 use Rector\NodeAnalyzer\PropertyFetchAnalyzer;
 use Rector\NodeAnalyzer\VariableAnalyzer;
 use Rector\NodeTypeResolver\Node\AttributeKey;
+use Rector\PHPStan\ScopeFetcher;
 use Rector\Rector\AbstractRector;
 use Rector\Reflection\ReflectionResolver;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -191,10 +195,33 @@ CODE_SAMPLE
         $type = $this->nodeTypeResolver->getNativeType($expr);
         return $type instanceof MixedType && !$type->isExplicitMixed();
     }
+    /**
+     * The type of a native function call can come only from a docblock of its argument, e.g. end($values) of string[] $values
+     */
+    private function isTypedByDocblockArg(FuncCall $funcCall): bool
+    {
+        $scope = ScopeFetcher::fetch($funcCall);
+        if (!$scope->getNativeType($funcCall) instanceof MixedType) {
+            return \false;
+        }
+        foreach ($funcCall->args as $arg) {
+            if ($arg instanceof Arg && !$scope->getType($arg->value)->equals($scope->getNativeType($arg->value))) {
+                return \true;
+            }
+        }
+        return \false;
+    }
     private function shouldSkip(Expr $expr): bool
     {
         // array dim fetch value can be anything, the type is often inaccurate
         if ($expr instanceof ArrayDimFetch) {
+            return \true;
+        }
+        // same for its fallback, e.g. $values['key'] ?? ''
+        if ($expr instanceof Coalesce && $expr->left instanceof ArrayDimFetch) {
+            return \true;
+        }
+        if ($expr instanceof FuncCall && $this->isTypedByDocblockArg($expr)) {
             return \true;
         }
         // value can be changed from outside, e.g. after a closure is created
