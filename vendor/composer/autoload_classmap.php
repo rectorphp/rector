@@ -2452,6 +2452,7 @@ return array(
     'Rector\\Symfony\\Symfony51\\Rector\\StaticCall\\ResponseCreateToNewRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony51/Rector/StaticCall/ResponseCreateToNewRector.php',
     'Rector\\Symfony\\Symfony51\\Rector\\String_\\PreviousAdminRoleToIsImpersonatorRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony51/Rector/String_/PreviousAdminRoleToIsImpersonatorRector.php',
     'Rector\\Symfony\\Symfony52\\Rector\\Attribute\\EmailModeToConstantRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony52/Rector/Attribute/EmailModeToConstantRector.php',
+    'Rector\\Symfony\\Symfony52\\Rector\\Attribute\\IpVersionToConstantRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony52/Rector/Attribute/IpVersionToConstantRector.php',
     'Rector\\Symfony\\Symfony52\\Rector\\MethodCall\\DefinitionAliasSetPrivateToSetPublicRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony52/Rector/MethodCall/DefinitionAliasSetPrivateToSetPublicRector.php',
     'Rector\\Symfony\\Symfony52\\Rector\\MethodCall\\FormBuilderSetDataMapperRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony52/Rector/MethodCall/FormBuilderSetDataMapperRector.php',
     'Rector\\Symfony\\Symfony52\\Rector\\MethodCall\\ReflectionExtractorEnableMagicCallExtractorRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony52/Rector/MethodCall/ReflectionExtractorEnableMagicCallExtractorRector.php',

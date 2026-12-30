@@ -2661,6 +2661,7 @@ class ComposerStaticInitc8aa0d77c4a9ab4e96bd2fc6c9c0e88d
         'Rector\\Symfony\\Symfony51\\Rector\\StaticCall\\ResponseCreateToNewRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony51/Rector/StaticCall/ResponseCreateToNewRector.php',
         'Rector\\Symfony\\Symfony51\\Rector\\String_\\PreviousAdminRoleToIsImpersonatorRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony51/Rector/String_/PreviousAdminRoleToIsImpersonatorRector.php',
         'Rector\\Symfony\\Symfony52\\Rector\\Attribute\\EmailModeToConstantRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony52/Rector/Attribute/EmailModeToConstantRector.php',
+        'Rector\\Symfony\\Symfony52\\Rector\\Attribute\\IpVersionToConstantRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony52/Rector/Attribute/IpVersionToConstantRector.php',
         'Rector\\Symfony\\Symfony52\\Rector\\MethodCall\\DefinitionAliasSetPrivateToSetPublicRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony52/Rector/MethodCall/DefinitionAliasSetPrivateToSetPublicRector.php',
         'Rector\\Symfony\\Symfony52\\Rector\\MethodCall\\FormBuilderSetDataMapperRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony52/Rector/MethodCall/FormBuilderSetDataMapperRector.php',
         'Rector\\Symfony\\Symfony52\\Rector\\MethodCall\\ReflectionExtractorEnableMagicCallExtractorRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony52/Rector/MethodCall/ReflectionExtractorEnableMagicCallExtractorRector.php',
