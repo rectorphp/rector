@@ -2529,6 +2529,7 @@ return array(
     'Rector\\Symfony\\Symfony81\\Rector\\MethodCall\\RenameCopyOnWindowsOptionToFollowSymlinksRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony81/Rector/MethodCall/RenameCopyOnWindowsOptionToFollowSymlinksRector.php',
     'Rector\\Symfony\\Symfony81\\Rector\\New_\\RemoveEraseCredentialsFromAuthenticatorManagerRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony81/Rector/New_/RemoveEraseCredentialsFromAuthenticatorManagerRector.php',
     'Rector\\Symfony\\Symfony81\\Rector\\StaticCall\\AddFormatArgumentToIsValidRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony81/Rector/StaticCall/AddFormatArgumentToIsValidRector.php',
+    'Rector\\Symfony\\Symfony82\\NodeAnalyzer\\AutowiredMethodAnalyzer' => $vendorDir . '/rector/rector-symfony/rules/Symfony82/NodeAnalyzer/AutowiredMethodAnalyzer.php',
     'Rector\\Symfony\\Symfony82\\NodeAnalyzer\\AutowiredParamUsageAnalyzer' => $vendorDir . '/rector/rector-symfony/rules/Symfony82/NodeAnalyzer/AutowiredParamUsageAnalyzer.php',
     'Rector\\Symfony\\Symfony82\\Rector\\Class_\\AddAdminRecipientsProviderInterfaceRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony82/Rector/Class_/AddAdminRecipientsProviderInterfaceRector.php',
     'Rector\\Symfony\\Symfony82\\Rector\\Class_\\NarrowEventDispatcherAutowiringTypeRector' => $vendorDir . '/rector/rector-symfony/rules/Symfony82/Rector/Class_/NarrowEventDispatcherAutowiringTypeRector.php',

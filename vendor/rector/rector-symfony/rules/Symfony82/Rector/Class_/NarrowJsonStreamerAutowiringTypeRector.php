@@ -7,16 +7,11 @@ use PhpParser\Node;
 use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\Node\Stmt\ClassMethod;
-use Rector\Php80\NodeAnalyzer\PhpAttributeAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
-use Rector\Symfony\Bridge\NodeAnalyzer\ControllerMethodAnalyzer;
-use Rector\Symfony\Enum\SymfonyAnnotation;
-use Rector\Symfony\Enum\SymfonyAttribute;
+use Rector\Symfony\Symfony82\NodeAnalyzer\AutowiredMethodAnalyzer;
 use Rector\Symfony\Symfony82\NodeAnalyzer\AutowiredParamUsageAnalyzer;
-use Rector\ValueObject\MethodName;
 use Rector\VersionBonding\Contract\ComposerPackageConstraintInterface;
 use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
 /**
@@ -28,24 +23,19 @@ final class NarrowJsonStreamerAutowiringTypeRector extends AbstractRector implem
     /**
      * @readonly
      */
+    private AutowiredMethodAnalyzer $autowiredMethodAnalyzer;
+    /**
+     * @readonly
+     */
     private AutowiredParamUsageAnalyzer $autowiredParamUsageAnalyzer;
-    /**
-     * @readonly
-     */
-    private ControllerMethodAnalyzer $controllerMethodAnalyzer;
-    /**
-     * @readonly
-     */
-    private PhpAttributeAnalyzer $phpAttributeAnalyzer;
     /**
      * @var array<string, array{string, string}>
      */
     private const NEW_TYPE_AND_METHOD_BY_DEPRECATED_TYPE = ['Symfony\Component\JsonStreamer\JsonStreamWriter' => ['Symfony\Component\JsonStreamer\StreamWriterInterface', 'write'], 'Symfony\Component\JsonStreamer\JsonStreamReader' => ['Symfony\Component\JsonStreamer\StreamReaderInterface', 'read']];
-    public function __construct(AutowiredParamUsageAnalyzer $autowiredParamUsageAnalyzer, ControllerMethodAnalyzer $controllerMethodAnalyzer, PhpAttributeAnalyzer $phpAttributeAnalyzer)
+    public function __construct(AutowiredMethodAnalyzer $autowiredMethodAnalyzer, AutowiredParamUsageAnalyzer $autowiredParamUsageAnalyzer)
     {
+        $this->autowiredMethodAnalyzer = $autowiredMethodAnalyzer;
         $this->autowiredParamUsageAnalyzer = $autowiredParamUsageAnalyzer;
-        $this->controllerMethodAnalyzer = $controllerMethodAnalyzer;
-        $this->phpAttributeAnalyzer = $phpAttributeAnalyzer;
     }
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
@@ -131,7 +121,7 @@ CODE_SAMPLE
     {
         $hasChanged = \false;
         foreach ($node->getMethods() as $classMethod) {
-            if (!$this->isAutowiredMethod($node, $classMethod)) {
+            if (!$this->autowiredMethodAnalyzer->isAutowired($node, $classMethod)) {
                 continue;
             }
             foreach ($classMethod->params as $param) {
@@ -154,30 +144,5 @@ CODE_SAMPLE
             return null;
         }
         return $node;
-    }
-    private function isAutowiredMethod(Class_ $class, ClassMethod $classMethod): bool
-    {
-        if ($classMethod->isAbstract()) {
-            return \false;
-        }
-        if ($this->isName($classMethod, MethodName::CONSTRUCT)) {
-            return \true;
-        }
-        return $this->isControllerAction($class, $classMethod);
-    }
-    private function isControllerAction(Class_ $class, ClassMethod $classMethod): bool
-    {
-        if ($this->controllerMethodAnalyzer->isAction($classMethod)) {
-            return \true;
-        }
-        if (!$classMethod->isPublic() || $classMethod->isStatic()) {
-            return \false;
-        }
-        // controllers without a parent class
-        $routeAttributes = [SymfonyAttribute::ROUTE, SymfonyAnnotation::ROUTE];
-        if ($this->phpAttributeAnalyzer->hasPhpAttributes($classMethod, $routeAttributes)) {
-            return \true;
-        }
-        return $this->phpAttributeAnalyzer->hasPhpAttributes($class, array_merge([SymfonyAttribute::AS_CONTROLLER], $routeAttributes));
     }
 }

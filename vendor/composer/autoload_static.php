@@ -2738,6 +2738,7 @@ class ComposerStaticInitc8aa0d77c4a9ab4e96bd2fc6c9c0e88d
         'Rector\\Symfony\\Symfony81\\Rector\\MethodCall\\RenameCopyOnWindowsOptionToFollowSymlinksRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony81/Rector/MethodCall/RenameCopyOnWindowsOptionToFollowSymlinksRector.php',
         'Rector\\Symfony\\Symfony81\\Rector\\New_\\RemoveEraseCredentialsFromAuthenticatorManagerRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony81/Rector/New_/RemoveEraseCredentialsFromAuthenticatorManagerRector.php',
         'Rector\\Symfony\\Symfony81\\Rector\\StaticCall\\AddFormatArgumentToIsValidRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony81/Rector/StaticCall/AddFormatArgumentToIsValidRector.php',
+        'Rector\\Symfony\\Symfony82\\NodeAnalyzer\\AutowiredMethodAnalyzer' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony82/NodeAnalyzer/AutowiredMethodAnalyzer.php',
         'Rector\\Symfony\\Symfony82\\NodeAnalyzer\\AutowiredParamUsageAnalyzer' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony82/NodeAnalyzer/AutowiredParamUsageAnalyzer.php',
         'Rector\\Symfony\\Symfony82\\Rector\\Class_\\AddAdminRecipientsProviderInterfaceRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony82/Rector/Class_/AddAdminRecipientsProviderInterfaceRector.php',
         'Rector\\Symfony\\Symfony82\\Rector\\Class_\\NarrowEventDispatcherAutowiringTypeRector' => __DIR__ . '/..' . '/rector/rector-symfony/rules/Symfony82/Rector/Class_/NarrowEventDispatcherAutowiringTypeRector.php',
