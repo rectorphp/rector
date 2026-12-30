@@ -6,6 +6,7 @@ namespace Rector\Configuration\Parameter;
 use Rector\Configuration\Option;
 use Rector\Exception\ShouldNotHappenException;
 use Rector\Skipper\FileSystem\PathNormalizer;
+use SplObjectStorage;
 use RectorPrefix202612\Webmozart\Assert\Assert;
 final class SimpleParameterProvider
 {
@@ -136,7 +137,7 @@ final class SimpleParameterProvider
             $strictParameters[$pathParameterName] = self::relativizeProjectPaths($strictParameters[$pathParameterName], $projectPathPrefix);
         }
         ksort($strictParameters);
-        return sha1(serialize(self::canonicalizeObjects($strictParameters, [])));
+        return sha1(serialize(self::canonicalizeObjects($strictParameters, new SplObjectStorage())));
     }
     /**
      * @return array{rules: mixed[], sets: mixed[], skip: mixed[]}
@@ -178,26 +179,31 @@ final class SimpleParameterProvider
      * declaring its properties in another order. The main process and the Turbo workers would then
      * hash the same configuration differently and keep clearing each other's cache.
      *
-     * @param array<int, true> $visitedObjectIds
+     * Each object is expanded only once, then referred to by its position. Rule configuration can hold PHPStan types
+     * with a large graph of shared objects, expanding them on every path would never finish.
+     *
+     * @param SplObjectStorage<object, int> $visitedObjects
      * @param mixed $value
      * @return mixed
      */
-    private static function canonicalizeObjects($value, array $visitedObjectIds)
+    private static function canonicalizeObjects($value, SplObjectStorage $visitedObjects)
     {
         if (is_array($value)) {
-            return array_map(static fn($item) => self::canonicalizeObjects($item, $visitedObjectIds), $value);
+            foreach ($value as $key => $item) {
+                $value[$key] = self::canonicalizeObjects($item, $visitedObjects);
+            }
+            return $value;
         }
         if (!is_object($value)) {
             return $value;
         }
-        $objectId = spl_object_id($value);
-        if (isset($visitedObjectIds[$objectId])) {
-            return get_class($value);
+        if ($visitedObjects->offsetExists($value)) {
+            return get_class($value) . '#' . $visitedObjects[$value];
         }
-        $visitedObjectIds[$objectId] = \true;
+        $visitedObjects[$value] = $visitedObjects->count();
         $properties = (array) $value;
         ksort($properties);
-        return [get_class($value) => self::canonicalizeObjects($properties, $visitedObjectIds)];
+        return [get_class($value) => self::canonicalizeObjects($properties, $visitedObjects)];
     }
     /**
      * Normalized to "/" separators, so the prefix compares alike with config paths on every platform.

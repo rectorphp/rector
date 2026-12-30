@@ -59,6 +59,8 @@ abstract class AbstractRectorTestCase extends \Rector\Testing\PHPUnit\AbstractLa
         // reset PHP version to the test default, so a version-bound test class
         // does not leak its phpVersion() into the next class in the same process
         SimpleParameterProvider::setParameter(Option::PHP_VERSION_FEATURES, PhpVersion::PHP_10);
+        // set by withPhpSets(), it would let polyfilled rules run on lower PHP version in the next class
+        SimpleParameterProvider::setParameter(Option::POLYFILL_CEILING_PHP_VERSION, 0);
     }
     protected function setUp(): void
     {
