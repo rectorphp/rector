@@ -20,7 +20,6 @@ use Rector\Config\RectorConfig;
 use Rector\Removing\Rector\Class_\RemoveInterfacesRector;
 use Rector\Removing\Rector\ClassMethod\ArgumentRemoverRector;
 use Rector\Removing\ValueObject\ArgumentRemover;
-use Rector\Renaming\Rector\FuncCall\RenameFunctionRector;
 use Rector\Renaming\Rector\MethodCall\RenameMethodRector;
 use Rector\Renaming\Rector\Name\RenameClassRector;
 use Rector\Renaming\Rector\PropertyFetch\RenamePropertyRector;
@@ -98,6 +97,7 @@ use RectorLaravel\Rector\Expr\PaginationBootstrap3ViewNameRector;
 use RectorLaravel\Rector\Expression\RemoveDoctrineTypeRegistrationRector;
 use RectorLaravel\Rector\Expression\RemovePassportRoutesRector;
 use RectorLaravel\Rector\FuncCall\DispatchNonShouldQueueToDispatchSyncRector;
+use RectorLaravel\Rector\FuncCall\DispatchNowToDispatchSyncRector;
 use RectorLaravel\Rector\FuncCall\FuncCallToStaticCallRector;
 use RectorLaravel\Rector\MethodCall\AddRequestToAuthenticationExceptionRedirectToRector;
 use RectorLaravel\Rector\MethodCall\AssertSeeToAssertSeeHtmlRector;
@@ -176,7 +176,8 @@ return RectorConfig::configure()->withSets([__DIR__ . '/../config.php', Livewire
     PublicPathBindingToUsePublicPathRector::class,
     RawExpressionToStringInConnectionCallRector::class,
     RedirectHomeToRouteRector::class,
-])->withComposerBasedRule(AddParamTypeDeclarationRector::class, [new AddParamTypeDeclaration('RectorPrefix202612\Monolog\Processor\ProcessorInterface', '__invoke', 0, new ObjectType('RectorPrefix202612\Monolog\LogRecord')), new AddParamTypeDeclaration('RectorPrefix202612\Monolog\Formatter\FormatterInterface', 'format', 0, new ObjectType('RectorPrefix202612\Monolog\LogRecord')), new AddParamTypeDeclaration('RectorPrefix202612\Monolog\Handler\HandlerInterface', 'isHandling', 0, new ObjectType('RectorPrefix202612\Monolog\LogRecord')), new AddParamTypeDeclaration('RectorPrefix202612\Monolog\Handler\HandlerInterface', 'handle', 0, new ObjectType('RectorPrefix202612\Monolog\LogRecord')), new AddParamTypeDeclaration('RectorPrefix202612\Monolog\Handler\AbstractProcessingHandler', 'write', 0, new ObjectType('RectorPrefix202612\Monolog\LogRecord'))], 'laravel/framework', '>=10.0')->withComposerBasedRule(AddReturnTypeDeclarationRector::class, [new AddReturnTypeDeclaration('RectorPrefix202612\Monolog\Processor\ProcessorInterface', '__invoke', new ObjectType('RectorPrefix202612\Monolog\LogRecord'))], 'laravel/framework', '>=10.0')->withComposerBasedRule(RenamePropertyRector::class, [new RenameProperty('Illuminate\Foundation\Http\Kernel', 'routeMiddleware', 'middlewareAliases')], 'laravel/framework', '>=10.0')->withComposerBasedRule(RenameMethodRector::class, [new MethodCallRename('Illuminate\Support\Facades\Bus', 'dispatchNow', 'dispatchSync'), new MethodCallRename('Illuminate\Foundation\Bus\Dispatchable', 'dispatchNow', 'dispatchSync'), new MethodCallRename('Illuminate\Foundation\Bus\DispatchesJobs', 'dispatchNow', 'dispatchSync')], 'laravel/framework', '>=10.0')->withComposerBasedRule(RenameFunctionRector::class, ['dispatch_now' => 'dispatch_sync'], 'laravel/framework', '>=10.0')->withRules([
+])->withComposerBasedRule(AddParamTypeDeclarationRector::class, [new AddParamTypeDeclaration('RectorPrefix202612\Monolog\Processor\ProcessorInterface', '__invoke', 0, new ObjectType('RectorPrefix202612\Monolog\LogRecord')), new AddParamTypeDeclaration('RectorPrefix202612\Monolog\Formatter\FormatterInterface', 'format', 0, new ObjectType('RectorPrefix202612\Monolog\LogRecord')), new AddParamTypeDeclaration('RectorPrefix202612\Monolog\Handler\HandlerInterface', 'isHandling', 0, new ObjectType('RectorPrefix202612\Monolog\LogRecord')), new AddParamTypeDeclaration('RectorPrefix202612\Monolog\Handler\HandlerInterface', 'handle', 0, new ObjectType('RectorPrefix202612\Monolog\LogRecord')), new AddParamTypeDeclaration('RectorPrefix202612\Monolog\Handler\AbstractProcessingHandler', 'write', 0, new ObjectType('RectorPrefix202612\Monolog\LogRecord'))], 'laravel/framework', '>=10.0')->withComposerBasedRule(AddReturnTypeDeclarationRector::class, [new AddReturnTypeDeclaration('RectorPrefix202612\Monolog\Processor\ProcessorInterface', '__invoke', new ObjectType('RectorPrefix202612\Monolog\LogRecord'))], 'laravel/framework', '>=10.0')->withComposerBasedRule(RenamePropertyRector::class, [new RenameProperty('Illuminate\Foundation\Http\Kernel', 'routeMiddleware', 'middlewareAliases')], 'laravel/framework', '>=10.0')->withRules([
+    DispatchNowToDispatchSyncRector::class,
     DispatchNonShouldQueueToDispatchSyncRector::class,
     // ---------------------------------------------------------------------------------------------
     // Laravel 11.0 — see https://laravel.com/docs/11.x/upgrade

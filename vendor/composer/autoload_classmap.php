@@ -502,6 +502,7 @@ return array(
     'RectorLaravel\\Rector\\FuncCall\\ArgumentFuncCallToMethodCallRector' => $vendorDir . '/driftingly/rector-laravel/src/Rector/FuncCall/ArgumentFuncCallToMethodCallRector.php',
     'RectorLaravel\\Rector\\FuncCall\\ConfigToTypedConfigMethodCallRector' => $vendorDir . '/driftingly/rector-laravel/src/Rector/FuncCall/ConfigToTypedConfigMethodCallRector.php',
     'RectorLaravel\\Rector\\FuncCall\\DispatchNonShouldQueueToDispatchSyncRector' => $vendorDir . '/driftingly/rector-laravel/src/Rector/FuncCall/DispatchNonShouldQueueToDispatchSyncRector.php',
+    'RectorLaravel\\Rector\\FuncCall\\DispatchNowToDispatchSyncRector' => $vendorDir . '/driftingly/rector-laravel/src/Rector/FuncCall/DispatchNowToDispatchSyncRector.php',
     'RectorLaravel\\Rector\\FuncCall\\FactoryFuncCallToStaticCallRector' => $vendorDir . '/driftingly/rector-laravel/src/Rector/FuncCall/FactoryFuncCallToStaticCallRector.php',
     'RectorLaravel\\Rector\\FuncCall\\FuncCallToNewRector' => $vendorDir . '/driftingly/rector-laravel/src/Rector/FuncCall/FuncCallToNewRector.php',
     'RectorLaravel\\Rector\\FuncCall\\FuncCallToStaticCallRector' => $vendorDir . '/driftingly/rector-laravel/src/Rector/FuncCall/FuncCallToStaticCallRector.php',

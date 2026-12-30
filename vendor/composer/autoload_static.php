@@ -711,6 +711,7 @@ class ComposerStaticInitc8aa0d77c4a9ab4e96bd2fc6c9c0e88d
         'RectorLaravel\\Rector\\FuncCall\\ArgumentFuncCallToMethodCallRector' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/Rector/FuncCall/ArgumentFuncCallToMethodCallRector.php',
         'RectorLaravel\\Rector\\FuncCall\\ConfigToTypedConfigMethodCallRector' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/Rector/FuncCall/ConfigToTypedConfigMethodCallRector.php',
         'RectorLaravel\\Rector\\FuncCall\\DispatchNonShouldQueueToDispatchSyncRector' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/Rector/FuncCall/DispatchNonShouldQueueToDispatchSyncRector.php',
+        'RectorLaravel\\Rector\\FuncCall\\DispatchNowToDispatchSyncRector' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/Rector/FuncCall/DispatchNowToDispatchSyncRector.php',
         'RectorLaravel\\Rector\\FuncCall\\FactoryFuncCallToStaticCallRector' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/Rector/FuncCall/FactoryFuncCallToStaticCallRector.php',
         'RectorLaravel\\Rector\\FuncCall\\FuncCallToNewRector' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/Rector/FuncCall/FuncCallToNewRector.php',
         'RectorLaravel\\Rector\\FuncCall\\FuncCallToStaticCallRector' => __DIR__ . '/..' . '/driftingly/rector-laravel/src/Rector/FuncCall/FuncCallToStaticCallRector.php',
