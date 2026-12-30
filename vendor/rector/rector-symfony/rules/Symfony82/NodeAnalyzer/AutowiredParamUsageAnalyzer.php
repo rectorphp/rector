@@ -13,7 +13,7 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\NodeFinder;
 /**
- * Checks a constructor param, or its promoted property, is only used to call the given methods
+ * Checks a method param, or its promoted property, is only used to call the given methods
  *
  * @see \Rector\Symfony\Tests\Symfony82\NodeAnalyzer\AutowiredParamUsageAnalyzerTest
  */
@@ -22,7 +22,7 @@ final class AutowiredParamUsageAnalyzer
     /**
      * @param string[] $allowedMethodNames
      */
-    public function isOnlyCalledWith(Class_ $class, ClassMethod $constructClassMethod, Param $param, array $allowedMethodNames): bool
+    public function isOnlyCalledWith(Class_ $class, ClassMethod $classMethod, Param $param, array $allowedMethodNames): bool
     {
         // explicit wiring, e.g. #[Autowire] or #[Target]
         if ($param->attrGroups !== []) {
@@ -33,7 +33,7 @@ final class AutowiredParamUsageAnalyzer
         }
         $paramName = $param->var->name;
         $nodeFinder = new NodeFinder();
-        $usages = $nodeFinder->find((array) $constructClassMethod->stmts, static fn(Node $node): bool => $node instanceof Variable && $node->name === $paramName);
+        $usages = $nodeFinder->find((array) $classMethod->stmts, static fn(Node $node): bool => $node instanceof Variable && $node->name === $paramName);
         if ($param->isPromoted()) {
             // child classes or traits could use the property in other ways
             if (!$param->isPrivate() || $class->getTraitUses() !== []) {

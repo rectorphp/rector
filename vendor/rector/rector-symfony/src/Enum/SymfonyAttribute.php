@@ -12,6 +12,10 @@ final class SymfonyAttribute
     /**
      * @var string
      */
+    public const AS_CONTROLLER = 'Symfony\Component\HttpKernel\Attribute\AsController';
+    /**
+     * @var string
+     */
     public const AS_COMMAND = 'Symfony\Component\Console\Attribute\AsCommand';
     /**
      * @var string
