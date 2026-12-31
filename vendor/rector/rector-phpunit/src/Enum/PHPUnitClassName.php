@@ -21,6 +21,14 @@ final class PHPUnitClassName
     /**
      * @var string
      */
+    public const IS_TYPE = 'PHPUnit\Framework\Constraint\IsType';
+    /**
+     * @var string
+     */
+    public const NATIVE_TYPE = 'PHPUnit\Framework\NativeType';
+    /**
+     * @var string
+     */
     public const INVOCATION_ORDER = 'PHPUnit\Framework\MockObject\Rule\InvocationOrder';
     /**
      * @var string
