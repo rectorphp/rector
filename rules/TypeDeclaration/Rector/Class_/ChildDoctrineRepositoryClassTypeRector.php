@@ -5,13 +5,18 @@ namespace Rector\TypeDeclaration\Rector\Class_;
 
 use PhpParser\Comment\Doc;
 use PhpParser\Node;
+use PhpParser\Node\Arg;
+use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\NullableType;
+use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
-use PhpParser\NodeFinder;
+use PhpParser\Node\Stmt\Return_;
 use PHPStan\PhpDocParser\Ast\PhpDoc\ExtendsTagValueNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\ReturnTagValueNode;
 use PHPStan\PhpDocParser\Ast\Type\ArrayTypeNode;
@@ -20,9 +25,12 @@ use PHPStan\Type\ObjectType;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfo;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
+use Rector\PhpParser\Node\BetterNodeFinder;
+use Rector\PhpParser\Node\Value\ValueResolver;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
+use Rector\TypeDeclaration\NodeAnalyzer\ReturnAnalyzer;
 /**
  * @see \Rector\Tests\TypeDeclaration\Rector\Class_\ChildDoctrineRepositoryClassTypeRector\ChildDoctrineRepositoryClassTypeRectorTest
  */
@@ -35,15 +43,25 @@ final class ChildDoctrineRepositoryClassTypeRector extends AbstractRector
     /**
      * @readonly
      */
-    private NodeFinder $nodeFinder;
+    private BetterNodeFinder $betterNodeFinder;
+    /**
+     * @readonly
+     */
+    private ReturnAnalyzer $returnAnalyzer;
+    /**
+     * @readonly
+     */
+    private ValueResolver $valueResolver;
     /**
      * @readonly
      */
     private DocBlockUpdater $docBlockUpdater;
-    public function __construct(PhpDocInfoFactory $phpDocInfoFactory, NodeFinder $nodeFinder, DocBlockUpdater $docBlockUpdater)
+    public function __construct(PhpDocInfoFactory $phpDocInfoFactory, BetterNodeFinder $betterNodeFinder, ReturnAnalyzer $returnAnalyzer, ValueResolver $valueResolver, DocBlockUpdater $docBlockUpdater)
     {
         $this->phpDocInfoFactory = $phpDocInfoFactory;
-        $this->nodeFinder = $nodeFinder;
+        $this->betterNodeFinder = $betterNodeFinder;
+        $this->returnAnalyzer = $returnAnalyzer;
+        $this->valueResolver = $valueResolver;
         $this->docBlockUpdater = $docBlockUpdater;
     }
     public function getRuleDefinition(): RuleDefinition
@@ -110,21 +128,22 @@ CODE_SAMPLE
             if ($this->shouldSkipClassMethod($classMethod)) {
                 continue;
             }
-            if ($this->containsMethodCallNamed($classMethod, 'getOneOrNullResult')) {
-                $classMethod->returnType = $this->createNullableType($entityClassName);
-            } elseif ($this->containsMethodCallNamed($classMethod, 'findOneBy')) {
-                $classMethod->returnType = $this->createNullableType($entityClassName);
+            $returnedExprs = $this->resolveReturnedExprs($classMethod);
+            if ($returnedExprs === []) {
+                continue;
             }
-            if ($this->containsMethodCallNamed($classMethod, 'findBy')) {
+            if ($this->isAlwaysEntityOrNull($returnedExprs, $classMethod)) {
+                $classMethod->returnType = $this->createNullableType($entityClassName);
+                $hasChanged = \true;
+            } elseif ($this->isAlwaysEntityArray($returnedExprs)) {
                 $classMethod->returnType = new Identifier('array');
                 // add docblock with type
                 $classMethodPhpDocInfo = $this->phpDocInfoFactory->createFromNodeOrEmpty($classMethod);
                 $arrayTypeNode = new ArrayTypeNode(new IdentifierTypeNode($entityClassName));
                 $classMethodPhpDocInfo->addTagValueNode(new ReturnTagValueNode($arrayTypeNode, ''));
                 $this->docBlockUpdater->updateRefactoredNodeWithPhpDocInfo($classMethod);
+                $hasChanged = \true;
             }
-            $hasChanged = \true;
-            // try to figure out the return type
         }
         if ($hasChanged) {
             return $node;
@@ -160,18 +179,106 @@ CODE_SAMPLE
         }
         return $entityGenericType->name;
     }
-    private function containsMethodCallNamed(ClassMethod $classMethod, string $desiredMethodName): bool
+    /**
+     * @return Expr[]
+     */
+    private function resolveReturnedExprs(ClassMethod $classMethod): array
     {
-        return (bool) $this->nodeFinder->findFirst((array) $classMethod->stmts, static function (Node $node) use ($desiredMethodName): bool {
-            if (!$node instanceof MethodCall) {
+        $returns = $this->betterNodeFinder->findReturnsScoped($classMethod);
+        if (!$this->returnAnalyzer->hasOnlyReturnWithExpr($classMethod, $returns)) {
+            return [];
+        }
+        $returnedExprs = array_filter(array_map(static fn(Return_ $return): ?Expr => $return->expr, $returns));
+        return array_map(fn(Expr $expr): Expr => $this->resolveAssignedExpr($classMethod, $expr), $returnedExprs);
+    }
+    /**
+     * @param Expr[] $returnedExprs
+     */
+    private function isAlwaysEntityOrNull(array $returnedExprs, ClassMethod $classMethod): bool
+    {
+        $entityExprs = array_filter($returnedExprs, fn(Expr $expr): bool => !$this->valueResolver->isNull($expr));
+        return $entityExprs !== [] && array_all($entityExprs, fn(Expr $expr): bool => $this->isLocalMethodCall($expr, 'findOneBy') || $this->isObjectQueryResult($expr, $classMethod));
+    }
+    /**
+     * @param Expr[] $returnedExprs
+     */
+    private function isAlwaysEntityArray(array $returnedExprs): bool
+    {
+        $entityArrayExprs = array_filter($returnedExprs, fn(Expr $expr): bool => !$this->valueResolver->isValue($expr, []));
+        return $entityArrayExprs !== [] && array_all($entityArrayExprs, fn(Expr $expr): bool => $this->isLocalMethodCall($expr, 'findBy'));
+    }
+    /**
+     * Another repository returns another entity
+     */
+    private function isLocalMethodCall(Expr $expr, string $methodName): bool
+    {
+        return $expr instanceof MethodCall && $this->isName($expr->var, 'this') && $this->isName($expr->name, $methodName);
+    }
+    /**
+     * The argument is a hydration mode, e.g. to get an array
+     */
+    private function isObjectQueryResult(Expr $expr, ClassMethod $classMethod): bool
+    {
+        if (!$expr instanceof MethodCall || !$this->isName($expr->name, 'getOneOrNullResult')) {
+            return \false;
+        }
+        if ($expr->getRawArgs() !== []) {
+            return \false;
+        }
+        // any other query can select a different entity
+        while (!$this->isLocalMethodCall($expr, 'createQueryBuilder')) {
+            if (!$expr instanceof MethodCall || $this->isValueSelect($expr)) {
                 return \false;
             }
-            if (!$node->name instanceof Identifier) {
-                return \false;
+            $expr = $this->resolveAssignedExpr($classMethod, $expr->var);
+        }
+        return \true;
+    }
+    /**
+     * Resolves a variable assigned once and only read by method calls or returns,
+     * e.g. $qb = $this->createQueryBuilder('p'); ... return $qb->getQuery()->getOneOrNullResult();
+     */
+    private function resolveAssignedExpr(ClassMethod $classMethod, Expr $expr): Expr
+    {
+        if (!$expr instanceof Variable || !is_string($expr->name)) {
+            return $expr;
+        }
+        $stmts = (array) $classMethod->stmts;
+        $variableName = $expr->name;
+        $isVariable = static fn(?Node $node): bool => $node instanceof Variable && $node->name === $variableName;
+        $assigns = $this->betterNodeFinder->find($stmts, static fn(Node $node): bool => $node instanceof Assign && $isVariable($node->var));
+        if (count($assigns) !== 1) {
+            return $expr;
+        }
+        /** @var Assign $assign */
+        $assign = $assigns[0];
+        if ($this->betterNodeFinder->findFirst($assign->expr, $isVariable) instanceof Node) {
+            return $expr;
+        }
+        $readCount = count($this->betterNodeFinder->find($stmts, static fn(Node $node): bool => $node instanceof MethodCall && $isVariable($node->var) || $node instanceof Return_ && $isVariable($node->expr)));
+        // any other use can change it, e.g. passed by reference or select() in another statement
+        if (count($this->betterNodeFinder->find($stmts, $isVariable)) !== $readCount + 1) {
+            return $expr;
+        }
+        $hasValueSelect = (bool) $this->betterNodeFinder->findFirst($stmts, fn(Node $node): bool => $node instanceof MethodCall && $this->isValueSelect($node));
+        return $hasValueSelect ? $expr : $assign->expr;
+    }
+    /**
+     * The result is an array with e.g. select('COUNT(p.id)'), but not with addSelect('category')
+     */
+    private function isValueSelect(MethodCall $methodCall): bool
+    {
+        if (!$this->isNames($methodCall->name, ['select', 'addSelect'])) {
+            return \false;
+        }
+        $found = \false;
+        foreach ($methodCall->getArgs() as $arg) {
+            if (!$arg->value instanceof String_ || preg_match('#^\w+$#', $arg->value->value) !== 1) {
+                $found = \true;
+                break;
             }
-            $currentMethodCallName = $node->name->toString();
-            return $currentMethodCallName === $desiredMethodName;
-        });
+        }
+        return $found;
     }
     private function shouldSkipClassMethod(ClassMethod $classMethod): bool
     {
