@@ -2101,6 +2101,7 @@ class ComposerStaticInitc8aa0d77c4a9ab4e96bd2fc6c9c0e88d
         'Rector\\PHPUnit\\PHPUnit110\\Rector\\CallLike\\AssertContainsOnlyMethodCallRector' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/PHPUnit110/Rector/CallLike/AssertContainsOnlyMethodCallRector.php',
         'Rector\\PHPUnit\\PHPUnit110\\Rector\\ClassMethod\\ExpectsParamToMockObjectRector' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/PHPUnit110/Rector/ClassMethod/ExpectsParamToMockObjectRector.php',
         'Rector\\PHPUnit\\PHPUnit110\\Rector\\ClassMethod\\MockObjectArgCreateStubToCreateMockRector' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/PHPUnit110/Rector/ClassMethod/MockObjectArgCreateStubToCreateMockRector.php',
+        'Rector\\PHPUnit\\PHPUnit110\\Rector\\Class_\\CreateStubWithExpectsToCreateMockRector' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/PHPUnit110/Rector/Class_/CreateStubWithExpectsToCreateMockRector.php',
         'Rector\\PHPUnit\\PHPUnit110\\Rector\\Class_\\NamedArgumentForDataProviderRector' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/PHPUnit110/Rector/Class_/NamedArgumentForDataProviderRector.php',
         'Rector\\PHPUnit\\PHPUnit120\\Rector\\Assign\\AnyMatcherToNewAnyInvokedCountRector' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/PHPUnit120/Rector/Assign/AnyMatcherToNewAnyInvokedCountRector.php',
         'Rector\\PHPUnit\\PHPUnit120\\Rector\\CallLike\\CreateStubInCoalesceArgRector' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/PHPUnit120/Rector/CallLike/CreateStubInCoalesceArgRector.php',

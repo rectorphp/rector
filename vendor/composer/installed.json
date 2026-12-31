@@ -1773,12 +1773,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-phpunit.git",
-                "reference": "78778523ecb30ea941f3c4efbc8ce32de047b19f"
+                "reference": "b2050c20984decc99729e2e932487d784c6759e8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-phpunit\/zipball\/78778523ecb30ea941f3c4efbc8ce32de047b19f",
-                "reference": "78778523ecb30ea941f3c4efbc8ce32de047b19f",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-phpunit\/zipball\/b2050c20984decc99729e2e932487d784c6759e8",
+                "reference": "b2050c20984decc99729e2e932487d784c6759e8",
                 "shasum": ""
             },
             "require": {
@@ -1810,8 +1810,8 @@
                 "tomasvotruba\/type-coverage": "^2.3",
                 "tracy\/tracy": "^2.12"
             },
-            "time": "2026-12-31T21:42:39+00:00",
-            "published-time": "2026-12-31T21:42:44+00:00",
+            "time": "2026-12-31T21:42:50+00:00",
+            "published-time": "2026-12-31T21:42:54+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",

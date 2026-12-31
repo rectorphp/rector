@@ -1892,6 +1892,7 @@ return array(
     'Rector\\PHPUnit\\PHPUnit110\\Rector\\CallLike\\AssertContainsOnlyMethodCallRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit110/Rector/CallLike/AssertContainsOnlyMethodCallRector.php',
     'Rector\\PHPUnit\\PHPUnit110\\Rector\\ClassMethod\\ExpectsParamToMockObjectRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit110/Rector/ClassMethod/ExpectsParamToMockObjectRector.php',
     'Rector\\PHPUnit\\PHPUnit110\\Rector\\ClassMethod\\MockObjectArgCreateStubToCreateMockRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit110/Rector/ClassMethod/MockObjectArgCreateStubToCreateMockRector.php',
+    'Rector\\PHPUnit\\PHPUnit110\\Rector\\Class_\\CreateStubWithExpectsToCreateMockRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit110/Rector/Class_/CreateStubWithExpectsToCreateMockRector.php',
     'Rector\\PHPUnit\\PHPUnit110\\Rector\\Class_\\NamedArgumentForDataProviderRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit110/Rector/Class_/NamedArgumentForDataProviderRector.php',
     'Rector\\PHPUnit\\PHPUnit120\\Rector\\Assign\\AnyMatcherToNewAnyInvokedCountRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit120/Rector/Assign/AnyMatcherToNewAnyInvokedCountRector.php',
     'Rector\\PHPUnit\\PHPUnit120\\Rector\\CallLike\\CreateStubInCoalesceArgRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit120/Rector/CallLike/CreateStubInCoalesceArgRector.php',
