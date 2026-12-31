@@ -9,14 +9,11 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\BinaryOp\Identical;
 use PhpParser\Node\Expr\BinaryOp\NotIdentical;
-use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\MethodCall;
-use PhpParser\Node\Expr\PropertyFetch;
-use PhpParser\Node\Identifier;
-use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
 use Rector\Pest\NodeAnalyzer\ExpectChainAnalyzer;
+use Rector\Pest\NodeManipulator\ExpectMatcherManipulator;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -29,9 +26,14 @@ final class ExpectIdenticalToToBeRector extends AbstractRector
      * @readonly
      */
     private ExpectChainAnalyzer $expectChainAnalyzer;
-    public function __construct(ExpectChainAnalyzer $expectChainAnalyzer)
+    /**
+     * @readonly
+     */
+    private ExpectMatcherManipulator $expectMatcherManipulator;
+    public function __construct(ExpectChainAnalyzer $expectChainAnalyzer, ExpectMatcherManipulator $expectMatcherManipulator)
     {
         $this->expectChainAnalyzer = $expectChainAnalyzer;
+        $this->expectMatcherManipulator = $expectMatcherManipulator;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -70,36 +72,16 @@ CODE_SAMPLE
     }
     private function refactorMatcher(MethodCall $methodCall): bool
     {
-        if (!$this->isNames($methodCall->name, ['toBeTrue', 'toBeFalse'])) {
-            return \false;
-        }
-        if ($methodCall->isFirstClassCallable() || $this->expectChainAnalyzer->isNot($methodCall->var)) {
-            return \false;
-        }
-        // only the message is allowed
-        $args = $methodCall->getArgs();
-        if ($args !== [] && !$this->expectChainAnalyzer->hasPositionalArgs($methodCall)) {
-            return \false;
-        }
-        $valueCall = $this->expectChainAnalyzer->matchValueCall($methodCall);
-        if ($valueCall === null || $valueCall->isFirstClassCallable()) {
+        $valueCall = $this->expectChainAnalyzer->matchBooleanMatcherValueCall($methodCall);
+        if ($valueCall === null) {
             return \false;
         }
         $comparison = $valueCall->getArgs()[0]->value;
         if (!$comparison instanceof Identical && !$comparison instanceof NotIdentical) {
             return \false;
         }
-        [$actual, $expected] = $this->isLiteral($comparison->left) ? [$comparison->right, $comparison->left] : [$comparison->left, $comparison->right];
-        if ($comparison instanceof Identical !== $this->isName($methodCall->name, 'toBeTrue')) {
-            $methodCall->var = new PropertyFetch($methodCall->var, new Identifier('not'));
-        }
-        $valueCall->args[0] = new Arg($actual);
-        $methodCall->name = new Identifier('toBe');
-        $methodCall->args = array_merge([new Arg($expected)], $args);
+        [$actual, $expected] = $this->expectChainAnalyzer->isLiteral($comparison->left) ? [$comparison->right, $comparison->left] : [$comparison->left, $comparison->right];
+        $this->expectMatcherManipulator->replace($methodCall, $valueCall, $actual, 'toBe', array_merge([new Arg($expected)], $methodCall->getArgs()), $comparison instanceof Identical !== $this->isName($methodCall->name, 'toBeTrue'));
         return \true;
-    }
-    private function isLiteral(Expr $expr): bool
-    {
-        return $expr instanceof Scalar || $expr instanceof ConstFetch;
     }
 }

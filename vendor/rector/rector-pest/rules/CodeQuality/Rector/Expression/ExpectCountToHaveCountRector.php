@@ -3,15 +3,20 @@
 declare (strict_types=1);
 namespace Rector\Pest\CodeQuality\Rector\Expression;
 
+use Countable;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
+use PHPStan\Reflection\ReflectionProvider;
+use PHPStan\Type\ObjectType;
 use Rector\Pest\NodeAnalyzer\ExpectChainAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -25,13 +30,18 @@ final class ExpectCountToHaveCountRector extends AbstractRector
      * @readonly
      */
     private ExpectChainAnalyzer $expectChainAnalyzer;
-    public function __construct(ExpectChainAnalyzer $expectChainAnalyzer)
+    /**
+     * @readonly
+     */
+    private ReflectionProvider $reflectionProvider;
+    public function __construct(ExpectChainAnalyzer $expectChainAnalyzer, ReflectionProvider $reflectionProvider)
     {
         $this->expectChainAnalyzer = $expectChainAnalyzer;
+        $this->reflectionProvider = $reflectionProvider;
     }
     public function getRuleDefinition(): RuleDefinition
     {
-        return new RuleDefinition('Change expect(count($items))->toBe() to expect($items)->toHaveCount()', [new CodeSample(<<<'CODE_SAMPLE'
+        return new RuleDefinition('Change expect(count($items))->toBe() to expect($items)->toHaveCount(), also for sizeof() and a Countable count()', [new CodeSample(<<<'CODE_SAMPLE'
 expect(count($items))->toBe(2);
 CODE_SAMPLE
 , <<<'CODE_SAMPLE'
@@ -71,16 +81,56 @@ CODE_SAMPLE
         if ($valueCall === null || $valueCall->isFirstClassCallable()) {
             return \false;
         }
-        $countCall = $valueCall->getArgs()[0]->value;
-        if (!$countCall instanceof FuncCall || !$this->isName($countCall, 'count')) {
+        $countable = $this->matchCountable($valueCall->getArgs()[0]->value);
+        if (!$countable instanceof Expr) {
             return \false;
         }
-        // count($items, COUNT_RECURSIVE) counts nested items too
-        if (!$this->expectChainAnalyzer->hasPositionalArgs($countCall) || count($countCall->getArgs()) !== 1) {
-            return \false;
-        }
-        $valueCall->args[0] = new Arg($countCall->getArgs()[0]->value);
+        $valueCall->args[0] = new Arg($countable);
         $methodCall->name = new Identifier('toHaveCount');
         return \true;
+    }
+    private function matchCountable(Expr $expr): ?Expr
+    {
+        // toHaveCount() counts a Countable object with its count() method
+        if ($expr instanceof MethodCall) {
+            if (!$this->isName($expr->name, 'count') || $expr->isFirstClassCallable() || $expr->getArgs() !== []) {
+                return null;
+            }
+            if ($this->isRootedInMagicStaticCall($expr->var)) {
+                return null;
+            }
+            $isCountable = (new ObjectType(Countable::class))->isSuperTypeOf($this->getType($expr->var))->yes();
+            return $isCountable ? $expr->var : null;
+        }
+        if (!$expr instanceof FuncCall || !$this->isNames($expr, ['count', 'sizeof'])) {
+            return null;
+        }
+        // count($items, COUNT_RECURSIVE) counts nested items too
+        if (!$this->expectChainAnalyzer->hasPositionalArgs($expr) || count($expr->getArgs()) !== 1) {
+            return null;
+        }
+        return $expr->getArgs()[0]->value;
+    }
+    /**
+     * A static call the class does not declare may return another type than its @mixin says, e.g. User::where()
+     */
+    private function isRootedInMagicStaticCall(Expr $expr): bool
+    {
+        while ($expr instanceof MethodCall) {
+            $expr = $expr->var;
+        }
+        if (!$expr instanceof StaticCall) {
+            return \false;
+        }
+        $methodName = $this->getName($expr->name);
+        if (!$expr->class instanceof Name || $methodName === null) {
+            return \true;
+        }
+        $className = $this->getName($expr->class);
+        if (!$this->reflectionProvider->hasClass($className)) {
+            return \true;
+        }
+        $classReflection = $this->reflectionProvider->getClass($className);
+        return !$classReflection->hasNativeMethod($methodName) || !$classReflection->getNativeMethod($methodName)->isStatic();
     }
 }

@@ -5,10 +5,14 @@ namespace Rector\Pest\NodeAnalyzer;
 
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\ArrayDimFetch;
+use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Scalar;
 use Rector\NodeNameResolver\NodeNameResolver;
 final class ExpectChainAnalyzer
 {
@@ -76,6 +80,41 @@ final class ExpectChainAnalyzer
             return null;
         }
         return $this->hasPositionalArgs($expr) ? $expr : null;
+    }
+    /**
+     * Matches the expect() or and() call of a toBeTrue() or toBeFalse() matcher without "not", with at most a message
+     * @return \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|null
+     */
+    public function matchBooleanMatcherValueCall(MethodCall $methodCall)
+    {
+        if (!$this->nodeNameResolver->isNames($methodCall->name, ['toBeTrue', 'toBeFalse'])) {
+            return null;
+        }
+        if ($methodCall->isFirstClassCallable() || $this->isNot($methodCall->var)) {
+            return null;
+        }
+        $args = $methodCall->getArgs();
+        if ($args !== [] && (count($args) > 1 || !$this->hasPositionalArgs($methodCall))) {
+            return null;
+        }
+        return $this->matchValueCall($methodCall);
+    }
+    public function isLiteral(Expr $expr): bool
+    {
+        return $expr instanceof Scalar || $expr instanceof ConstFetch;
+    }
+    /**
+     * A variable or its properties and items give the same value on each read, a call may not
+     */
+    public function isRepeatable(Expr $expr): bool
+    {
+        while ($expr instanceof PropertyFetch || $expr instanceof ArrayDimFetch) {
+            if ($expr instanceof ArrayDimFetch && (!$expr->dim instanceof Expr || !$this->isLiteral($expr->dim))) {
+                return \false;
+            }
+            $expr = $expr->var;
+        }
+        return $expr instanceof Variable;
     }
     public function isNot(Expr $expr): bool
     {

@@ -1714,24 +1714,24 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-pest.git",
-                "reference": "f27198f6752258005647e12177175762dbcc60dc"
+                "reference": "944ed8ce6f5fac6e8bfb55bcc988f60a613796be"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-pest\/zipball\/f27198f6752258005647e12177175762dbcc60dc",
-                "reference": "f27198f6752258005647e12177175762dbcc60dc",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-pest\/zipball\/944ed8ce6f5fac6e8bfb55bcc988f60a613796be",
+                "reference": "944ed8ce6f5fac6e8bfb55bcc988f60a613796be",
                 "shasum": ""
             },
             "require": {
                 "nikic\/php-parser": "^5.10",
-                "php": ">=8.5"
+                "php": ">=8.5",
+                "phpstan\/phpstan": "^2.2"
             },
             "conflict": {
                 "rector\/rector": "<2.0"
             },
             "require-dev": {
                 "phpstan\/extension-installer": "^1.4",
-                "phpstan\/phpstan": "^2.2",
                 "phpstan\/phpstan-webmozart-assert": "^2.0",
                 "phpunit\/phpunit": "^13.2",
                 "rector\/rector-src": "dev-main",
@@ -1742,8 +1742,8 @@
                 "symplify\/phpstan-rules": "^14.13.1",
                 "tomasvotruba\/class-leak": "^2.1"
             },
-            "time": "2026-12-30T19:25:18+00:00",
-            "published-time": "2026-12-30T19:25:23+00:00",
+            "time": "2026-12-30T23:54:22+00:00",
+            "published-time": "2026-12-30T23:54:26+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",

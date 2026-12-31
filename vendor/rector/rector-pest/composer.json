@@ -5,11 +5,11 @@
     "description": "Rector upgrades rules for Pest",
     "require": {
         "php": ">=8.5",
-        "nikic\/php-parser": "^5.10"
+        "nikic\/php-parser": "^5.10",
+        "phpstan\/phpstan": "^2.2"
     },
     "require-dev": {
         "phpstan\/extension-installer": "^1.4",
-        "phpstan\/phpstan": "^2.2",
         "phpstan\/phpstan-webmozart-assert": "^2.0",
         "phpunit\/phpunit": "^13.2",
         "rector\/rector-src": "dev-main",
