@@ -1262,6 +1262,7 @@ return array(
     'Rector\\DeadCode\\ConditionEvaluator' => $baseDir . '/rules/DeadCode/ConditionEvaluator.php',
     'Rector\\DeadCode\\ConditionResolver' => $baseDir . '/rules/DeadCode/ConditionResolver.php',
     'Rector\\DeadCode\\Contract\\ConditionInterface' => $baseDir . '/rules/DeadCode/Contract/ConditionInterface.php',
+    'Rector\\DeadCode\\NodeAnalyzer\\ByRefArgAnalyzer' => $baseDir . '/rules/DeadCode/NodeAnalyzer/ByRefArgAnalyzer.php',
     'Rector\\DeadCode\\NodeAnalyzer\\CallCollectionAnalyzer' => $baseDir . '/rules/DeadCode/NodeAnalyzer/CallCollectionAnalyzer.php',
     'Rector\\DeadCode\\NodeAnalyzer\\ExprUsedInNodeAnalyzer' => $baseDir . '/rules/DeadCode/NodeAnalyzer/ExprUsedInNodeAnalyzer.php',
     'Rector\\DeadCode\\NodeAnalyzer\\IncludedFileAnalyzer' => $baseDir . '/rules/DeadCode/NodeAnalyzer/IncludedFileAnalyzer.php',

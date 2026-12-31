@@ -9,6 +9,7 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\AssignOp;
 use PhpParser\Node\Expr\AssignRef;
+use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\Cast;
 use PhpParser\Node\Expr\Clone_;
 use PhpParser\Node\Expr\Closure;
@@ -39,6 +40,7 @@ use PHPStan\Type\ObjectType;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfo;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
+use Rector\DeadCode\NodeAnalyzer\ByRefArgAnalyzer;
 use Rector\DeadCode\NodeAnalyzer\NoDiscardCallAnalyzer;
 use Rector\DeadCode\SideEffect\SideEffectNodeDetector;
 use Rector\NodeAnalyzer\VariableAnalyzer;
@@ -93,10 +95,14 @@ final class RemoveUnusedVariableAssignRector extends AbstractRector
      */
     private DocBlockUpdater $docBlockUpdater;
     /**
+     * @readonly
+     */
+    private ByRefArgAnalyzer $byRefArgAnalyzer;
+    /**
      * @var array<class-string<Expr>>
      */
     private const SIDE_EFFECT_NODE_TYPES = [Assign::class, AssignOp::class, AssignRef::class, PreInc::class, PostInc::class, PreDec::class, PostDec::class, Yield_::class, YieldFrom::class, ShellExec::class, Print_::class, Eval_::class, Exit_::class, Throw_::class];
-    public function __construct(ReservedKeywordAnalyzer $reservedKeywordAnalyzer, SideEffectNodeDetector $sideEffectNodeDetector, VariableAnalyzer $variableAnalyzer, BetterNodeFinder $betterNodeFinder, StmtsManipulator $stmtsManipulator, NoDiscardCallAnalyzer $noDiscardCallAnalyzer, ValueResolver $valueResolver, PhpDocInfoFactory $phpDocInfoFactory, DocBlockUpdater $docBlockUpdater)
+    public function __construct(ReservedKeywordAnalyzer $reservedKeywordAnalyzer, SideEffectNodeDetector $sideEffectNodeDetector, VariableAnalyzer $variableAnalyzer, BetterNodeFinder $betterNodeFinder, StmtsManipulator $stmtsManipulator, NoDiscardCallAnalyzer $noDiscardCallAnalyzer, ValueResolver $valueResolver, PhpDocInfoFactory $phpDocInfoFactory, DocBlockUpdater $docBlockUpdater, ByRefArgAnalyzer $byRefArgAnalyzer)
     {
         $this->reservedKeywordAnalyzer = $reservedKeywordAnalyzer;
         $this->sideEffectNodeDetector = $sideEffectNodeDetector;
@@ -107,6 +113,7 @@ final class RemoveUnusedVariableAssignRector extends AbstractRector
         $this->valueResolver = $valueResolver;
         $this->phpDocInfoFactory = $phpDocInfoFactory;
         $this->docBlockUpdater = $docBlockUpdater;
+        $this->byRefArgAnalyzer = $byRefArgAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -155,6 +162,7 @@ CODE_SAMPLE
             return null;
         }
         $hasChanged = \false;
+        $callLikes = null;
         foreach ($assignedVariableNamesByStmtPosition as $stmtPosition => $variableName) {
             if ($this->stmtsManipulator->isVariableUsedInNextStmt($node, $stmtPosition + 1, $variableName)) {
                 continue;
@@ -167,6 +175,11 @@ CODE_SAMPLE
                 continue;
             }
             if ($this->isNullResetOfInternalObject($assign)) {
+                continue;
+            }
+            // collected once, calls in inner closures and functions have their own variables
+            $callLikes ??= $this->betterNodeFinder->findInstancesOfScoped($stmts, CallLike::class);
+            if ($this->byRefArgAnalyzer->isPassedByReference($callLikes, $variableName)) {
                 continue;
             }
             $hasSideEffect = $this->hasSideEffectInAssignedExpr($assign->expr);
