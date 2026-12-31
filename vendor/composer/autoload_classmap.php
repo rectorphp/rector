@@ -1903,6 +1903,7 @@ return array(
     'Rector\\PHPUnit\\PHPUnit120\\Rector\\Class_\\PropertyCreateMockToCreateStubRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit120/Rector/Class_/PropertyCreateMockToCreateStubRector.php',
     'Rector\\PHPUnit\\PHPUnit120\\Rector\\Class_\\RemoveOverrideFinalConstructTestCaseRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit120/Rector/Class_/RemoveOverrideFinalConstructTestCaseRector.php',
     'Rector\\PHPUnit\\PHPUnit120\\Rector\\MethodCall\\ExplicitMockExpectsCallRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit120/Rector/MethodCall/ExplicitMockExpectsCallRector.php',
+    'Rector\\PHPUnit\\PHPUnit120\\Rector\\MethodCall\\GetMockForAbstractClassToGetMockRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit120/Rector/MethodCall/GetMockForAbstractClassToGetMockRector.php',
     'Rector\\PHPUnit\\PHPUnit120\\Rector\\New_\\IsTypeStringToNativeTypeEnumRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit120/Rector/New_/IsTypeStringToNativeTypeEnumRector.php',
     'Rector\\PHPUnit\\PHPUnit120\\Rector\\Property\\MockObjectVarToStubRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit120/Rector/Property/MockObjectVarToStubRector.php',
     'Rector\\PHPUnit\\PHPUnit50\\Rector\\StaticCall\\GetMockRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit50/Rector/StaticCall/GetMockRector.php',
