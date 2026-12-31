@@ -63,8 +63,8 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
-        // no arguments to name
-        if ($node->args === []) {
+        // nothing to name, or a single argument that is clear enough without a name
+        if (count($node->args) <= 1) {
             return null;
         }
         if ($this->isNames($node->name, self::NATIVE_ATTRIBUTES)) {
