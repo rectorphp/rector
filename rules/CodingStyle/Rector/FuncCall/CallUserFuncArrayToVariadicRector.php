@@ -12,9 +12,12 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar\String_;
+use PHPStan\Analyser\Scope;
+use PHPStan\Reflection\ReflectionProvider;
 use Rector\CodingStyle\NodeFactory\ArrayCallableToMethodCallFactory;
 use Rector\Enum\ObjectReference;
 use Rector\PhpParser\Node\Value\ValueResolver;
+use Rector\PHPStan\ScopeFetcher;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -34,14 +37,19 @@ final class CallUserFuncArrayToVariadicRector extends AbstractRector implements 
      */
     private ValueResolver $valueResolver;
     /**
+     * @readonly
+     */
+    private ReflectionProvider $reflectionProvider;
+    /**
      * Function name or "Class::method", both optionally namespaced, as PHP resolves a string callable
      * @var string
      */
     private const CALLABLE_NAME_REGEX = '#^\\\\?[a-zA-Z_\x80-\xff][\w\x80-\xff]*(\\\\[a-zA-Z_\x80-\xff][\w\x80-\xff]*)*(::[a-zA-Z_\x80-\xff][\w\x80-\xff]*)?$#';
-    public function __construct(ArrayCallableToMethodCallFactory $arrayCallableToMethodCallFactory, ValueResolver $valueResolver)
+    public function __construct(ArrayCallableToMethodCallFactory $arrayCallableToMethodCallFactory, ValueResolver $valueResolver, ReflectionProvider $reflectionProvider)
     {
         $this->arrayCallableToMethodCallFactory = $arrayCallableToMethodCallFactory;
         $this->valueResolver = $valueResolver;
+        $this->reflectionProvider = $reflectionProvider;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -98,7 +106,7 @@ CODE_SAMPLE
             if (preg_match(self::CALLABLE_NAME_REGEX, $functionName) !== 1) {
                 return null;
             }
-            return $this->createCallFromString($secondArgValue, $functionName);
+            return $this->createCallFromString($secondArgValue, $functionName, ScopeFetcher::fetch($node));
         }
         // method call
         if ($firstArgValue instanceof Array_) {
@@ -118,7 +126,7 @@ CODE_SAMPLE
      * A string callable is always resolved from the global namespace
      * @return \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\StaticCall
      */
-    private function createCallFromString(Expr $expr, string $callableName)
+    private function createCallFromString(Expr $expr, string $callableName, Scope $scope)
     {
         $args = [$this->createUnpackedArg($expr)];
         if (strpos($callableName, '::') !== \false) {
@@ -130,6 +138,11 @@ CODE_SAMPLE
         }
         if (strpos($callableName, '\\') !== \false) {
             return new FuncCall(new FullyQualified(ltrim($callableName, '\\')), $args);
+        }
+        // function of the same name in the current namespace would be called instead
+        $namespace = $scope->getNamespace();
+        if ($namespace !== null && $this->reflectionProvider->hasFunction(new FullyQualified($namespace . '\\' . $callableName), null)) {
+            return new FuncCall(new FullyQualified($callableName), $args);
         }
         return $this->nodeFactory->createFuncCall($callableName, $args);
     }

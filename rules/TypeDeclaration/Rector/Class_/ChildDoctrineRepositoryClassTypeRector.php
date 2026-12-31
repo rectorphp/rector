@@ -56,6 +56,12 @@ final class ChildDoctrineRepositoryClassTypeRector extends AbstractRector
      * @readonly
      */
     private DocBlockUpdater $docBlockUpdater;
+    /**
+     * These can change what the query returns, e.g. add('select', 'COUNT(p.id)')
+     *
+     * @var string[]
+     */
+    private const RESULT_CHANGING_METHODS = ['add', 'from', 'resetDQLPart', 'resetDQLParts', 'setHydrationMode'];
     public function __construct(PhpDocInfoFactory $phpDocInfoFactory, BetterNodeFinder $betterNodeFinder, ReturnAnalyzer $returnAnalyzer, ValueResolver $valueResolver, DocBlockUpdater $docBlockUpdater)
     {
         $this->phpDocInfoFactory = $phpDocInfoFactory;
@@ -227,7 +233,7 @@ CODE_SAMPLE
         }
         // any other query can select a different entity
         while (!$this->isLocalMethodCall($expr, 'createQueryBuilder')) {
-            if (!$expr instanceof MethodCall || $this->isValueSelect($expr)) {
+            if (!$expr instanceof MethodCall || $this->isResultChanged($expr)) {
                 return \false;
             }
             $expr = $this->resolveAssignedExpr($classMethod, $expr->var);
@@ -252,6 +258,10 @@ CODE_SAMPLE
         }
         /** @var Assign $assign */
         $assign = $assigns[0];
+        // assigned later, e.g. in a loop, where 2 variables can be assigned from each other
+        if ($assign->getStartTokenPos() >= $expr->getStartTokenPos()) {
+            return $expr;
+        }
         if ($this->betterNodeFinder->findFirst($assign->expr, $isVariable) instanceof Node) {
             return $expr;
         }
@@ -260,14 +270,17 @@ CODE_SAMPLE
         if (count($this->betterNodeFinder->find($stmts, $isVariable)) !== $readCount + 1) {
             return $expr;
         }
-        $hasValueSelect = (bool) $this->betterNodeFinder->findFirst($stmts, fn(Node $node): bool => $node instanceof MethodCall && $this->isValueSelect($node));
-        return $hasValueSelect ? $expr : $assign->expr;
+        $hasResultChanged = (bool) $this->betterNodeFinder->findFirst($stmts, fn(Node $node): bool => $node instanceof MethodCall && $this->isResultChanged($node));
+        return $hasResultChanged ? $expr : $assign->expr;
     }
     /**
      * The result is an array with e.g. select('COUNT(p.id)'), but not with addSelect('category')
      */
-    private function isValueSelect(MethodCall $methodCall): bool
+    private function isResultChanged(MethodCall $methodCall): bool
     {
+        if ($this->isNames($methodCall->name, self::RESULT_CHANGING_METHODS)) {
+            return \true;
+        }
         if (!$this->isNames($methodCall->name, ['select', 'addSelect'])) {
             return \false;
         }
