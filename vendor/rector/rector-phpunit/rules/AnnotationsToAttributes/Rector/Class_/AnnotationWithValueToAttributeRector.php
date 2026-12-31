@@ -14,6 +14,7 @@ use Rector\BetterPhpDocParser\PhpDocManipulator\PhpDocTagRemover;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
 use Rector\Contract\Rector\ConfigurableRectorInterface;
 use Rector\PhpAttribute\NodeFactory\PhpAttributeGroupFactory;
+use Rector\PHPUnit\NodeAnalyzer\ExistingAttributeFilter;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\PHPUnit\ValueObject\AnnotationWithValueToAttribute;
 use Rector\Rector\AbstractRector;
@@ -50,17 +51,22 @@ final class AnnotationWithValueToAttributeRector extends AbstractRector implemen
      */
     private TestsNodeAnalyzer $testsNodeAnalyzer;
     /**
+     * @readonly
+     */
+    private ExistingAttributeFilter $existingAttributeFilter;
+    /**
      * @var AnnotationWithValueToAttribute[]
      */
     private array $annotationWithValueToAttributes = [];
     private bool $hasChanged = \false;
-    public function __construct(PhpDocTagRemover $phpDocTagRemover, PhpAttributeGroupFactory $phpAttributeGroupFactory, DocBlockUpdater $docBlockUpdater, PhpDocInfoFactory $phpDocInfoFactory, TestsNodeAnalyzer $testsNodeAnalyzer)
+    public function __construct(PhpDocTagRemover $phpDocTagRemover, PhpAttributeGroupFactory $phpAttributeGroupFactory, DocBlockUpdater $docBlockUpdater, PhpDocInfoFactory $phpDocInfoFactory, TestsNodeAnalyzer $testsNodeAnalyzer, ExistingAttributeFilter $existingAttributeFilter)
     {
         $this->phpDocTagRemover = $phpDocTagRemover;
         $this->phpAttributeGroupFactory = $phpAttributeGroupFactory;
         $this->docBlockUpdater = $docBlockUpdater;
         $this->phpDocInfoFactory = $phpDocInfoFactory;
         $this->testsNodeAnalyzer = $testsNodeAnalyzer;
+        $this->existingAttributeFilter = $existingAttributeFilter;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -159,11 +165,8 @@ CODE_SAMPLE
                 }
                 $attributeValue = $this->resolveAttributeValue($desiredTagValueNode->value, $annotationWithValueToAttribute);
                 $attributeGroup = $this->phpAttributeGroupFactory->createFromClassWithItems($annotationWithValueToAttribute->getAttributeClass(), [$attributeValue]);
-                if ($annotationWithValueToAttribute->getIsOnClassLevel()) {
-                    $class->attrGroups = array_merge($class->attrGroups, [$attributeGroup]);
-                } else {
-                    $classOrClass->attrGroups = array_merge($classOrClass->attrGroups, [$attributeGroup]);
-                }
+                $targetNode = $annotationWithValueToAttribute->getIsOnClassLevel() ? $class : $classOrClass;
+                $targetNode->attrGroups = array_merge($targetNode->attrGroups, $this->existingAttributeFilter->filter($targetNode, [$attributeGroup]));
                 // cleanup
                 $this->phpDocTagRemover->removeTagValueFromNode($phpDocInfo, $desiredTagValueNode);
                 $this->docBlockUpdater->updateRefactoredNodeWithPhpDocInfo($classOrClass);

@@ -14,6 +14,7 @@ use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\BetterPhpDocParser\PhpDocManipulator\PhpDocTagRemover;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
 use Rector\PhpAttribute\NodeFactory\PhpAttributeGroupFactory;
+use Rector\PHPUnit\NodeAnalyzer\ExistingAttributeFilter;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -55,10 +56,14 @@ final class TestWithAnnotationToAttributeRector extends AbstractRector implement
      */
     private ReflectionProvider $reflectionProvider;
     /**
+     * @readonly
+     */
+    private ExistingAttributeFilter $existingAttributeFilter;
+    /**
      * @var string
      */
     private const TEST_WITH_ATTRIBUTE = 'PHPUnit\Framework\Attributes\TestWith';
-    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, PhpAttributeGroupFactory $phpAttributeGroupFactory, PhpDocTagRemover $phpDocTagRemover, DocBlockUpdater $docBlockUpdater, PhpDocInfoFactory $phpDocInfoFactory, ReflectionProvider $reflectionProvider)
+    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, PhpAttributeGroupFactory $phpAttributeGroupFactory, PhpDocTagRemover $phpDocTagRemover, DocBlockUpdater $docBlockUpdater, PhpDocInfoFactory $phpDocInfoFactory, ReflectionProvider $reflectionProvider, ExistingAttributeFilter $existingAttributeFilter)
     {
         $this->testsNodeAnalyzer = $testsNodeAnalyzer;
         $this->phpAttributeGroupFactory = $phpAttributeGroupFactory;
@@ -66,6 +71,7 @@ final class TestWithAnnotationToAttributeRector extends AbstractRector implement
         $this->docBlockUpdater = $docBlockUpdater;
         $this->phpDocInfoFactory = $phpDocInfoFactory;
         $this->reflectionProvider = $reflectionProvider;
+        $this->existingAttributeFilter = $existingAttributeFilter;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -142,7 +148,7 @@ CODE_SAMPLE
             }
         }
         $this->docBlockUpdater->updateRefactoredNodeWithPhpDocInfo($node);
-        $node->attrGroups = array_merge($node->attrGroups, $attributeGroups);
+        $node->attrGroups = array_merge($node->attrGroups, $this->existingAttributeFilter->filter($node, $attributeGroups));
         return $node;
     }
     public function provideComposerPackageConstraint(): ComposerPackageConstraint

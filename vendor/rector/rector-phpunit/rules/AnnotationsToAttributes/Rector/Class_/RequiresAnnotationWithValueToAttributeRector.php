@@ -13,6 +13,7 @@ use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\BetterPhpDocParser\PhpDocManipulator\PhpDocTagRemover;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
 use Rector\PHPUnit\AnnotationsToAttributes\NodeFactory\RequiresAttributeFactory;
+use Rector\PHPUnit\NodeAnalyzer\ExistingAttributeFilter;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -46,13 +47,18 @@ final class RequiresAnnotationWithValueToAttributeRector extends AbstractRector 
      * @readonly
      */
     private PhpDocInfoFactory $phpDocInfoFactory;
-    public function __construct(PhpDocTagRemover $phpDocTagRemover, RequiresAttributeFactory $requiresAttributeFactory, TestsNodeAnalyzer $testsNodeAnalyzer, DocBlockUpdater $docBlockUpdater, PhpDocInfoFactory $phpDocInfoFactory)
+    /**
+     * @readonly
+     */
+    private ExistingAttributeFilter $existingAttributeFilter;
+    public function __construct(PhpDocTagRemover $phpDocTagRemover, RequiresAttributeFactory $requiresAttributeFactory, TestsNodeAnalyzer $testsNodeAnalyzer, DocBlockUpdater $docBlockUpdater, PhpDocInfoFactory $phpDocInfoFactory, ExistingAttributeFilter $existingAttributeFilter)
     {
         $this->phpDocTagRemover = $phpDocTagRemover;
         $this->requiresAttributeFactory = $requiresAttributeFactory;
         $this->testsNodeAnalyzer = $testsNodeAnalyzer;
         $this->docBlockUpdater = $docBlockUpdater;
         $this->phpDocInfoFactory = $phpDocInfoFactory;
+        $this->existingAttributeFilter = $existingAttributeFilter;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -121,7 +127,7 @@ CODE_SAMPLE
             $requiresAttributeGroups = $this->handleRequires($phpDocInfo);
             if ($requiresAttributeGroups !== []) {
                 $this->docBlockUpdater->updateRefactoredNodeWithPhpDocInfo($node);
-                $node->attrGroups = array_merge($node->attrGroups, $requiresAttributeGroups);
+                $node->attrGroups = array_merge($node->attrGroups, $this->existingAttributeFilter->filter($node, $requiresAttributeGroups));
                 $this->removeMethodRequiresAnnotations($phpDocInfo);
                 $hasChanged = \true;
             }
@@ -176,7 +182,7 @@ CODE_SAMPLE
             return null;
         }
         $this->docBlockUpdater->updateRefactoredNodeWithPhpDocInfo($classMethod);
-        $classMethod->attrGroups = array_merge($classMethod->attrGroups, $requiresAttributeGroups);
+        $classMethod->attrGroups = array_merge($classMethod->attrGroups, $this->existingAttributeFilter->filter($classMethod, $requiresAttributeGroups));
         $this->removeMethodRequiresAnnotations($phpDocInfo);
         return $classMethod;
     }

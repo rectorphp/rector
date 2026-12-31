@@ -4,10 +4,12 @@ declare (strict_types=1);
 namespace Rector\PHPUnit\PHPUnit110\Rector\Class_;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Expr\Yield_;
+use PhpParser\Node\Param;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -121,6 +123,10 @@ CODE_SAMPLE
                 }
                 $namedArgumentsFromTestClass = $this->getNamedArguments($classMethod);
                 foreach ($this->extractDataProviderArrayItem($dataProviderMethod) as $dataProviderArrayItem) {
+                    if (!$this->isVariadic($classMethod) && $this->addMissingKeys($dataProviderArrayItem, $namedArgumentsFromTestClass)) {
+                        $wasChanged = \true;
+                        continue;
+                    }
                     if ($this->refactorArrayKey($dataProviderArrayItem, $namedArgumentsFromTestClass)) {
                         $wasChanged = \true;
                     }
@@ -190,6 +196,51 @@ CODE_SAMPLE
             }
         }
         return $dataProviderMethodNames;
+    }
+    private function isVariadic(ClassMethod $classMethod): bool
+    {
+        $found = \false;
+        foreach ($classMethod->params as $param) {
+            if ($param->variadic) {
+                $found = \true;
+                break;
+            }
+        }
+        return $found;
+    }
+    /**
+     * An item without a key cannot follow a named one, as PHP fails on a positional argument after a named one
+     *
+     * @param list<string> $dataProviderNameMapping
+     */
+    private function addMissingKeys(Array_ $array, array $dataProviderNameMapping): bool
+    {
+        if (count($array->items) > count($dataProviderNameMapping)) {
+            return \false;
+        }
+        $hasNamedItem = \false;
+        $isMissingKey = \false;
+        foreach ($array->items as $position => $arrayItem) {
+            if ($arrayItem->unpack) {
+                return \false;
+            }
+            if (!$arrayItem->key instanceof Expr) {
+                $isMissingKey = $isMissingKey || $hasNamedItem;
+                continue;
+            }
+            // the key must name the param on the same position
+            if (!$arrayItem->key instanceof String_ || $arrayItem->key->value !== $dataProviderNameMapping[$position]) {
+                return \false;
+            }
+            $hasNamedItem = \true;
+        }
+        if (!$isMissingKey) {
+            return \false;
+        }
+        foreach ($array->items as $position => $arrayItem) {
+            $arrayItem->key ??= new String_($dataProviderNameMapping[$position]);
+        }
+        return \true;
     }
     /**
      * @param list<string> $dataProviderNameMapping

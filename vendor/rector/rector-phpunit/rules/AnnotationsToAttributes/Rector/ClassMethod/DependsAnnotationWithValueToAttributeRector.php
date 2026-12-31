@@ -14,6 +14,7 @@ use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\BetterPhpDocParser\PhpDocManipulator\PhpDocTagRemover;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
 use Rector\PhpAttribute\NodeFactory\PhpAttributeGroupFactory;
+use Rector\PHPUnit\NodeAnalyzer\ExistingAttributeFilter;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -52,10 +53,14 @@ final class DependsAnnotationWithValueToAttributeRector extends AbstractRector i
      */
     private ReflectionProvider $reflectionProvider;
     /**
+     * @readonly
+     */
+    private ExistingAttributeFilter $existingAttributeFilter;
+    /**
      * @var string
      */
     private const DEPENDS_ATTRIBUTE = 'PHPUnit\Framework\Attributes\Depends';
-    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, PhpAttributeGroupFactory $phpAttributeGroupFactory, PhpDocTagRemover $phpDocTagRemover, DocBlockUpdater $docBlockUpdater, PhpDocInfoFactory $phpDocInfoFactory, ReflectionProvider $reflectionProvider)
+    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, PhpAttributeGroupFactory $phpAttributeGroupFactory, PhpDocTagRemover $phpDocTagRemover, DocBlockUpdater $docBlockUpdater, PhpDocInfoFactory $phpDocInfoFactory, ReflectionProvider $reflectionProvider, ExistingAttributeFilter $existingAttributeFilter)
     {
         $this->testsNodeAnalyzer = $testsNodeAnalyzer;
         $this->phpAttributeGroupFactory = $phpAttributeGroupFactory;
@@ -63,6 +68,7 @@ final class DependsAnnotationWithValueToAttributeRector extends AbstractRector i
         $this->docBlockUpdater = $docBlockUpdater;
         $this->phpDocInfoFactory = $phpDocInfoFactory;
         $this->reflectionProvider = $reflectionProvider;
+        $this->existingAttributeFilter = $existingAttributeFilter;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -137,7 +143,7 @@ CODE_SAMPLE
                     continue;
                 }
                 $attributeGroup = $this->phpAttributeGroupFactory->createFromClassWithItems($attributeNameAndItems[0], $attributeNameAndItems[1]);
-                $classMethod->attrGroups[] = $attributeGroup;
+                $classMethod->attrGroups = array_merge($classMethod->attrGroups, $this->existingAttributeFilter->filter($classMethod, [$attributeGroup]));
                 // cleanup
                 $this->phpDocTagRemover->removeTagValueFromNode($phpDocInfo, $desiredTagValueNode);
                 $this->docBlockUpdater->updateRefactoredNodeWithPhpDocInfo($classMethod);

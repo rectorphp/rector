@@ -15,6 +15,7 @@ use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\BetterPhpDocParser\PhpDocManipulator\PhpDocTagRemover;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
 use Rector\PhpAttribute\NodeFactory\PhpAttributeGroupFactory;
+use Rector\PHPUnit\NodeAnalyzer\ExistingAttributeFilter;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -53,6 +54,10 @@ final class CoversAnnotationWithValueToAttributeRector extends AbstractRector im
      */
     private ReflectionProvider $reflectionProvider;
     /**
+     * @readonly
+     */
+    private ExistingAttributeFilter $existingAttributeFilter;
+    /**
      * @var string
      */
     private const COVERS_FUNCTION_ATTRIBUTE = 'PHPUnit\Framework\Attributes\CoversFunction';
@@ -68,7 +73,7 @@ final class CoversAnnotationWithValueToAttributeRector extends AbstractRector im
      * @var string
      */
     private const COVERS_METHOD_ATTRIBUTE = 'PHPUnit\Framework\Attributes\CoversMethod';
-    public function __construct(PhpDocTagRemover $phpDocTagRemover, PhpAttributeGroupFactory $phpAttributeGroupFactory, TestsNodeAnalyzer $testsNodeAnalyzer, DocBlockUpdater $docBlockUpdater, PhpDocInfoFactory $phpDocInfoFactory, ReflectionProvider $reflectionProvider)
+    public function __construct(PhpDocTagRemover $phpDocTagRemover, PhpAttributeGroupFactory $phpAttributeGroupFactory, TestsNodeAnalyzer $testsNodeAnalyzer, DocBlockUpdater $docBlockUpdater, PhpDocInfoFactory $phpDocInfoFactory, ReflectionProvider $reflectionProvider, ExistingAttributeFilter $existingAttributeFilter)
     {
         $this->phpDocTagRemover = $phpDocTagRemover;
         $this->phpAttributeGroupFactory = $phpAttributeGroupFactory;
@@ -76,6 +81,7 @@ final class CoversAnnotationWithValueToAttributeRector extends AbstractRector im
         $this->docBlockUpdater = $docBlockUpdater;
         $this->phpDocInfoFactory = $phpDocInfoFactory;
         $this->reflectionProvider = $reflectionProvider;
+        $this->existingAttributeFilter = $existingAttributeFilter;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -144,7 +150,7 @@ CODE_SAMPLE
                 return null;
             }
             $this->docBlockUpdater->updateRefactoredNodeWithPhpDocInfo($node);
-            $node->attrGroups = array_merge($node->attrGroups, $coversAttributeGroups);
+            $node->attrGroups = array_merge($node->attrGroups, $this->existingAttributeFilter->filter($node, $coversAttributeGroups));
             return $node;
         }
         $hasChanged = $this->removeMethodCoversAnnotations($node);

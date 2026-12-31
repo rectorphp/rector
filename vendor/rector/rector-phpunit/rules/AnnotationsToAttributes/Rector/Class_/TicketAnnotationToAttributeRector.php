@@ -18,6 +18,7 @@ use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfo;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\BetterPhpDocParser\PhpDocManipulator\PhpDocTagRemover;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
+use Rector\PHPUnit\NodeAnalyzer\ExistingAttributeFilter;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -54,16 +55,21 @@ final class TicketAnnotationToAttributeRector extends AbstractRector implements 
      */
     private TestsNodeAnalyzer $testsNodeAnalyzer;
     /**
+     * @readonly
+     */
+    private ExistingAttributeFilter $existingAttributeFilter;
+    /**
      * @var string
      */
     private const TICKET_CLASS = 'PHPUnit\Framework\Attributes\Ticket';
-    public function __construct(PhpDocTagRemover $phpDocTagRemover, DocBlockUpdater $docBlockUpdater, PhpDocInfoFactory $phpDocInfoFactory, ReflectionProvider $reflectionProvider, TestsNodeAnalyzer $testsNodeAnalyzer)
+    public function __construct(PhpDocTagRemover $phpDocTagRemover, DocBlockUpdater $docBlockUpdater, PhpDocInfoFactory $phpDocInfoFactory, ReflectionProvider $reflectionProvider, TestsNodeAnalyzer $testsNodeAnalyzer, ExistingAttributeFilter $existingAttributeFilter)
     {
         $this->phpDocTagRemover = $phpDocTagRemover;
         $this->docBlockUpdater = $docBlockUpdater;
         $this->phpDocInfoFactory = $phpDocInfoFactory;
         $this->reflectionProvider = $reflectionProvider;
         $this->testsNodeAnalyzer = $testsNodeAnalyzer;
+        $this->existingAttributeFilter = $existingAttributeFilter;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -131,7 +137,7 @@ CODE_SAMPLE
             }
             $stringValue = $ticketTagValueNode->value->value;
             $attribute = $this->createTicketAttribute($stringValue);
-            $node->attrGroups[] = new AttributeGroup([$attribute]);
+            $node->attrGroups = array_merge($node->attrGroups, $this->existingAttributeFilter->filter($node, [new AttributeGroup([$attribute])]));
             // cleanup
             $this->phpDocTagRemover->removeTagValueFromNode($phpDocInfo, $ticketTagValueNode);
             $hasChanged = \true;
