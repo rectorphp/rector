@@ -140,6 +140,10 @@ CODE_SAMPLE
         }
         $hasChanged = \false;
         foreach ($node->getProperties() as $property) {
+            // can be read before the constructor is called, e.g. in a singleton
+            if ($property->isStatic()) {
+                continue;
+            }
             if (!$this->propertyTypeOverrideGuard->isLegal($property, $classReflection)) {
                 continue;
             }
