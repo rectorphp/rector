@@ -10,6 +10,7 @@ use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\BinaryOp\Coalesce;
 use PhpParser\Node\Scalar\String_;
 use PHPStan\Type\TypeCombinator;
+use Rector\PhpParser\Node\Value\ValueResolver;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -21,6 +22,14 @@ use Rector\VersionBonding\Contract\MinPhpVersionInterface;
  */
 final class NullArrayOffsetToEmptyStringRector extends AbstractRector implements MinPhpVersionInterface
 {
+    /**
+     * @readonly
+     */
+    private ValueResolver $valueResolver;
+    public function __construct(ValueResolver $valueResolver)
+    {
+        $this->valueResolver = $valueResolver;
+    }
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition('Replace null used as an array offset with an empty string', [new CodeSample(<<<'CODE_SAMPLE'
@@ -83,9 +92,13 @@ CODE_SAMPLE
         if ($expr instanceof String_) {
             return null;
         }
-        $offsetType = $this->getNativeType($expr);
-        if ($offsetType->isNull()->yes()) {
+        if ($this->valueResolver->isNull($expr)) {
             return new String_('');
+        }
+        $offsetType = $this->getNativeType($expr);
+        // the value can still be changed in a way PHPStan does not see, e.g. by another closure or method call
+        if ($offsetType->isNull()->yes()) {
+            return new Coalesce($expr, new String_(''));
         }
         if (!TypeCombinator::containsNull($offsetType)) {
             return null;

@@ -4,9 +4,11 @@ declare (strict_types=1);
 namespace Rector\Php85\Rector\FuncCall;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr\BinaryOp\Coalesce;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Scalar\String_;
 use Rector\NodeAnalyzer\ArgsAnalyzer;
+use Rector\PhpParser\Node\Value\ValueResolver;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -22,9 +24,14 @@ final class ArrayKeyExistsNullToEmptyStringRector extends AbstractRector impleme
      * @readonly
      */
     private ArgsAnalyzer $argsAnalyzer;
-    public function __construct(ArgsAnalyzer $argsAnalyzer)
+    /**
+     * @readonly
+     */
+    private ValueResolver $valueResolver;
+    public function __construct(ArgsAnalyzer $argsAnalyzer, ValueResolver $valueResolver)
     {
         $this->argsAnalyzer = $argsAnalyzer;
+        $this->valueResolver = $valueResolver;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -57,10 +64,15 @@ CODE_SAMPLE
         }
         $argPosition = $this->argsAnalyzer->resolveArgPosition($args, 'key', 0);
         $activeArg = $args[$argPosition];
+        if ($this->valueResolver->isNull($activeArg->value)) {
+            $activeArg->value = new String_('');
+            return $node;
+        }
         if (!$this->getNativeType($activeArg->value)->isNull()->yes()) {
             return null;
         }
-        $activeArg->value = new String_('');
+        // the value can still be changed in a way PHPStan does not see, e.g. by another closure or method call
+        $activeArg->value = new Coalesce($activeArg->value, new String_(''));
         return $node;
     }
     public function provideMinPhpVersion(): int
