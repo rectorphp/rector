@@ -4,9 +4,11 @@ declare (strict_types=1);
 namespace Rector\Php81\Rector\FuncCall;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr\BinaryOp\Coalesce;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Scalar\Int_;
 use Rector\NodeAnalyzer\ArgsAnalyzer;
+use Rector\PhpParser\Node\Value\ValueResolver;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -22,9 +24,14 @@ final class NullToStrictIntPregSlitFuncCallLimitArgRector extends AbstractRector
      * @readonly
      */
     private ArgsAnalyzer $argsAnalyzer;
-    public function __construct(ArgsAnalyzer $argsAnalyzer)
+    /**
+     * @readonly
+     */
+    private ValueResolver $valueResolver;
+    public function __construct(ArgsAnalyzer $argsAnalyzer, ValueResolver $valueResolver)
     {
         $this->argsAnalyzer = $argsAnalyzer;
+        $this->valueResolver = $valueResolver;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -72,7 +79,8 @@ CODE_SAMPLE
         if (!$this->getNativeType($activeArg->value)->isNull()->yes()) {
             return null;
         }
-        $activeArg->value = new Int_(0);
+        // the value can still be changed in a way PHPStan does not see, e.g. by another closure or method call
+        $activeArg->value = $this->valueResolver->isNull($activeArg->value) ? new Int_(0) : new Coalesce($activeArg->value, new Int_(0));
         return $node;
     }
     public function provideMinPhpVersion(): int
