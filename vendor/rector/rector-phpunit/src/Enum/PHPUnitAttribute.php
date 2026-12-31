@@ -62,6 +62,14 @@ final class PHPUnitAttribute
     /**
      * @var string
      */
+    public const COVERS_CLASS = 'PHPUnit\Framework\Attributes\CoversClass';
+    /**
+     * @var string
+     */
+    public const COVERS_TRAIT = 'PHPUnit\Framework\Attributes\CoversTrait';
+    /**
+     * @var string
+     */
     public const DEPENDS = 'PHPUnit\Framework\Attributes\Depends';
     /**
      * @var string
