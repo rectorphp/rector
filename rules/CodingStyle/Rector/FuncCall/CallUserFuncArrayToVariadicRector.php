@@ -9,8 +9,11 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar\String_;
 use Rector\CodingStyle\NodeFactory\ArrayCallableToMethodCallFactory;
+use Rector\Enum\ObjectReference;
 use Rector\PhpParser\Node\Value\ValueResolver;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -30,6 +33,11 @@ final class CallUserFuncArrayToVariadicRector extends AbstractRector implements 
      * @readonly
      */
     private ValueResolver $valueResolver;
+    /**
+     * Function name or "Class::method", both optionally namespaced, as PHP resolves a string callable
+     * @var string
+     */
+    private const CALLABLE_NAME_REGEX = '#^\\\\?[a-zA-Z_\x80-\xff][\w\x80-\xff]*(\\\\[a-zA-Z_\x80-\xff][\w\x80-\xff]*)*(::[a-zA-Z_\x80-\xff][\w\x80-\xff]*)?$#';
     public function __construct(ArrayCallableToMethodCallFactory $arrayCallableToMethodCallFactory, ValueResolver $valueResolver)
     {
         $this->arrayCallableToMethodCallFactory = $arrayCallableToMethodCallFactory;
@@ -87,7 +95,10 @@ CODE_SAMPLE
         $secondArgValue = $secondArg->value;
         if ($firstArgValue instanceof String_) {
             $functionName = $this->valueResolver->getValue($firstArgValue);
-            return $this->createFuncCall($secondArgValue, $functionName);
+            if (preg_match(self::CALLABLE_NAME_REGEX, $functionName) !== 1) {
+                return null;
+            }
+            return $this->createCallFromString($secondArgValue, $functionName);
         }
         // method call
         if ($firstArgValue instanceof Array_) {
@@ -103,10 +114,24 @@ CODE_SAMPLE
     {
         return PhpVersion::PHP_74;
     }
-    private function createFuncCall(Expr $expr, string $functionName): FuncCall
+    /**
+     * A string callable is always resolved from the global namespace
+     * @return \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\StaticCall
+     */
+    private function createCallFromString(Expr $expr, string $callableName)
     {
         $args = [$this->createUnpackedArg($expr)];
-        return $this->nodeFactory->createFuncCall($functionName, $args);
+        if (strpos($callableName, '::') !== \false) {
+            [$className, $methodName] = explode('::', ltrim($callableName, '\\'), 2);
+            if (in_array(strtolower($className), [ObjectReference::SELF, ObjectReference::PARENT, ObjectReference::STATIC], \true)) {
+                $className = strtolower($className);
+            }
+            return $this->nodeFactory->createStaticCall($className, $methodName, $args);
+        }
+        if (strpos($callableName, '\\') !== \false) {
+            return new FuncCall(new FullyQualified(ltrim($callableName, '\\')), $args);
+        }
+        return $this->nodeFactory->createFuncCall($callableName, $args);
     }
     private function createMethodCall(Array_ $array, Expr $secondExpr): ?MethodCall
     {
