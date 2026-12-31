@@ -4,9 +4,13 @@ declare (strict_types=1);
 namespace Rector\DeadCode\PhpDoc;
 
 use PhpParser\Node;
+use PhpParser\Node\ComplexType;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\NullableType;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Function_;
+use PhpParser\Node\UnionType as UnionTypeNative;
 use PHPStan\Analyser\Scope;
 use PHPStan\PhpDocParser\Ast\PhpDoc\ReturnTagValueNode;
 use PHPStan\PhpDocParser\Ast\Type\ConditionalTypeForParameterNode;
@@ -109,6 +113,10 @@ final class DeadReturnTagValueNodeAnalyzer
         if ($this->phpDocTypeChanger->isAllowed($returnTagValueNode->type)) {
             return \false;
         }
+        // tells the same object is returned, not only the same class
+        if ($returnTagValueNode->type instanceof ThisTypeNode) {
+            return \false;
+        }
         if (!$returnTagValueNode->type instanceof UnionTypeNode) {
             return $this->standaloneTypeRemovalGuard->isLegal($returnTagValueNode->type, $returnType);
         }
@@ -118,7 +126,34 @@ final class DeadReturnTagValueNodeAnalyzer
         if ($this->mixedArrayTypeNodeAnalyzer->hasMixedArrayType($returnTagValueNode->type)) {
             return \false;
         }
+        if ($this->hasClassMissingInNativeType($returnTagValueNode->type, $returnType, $functionLike)) {
+            return \false;
+        }
         return !$this->hasTrueFalsePseudoType($returnTagValueNode->type);
+    }
+    /**
+     * E.g. "Base|Child" over native "Base" tells the child can be returned
+     * @param \PhpParser\Node\ComplexType|\PhpParser\Node\Identifier|\PhpParser\Node\Name $returnType
+     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     */
+    private function hasClassMissingInNativeType(UnionTypeNode $unionTypeNode, $returnType, $functionLike): bool
+    {
+        if ($returnType instanceof NullableType) {
+            $returnType = $returnType->type;
+        }
+        $nativeTypeNodes = $returnType instanceof UnionTypeNative ? $returnType->types : [$returnType];
+        $nativeClassNames = [];
+        foreach ($nativeTypeNodes as $nativeTypeNode) {
+            $nativeType = $this->staticTypeMapper->mapPhpParserNodePHPStanType($nativeTypeNode);
+            $nativeClassNames = array_merge($nativeClassNames, $nativeType->getObjectClassNames());
+        }
+        foreach ($unionTypeNode->types as $unionedTypeNode) {
+            $docType = $this->staticTypeMapper->mapPHPStanPhpDocTypeNodeToPHPStanType($unionedTypeNode, $functionLike);
+            if (array_diff($docType->getObjectClassNames(), $nativeClassNames) !== []) {
+                return \true;
+            }
+        }
+        return \false;
     }
     /**
      * Without own return tag, the method would inherit the one of parent class or interface

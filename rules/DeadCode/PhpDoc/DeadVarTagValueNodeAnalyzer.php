@@ -11,6 +11,9 @@ use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Property;
 use PHPStan\PhpDocParser\Ast\PhpDoc\VarTagValueNode;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
+use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
+use PHPStan\PhpDocParser\Ast\Type\TypeNode;
+use PHPStan\Reflection\ClassReflection;
 use PHPStan\Type\IntersectionType;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\Type;
@@ -19,6 +22,7 @@ use PHPStan\Type\UnionType;
 use Rector\DeadCode\PhpDoc\Guard\TemplateTypeRemovalGuard;
 use Rector\NodeTypeResolver\TypeComparator\TypeComparator;
 use Rector\PHPStan\ScopeFetcher;
+use Rector\Reflection\ReflectionResolver;
 use Rector\StaticTypeMapper\StaticTypeMapper;
 final class DeadVarTagValueNodeAnalyzer
 {
@@ -34,11 +38,16 @@ final class DeadVarTagValueNodeAnalyzer
      * @readonly
      */
     private TemplateTypeRemovalGuard $templateTypeRemovalGuard;
-    public function __construct(TypeComparator $typeComparator, StaticTypeMapper $staticTypeMapper, TemplateTypeRemovalGuard $templateTypeRemovalGuard)
+    /**
+     * @readonly
+     */
+    private ReflectionResolver $reflectionResolver;
+    public function __construct(TypeComparator $typeComparator, StaticTypeMapper $staticTypeMapper, TemplateTypeRemovalGuard $templateTypeRemovalGuard, ReflectionResolver $reflectionResolver)
     {
         $this->typeComparator = $typeComparator;
         $this->staticTypeMapper = $staticTypeMapper;
         $this->templateTypeRemovalGuard = $templateTypeRemovalGuard;
+        $this->reflectionResolver = $reflectionResolver;
     }
     /**
      * @param \PhpParser\Node\Stmt\ClassConst|\PhpParser\Node\Stmt\Expression|\PhpParser\Node\Stmt\Property $node
@@ -85,7 +94,7 @@ final class DeadVarTagValueNodeAnalyzer
             if ($this->isDocTypeMoreSpecific($docType, TypeCombinator::removeNull($propertyType))) {
                 return \false;
             }
-            return !$docType instanceof IntersectionType;
+            return !$docType instanceof IntersectionType && !$this->isTypeAlias($varTagValueNode->type, $node);
         }
         if ($propertyType instanceof ObjectType && $docType instanceof ObjectType) {
             if ($docType->equals($propertyType)) {
@@ -98,6 +107,17 @@ final class DeadVarTagValueNodeAnalyzer
             return \true;
         }
         return $docType instanceof UnionType && $this->typeComparator->areTypesEqual(TypeCombinator::removeNull($docType), $propertyType);
+    }
+    /**
+     * Name defined by @phpstan-type or @phpstan-import-type is mapped as unknown class
+     */
+    private function isTypeAlias(TypeNode $typeNode, Node $node): bool
+    {
+        if (!$typeNode instanceof IdentifierTypeNode) {
+            return \false;
+        }
+        $classReflection = $this->reflectionResolver->resolveClassReflection($node);
+        return $classReflection instanceof ClassReflection && array_key_exists($typeNode->name, $classReflection->getTypeAliases());
     }
     private function isDocTypeMoreSpecific(Type $docType, Type $nativeType): bool
     {
