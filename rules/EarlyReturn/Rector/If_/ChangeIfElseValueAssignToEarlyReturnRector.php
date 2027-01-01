@@ -6,10 +6,12 @@ namespace Rector\EarlyReturn\Rector\If_;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Else_;
 use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Return_;
+use Rector\NodeAnalyzer\VariableAnalyzer;
 use Rector\NodeManipulator\IfManipulator;
 use Rector\NodeManipulator\StmtsManipulator;
 use Rector\PhpParser\Enum\NodeGroup;
@@ -29,10 +31,15 @@ final class ChangeIfElseValueAssignToEarlyReturnRector extends AbstractRector
      * @readonly
      */
     private StmtsManipulator $stmtsManipulator;
-    public function __construct(IfManipulator $ifManipulator, StmtsManipulator $stmtsManipulator)
+    /**
+     * @readonly
+     */
+    private VariableAnalyzer $variableAnalyzer;
+    public function __construct(IfManipulator $ifManipulator, StmtsManipulator $stmtsManipulator, VariableAnalyzer $variableAnalyzer)
     {
         $this->ifManipulator = $ifManipulator;
         $this->stmtsManipulator = $stmtsManipulator;
+        $this->variableAnalyzer = $variableAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -96,6 +103,10 @@ CODE_SAMPLE
             if (!$this->ifManipulator->isIfAndElseWithSameVariableAssignAsLastStmts($if, $stmt->expr)) {
                 continue;
             }
+            // the assigned value is used after the return as well, e.g. on the next call of a function with static $value
+            if ($stmt->expr instanceof Variable && $this->isSharedVariable($stmt->expr)) {
+                continue;
+            }
             $lastIfStmtKey = array_key_last($if->stmts);
             if ($lastIfStmtKey === null) {
                 continue;
@@ -120,5 +131,9 @@ CODE_SAMPLE
             return $node;
         }
         return null;
+    }
+    private function isSharedVariable(Variable $variable): bool
+    {
+        return $this->variableAnalyzer->isStaticOrGlobal($variable) || $this->variableAnalyzer->isBoundByReference($variable);
     }
 }
