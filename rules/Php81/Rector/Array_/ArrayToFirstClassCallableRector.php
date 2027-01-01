@@ -161,13 +161,17 @@ CODE_SAMPLE
             return null;
         }
         $scope = ScopeFetcher::fetch($node);
-        $arrayCallable = $this->arrayCallableMethodMatcher->match($node, $scope);
+        $isCallableExpected = $this->isCallableExpected($node);
+        // PHP never creates an instance for a callable, so required constructor params do not matter
+        $methodName = $isCallableExpected && $node->items[1]->value instanceof String_ ? $node->items[1]->value->value : null;
+        $arrayCallable = $this->arrayCallableMethodMatcher->match($node, $scope, $methodName);
         if (!$arrayCallable instanceof ArrayCallable) {
             return null;
         }
         $callerExpr = $arrayCallable->getCallerExpr();
         if ($callerExpr instanceof String_) {
-            return $this->refactorStringClassName($node, $callerExpr, $arrayCallable, $scope);
+            // ['App\SomeClass', 'run'] can be plain data
+            return $isCallableExpected ? $this->refactorStringClassName($callerExpr, $arrayCallable, $scope) : null;
         }
         if (!$callerExpr instanceof Variable && !$callerExpr instanceof PropertyFetch && !$callerExpr instanceof ClassConstFetch) {
             return null;
@@ -192,13 +196,17 @@ CODE_SAMPLE
         return PhpVersion::PHP_81;
     }
     /**
-     * ['App\SomeClass', 'run'] can be plain data, so only an arg of a callable param is converted
+     * Passed to a callable param or returned as a callable
      */
-    private function refactorStringClassName(Array_ $array, String_ $string, ArrayCallable $arrayCallable, Scope $scope): ?StaticCall
+    private function isCallableExpected(Array_ $array): bool
     {
-        if ($array->getAttribute(AttributeKey::IS_ARG_FOR_CALLABLE_PARAM) !== \true) {
-            return null;
+        if ($array->getAttribute(AttributeKey::IS_ARG_FOR_CALLABLE_PARAM) === \true) {
+            return \true;
         }
+        return $array->getAttribute(AttributeKey::IS_RETURN_FOR_CALLABLE_TYPE) === \true;
+    }
+    private function refactorStringClassName(String_ $string, ArrayCallable $arrayCallable, Scope $scope): ?StaticCall
+    {
         // e.g. 'static', resolved to another name
         $className = $arrayCallable->getClass();
         if (ltrim($string->value, '\\') !== $className) {

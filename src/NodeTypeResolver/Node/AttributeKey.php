@@ -295,6 +295,11 @@ final class AttributeKey
      */
     public const IS_RETURN_NOT_ACCEPTING_CLOSURE = 'is_return_not_accepting_closure';
     /**
+     * The array is returned from a function-like whose native return type is "callable" or "?callable"
+     * @var string
+     */
+    public const IS_RETURN_FOR_CALLABLE_TYPE = 'is_return_for_callable_type';
+    /**
      * Closure or arrow function with rebound $this, e.g. (fn () => ...)->call($object)
      * @var string
      */
