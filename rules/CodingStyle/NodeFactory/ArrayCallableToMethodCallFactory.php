@@ -17,6 +17,11 @@ final class ArrayCallableToMethodCallFactory
      * @readonly
      */
     private NodeTypeResolver $nodeTypeResolver;
+    /**
+     * PHP accepts more in an array callable, e.g. "parent::run" or any string handled by __call()
+     * @var string
+     */
+    private const METHOD_NAME_REGEX = '#^[a-zA-Z_\x80-\xff][\w\x80-\xff]*$#D';
     public function __construct(NodeTypeResolver $nodeTypeResolver)
     {
         $this->nodeTypeResolver = $nodeTypeResolver;
@@ -47,6 +52,9 @@ final class ArrayCallableToMethodCallFactory
         }
         $string = $secondItem->value;
         $methodName = $string->value;
+        if (preg_match(self::METHOD_NAME_REGEX, $methodName) !== 1) {
+            return null;
+        }
         return new MethodCall($firstItem->value, $methodName);
     }
 }
