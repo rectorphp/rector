@@ -2121,6 +2121,7 @@ class ComposerStaticInitc8aa0d77c4a9ab4e96bd2fc6c9c0e88d
         'Rector\\PHPUnit\\PHPUnit120\\Rector\\MethodCall\\GetMockForAbstractClassToGetMockRector' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/PHPUnit120/Rector/MethodCall/GetMockForAbstractClassToGetMockRector.php',
         'Rector\\PHPUnit\\PHPUnit120\\Rector\\New_\\IsTypeStringToNativeTypeEnumRector' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/PHPUnit120/Rector/New_/IsTypeStringToNativeTypeEnumRector.php',
         'Rector\\PHPUnit\\PHPUnit120\\Rector\\Property\\MockObjectVarToStubRector' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/PHPUnit120/Rector/Property/MockObjectVarToStubRector.php',
+        'Rector\\PHPUnit\\PHPUnit130\\Rector\\ClassMethod\\AddExpectsToWithCallRector' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/PHPUnit130/Rector/ClassMethod/AddExpectsToWithCallRector.php',
         'Rector\\PHPUnit\\PHPUnit50\\Rector\\StaticCall\\GetMockRector' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/PHPUnit50/Rector/StaticCall/GetMockRector.php',
         'Rector\\PHPUnit\\PHPUnit60\\Rector\\ClassMethod\\AddDoesNotPerformAssertionToNonAssertingTestRector' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/PHPUnit60/Rector/ClassMethod/AddDoesNotPerformAssertionToNonAssertingTestRector.php',
         'Rector\\PHPUnit\\PHPUnit60\\Rector\\ClassMethod\\ExceptionAnnotationRector' => __DIR__ . '/..' . '/rector/rector-phpunit/rules/PHPUnit60/Rector/ClassMethod/ExceptionAnnotationRector.php',

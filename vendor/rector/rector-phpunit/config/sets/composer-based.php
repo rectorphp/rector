@@ -41,6 +41,7 @@ use Rector\PHPUnit\PHPUnit120\Rector\ClassMethod\ExpressionCreateMockToCreateStu
 use Rector\PHPUnit\PHPUnit120\Rector\MethodCall\GetMockForAbstractClassToGetMockRector;
 use Rector\PHPUnit\PHPUnit120\Rector\New_\IsTypeStringToNativeTypeEnumRector;
 use Rector\PHPUnit\PHPUnit120\Rector\Property\MockObjectVarToStubRector;
+use Rector\PHPUnit\PHPUnit130\Rector\ClassMethod\AddExpectsToWithCallRector;
 use Rector\PHPUnit\PHPUnit50\Rector\StaticCall\GetMockRector;
 use Rector\PHPUnit\PHPUnit60\Rector\ClassMethod\AddDoesNotPerformAssertionToNonAssertingTestRector;
 use Rector\PHPUnit\PHPUnit60\Rector\ClassMethod\ExceptionAnnotationRector;
@@ -106,6 +107,8 @@ return RectorConfig::configure()->withSets([__DIR__ . '/annotations-to-attribute
     // the AllowMockObjectsWithoutExpectations attribute exists since PHPUnit 12.5.2
     AllowMockObjectsWhereParentClassRector::class,
     AllowMockObjectsForDataProviderRector::class,
+    // the with*() methods without expects() were deprecated in PHPUnit 13.0
+    AddExpectsToWithCallRector::class,
     // the upgrade rules of the per-version sets, each bound to the PHPUnit version
     // its target API is available from
     // expectException() and friends, PHPUnit 5.2

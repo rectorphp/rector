@@ -1912,6 +1912,7 @@ return array(
     'Rector\\PHPUnit\\PHPUnit120\\Rector\\MethodCall\\GetMockForAbstractClassToGetMockRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit120/Rector/MethodCall/GetMockForAbstractClassToGetMockRector.php',
     'Rector\\PHPUnit\\PHPUnit120\\Rector\\New_\\IsTypeStringToNativeTypeEnumRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit120/Rector/New_/IsTypeStringToNativeTypeEnumRector.php',
     'Rector\\PHPUnit\\PHPUnit120\\Rector\\Property\\MockObjectVarToStubRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit120/Rector/Property/MockObjectVarToStubRector.php',
+    'Rector\\PHPUnit\\PHPUnit130\\Rector\\ClassMethod\\AddExpectsToWithCallRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit130/Rector/ClassMethod/AddExpectsToWithCallRector.php',
     'Rector\\PHPUnit\\PHPUnit50\\Rector\\StaticCall\\GetMockRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit50/Rector/StaticCall/GetMockRector.php',
     'Rector\\PHPUnit\\PHPUnit60\\Rector\\ClassMethod\\AddDoesNotPerformAssertionToNonAssertingTestRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit60/Rector/ClassMethod/AddDoesNotPerformAssertionToNonAssertingTestRector.php',
     'Rector\\PHPUnit\\PHPUnit60\\Rector\\ClassMethod\\ExceptionAnnotationRector' => $vendorDir . '/rector/rector-phpunit/rules/PHPUnit60/Rector/ClassMethod/ExceptionAnnotationRector.php',
