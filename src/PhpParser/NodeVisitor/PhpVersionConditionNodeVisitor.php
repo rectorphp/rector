@@ -46,7 +46,7 @@ final class PhpVersionConditionNodeVisitor extends NodeVisitorAbstract implement
         return null;
     }
     /**
-     * @param \PhpParser\Node\Expr\Ternary|\PhpParser\Node\Stmt\If_ $ifOrTernary
+     * @param Ternary|If_ $ifOrTernary
      */
     private function hasVersionCompareCond($ifOrTernary): bool
     {

@@ -106,7 +106,7 @@ final class AssertCallAnalyzer
         }
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      */
     public function isAssertMethodCall($call): bool
     {
@@ -218,7 +218,7 @@ final class AssertCallAnalyzer
         });
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      */
     private function resolveClassMethodFromCall($call): ?ClassMethod
     {
@@ -249,7 +249,7 @@ final class AssertCallAnalyzer
         return in_array($declaringClassName, PHPUnitClassName::FRAMEWORK_TEST_CASES, \true);
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      */
     private function resolveClassName($call): ?string
     {

@@ -208,7 +208,7 @@ CODE_SAMPLE
         return $this->createNotIdenticalToNull($issetExpr);
     }
     /**
-     * @return \PhpParser\Node\Expr\BinaryOp\BooleanAnd|\PhpParser\Node\Expr\BinaryOp\BooleanOr
+     * @return BooleanAnd|BooleanOr
      */
     private function replaceToPropertyExistsWithNullCheck(Expr $expr, string $property, PropertyFetch $propertyFetch, bool $isNegated)
     {

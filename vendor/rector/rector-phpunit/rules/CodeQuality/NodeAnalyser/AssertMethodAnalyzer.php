@@ -34,7 +34,7 @@ final class AssertMethodAnalyzer
         $this->nodeTypeResolver = $nodeTypeResolver;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      */
     public function detectTestCaseCall($call): bool
     {
@@ -66,7 +66,7 @@ final class AssertMethodAnalyzer
         return $extendedMethodReflection instanceof ExtendedMethodReflection && $extendedMethodReflection->isStatic();
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      */
     private function resolveMethodReflection($call): ?ExtendedMethodReflection
     {

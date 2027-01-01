@@ -566,7 +566,7 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
     }
     /**
      * Adds new element's child.
-     * @param \Nette\HtmlStringable|string $child
+     * @param HtmlStringable|string $child
      * @return static
      */
     final public function addHtml($child)
@@ -597,7 +597,7 @@ class Html implements \ArrayAccess, \Countable, \IteratorAggregate, HtmlStringab
     }
     /**
      * Inserts child node.
-     * @param \Nette\HtmlStringable|string $child
+     * @param HtmlStringable|string $child
      * @return static
      */
     public function insert(?int $index, $child, bool $replace = \false)

@@ -19,7 +19,7 @@ use Rector\PhpDocParser\PhpDocParser\ValueObject\PhpDocAttributeKey;
 final class UnionCollectionTagValueNodeNarrower
 {
     /**
-     * @param \PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode|\PHPStan\PhpDocParser\Ast\PhpDoc\ReturnTagValueNode|\PHPStan\PhpDocParser\Ast\PhpDoc\VarTagValueNode $tagValueNode
+     * @param ParamTagValueNode|ReturnTagValueNode|VarTagValueNode $tagValueNode
      */
     public function narrow($tagValueNode, bool $hasNativeCollectionType = \false): bool
     {
@@ -37,7 +37,7 @@ final class UnionCollectionTagValueNodeNarrower
         return $this->processIterableAndUnionTypeNode($tagValueNode, $hasNativeCollectionType);
     }
     /**
-     * @param \PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode|\PHPStan\PhpDocParser\Ast\Type\TypeNode $collectionType
+     * @param IdentifierTypeNode|TypeNode $collectionType
      */
     private function addIntKeyIfMissing($collectionType): void
     {
@@ -51,7 +51,7 @@ final class UnionCollectionTagValueNodeNarrower
         $collectionType->genericTypes = array_merge([new IdentifierTypeNode('int')], $collectionType->genericTypes);
     }
     /**
-     * @param \PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode|\PHPStan\PhpDocParser\Ast\PhpDoc\ReturnTagValueNode|\PHPStan\PhpDocParser\Ast\PhpDoc\VarTagValueNode $tagValueNode
+     * @param ParamTagValueNode|ReturnTagValueNode|VarTagValueNode $tagValueNode
      */
     private function processIterableAndUnionTypeNode($tagValueNode, bool $hasNativeCollectionType): bool
     {
@@ -145,7 +145,7 @@ final class UnionCollectionTagValueNodeNarrower
         return \true;
     }
     /**
-     * @param \PHPStan\PhpDocParser\Ast\Type\IntersectionTypeNode|\PHPStan\PhpDocParser\Ast\Type\UnionTypeNode $complexTypeNode
+     * @param IntersectionTypeNode|UnionTypeNode $complexTypeNode
      */
     private function hasCollectionDocblockType($complexTypeNode): bool
     {
@@ -159,7 +159,7 @@ final class UnionCollectionTagValueNodeNarrower
         return $found;
     }
     /**
-     * @param \PHPStan\PhpDocParser\Ast\Type\IntersectionTypeNode|\PHPStan\PhpDocParser\Ast\Type\UnionTypeNode $complexTypeNode
+     * @param IntersectionTypeNode|UnionTypeNode $complexTypeNode
      */
     private function hasArrayCollectionType($complexTypeNode): bool
     {
@@ -173,7 +173,7 @@ final class UnionCollectionTagValueNodeNarrower
         return $found;
     }
     /**
-     * @param \PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode|\PHPStan\PhpDocParser\Ast\PhpDoc\ReturnTagValueNode|\PHPStan\PhpDocParser\Ast\PhpDoc\VarTagValueNode $tagValueNode
+     * @param ParamTagValueNode|ReturnTagValueNode|VarTagValueNode $tagValueNode
      */
     private function processNullableTypeNode(bool $hasNativeCollectionType, $tagValueNode): bool
     {

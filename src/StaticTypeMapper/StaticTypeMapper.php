@@ -79,7 +79,7 @@ final class StaticTypeMapper
     }
     /**
      * @param TypeKind::* $typeKind
-     * @return \PhpParser\Node\ComplexType|\PhpParser\Node\Identifier|\PhpParser\Node\Name|null
+     * @return ComplexType|Identifier|Name|null
      */
     public function mapPHPStanTypeToPhpParserNode(Type $phpStanType, string $typeKind)
     {

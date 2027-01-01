@@ -81,7 +81,7 @@ final class AssertFalseStrposToContainsRector extends AbstractRector
     }
     /**
      * @template TCall of MethodCall|StaticCall
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      * @return TCall|null
      */
     private function changeArgumentsOrder($node)

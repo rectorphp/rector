@@ -86,7 +86,7 @@ final class ValueResolver
         return $this->getValue($expr) === $value;
     }
     /**
-     * @param \PhpParser\Node\Arg|\PhpParser\Node\Expr|\PhpParser\Node\InterpolatedStringPart $expr
+     * @param Arg|Expr|InterpolatedStringPart $expr
      * @return mixed
      */
     public function getValue($expr, bool $resolvedClassReference = \false)
@@ -177,7 +177,7 @@ final class ValueResolver
         return \true;
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\InterpolatedStringPart $expr
+     * @param Expr|InterpolatedStringPart $expr
      * @return mixed
      */
     private function resolveExprValueForConst($expr)

@@ -113,7 +113,7 @@ CODE_SAMPLE
     }
     /**
      * The constant name is mostly known only at runtime, e.g. constant('self::' . $name)
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Enum_ $classLike
+     * @param Class_|Enum_ $classLike
      */
     private function hasClassConstantFuncCall($classLike): bool
     {

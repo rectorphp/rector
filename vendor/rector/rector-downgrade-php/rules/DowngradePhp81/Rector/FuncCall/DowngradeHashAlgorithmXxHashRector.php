@@ -120,7 +120,7 @@ CODE_SAMPLE
     /**
      * Mark hash() calls guarded by a PHP_VERSION_ID check as version conditioned,
      * so they are skipped like version_compare() guarded calls.
-     * @param \PhpParser\Node\Expr\Ternary|\PhpParser\Node\Stmt\If_ $node
+     * @param Ternary|If_ $node
      */
     private function markGuardedHashCalls($node): void
     {

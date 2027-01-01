@@ -59,7 +59,7 @@ CODE_SAMPLE
     }
     /**
      * @param  ArrayDimFetch|Variable|Isset_  $node
-     * @return \PhpParser\Node\Expr\BinaryOp\BooleanAnd|\PhpParser\Node\Expr\BinaryOp\NotIdentical|\PhpParser\Node\Expr\StaticCall|null
+     * @return BooleanAnd|NotIdentical|StaticCall|null
      */
     public function refactor(Node $node)
     {
@@ -146,7 +146,7 @@ CODE_SAMPLE
         }
     }
     /**
-     * @return \PhpParser\Node\Expr\BinaryOp\BooleanAnd|\PhpParser\Node\Expr\BinaryOp\NotIdentical|\PhpParser\Node\Expr\StaticCall|null
+     * @return BooleanAnd|NotIdentical|StaticCall|null
      */
     private function processIsset(Isset_ $isset)
     {
@@ -162,7 +162,7 @@ CODE_SAMPLE
         return $condition;
     }
     /**
-     * @return \PhpParser\Node\Expr\BinaryOp\NotIdentical|\PhpParser\Node\Expr\StaticCall|null
+     * @return NotIdentical|StaticCall|null
      */
     private function processIssetVar(Expr $var)
     {

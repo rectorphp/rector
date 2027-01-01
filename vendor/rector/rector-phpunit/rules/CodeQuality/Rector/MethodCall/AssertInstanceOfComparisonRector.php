@@ -96,7 +96,7 @@ final class AssertInstanceOfComparisonRector extends AbstractRector
         return null;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     private function changeArgumentsOrder($node): void
     {

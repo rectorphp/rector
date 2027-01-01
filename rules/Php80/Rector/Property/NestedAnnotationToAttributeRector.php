@@ -164,7 +164,7 @@ CODE_SAMPLE
         }
         return $this->nestedAttrGroupsFactory->create($nestedDoctrineTagAndAnnotationToAttributes, $uses);
     }
-    private function matchAnnotationToAttribute(DoctrineAnnotationTagValueNode $doctrineAnnotationTagValueNode): ?\Rector\Php80\ValueObject\NestedAnnotationToAttribute
+    private function matchAnnotationToAttribute(DoctrineAnnotationTagValueNode $doctrineAnnotationTagValueNode): ?NestedAnnotationToAttribute
     {
         $doctrineResolvedClass = $doctrineAnnotationTagValueNode->identifierTypeNode->getAttribute(PhpDocAttributeKey::RESOLVED_CLASS);
         foreach ($this->nestedAnnotationsToAttributes as $nestedAnnotationToAttribute) {

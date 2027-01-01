@@ -129,7 +129,7 @@ final class GetSubscribedEventsClassMethodFactory
     }
     /**
      * @param ServiceDefinition[] $methodNamesWithPriorities
-     * @param \PhpParser\Node\Expr\ClassConstFetch|\PhpParser\Node\Scalar\String_ $expr
+     * @param ClassConstFetch|String_ $expr
      */
     private function createSingleMethod(array $methodNamesWithPriorities, string $eventName, $expr, Array_ $eventsToMethodsArray): void
     {
@@ -142,7 +142,7 @@ final class GetSubscribedEventsClassMethodFactory
     }
     /**
      * @param ServiceDefinition[] $methodNamesWithPriorities
-     * @param \PhpParser\Node\Expr\ClassConstFetch|\PhpParser\Node\Scalar\String_ $expr
+     * @param ClassConstFetch|String_ $expr
      */
     private function createMultipleMethods(array $methodNamesWithPriorities, $expr, Array_ $eventsToMethodsArray, string $eventName): void
     {

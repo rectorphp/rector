@@ -13,7 +13,7 @@ use Rector\StaticTypeMapper\ValueObject\Type\ShortenedObjectType;
 final class NullableObjectToInstanceofFactory
 {
     /**
-     * @return \PhpParser\Node\Expr\BooleanNot|\PhpParser\Node\Expr\Instanceof_
+     * @return BooleanNot|Instanceof_
      */
     public function create(Expr $expr, ObjectType $objectType, bool $isNegated)
     {

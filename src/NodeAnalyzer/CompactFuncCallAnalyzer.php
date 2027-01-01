@@ -63,7 +63,7 @@ final class CompactFuncCallAnalyzer
         return \false;
     }
     /**
-     * @param \PhpParser\Node\Arg|\PhpParser\Node\ArgPlaceholder|\PhpParser\Node\ArrayItem|\PhpParser\Node\VariadicPlaceholder|null $node
+     * @param Arg|ArgPlaceholder|ArrayItem|VariadicPlaceholder|null $node
      */
     private function shouldSkip($node): bool
     {

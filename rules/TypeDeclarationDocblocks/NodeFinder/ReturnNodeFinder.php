@@ -24,7 +24,7 @@ final class ReturnNodeFinder
         $this->returnAnalyzer = $returnAnalyzer;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      */
     public function findOnlyReturnWithExpr($functionLike): ?Return_
     {

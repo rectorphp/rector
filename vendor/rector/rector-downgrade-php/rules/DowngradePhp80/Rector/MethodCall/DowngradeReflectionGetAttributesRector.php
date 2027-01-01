@@ -50,7 +50,7 @@ CODE_SAMPLE
     /**
      * @param Ternary|MethodCall $node
      */
-    public function refactor(Node $node): ?\PhpParser\Node\Expr\Ternary
+    public function refactor(Node $node): ?Ternary
     {
         if ($node instanceof Ternary) {
             if ($node->if instanceof Expr && $node->cond instanceof FuncCall && $this->isName($node->cond, 'method_exists')) {

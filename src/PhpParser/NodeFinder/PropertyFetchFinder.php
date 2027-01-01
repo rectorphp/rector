@@ -76,7 +76,7 @@ final class PropertyFetchFinder
     }
     /**
      * @return array<PropertyFetch|StaticPropertyFetch>
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Property $propertyOrPromotedParam
+     * @param Param|Property $propertyOrPromotedParam
      */
     public function findPrivatePropertyFetches(Class_ $class, $propertyOrPromotedParam, Scope $scope): array
     {
@@ -93,7 +93,7 @@ final class PropertyFetchFinder
     }
     /**
      * @return PropertyFetch[]|StaticPropertyFetch[]|NullsafePropertyFetch[]
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\ClassMethod $node
+     * @param Class_|ClassMethod $node
      */
     public function findLocalPropertyFetchesByName($node, string $paramName): array
     {
@@ -140,7 +140,7 @@ final class PropertyFetchFinder
         return $propertyArrayDimFetches;
     }
     /**
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Trait_ $class
+     * @param Class_|Trait_ $class
      */
     public function isLocalPropertyFetchByName(Expr $expr, $class, string $propertyName): bool
     {
@@ -161,7 +161,7 @@ final class PropertyFetchFinder
     }
     /**
      * @return Stmt[]
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\ClassMethod $node
+     * @param Class_|ClassMethod $node
      */
     private function resolveNodesToLocate($node): array
     {
@@ -174,7 +174,7 @@ final class PropertyFetchFinder
     /**
      * @param Stmt[] $stmts
      * @return PropertyFetch[]|StaticPropertyFetch[]
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Trait_ $class
+     * @param Class_|Trait_ $class
      */
     private function findPropertyFetchesInClassLike($class, array $stmts, string $propertyName, bool $hasTrait, Scope $scope): array
     {
@@ -220,7 +220,7 @@ final class PropertyFetchFinder
         }
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\StaticCall $node
+     * @param FuncCall|MethodCall|New_|StaticCall $node
      */
     private function isFoundByRefParam($node, int $key, Scope $scope): bool
     {
@@ -236,7 +236,7 @@ final class PropertyFetchFinder
         return $parameters[$key]->passedByReference()->yes();
     }
     /**
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Trait_ $class
+     * @param Class_|Trait_ $class
      */
     private function isInAnonymous(PropertyFetch $propertyFetch, $class, bool $hasTrait): bool
     {
@@ -250,7 +250,7 @@ final class PropertyFetchFinder
         return !$hasTrait;
     }
     /**
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Trait_ $class
+     * @param Class_|Trait_ $class
      */
     private function isNamePropertyNameEquals(PropertyFetch $propertyFetch, string $propertyName, $class): bool
     {
@@ -268,7 +268,7 @@ final class PropertyFetchFinder
         return $propertyFetchVarTypeClassName === $classLikeName;
     }
     /**
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Property $propertyOrPromotedParam
+     * @param Param|Property $propertyOrPromotedParam
      */
     private function resolvePropertyName($propertyOrPromotedParam): ?string
     {

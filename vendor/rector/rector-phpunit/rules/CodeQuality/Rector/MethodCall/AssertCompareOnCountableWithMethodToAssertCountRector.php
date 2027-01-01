@@ -46,7 +46,7 @@ CODE_SAMPLE
     }
     /**
      * @param MethodCall|StaticCall $node
-     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|null
+     * @return MethodCall|StaticCall|null
      */
     public function refactor(Node $node)
     {
@@ -88,7 +88,7 @@ CODE_SAMPLE
         return null;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     private function renameMethod($node): void
     {

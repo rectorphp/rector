@@ -91,7 +91,7 @@ CODE_SAMPLE
         return null;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     private function refactorWhereNowCall($node, string $callName): ?Node
     {
@@ -114,7 +114,7 @@ CODE_SAMPLE
         return $this->renameAndKeepFirstArgument($node, self::WHERE_NOW_METHODS[$callName][$operator]);
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     private function refactorWhereTodayCall($node, string $callName): ?Node
     {
@@ -155,7 +155,7 @@ CODE_SAMPLE
     /**
      * @template TCall of MethodCall|StaticCall
      *
-     * @param  \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall  $node
+     * @param  MethodCall|StaticCall  $node
      * @return TCall
      */
     private function renameAndKeepFirstArgument($node, string $methodName)

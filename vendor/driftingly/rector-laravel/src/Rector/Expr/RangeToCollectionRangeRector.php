@@ -75,7 +75,7 @@ CODE_SAMPLE
         return new StaticCall($class, 'range', $rangeArgs);
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\New_ $node
+     * @param FuncCall|New_ $node
      */
     private function resolveCollectionClass($node): ?Name
     {

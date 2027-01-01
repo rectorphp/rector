@@ -136,7 +136,7 @@ CODE_SAMPLE
     }
     /**
      * @param  ClassMethod[]  $allClassMethods
-     * @return int|\PhpParser\Node\Stmt\ClassMethod|null
+     * @return int|ClassMethod|null
      */
     private function refactorClassMethod(ClassMethod $classMethod, array $allClassMethods)
     {

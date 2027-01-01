@@ -70,7 +70,7 @@ CODE_SAMPLE
         return PhpVersion::PHP_85;
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall $callLike
+     * @param FuncCall|MethodCall $callLike
      */
     private function removeContextArg($callLike): bool
     {

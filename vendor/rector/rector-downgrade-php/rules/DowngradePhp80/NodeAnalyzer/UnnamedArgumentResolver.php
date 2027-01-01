@@ -29,7 +29,7 @@ final class UnnamedArgumentResolver
     /**
      * @param Arg[] $currentArgs
      * @return Arg[]
-     * @param \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection $functionLikeReflection
+     * @param FunctionReflection|MethodReflection $functionLikeReflection
      */
     public function resolveFromReflection($functionLikeReflection, array $currentArgs): array
     {

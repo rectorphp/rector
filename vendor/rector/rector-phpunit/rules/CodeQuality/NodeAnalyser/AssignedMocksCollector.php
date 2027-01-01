@@ -35,7 +35,7 @@ final class AssignedMocksCollector
     }
     /**
      * @return array<string, string>
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Foreach_ $stmtsAware
+     * @param ClassMethod|Foreach_ $stmtsAware
      */
     public function collect($stmtsAware): array
     {

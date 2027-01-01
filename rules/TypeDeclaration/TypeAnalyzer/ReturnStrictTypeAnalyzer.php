@@ -91,7 +91,7 @@ final class ReturnStrictTypeAnalyzer
         return $this->typeNodeUnwrapper->uniquateNodes($returnedStrictTypeNodes);
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param FuncCall|MethodCall|StaticCall $call
      */
     public function resolveMethodCallReturnNode($call): ?Node
     {
@@ -102,7 +102,7 @@ final class ReturnStrictTypeAnalyzer
         return $this->staticTypeMapper->mapPHPStanTypeToPhpParserNode($returnType, TypeKind::RETURN);
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param FuncCall|MethodCall|StaticCall $call
      */
     public function resolveMethodCallReturnType($call): ?Type
     {
@@ -132,7 +132,7 @@ final class ReturnStrictTypeAnalyzer
         return $this->normalizeStaticType($call, $returnType);
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param FuncCall|MethodCall|StaticCall $call
      */
     private function normalizeStaticType($call, Type $type): Type
     {
@@ -146,7 +146,7 @@ final class ReturnStrictTypeAnalyzer
         });
     }
     /**
-     * @param \PhpParser\Node\Expr\Array_|\PhpParser\Node\Scalar $returnedExpr
+     * @param Array_|Scalar $returnedExpr
      */
     private function resolveLiteralReturnNode($returnedExpr, Scope $scope): ?Node
     {

@@ -171,7 +171,7 @@ CODE_SAMPLE
         return array_unique($variableNames);
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param ClassMethod|Function_ $node
      */
     private function resolveScalarArrayTypeForVariable($node, string $variableName): ?Type
     {

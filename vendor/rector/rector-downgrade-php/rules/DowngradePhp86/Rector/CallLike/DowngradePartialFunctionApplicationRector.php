@@ -121,7 +121,7 @@ CODE_SAMPLE
     }
     /**
      * @return ParameterReflection[]
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param FuncCall|MethodCall|StaticCall $call
      */
     private function resolveParameterReflections($call): array
     {
@@ -145,7 +145,7 @@ CODE_SAMPLE
     }
     /**
      * @return array<string, true>
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param FuncCall|MethodCall|StaticCall $call
      */
     private function resolveUsedVariableNames($call): array
     {

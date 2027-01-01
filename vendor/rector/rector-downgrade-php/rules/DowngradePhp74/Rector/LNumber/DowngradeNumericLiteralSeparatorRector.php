@@ -66,7 +66,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Scalar\Float_|\PhpParser\Node\Scalar\Int_ $node
+     * @param Float_|Int_ $node
      * @param mixed $rawValue
      */
     private function shouldSkip($node, $rawValue): bool

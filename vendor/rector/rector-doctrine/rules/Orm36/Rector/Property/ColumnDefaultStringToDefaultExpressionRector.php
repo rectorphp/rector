@@ -101,7 +101,7 @@ CODE_SAMPLE
         return $hasChanged ? $node : null;
     }
     /**
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Property $node
+     * @param Param|Property $node
      */
     private function refactorColumnAttribute(Attribute $attribute, $node): bool
     {
@@ -134,7 +134,7 @@ CODE_SAMPLE
         return \false;
     }
     /**
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Property $node
+     * @param Param|Property $node
      */
     private function resolveColumnType(Attribute $attribute, $node): ?string
     {

@@ -163,7 +163,7 @@ CODE_SAMPLE
         }
         return null;
     }
-    private function processForeachNodeWithReturnInside(Foreach_ $foreach, Return_ $innerForeachReturn, ?Stmt $nextStmt): ?\PhpParser\Node\Stmt\Return_
+    private function processForeachNodeWithReturnInside(Foreach_ $foreach, Return_ $innerForeachReturn, ?Stmt $nextStmt): ?Return_
     {
         if (!$this->nodeComparator->areNodesEqual($foreach->valueVar, $innerForeachReturn->expr)) {
             return null;

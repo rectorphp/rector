@@ -153,7 +153,7 @@ CODE_SAMPLE
         $this->argumentFuncCallToMethodCalls = $configuration;
     }
     /**
-     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\PropertyFetch
+     * @return MethodCall|PropertyFetch
      */
     public function refactorFuncCallToMethodCall(FuncCall $funcCall, ArgumentFuncCallToMethodCall $argumentFuncCallToMethodCall, PropertyFetch $propertyFetch)
     {
@@ -180,7 +180,7 @@ CODE_SAMPLE
         return new MethodCall($propertyFetch, $arrayFuncCallToMethodCall->getNonArrayMethod(), $funcCall->getArgs());
     }
     /**
-     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\PropertyFetch
+     * @return MethodCall|PropertyFetch
      */
     private function refactorEmptyFuncCallArgs(ArgumentFuncCallToMethodCall $argumentFuncCallToMethodCall, PropertyFetch $propertyFetch)
     {

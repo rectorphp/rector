@@ -79,7 +79,7 @@ CODE_SAMPLE
     }
     /**
      * @param ClassMethod|Property $node
-     * @return \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Property|null
+     * @return ClassMethod|Property|null
      */
     public function refactor(Node $node)
     {
@@ -89,7 +89,7 @@ CODE_SAMPLE
         return $this->refactorProperty($node);
     }
     /**
-     * @param \PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode|\PHPStan\PhpDocParser\Ast\PhpDoc\ReturnTagValueNode|\PHPStan\PhpDocParser\Ast\PhpDoc\VarTagValueNode $tagValueNode
+     * @param ParamTagValueNode|ReturnTagValueNode|VarTagValueNode $tagValueNode
      */
     private function processTagValueNode($tagValueNode): bool
     {
@@ -178,7 +178,7 @@ CODE_SAMPLE
         return $classMethod;
     }
     /**
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Property $paramOrProperty
+     * @param Param|Property $paramOrProperty
      */
     private function processNativeType($paramOrProperty): bool
     {
@@ -208,7 +208,7 @@ CODE_SAMPLE
         return $hasChanged;
     }
     /**
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Property $stmts
+     * @param Param|ClassMethod|Property $stmts
      */
     private function hasCollectionName($stmts): bool
     {
@@ -241,7 +241,7 @@ CODE_SAMPLE
         }
         return $hasChanged;
     }
-    private function refactorProperty(Property $property): ?\PhpParser\Node\Stmt\Property
+    private function refactorProperty(Property $property): ?Property
     {
         $hasChanged = \false;
         if ($this->processNativeType($property)) {

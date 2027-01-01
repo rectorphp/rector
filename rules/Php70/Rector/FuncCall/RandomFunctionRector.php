@@ -52,7 +52,7 @@ final class RandomFunctionRector extends AbstractRector implements MinPhpVersion
     /**
      * @param FuncCall $node
      */
-    public function refactor(Node $node): ?\PhpParser\Node\Expr\FuncCall
+    public function refactor(Node $node): ?FuncCall
     {
         if ($node->isPartialFunctionApplication()) {
             return null;

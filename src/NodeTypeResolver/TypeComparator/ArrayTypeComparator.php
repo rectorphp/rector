@@ -12,8 +12,8 @@ use PHPStan\Type\MixedType;
 final class ArrayTypeComparator
 {
     /**
-     * @param \PHPStan\Type\ArrayType|\PHPStan\Type\Constant\ConstantArrayType $checkedType
-     * @param \PHPStan\Type\ArrayType|\PHPStan\Type\Constant\ConstantArrayType $mainType
+     * @param ArrayType|ConstantArrayType $checkedType
+     * @param ArrayType|ConstantArrayType $mainType
      */
     public function isSubtype($checkedType, $mainType): bool
     {

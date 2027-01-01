@@ -8,7 +8,7 @@ use PhpParser\Node\Expr\StaticCall;
 final class ArgumentMover
 {
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     public function removeFirstArg($node): void
     {

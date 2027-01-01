@@ -86,7 +86,7 @@ CODE_SAMPLE
     /**
      * @param Arg[] $args
      */
-    private function refactorStringType(Expr $argExpr, array $args, FuncCall $funcCall): ?\PhpParser\Node\Expr\FuncCall
+    private function refactorStringType(Expr $argExpr, array $args, FuncCall $funcCall): ?FuncCall
     {
         if ($argExpr instanceof ArrayDimFetch) {
             return null;

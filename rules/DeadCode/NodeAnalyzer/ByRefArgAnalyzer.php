@@ -83,7 +83,7 @@ final class ByRefArgAnalyzer
         return \false;
     }
     /**
-     * @return \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection|null
+     * @return FunctionReflection|MethodReflection|null
      */
     private function resolveFunctionLikeReflection(CallLike $callLike)
     {
@@ -99,7 +99,7 @@ final class ByRefArgAnalyzer
     }
     /**
      * Without null and false, e.g. ?PDOStatement, or mysqli_stmt|false returned by mysqli::prepare()
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\NullsafeMethodCall $methodCall
+     * @param MethodCall|NullsafeMethodCall $methodCall
      */
     private function resolveCallerType($methodCall): Type
     {

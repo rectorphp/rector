@@ -33,7 +33,7 @@ final class ObjectWithoutClassTypeWithParentTypes extends ObjectWithoutClassType
         return $this->parentTypes;
     }
     /**
-     * @return \PhpParser\Node\ComplexType|\PhpParser\Node\Identifier|\PhpParser\Node\Name|null
+     * @return ComplexType|Identifier|Name|null
      */
     public function toNativePhpTypeNode(NativeTypePosition $position)
     {

@@ -13,7 +13,7 @@ use RectorPrefix202701\Webmozart\Assert\Assert;
 abstract class AbstractPostRector extends NodeVisitorAbstract implements PostRectorInterface
 {
     /**
-     * @var \Rector\ValueObject\Application\File|null
+     * @var File|null
      */
     private $file = null;
     /**

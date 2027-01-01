@@ -26,14 +26,14 @@ final class ArgumentAdderWithoutDefaultValue
     private ?string $argumentName = null;
     /**
      * @readonly
-     * @var \PHPStan\Type\Type|null
+     * @var Type|null
      */
     private $argumentType = null;
     /**
      * @readonly
      */
     private ?string $scope = null;
-    public function __construct(string $class, string $method, int $position, ?string $argumentName = null, ?\PHPStan\Type\Type $argumentType = null, ?string $scope = null)
+    public function __construct(string $class, string $method, int $position, ?string $argumentName = null, ?Type $argumentType = null, ?string $scope = null)
     {
         $this->class = $class;
         $this->method = $method;

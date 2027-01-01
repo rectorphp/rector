@@ -98,7 +98,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode|\PHPStan\PhpDocParser\Ast\PhpDoc\ReturnTagValueNode $tagValueNode
+     * @param ParamTagValueNode|ReturnTagValueNode $tagValueNode
      */
     private function processTagValueNode($tagValueNode): bool
     {

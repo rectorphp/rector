@@ -383,7 +383,7 @@ final class PHPStanNodeScopeResolver
         }
     }
     /**
-     * @param \PhpParser\Node\Expr\Isset_|\PhpParser\Node\Stmt\Unset_ $node
+     * @param Isset_|Unset_ $node
      */
     private function processIssetOrUnset($node, MutatingScope $mutatingScope): void
     {
@@ -454,7 +454,7 @@ final class PHPStanNodeScopeResolver
         }
     }
     /**
-     * @param \PhpParser\Node\Expr\Assign|\PhpParser\Node\Expr\AssignOp|\PhpParser\Node\Expr\AssignRef $assign
+     * @param Assign|AssignOp|AssignRef $assign
      */
     private function processAssign($assign, MutatingScope $mutatingScope): void
     {

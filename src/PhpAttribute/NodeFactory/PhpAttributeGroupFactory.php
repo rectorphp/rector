@@ -117,7 +117,7 @@ final class PhpAttributeGroupFactory
     }
     /**
      * @param string[] $classReferencedFields
-     * @param \PhpParser\Node\Expr|string $expr
+     * @param Expr|string $expr
      */
     private function mapClassReferences($expr, array $classReferencedFields): void
     {

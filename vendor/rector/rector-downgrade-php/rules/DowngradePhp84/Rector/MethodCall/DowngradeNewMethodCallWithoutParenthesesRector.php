@@ -75,7 +75,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Expr\ArrayDimFetch|\PhpParser\Node\Expr\ClassConstFetch|\PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\NullsafeMethodCall|\PhpParser\Node\Expr\NullsafePropertyFetch|\PhpParser\Node\Expr\PropertyFetch|\PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Expr\StaticPropertyFetch $node
+     * @param ArrayDimFetch|ClassConstFetch|FuncCall|MethodCall|NullsafeMethodCall|NullsafePropertyFetch|PropertyFetch|StaticCall|StaticPropertyFetch $node
      */
     private function resolveDereferencedExpr($node): ?Node
     {

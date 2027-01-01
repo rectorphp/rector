@@ -92,7 +92,7 @@ CODE_SAMPLE
         return PhpVersion::PHP_70;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      */
     private function hasReturnArray($functionLike): bool
     {

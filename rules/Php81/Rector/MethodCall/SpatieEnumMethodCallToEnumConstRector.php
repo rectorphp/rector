@@ -103,7 +103,7 @@ CODE_SAMPLE
         $classConstFetch = $this->nodeFactory->createClassConstFetch($className, $upperCaseName);
         return new PropertyFetch($classConstFetch, $property);
     }
-    private function refactorMethodCall(MethodCall $methodCall, string $methodName): ?\PhpParser\Node\Expr\PropertyFetch
+    private function refactorMethodCall(MethodCall $methodCall, string $methodName): ?PropertyFetch
     {
         if (!in_array($methodName, ['getName', 'label', 'getValue', 'value'], \true)) {
             return null;

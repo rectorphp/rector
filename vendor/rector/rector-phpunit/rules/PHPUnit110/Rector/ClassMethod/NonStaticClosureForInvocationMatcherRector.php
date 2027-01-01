@@ -137,7 +137,7 @@ CODE_SAMPLE
      * Including the nested closures, as they take $this from the outer one
      *
      * @return StaticCall[]
-     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure $closure
+     * @param ArrowFunction|Closure $closure
      */
     private function findMatcherStaticCalls($closure): array
     {

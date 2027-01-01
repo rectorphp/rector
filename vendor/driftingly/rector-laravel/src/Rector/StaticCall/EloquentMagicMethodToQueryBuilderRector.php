@@ -136,7 +136,7 @@ CODE_SAMPLE
         return new StaticCall($query->class, $methodCall->name, $methodCall->args);
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Name $class
+     * @param Expr|Name $class
      */
     private function resolveModelReflection($class): ?ClassReflection
     {

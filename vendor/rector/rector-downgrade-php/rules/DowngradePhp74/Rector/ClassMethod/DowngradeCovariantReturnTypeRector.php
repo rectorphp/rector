@@ -162,7 +162,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\ComplexType|\PhpParser\Node\Identifier|\PhpParser\Node\Name|\PhpParser\Node\NullableType|\PhpParser\Node\UnionType $returnTypeNode
+     * @param ComplexType|Identifier|Name|NullableType|UnionType $returnTypeNode
      */
     private function resolveDifferentAncestorReturnType(ClassMethod $classMethod, $returnTypeNode): Type
     {

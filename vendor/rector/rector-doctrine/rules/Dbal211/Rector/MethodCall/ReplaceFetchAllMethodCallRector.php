@@ -76,7 +76,7 @@ CODE_SAMPLE
         }
         return null;
     }
-    private function refactorConnection(MethodCall $methodCall): ?\PhpParser\Node\Expr\MethodCall
+    private function refactorConnection(MethodCall $methodCall): ?MethodCall
     {
         if ($this->isName($methodCall->name, 'fetchAll')) {
             $methodCall->name = new Identifier('fetchAllAssociative');
@@ -88,7 +88,7 @@ CODE_SAMPLE
         }
         return null;
     }
-    private function refactorResultStatement(MethodCall $methodCall): ?\PhpParser\Node\Expr\MethodCall
+    private function refactorResultStatement(MethodCall $methodCall): ?MethodCall
     {
         if ($this->isName($methodCall->name, 'fetchColumn')) {
             $methodCall->name = new Identifier('fetchOne');

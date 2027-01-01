@@ -85,7 +85,7 @@ CODE_SAMPLE
     /**
      * @param FuncCall $node
      */
-    public function refactor(Node $node): ?\PhpParser\Node\Expr\FuncCall
+    public function refactor(Node $node): ?FuncCall
     {
         if (!$this->isName($node, 'array_filter')) {
             return null;

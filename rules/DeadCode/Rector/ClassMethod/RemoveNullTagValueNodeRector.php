@@ -112,7 +112,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode|\PHPStan\PhpDocParser\Ast\PhpDoc\ReturnTagValueNode|\PHPStan\PhpDocParser\Ast\PhpDoc\VarTagValueNode $tag
+     * @param ParamTagValueNode|ReturnTagValueNode|VarTagValueNode $tag
      */
     private function isNull($tag): bool
     {
@@ -139,7 +139,7 @@ CODE_SAMPLE
     }
     /**
      * @template TNode of Expression|Property
-     * @param \PhpParser\Node\Stmt\Expression|\PhpParser\Node\Stmt\Property $node
+     * @param Expression|Property $node
      * @return TNode|null
      */
     private function processVarTagNull($node)

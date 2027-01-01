@@ -204,7 +204,7 @@ CODE_SAMPLE
         return $expr instanceof Greater || $expr instanceof GreaterOrEqual || $expr instanceof Smaller || $expr instanceof SmallerOrEqual;
     }
     /**
-     * @param \PhpParser\Node\Expr\BinaryOp\Greater|\PhpParser\Node\Expr\BinaryOp\GreaterOrEqual|\PhpParser\Node\Expr\BinaryOp\Smaller|\PhpParser\Node\Expr\BinaryOp\SmallerOrEqual $expr
+     * @param Greater|GreaterOrEqual|Smaller|SmallerOrEqual $expr
      */
     private function isIntegerOrdering($expr): bool
     {

@@ -127,7 +127,7 @@ CODE_SAMPLE
         return $hasChanged;
     }
     /**
-     * @param \PhpParser\Node\Stmt\Do_|\PhpParser\Node\Stmt\For_|\PhpParser\Node\Stmt\Foreach_|\PhpParser\Node\Stmt\While_ $loop
+     * @param Do_|For_|Foreach_|While_ $loop
      */
     private function isDeadLoop($loop): bool
     {
@@ -167,7 +167,7 @@ CODE_SAMPLE
      *
      * @param StmtsAware $stmtsAware
      * @param Node[] $parentNodes
-     * @param \PhpParser\Node\Stmt\Do_|\PhpParser\Node\Stmt\For_|\PhpParser\Node\Stmt\Foreach_|\PhpParser\Node\Stmt\While_ $loop
+     * @param Do_|For_|Foreach_|While_ $loop
      */
     private function isLoopVariableUsedInNextStmt($loop, Node $stmtsAware, int $key, array $parentNodes): bool
     {
@@ -185,7 +185,7 @@ CODE_SAMPLE
     }
     /**
      * @return Variable[]
-     * @param \PhpParser\Node\Stmt\Do_|\PhpParser\Node\Stmt\For_|\PhpParser\Node\Stmt\Foreach_|\PhpParser\Node\Stmt\While_ $loop
+     * @param Do_|For_|Foreach_|While_ $loop
      */
     private function resolveChangedVariables($loop): array
     {

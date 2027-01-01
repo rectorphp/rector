@@ -70,7 +70,7 @@ CODE_SAMPLE
     }
     /**
      * @param  BooleanNot  $node
-     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|null
+     * @return MethodCall|StaticCall|null
      */
     public function refactor(Node $node)
     {
@@ -88,7 +88,7 @@ CODE_SAMPLE
     }
     /**
      * Comments between the negation and the call would be removed together with the negation.
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $queryCall
+     * @param MethodCall|StaticCall $queryCall
      */
     private function hasCommentAroundCall(BooleanNot $booleanNot, $queryCall): bool
     {
@@ -108,7 +108,7 @@ CODE_SAMPLE
         return $found;
     }
     /**
-     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|null
+     * @return MethodCall|StaticCall|null
      */
     private function matchQueryCall(Expr $expr)
     {

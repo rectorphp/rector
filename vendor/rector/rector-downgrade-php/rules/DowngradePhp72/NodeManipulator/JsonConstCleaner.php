@@ -21,9 +21,9 @@ final class JsonConstCleaner
     }
     /**
      * @param array<JsonConstant::*> $constants
-     * @param \PhpParser\Node\Expr\BinaryOp\BitwiseOr|\PhpParser\Node\Expr\ConstFetch $node
+     * @param BitwiseOr|ConstFetch $node
      */
-    public function clean($node, array $constants): ?\PhpParser\Node\Expr
+    public function clean($node, array $constants): ?Expr
     {
         if ($node instanceof BitwiseOr) {
             return $this->cleanByBitwiseOr($node, $constants);

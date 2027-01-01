@@ -292,7 +292,7 @@ final class PrivateMethodParamRemover
     }
     /**
      * @param int[] $keysArg
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      */
     private function cleanupArgs($call, array $keysArg): void
     {

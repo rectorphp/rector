@@ -136,7 +136,7 @@ CODE_SAMPLE
     }
     /**
      * Catch without a variable gets $e, numbered when the name is taken
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_|\Rector\PhpParser\Node\FileNode $node
+     * @param Closure|ClassMethod|Function_|FileNode $node
      */
     private function refactorNonCapturingCatches($node): bool
     {

@@ -51,7 +51,7 @@ CODE_SAMPLE
     }
     /**
      * @param LogicalOr|LogicalAnd $node
-     * @return \PhpParser\Node\Expr\BinaryOp\BooleanAnd|\PhpParser\Node\Expr\BinaryOp\BooleanOr|null
+     * @return BooleanAnd|BooleanOr|null
      */
     public function refactor(Node $node)
     {
@@ -64,8 +64,8 @@ CODE_SAMPLE
         return $this->refactorLogicalToBoolean($node);
     }
     /**
-     * @param \PhpParser\Node\Expr\BinaryOp\LogicalAnd|\PhpParser\Node\Expr\BinaryOp\LogicalOr $node
-     * @return \PhpParser\Node\Expr\BinaryOp\BooleanAnd|\PhpParser\Node\Expr\BinaryOp\BooleanOr
+     * @param LogicalAnd|LogicalOr $node
+     * @return BooleanAnd|BooleanOr
      */
     private function refactorLogicalToBoolean($node)
     {

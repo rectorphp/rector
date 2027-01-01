@@ -48,7 +48,7 @@ CODE_SAMPLE
     /**
      * @param ArrowFunction $node
      */
-    public function refactor(Node $node): ?\PhpParser\Node\Expr\CallLike
+    public function refactor(Node $node): ?CallLike
     {
         if (!$node->expr instanceof FuncCall && !$node->expr instanceof MethodCall && !$node->expr instanceof StaticCall) {
             return null;

@@ -33,8 +33,8 @@ final class PropertyDecorator
         $this->phpDocTypeChanger = $phpDocTypeChanger;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassConst|\PhpParser\Node\Stmt\Property $property
-     * @param \PhpParser\Node\ComplexType|\PhpParser\Node\Identifier|\PhpParser\Node\Name $typeNode
+     * @param ClassConst|Property $property
+     * @param ComplexType|Identifier|Name $typeNode
      */
     public function decorateWithDocBlock($property, $typeNode): void
     {

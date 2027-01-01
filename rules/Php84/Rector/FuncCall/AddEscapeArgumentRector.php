@@ -36,7 +36,7 @@ CODE_SAMPLE
     }
     /**
      * @param FuncCall|MethodCall $node
-     * @return \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|null
+     * @return FuncCall|MethodCall|null
      */
     public function refactor(Node $node)
     {
@@ -84,7 +84,7 @@ CODE_SAMPLE
         return PhpVersion::PHP_84;
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall $node
+     * @param FuncCall|MethodCall $node
      */
     private function shouldSkipNamedArg($node): bool
     {

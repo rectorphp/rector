@@ -66,7 +66,7 @@ final class SetUpAssignedMockTypesResolver
         return $propertyNameToMockedTypes;
     }
     /**
-     * @param \PhpParser\Node\Expr\PropertyFetch|\PhpParser\Node\Expr\Variable $propertyFetchOrVariable
+     * @param PropertyFetch|Variable $propertyFetchOrVariable
      */
     private function resolvePropertyOrVariableName($propertyFetchOrVariable): ?string
     {

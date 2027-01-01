@@ -11,7 +11,7 @@ use Rector\Doctrine\Enum\DoctrineClass;
 final class CollectionTagValueNodeAnalyzer
 {
     /**
-     * @param \PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode|\PHPStan\PhpDocParser\Ast\PhpDoc\ReturnTagValueNode $tagValueNode
+     * @param ParamTagValueNode|ReturnTagValueNode $tagValueNode
      */
     public function detect($tagValueNode): bool
     {

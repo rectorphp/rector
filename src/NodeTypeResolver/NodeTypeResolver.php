@@ -453,7 +453,7 @@ final class NodeTypeResolver
         return \true;
     }
     /**
-     * @return \PHPStan\Type\MixedType|\PHPStan\Type\UnionType
+     * @return MixedType|\PHPStan\Type\UnionType
      */
     private function resolveTernaryType(Ternary $ternary)
     {
@@ -500,7 +500,7 @@ final class NodeTypeResolver
         return $scope->getNativeType($expr);
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\NullsafeMethodCall $call
+     * @param MethodCall|NullsafeMethodCall $call
      */
     private function isEnumTypeMatch($call, ObjectType $objectType): bool
     {

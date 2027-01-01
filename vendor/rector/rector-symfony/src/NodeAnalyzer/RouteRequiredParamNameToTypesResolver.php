@@ -63,7 +63,7 @@ final class RouteRequiredParamNameToTypesResolver
     }
     /**
      * @return array<string, string>
-     * @param \PhpParser\Node\Attribute|\Rector\BetterPhpDocParser\PhpDoc\DoctrineAnnotationTagValueNode|null $routeAttrination
+     * @param Attribute|DoctrineAnnotationTagValueNode|null $routeAttrination
      */
     private function resolveParamsToRegexes($routeAttrination): array
     {

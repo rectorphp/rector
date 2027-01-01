@@ -160,7 +160,7 @@ CODE_SAMPLE
         return null;
     }
     /**
-     * @return \PhpParser\Node\Expr\New_|\PhpParser\Node\Scalar\String_
+     * @return New_|String_
      */
     private function wrapToNewExpression(Expr $expr)
     {

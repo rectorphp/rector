@@ -61,7 +61,7 @@ CODE_SAMPLE
     }
     /**
      * @param  StaticCall|MethodCall|FuncCall  $node
-     * @return \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|null
+     * @return FuncCall|MethodCall|StaticCall|null
      */
     public function refactor(Node $node)
     {
@@ -85,7 +85,7 @@ CODE_SAMPLE
     /**
      * @template TCall of StaticCall|MethodCall|FuncCall
      *
-     * @param  \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall  $node
+     * @param  FuncCall|MethodCall|StaticCall  $node
      * @return TCall|null
      */
     private function refactorArray($node, Array_ $array)
@@ -118,7 +118,7 @@ CODE_SAMPLE
         return null;
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param FuncCall|MethodCall|StaticCall $node
      */
     private function isEventDispatchingCall($node): bool
     {

@@ -156,7 +156,7 @@ final class AssertRegExpRector extends AbstractRector implements ComposerPackage
         return null;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     private function renameMethod($node, string $oldMethodName, int $oldCondition): void
     {
@@ -183,7 +183,7 @@ final class AssertRegExpRector extends AbstractRector implements ComposerPackage
         return $found;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     private function moveFunctionArgumentsUp($node): void
     {

@@ -121,7 +121,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $methodCall
+     * @param MethodCall|StaticCall $methodCall
      */
     private function matchNullableObjectClassName($methodCall): ?string
     {
@@ -154,7 +154,7 @@ CODE_SAMPLE
         return $pureType->getClassName();
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $methodCall
+     * @param MethodCall|StaticCall $methodCall
      */
     private function isSameAssertInstanceOf(Expression $nextStmt, $methodCall, string $className): bool
     {
@@ -169,7 +169,7 @@ CODE_SAMPLE
         return $this->laterAssertInstanceOfFinder->find([$nextStmt], 0, new VariableNameToType($variableName, $className)) instanceof Expression;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $methodCall
+     * @param MethodCall|StaticCall $methodCall
      */
     private function refactorToAssertInstanceOf($methodCall, string $className): void
     {

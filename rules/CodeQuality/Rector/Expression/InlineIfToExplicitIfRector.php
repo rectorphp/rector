@@ -94,7 +94,7 @@ CODE_SAMPLE
         return $if;
     }
     /**
-     * @param \PhpParser\Node\Expr\BinaryOp\BooleanAnd|\PhpParser\Node\Expr\BinaryOp\BooleanOr $booleanExpr
+     * @param BooleanAnd|BooleanOr $booleanExpr
      */
     private function isSameLocalMethodCallChain($booleanExpr): bool
     {

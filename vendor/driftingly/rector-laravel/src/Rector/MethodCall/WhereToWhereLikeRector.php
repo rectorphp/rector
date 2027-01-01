@@ -113,7 +113,7 @@ CODE_SAMPLE
         $this->usingPostgresDriver = $configuration[self::USING_POSTGRES_DRIVER];
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      */
     private function getLikeParameterUsedInQuery($call): ?string
     {
@@ -126,7 +126,7 @@ CODE_SAMPLE
         return strtolower($call->args[1]->value->value);
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      */
     private function setNewNodeName($call, string $likeParameter): void
     {
@@ -137,7 +137,7 @@ CODE_SAMPLE
         $call->name = new Identifier($newNodeName);
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      */
     private function setCaseSensitivity($call, string $likeParameter): void
     {
@@ -151,7 +151,7 @@ CODE_SAMPLE
         }
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      */
     private function getCaseSensitivityArgument($call): Arg
     {
@@ -161,7 +161,7 @@ CODE_SAMPLE
         return new Arg(new ConstFetch(new Name('true')));
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      */
     private function getLowercaseCallName($call): string
     {

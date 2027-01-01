@@ -148,7 +148,7 @@ CODE_SAMPLE
         return $valueMap[$originalValue];
     }
     /**
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\ClassMethod $classOrClass
+     * @param Class_|ClassMethod $classOrClass
      */
     private function refactorClassMethodOrClass($classOrClass, Class_ $class): void
     {

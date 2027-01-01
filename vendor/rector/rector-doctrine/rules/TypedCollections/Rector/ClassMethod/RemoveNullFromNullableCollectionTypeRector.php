@@ -116,7 +116,7 @@ CODE_SAMPLE
         }
         return null;
     }
-    private function refactorClassMethod(ClassMethod $classMethod): ?\PhpParser\Node\Stmt\ClassMethod
+    private function refactorClassMethod(ClassMethod $classMethod): ?ClassMethod
     {
         if (count($classMethod->params) !== 1) {
             return null;
@@ -195,7 +195,7 @@ CODE_SAMPLE
         return $property;
     }
     /**
-     * @param \PhpParser\Node\NullableType|\PhpParser\Node\Stmt\Property $node
+     * @param NullableType|Property $node
      */
     private function hasNativeCollectionType($node): bool
     {

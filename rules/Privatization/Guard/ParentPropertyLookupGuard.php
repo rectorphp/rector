@@ -61,7 +61,7 @@ final class ParentPropertyLookupGuard
         $this->classReflectionAnalyzer = $classReflectionAnalyzer;
     }
     /**
-     * @param \PhpParser\Node\Stmt\Property|string $property
+     * @param Property|string $property
      */
     public function isLegal($property, ?ClassReflection $classReflection): bool
     {

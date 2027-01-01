@@ -89,7 +89,7 @@ final class AssertIssetToSpecificMethodRector extends AbstractRector
     }
     /**
      * @template TNode of MethodCall|StaticCall
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      * @return TNode
      */
     private function refactorArrayDimFetchNode($node, ArrayDimFetch $arrayDimFetch)

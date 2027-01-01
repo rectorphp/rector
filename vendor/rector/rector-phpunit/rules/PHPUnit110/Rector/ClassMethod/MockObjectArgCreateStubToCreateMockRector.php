@@ -178,7 +178,7 @@ CODE_SAMPLE
         return \false;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $callLike
+     * @param MethodCall|StaticCall $callLike
      */
     private function isMockObjectParam($callLike, ?Identifier $identifier, int $argIndex): bool
     {

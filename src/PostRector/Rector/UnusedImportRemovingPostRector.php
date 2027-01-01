@@ -128,7 +128,7 @@ final class UnusedImportRemovingPostRector extends \Rector\PostRector\Rector\Abs
      * so the file stmts are traversed once instead of twice.
      *
      * @return array{string[], string[]} class names, then short function and constant names
-     * @param \PhpParser\Node\Stmt\Namespace_|\Rector\PhpParser\Node\FileNode $rootNode
+     * @param Namespace_|FileNode $rootNode
      */
     private function findUsedNames($rootNode): array
     {
@@ -201,7 +201,7 @@ final class UnusedImportRemovingPostRector extends \Rector\PostRector\Rector\Abs
     }
     /**
      * @return array{string[], string[]}
-     * @param \PhpParser\Node\Stmt\Namespace_|\Rector\PhpParser\Node\FileNode $rootNode
+     * @param Namespace_|FileNode $rootNode
      */
     private function resolveUsedPhpAndDocNames($rootNode): array
     {

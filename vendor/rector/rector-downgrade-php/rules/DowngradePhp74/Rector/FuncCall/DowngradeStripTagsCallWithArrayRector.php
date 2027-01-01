@@ -124,7 +124,7 @@ CODE_SAMPLE
         return $this->valueResolver->isNull($allowableTagsParam);
     }
     /**
-     * @param \PhpParser\Node\Expr\Array_|\PhpParser\Node\Expr\ClassConstFetch|\PhpParser\Node\Expr\ConstFetch|\PhpParser\Node\Expr\PropertyFetch|\PhpParser\Node\Expr\Variable $expr
+     * @param Array_|ClassConstFetch|ConstFetch|PropertyFetch|Variable $expr
      */
     private function createArrayFromString($expr): Concat
     {
@@ -134,7 +134,7 @@ CODE_SAMPLE
         return new Concat($concat, new String_('>'));
     }
     /**
-     * @param \PhpParser\Node\Expr\ClassConstFetch|\PhpParser\Node\Expr\ConstFetch|\PhpParser\Node\Expr\PropertyFetch|\PhpParser\Node\Expr\Variable $expr
+     * @param ClassConstFetch|ConstFetch|PropertyFetch|Variable $expr
      */
     private function createIsArrayTernaryFromExpression($expr): Ternary
     {

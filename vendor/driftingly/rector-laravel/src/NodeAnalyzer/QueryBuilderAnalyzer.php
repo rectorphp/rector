@@ -40,7 +40,7 @@ final class QueryBuilderAnalyzer
      * Determine if a Method or Static call is on a Query Builder instance.
      *
      * @throws ShouldNotHappenException
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     public function isMatchingCall($node, string $method): bool
     {

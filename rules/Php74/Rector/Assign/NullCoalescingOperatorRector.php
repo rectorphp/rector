@@ -123,7 +123,7 @@ CODE_SAMPLE
         return null;
     }
     /**
-     * @param \PhpParser\Node\Expr\BinaryOp\Identical|\PhpParser\Node\Expr\BinaryOp\NotIdentical $binaryOp
+     * @param Identical|NotIdentical $binaryOp
      */
     private function matchNullComparedExpr($binaryOp): ?Expr
     {

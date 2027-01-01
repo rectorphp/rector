@@ -98,7 +98,7 @@ CODE_SAMPLE
     /**
      * @param MethodCall $node
      */
-    public function refactor(Node $node): ?\PhpParser\Node\Expr\MethodCall
+    public function refactor(Node $node): ?MethodCall
     {
         if ($node->isPartialFunctionApplication()) {
             return null;
@@ -148,7 +148,7 @@ CODE_SAMPLE
      * Variables the callback reads from the test method
      *
      * @return string[]
-     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure $functionLike
+     * @param ArrowFunction|Closure $functionLike
      */
     private function resolveOuterVariableNames($functionLike): array
     {
@@ -179,7 +179,7 @@ CODE_SAMPLE
         return $joinedExprs;
     }
     /**
-     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure $functionLike
+     * @param ArrowFunction|Closure $functionLike
      */
     private function matchInnerSoleExpr($functionLike): ?Expr
     {

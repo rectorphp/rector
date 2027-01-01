@@ -166,7 +166,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param ClassMethod|Function_ $node
      */
     private function transformDocUnionVoidToUnionNull($node): void
     {

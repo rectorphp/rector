@@ -112,7 +112,7 @@ final class SideEffectNodeDetector
         return \false;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     private function isTestMock($node): bool
     {

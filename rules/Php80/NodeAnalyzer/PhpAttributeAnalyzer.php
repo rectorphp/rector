@@ -26,7 +26,7 @@ final class PhpAttributeAnalyzer
         $this->nodeNameResolver = $nodeNameResolver;
     }
     /**
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\ClassLike|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_|\PhpParser\Node\Stmt\Property $node
+     * @param Param|ClassLike|ClassMethod|Function_|Property $node
      */
     public function hasPhpAttribute($node, string $attributeClass): bool
     {
@@ -42,7 +42,7 @@ final class PhpAttributeAnalyzer
     }
     /**
      * @param string[] $attributeClasses
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\ClassLike|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_|\PhpParser\Node\Stmt\Property $node
+     * @param Param|ClassLike|ClassMethod|Function_|Property $node
      */
     public function hasPhpAttributes($node, array $attributeClasses): bool
     {

@@ -122,8 +122,8 @@ CODE_SAMPLE
         return $type;
     }
     /**
-     * @param \PhpParser\Node\Expr\BinaryOp\Equal|\PhpParser\Node\Expr\BinaryOp\NotEqual $node
-     * @return \PhpParser\Node\Expr\BinaryOp\Identical|\PhpParser\Node\Expr\BinaryOp\NotIdentical
+     * @param Equal|NotEqual $node
+     * @return Identical|NotIdentical
      */
     private function processIdenticalOrNotIdentical($node)
     {

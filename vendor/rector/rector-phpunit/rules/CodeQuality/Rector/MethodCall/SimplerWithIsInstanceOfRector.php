@@ -68,7 +68,7 @@ CODE_SAMPLE
     /**
      * @param MethodCall $node
      */
-    public function refactor(Node $node): ?\PhpParser\Node\Expr\MethodCall
+    public function refactor(Node $node): ?MethodCall
     {
         if (!$this->testsNodeAnalyzer->isInTestClass($node)) {
             return null;
@@ -98,7 +98,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @return \PhpParser\Node|\PhpParser\Node\Name|null
+     * @return Node|Name|null
      */
     private function matchCallbackSoleInstanceofCheckClassName(Expr $expr)
     {
@@ -116,7 +116,7 @@ CODE_SAMPLE
         return $this->matchSoleInstanceofCheckClassName($innerClosure);
     }
     /**
-     * @return \PhpParser\Node|\PhpParser\Node\Expr|\PhpParser\Node\Name|null
+     * @return Node|Expr|Name|null
      */
     private function matchSoleInstanceofCheckClassName(Closure $innerClosure)
     {

@@ -150,7 +150,7 @@ CODE_SAMPLE
         return $hasChanged ? $node : null;
     }
     /**
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param Closure|ClassMethod|Function_ $node
      */
     private function refactorFunctionLike($node, ?Class_ $class): bool
     {
@@ -211,7 +211,7 @@ CODE_SAMPLE
     }
     /**
      * @param string[] $paramNames
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param Closure|ClassMethod|Function_ $functionLike
      */
     private function hasArrayDimFetchOnParamNames($functionLike, array $paramNames): bool
     {
@@ -238,7 +238,7 @@ CODE_SAMPLE
         return $hasArrayDimFetch;
     }
     /**
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param Closure|ClassMethod|Function_ $functionLike
      */
     private function isParamAccessedArrayDimFetch(Param $param, $functionLike): bool
     {
@@ -499,7 +499,7 @@ CODE_SAMPLE
     }
     /**
      * Explicit "@param mixed" $functionLike accepts anything, including ArrayAccess objects
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param Closure|ClassMethod|Function_ $functionLike
      */
     private function isDocumentedAsMixed($functionLike, Param $param): bool
     {

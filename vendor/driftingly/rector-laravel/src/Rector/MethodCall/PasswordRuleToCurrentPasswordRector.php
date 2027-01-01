@@ -108,7 +108,7 @@ CODE_SAMPLE
         return $hasChanged ? $class : null;
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param FuncCall|MethodCall|StaticCall $call
      */
     private function matchRulesArg($call): ?Expr
     {

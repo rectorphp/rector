@@ -63,7 +63,7 @@ CODE_SAMPLE
     /**
      * @param ConstFetch|BitwiseOr|If_ $node
      */
-    public function refactor(Node $node): ?\PhpParser\Node\Expr
+    public function refactor(Node $node): ?Expr
     {
         if ($node instanceof If_) {
             $this->markConstantKnownInInnerStmts($node);

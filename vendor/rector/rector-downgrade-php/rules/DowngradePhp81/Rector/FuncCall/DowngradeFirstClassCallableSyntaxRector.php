@@ -55,8 +55,8 @@ CODE_SAMPLE
         return $this->createClosureFromCallableCall($callbackExpr);
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
-     * @return \PhpParser\Node\Expr|\PhpParser\Node\Expr\Array_|\PhpParser\Node\Scalar\String_
+     * @param FuncCall|MethodCall|StaticCall $node
+     * @return Expr|Array_|String_
      */
     private function createCallback($node)
     {
@@ -74,7 +74,7 @@ CODE_SAMPLE
         return $this->nodeFactory->createArray([$class, $method]);
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Expr\Array_|\PhpParser\Node\Scalar\String_ $expr
+     * @param Expr|Array_|String_ $expr
      */
     private function createClosureFromCallableCall($expr): StaticCall
     {

@@ -181,7 +181,7 @@ CODE_SAMPLE
         return new Identical($expr, $right);
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     private function isCallerClassEnum($node): bool
     {
@@ -218,7 +218,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @return \PhpParser\Node\Expr|\PhpParser\Node\Expr\ClassConstFetch|null
+     * @return Expr|ClassConstFetch|null
      */
     private function getValidEnumExpr(Node $node)
     {
@@ -234,7 +234,7 @@ CODE_SAMPLE
     }
     /**
      * @template TExpr of PropertyFetch|Variable
-     * @param \PhpParser\Node\Expr\PropertyFetch|\PhpParser\Node\Expr\Variable $expr
+     * @param PropertyFetch|Variable $expr
      * @return TExpr|null
      */
     private function getPropertyFetchOrVariable($expr)
@@ -244,7 +244,7 @@ CODE_SAMPLE
         }
         return $expr;
     }
-    private function getEnumConstFetch(StaticCall $staticCall): ?\PhpParser\Node\Expr\ClassConstFetch
+    private function getEnumConstFetch(StaticCall $staticCall): ?ClassConstFetch
     {
         $className = $this->getName($staticCall->class);
         if ($className === null) {
@@ -260,7 +260,7 @@ CODE_SAMPLE
         return $this->nodeFactory->createClassConstFetch($className, $enumCaseName);
     }
     /**
-     * @return \PhpParser\Node\Expr\BinaryOp\Identical|\PhpParser\Node\Expr\PropertyFetch|null
+     * @return Identical|PropertyFetch|null
      */
     private function refactorMethodCall(MethodCall $methodCall, string $methodName)
     {

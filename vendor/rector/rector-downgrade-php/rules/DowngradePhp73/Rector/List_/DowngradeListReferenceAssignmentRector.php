@@ -111,7 +111,7 @@ CODE_SAMPLE
     /**
      * Remove the right-side-most params by reference or empty from `list()`,
      * since they are not needed anymore.
-     * @param \PhpParser\Node\Expr\Array_|\PhpParser\Node\Expr\List_ $node
+     * @param Array_|List_ $node
      */
     private function removeStaleParams($node, int $rightSideRemovableParamsCount): void
     {
@@ -121,7 +121,7 @@ CODE_SAMPLE
         }
     }
     /**
-     * @param \PhpParser\Node\Expr\Array_|\PhpParser\Node\Expr\List_ $arrayOrList
+     * @param Array_|List_ $arrayOrList
      */
     private function shouldSkipAssign(Assign $assign, $arrayOrList): bool
     {

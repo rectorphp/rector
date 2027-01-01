@@ -112,7 +112,7 @@ final class BinaryOpManipulator
         return new $inversedNodeClass($binaryOp->left, $binaryOp->right);
     }
     /**
-     * @return \PhpParser\Node\Expr|\PhpParser\Node\Expr\BinaryOp|\PhpParser\Node\Expr\BooleanNot
+     * @return Expr|BinaryOp|BooleanNot
      */
     public function inverseNode(Expr $expr)
     {
@@ -151,7 +151,7 @@ final class BinaryOpManipulator
     }
     /**
      * At least one side must invert without adding a negation, and no side can end up as "!(...)"
-     * @param \PhpParser\Node\Expr\BinaryOp\BooleanAnd|\PhpParser\Node\Expr\BinaryOp\BooleanOr $binaryOp
+     * @param BooleanAnd|BooleanOr $binaryOp
      */
     private function isReadableInverse($binaryOp): bool
     {

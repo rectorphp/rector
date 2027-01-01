@@ -169,7 +169,7 @@ CODE_SAMPLE
         return null;
     }
     /**
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param Closure|ClassMethod|Function_ $node
      */
     private function isUnionPossibleReturnsVoid($node): bool
     {
@@ -184,7 +184,7 @@ CODE_SAMPLE
         return \false;
     }
     /**
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param Closure|ClassMethod|Function_ $node
      */
     private function shouldSkip($node, Scope $scope): bool
     {
@@ -198,9 +198,9 @@ CODE_SAMPLE
     }
     /**
      * @template TFunctionLike of ClassMethod|Function_|Closure
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param Closure|ClassMethod|Function_ $functionLike
      * @return TFunctionLike
-     * @param \PhpParser\Node\ComplexType|\PhpParser\Node\Identifier|\PhpParser\Node\Name|\PhpParser\Node\NullableType $returnedStrictTypeNode
+     * @param ComplexType|Identifier|Name|NullableType $returnedStrictTypeNode
      */
     private function refactorSingleReturnType($returnedStrictTypeNode, $functionLike)
     {

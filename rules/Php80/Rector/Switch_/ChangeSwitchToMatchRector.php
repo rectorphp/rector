@@ -92,7 +92,7 @@ CODE_SAMPLE
     /**
      * @param StmtsAware $node
      */
-    public function refactor(Node $node): ?\PhpParser\Node
+    public function refactor(Node $node): ?Node
     {
         if (!is_array($node->stmts)) {
             return null;

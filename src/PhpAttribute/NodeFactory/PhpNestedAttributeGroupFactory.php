@@ -106,7 +106,7 @@ final class PhpNestedAttributeGroupFactory
     }
     /**
      * @todo improve this hardcoded approach later
-     * @return \PhpParser\Node\Name|\PhpParser\Node\Name\FullyQualified
+     * @return Name|FullyQualified
      */
     private function resolveAliasedAttributeName(string $originalIdentifier, AnnotationPropertyToAttributeClass $annotationPropertyToAttributeClass)
     {

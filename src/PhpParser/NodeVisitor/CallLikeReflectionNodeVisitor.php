@@ -121,7 +121,7 @@ final class CallLikeReflectionNodeVisitor extends NodeVisitorAbstract implements
     }
     /**
      * @param Arg[] $args
-     * @param \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection|null $functionLikeReflection
+     * @param FunctionReflection|MethodReflection|null $functionLikeReflection
      */
     private function decorateClosureWithVariadicArgs(array $args, $functionLikeReflection): void
     {
@@ -143,7 +143,7 @@ final class CallLikeReflectionNodeVisitor extends NodeVisitorAbstract implements
     }
     /**
      * @param Arg[] $args
-     * @param \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection|null $functionLikeReflection
+     * @param FunctionReflection|MethodReflection|null $functionLikeReflection
      */
     private function decorateArrayCallableArgs(CallLike $callLike, array $args, $functionLikeReflection): void
     {
@@ -174,7 +174,7 @@ final class CallLikeReflectionNodeVisitor extends NodeVisitorAbstract implements
     }
     /**
      * @param Arg[] $args
-     * @param \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection|null $functionLikeReflection
+     * @param FunctionReflection|MethodReflection|null $functionLikeReflection
      */
     private function decorateByRefArrayDimFetchArg(array $args, $functionLikeReflection): void
     {

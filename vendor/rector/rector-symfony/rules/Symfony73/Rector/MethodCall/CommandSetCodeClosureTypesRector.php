@@ -113,7 +113,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure $closure
+     * @param ArrowFunction|Closure $closure
      */
     private function refactorReturnType($closure): bool
     {

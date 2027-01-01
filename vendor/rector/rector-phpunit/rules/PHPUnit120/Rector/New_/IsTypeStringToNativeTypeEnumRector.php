@@ -115,7 +115,7 @@ CODE_SAMPLE
     }
     /**
      * The type of variable can be unknown, but an assigned string in the same scope tells it is not an enum
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param Closure|ClassMethod|Function_ $functionLike
      */
     private function refactorVariablesWithAssignedString($functionLike): ?Node
     {
@@ -134,7 +134,7 @@ CODE_SAMPLE
         return $hasChanged ? $functionLike : null;
     }
     /**
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param Closure|ClassMethod|Function_ $functionLike
      */
     private function hasAssignedString($functionLike, Variable $variable): bool
     {

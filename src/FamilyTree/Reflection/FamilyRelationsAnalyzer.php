@@ -26,7 +26,7 @@ final class FamilyRelationsAnalyzer
     }
     /**
      * @return string[]
-     * @param \PhpParser\Node\Name|\PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Interface_ $classOrName
+     * @param Name|Class_|Interface_ $classOrName
      */
     public function getClassLikeAncestorNames($classOrName): array
     {

@@ -62,7 +62,7 @@ CODE_SAMPLE
         return null;
     }
     /**
-     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|null
+     * @return MethodCall|StaticCall|null
      */
     private function refactorWithClass(New_ $new, string $className)
     {

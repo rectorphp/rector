@@ -81,7 +81,7 @@ CODE_SAMPLE
     /**
      * @param MethodCall|StaticCall $node
      */
-    public function refactor(Node $node): ?\PhpParser\Node
+    public function refactor(Node $node): ?Node
     {
         if ($node->isPartialFunctionApplication()) {
             return null;

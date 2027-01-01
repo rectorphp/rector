@@ -146,7 +146,7 @@ final class File
     /**
      * This node returns top most node,
      * that includes use imports
-     * @return \PhpParser\Node\Stmt\Namespace_|\Rector\PhpParser\Node\FileNode|null
+     * @return Namespace_|FileNode|null
      */
     public function getUseImportsRootNode()
     {

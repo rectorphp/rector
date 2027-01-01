@@ -69,7 +69,7 @@ CODE_SAMPLE
     }
     /**
      * @param ClassMethod|Function_ $node
-     * @return \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_|null
+     * @return ClassMethod|Function_|null
      */
     public function refactor(Node $node)
     {
@@ -96,7 +96,7 @@ CODE_SAMPLE
     }
     /**
      * Returns "false" or "true" when the native return type allows exactly one of them, null otherwise.
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param ClassMethod|Function_ $node
      */
     private function matchNativeConstantBoolName($node): ?string
     {

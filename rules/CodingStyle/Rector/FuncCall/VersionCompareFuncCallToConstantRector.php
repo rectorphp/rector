@@ -123,7 +123,7 @@ CODE_SAMPLE
         return $expr->name->toString() === 'PHP_VERSION';
     }
     /**
-     * @return \PhpParser\Node\Expr\ConstFetch|\PhpParser\Node\Scalar\Int_|null
+     * @return ConstFetch|Int_|null
      */
     private function getNewNodeForArg(Expr $expr)
     {

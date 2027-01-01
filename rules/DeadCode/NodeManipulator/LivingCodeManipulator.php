@@ -47,7 +47,7 @@ final class LivingCodeManipulator
     }
     /**
      * @return Expr[]|mixed[]
-     * @param int|\PhpParser\Node|string|null $expr
+     * @param int|Node|string|null $expr
      */
     public function keepLivingCodeFromExpr($expr): array
     {

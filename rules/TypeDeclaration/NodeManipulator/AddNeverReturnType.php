@@ -59,7 +59,7 @@ final class AddNeverReturnType
     }
     /**
      * @template TFunctionLike of ClassMethod|Function_|Closure
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param Closure|ClassMethod|Function_ $node
      * @return TFunctionLike|null
      */
     public function add($node, Scope $scope)
@@ -71,7 +71,7 @@ final class AddNeverReturnType
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param Closure|ClassMethod|Function_ $node
      */
     private function shouldSkip($node, Scope $scope): bool
     {
@@ -122,14 +122,14 @@ final class AddNeverReturnType
         return !$classReflection->isFinalByKeyword() && !$classReflection->isAnonymous();
     }
     /**
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param Closure|ClassMethod|Function_ $node
      */
     private function hasReturnOrYields($node): bool
     {
         return $this->betterNodeFinder->hasInstancesOfInFunctionLikeScoped($node, array_merge([Return_::class, Yield_::class, YieldFrom::class], ControlStructure::CONDITIONAL_NODE_SCOPE_TYPES));
     }
     /**
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param Closure|ClassMethod|Function_ $node
      */
     private function hasNeverNodesOrNeverFuncCalls($node): bool
     {

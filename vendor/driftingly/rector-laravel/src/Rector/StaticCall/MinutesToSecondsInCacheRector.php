@@ -102,7 +102,7 @@ CODE_SAMPLE
     /**
      * @template TCall of StaticCall|MethodCall
      *
-     * @param  \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall  $node
+     * @param  MethodCall|StaticCall  $node
      * @return TCall|null
      */
     private function processArgumentOnPosition($node, Expr $argExpr, int $argumentPosition)

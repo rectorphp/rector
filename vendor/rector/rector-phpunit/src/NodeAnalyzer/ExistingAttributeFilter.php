@@ -24,14 +24,14 @@ final class ExistingAttributeFilter
     /**
      * @param AttributeGroup[] $newAttributeGroups
      * @return AttributeGroup[]
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\ClassMethod $node
+     * @param Class_|ClassMethod $node
      */
     public function filter($node, array $newAttributeGroups): array
     {
         return array_values(array_filter($newAttributeGroups, fn(AttributeGroup $attributeGroup): bool => !$this->hasEqualAttribute($node, $attributeGroup->attrs[0])));
     }
     /**
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\ClassMethod $node
+     * @param Class_|ClassMethod $node
      */
     private function hasEqualAttribute($node, Attribute $newAttribute): bool
     {

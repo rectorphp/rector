@@ -22,7 +22,7 @@ final class VariadicAnalyzer
         $this->reflectionResolver = $reflectionResolver;
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\StaticCall $call
+     * @param FuncCall|MethodCall|New_|StaticCall $call
      */
     public function hasVariadicParameters($call): bool
     {
@@ -33,7 +33,7 @@ final class VariadicAnalyzer
         return $this->hasVariadicVariant($functionLikeReflection);
     }
     /**
-     * @param \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection $functionLikeReflection
+     * @param FunctionReflection|MethodReflection $functionLikeReflection
      */
     private function hasVariadicVariant($functionLikeReflection): bool
     {

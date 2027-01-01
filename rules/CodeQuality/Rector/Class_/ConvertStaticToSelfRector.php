@@ -98,7 +98,7 @@ CODE_SAMPLE
         return $hasChanged ? $node : null;
     }
     /**
-     * @param \PhpParser\Node\Expr\ClassConstFetch|\PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Expr\StaticPropertyFetch $node
+     * @param ClassConstFetch|StaticCall|StaticPropertyFetch $node
      */
     private function shouldSkip($node, ClassReflection $classReflection, bool $isFinal, Scope $scope): bool
     {

@@ -107,7 +107,7 @@ final class IdentifierPhpDocTypeMapper implements PhpDocTypeMapperInterface
         return $this->objectTypeSpecifier->narrowToFullyQualifiedOrAliasedObjectType($node, $objectType, $scope, $withPreslash);
     }
     /**
-     * @return \PHPStan\Type\MixedType|\Rector\StaticTypeMapper\ValueObject\Type\SelfObjectType
+     * @return MixedType|SelfObjectType
      */
     private function mapSelf(Node $node)
     {
@@ -120,7 +120,7 @@ final class IdentifierPhpDocTypeMapper implements PhpDocTypeMapperInterface
         return new SelfObjectType($className);
     }
     /**
-     * @return \PHPStan\Type\MixedType|\Rector\StaticTypeMapper\ValueObject\Type\ParentStaticType
+     * @return MixedType|ParentStaticType
      */
     private function mapParent(Node $node)
     {
@@ -140,7 +140,7 @@ final class IdentifierPhpDocTypeMapper implements PhpDocTypeMapperInterface
         return new ParentStaticType($parentClassReflection);
     }
     /**
-     * @return \PHPStan\Type\MixedType|\PHPStan\Type\StaticType
+     * @return MixedType|StaticType
      */
     private function mapStatic(Node $node)
     {

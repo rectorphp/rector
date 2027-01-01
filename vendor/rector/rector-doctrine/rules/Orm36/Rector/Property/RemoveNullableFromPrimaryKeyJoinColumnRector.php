@@ -136,7 +136,7 @@ CODE_SAMPLE
     }
     /**
      * Only named "nullable" is removed, positional args are skipped as their order differs between versions
-     * @param \PhpParser\Node\Attribute|\PhpParser\Node\Expr\New_ $node
+     * @param Attribute|New_ $node
      */
     private function removeNullableArg($node): bool
     {

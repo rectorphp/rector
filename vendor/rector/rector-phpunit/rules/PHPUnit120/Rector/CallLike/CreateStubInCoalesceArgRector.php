@@ -79,7 +79,7 @@ CODE_SAMPLE
     }
     /**
      * @param MethodCall|StaticCall|New_|ArrayItem $node
-     * @return \PhpParser\Node\ArrayItem|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\StaticCall|null
+     * @return ArrayItem|MethodCall|New_|StaticCall|null
      */
     public function refactor(Node $node)
     {

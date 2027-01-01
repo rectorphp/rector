@@ -112,7 +112,7 @@ CODE_SAMPLE
      * Variables assigned more than once map to null, as the SQL depends on control flow
      *
      * @return array<string, string|null>
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param Closure|ClassMethod|Function_ $node
      */
     private function resolvePreparedSqlByVariable($node): array
     {

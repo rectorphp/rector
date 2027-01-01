@@ -82,7 +82,7 @@ CODE_SAMPLE
     }
     /**
      * @param ClassMethod|Function_ $node
-     * @return \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_|null
+     * @return ClassMethod|Function_|null
      */
     public function refactor(Node $node)
     {
@@ -183,7 +183,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param ClassMethod|Function_ $node
      */
     private function getParamByName($node, string $paramName): ?Param
     {
@@ -196,7 +196,7 @@ CODE_SAMPLE
     }
     /**
      * @return string[]
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param ClassMethod|Function_ $node
      */
     private function collectVariableNamesWithArrayType($node, PhpDocInfo $phpDocInfo): array
     {

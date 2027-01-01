@@ -187,7 +187,7 @@ CODE_SAMPLE
         return $if;
     }
     /**
-     * @param \PhpParser\Node\Stmt\Expression|\PhpParser\Node\Stmt\If_ $stmt
+     * @param Expression|If_ $stmt
      */
     private function matchRegexFuncCall($stmt): ?FuncCall
     {

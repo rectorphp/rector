@@ -20,7 +20,7 @@ final class ReturnAnalyzer
     }
     /**
      * @param Return_[] $returns
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      */
     public function hasOnlyReturnWithExpr($functionLike, array $returns): bool
     {

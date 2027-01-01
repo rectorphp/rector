@@ -79,7 +79,7 @@ final class DeadReturnTagValueNodeAnalyzer
         $this->reflectionResolver = $reflectionResolver;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      */
     public function isDead(ReturnTagValueNode $returnTagValueNode, $functionLike): bool
     {
@@ -133,8 +133,8 @@ final class DeadReturnTagValueNodeAnalyzer
     }
     /**
      * E.g. "Base|Child" over native "Base" tells the child can be returned
-     * @param \PhpParser\Node\ComplexType|\PhpParser\Node\Identifier|\PhpParser\Node\Name $returnType
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ComplexType|Identifier|Name $returnType
+     * @param ClassMethod|Function_ $functionLike
      */
     private function hasClassMissingInNativeType(UnionTypeNode $unionTypeNode, $returnType, $functionLike): bool
     {
@@ -192,7 +192,7 @@ final class DeadReturnTagValueNodeAnalyzer
         return $node instanceof Identifier && $node->toString() === 'never';
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      */
     private function isDeadNotEqual(ReturnTagValueNode $returnTagValueNode, Node $node, $functionLike): bool
     {

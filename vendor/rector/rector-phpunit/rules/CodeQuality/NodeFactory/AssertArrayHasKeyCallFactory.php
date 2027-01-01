@@ -17,7 +17,7 @@ final class AssertArrayHasKeyCallFactory
 {
     /**
      * Use the same caller as the assert it guards, e.g. self:: next to self::assertSame()
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $assertCall
+     * @param MethodCall|StaticCall $assertCall
      */
     public function create($assertCall, Variable $dimFetchVariable, Expr $dimExpr): Expression
     {

@@ -106,7 +106,7 @@ CODE_SAMPLE
     /**
      * @param  string[]  $responseNames
      * @return Stmt[]
-     * @param \PhpParser\Node\Stmt\Expression|\PhpParser\Node\Stmt\Return_ $stmt
+     * @param Expression|Return_ $stmt
      */
     private function refactorStmt($stmt, string $nextName, array $responseNames, bool $isResponseNameFree): array
     {

@@ -25,7 +25,7 @@ final class PropertyNaming
      */
     private const I_PREFIX_REGEX = '#^I[A-Z]#';
     /**
-     * @param \PhpParser\Node\Name|\PHPStan\Type\ObjectType|\PHPStan\Type\ThisType|string $objectType
+     * @param Name|ObjectType|ThisType|string $objectType
      */
     public function fqnToVariableName($objectType): string
     {
@@ -54,7 +54,7 @@ final class PropertyNaming
         return lcfirst($shortClassName);
     }
     /**
-     * @param \PHPStan\Type\ObjectType|string $objectType
+     * @param ObjectType|string $objectType
      */
     private function resolveClassName($objectType): string
     {

@@ -117,7 +117,7 @@ CODE_SAMPLE
     }
     /**
      * @return Node[]|null
-     * @param \PhpParser\Node|\PhpParser\Node\Stmt\Echo_|\PhpParser\Node\Stmt\Expression|\PhpParser\Node\Stmt\Return_|\PhpParser\Node\Stmt\Switch_ $stmt
+     * @param Node|Echo_|Expression|Return_|Switch_ $stmt
      */
     private function refactorArrayKeyFirst(FuncCall $funcCall, $stmt): ?array
     {
@@ -147,7 +147,7 @@ CODE_SAMPLE
     }
     /**
      * @return Node[]|null
-     * @param \PhpParser\Node|\PhpParser\Node\Stmt\Echo_|\PhpParser\Node\Stmt\Expression|\PhpParser\Node\Stmt\Return_|\PhpParser\Node\Stmt\Switch_ $stmt
+     * @param Node|Echo_|Expression|Return_|Switch_ $stmt
      */
     private function refactorArrayKeyLast(FuncCall $funcCall, $stmt): ?array
     {
@@ -182,9 +182,9 @@ CODE_SAMPLE
         return $newStmts;
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Expr\Variable $array
-     * @param \PhpParser\Node|\PhpParser\Node\Stmt $stmt
-     * @return \PhpParser\Node\Stmt\Expression|\PhpParser\Node\Stmt\If_
+     * @param Expr|Variable $array
+     * @param Node|Stmt $stmt
+     * @return Expression|If_
      */
     private function resolvePrependNewStmt($array, FuncCall $funcCall, $stmt)
     {
@@ -196,7 +196,7 @@ CODE_SAMPLE
         return $if;
     }
     /**
-     * @return \PhpParser\Node\Expr|\PhpParser\Node\Expr\Variable
+     * @return Expr|Variable
      */
     private function resolveCastedArray(Expr $expr)
     {

@@ -157,7 +157,7 @@ CODE_SAMPLE
         return PhpVersion::PHP_70;
     }
     /**
-     * @return \PHPStan\Type\ObjectType|\PHPStan\Type\ObjectWithoutClassType|\PHPStan\Type\StaticType|null
+     * @return ObjectType|ObjectWithoutClassType|StaticType|null
      */
     private function createObjectTypeFromNew(New_ $new)
     {
@@ -193,7 +193,7 @@ CODE_SAMPLE
     /**
      * @template TFunctionLike as ClassMethod|Function_
      *
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      * @param Return_[] $returns
      * @return TFunctionLike|null
      */
@@ -235,7 +235,7 @@ CODE_SAMPLE
         return $newTypes;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      */
     private function isResponseInsideController(Type $returnType, $functionLike): bool
     {

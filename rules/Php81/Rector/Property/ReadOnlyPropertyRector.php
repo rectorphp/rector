@@ -214,7 +214,7 @@ CODE_SAMPLE
         return $property;
     }
     /**
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Property $node
+     * @param Param|Property $node
      */
     private function removeReadOnlyDoc($node): void
     {
@@ -232,7 +232,7 @@ CODE_SAMPLE
         $phpDocInfo->removeByName('readonly');
         $this->docBlockUpdater->updateRefactoredNodeWithPhpDocInfo($node);
     }
-    private function refactorParam(Class_ $class, ClassMethod $classMethod, Param $param, Scope $scope): ?\PhpParser\Node\Param
+    private function refactorParam(Class_ $class, ClassMethod $classMethod, Param $param, Scope $scope): ?Param
     {
         if (!$this->visibilityManipulator->hasVisibility($param, Visibility::PRIVATE)) {
             return null;

@@ -26,7 +26,7 @@ final class IncludedFileAnalyzer
         $this->betterNodeFinder = $betterNodeFinder;
     }
     /**
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Enum_ $class
+     * @param Class_|Enum_ $class
      */
     public function hasIncludedFile($class): bool
     {

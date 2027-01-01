@@ -124,7 +124,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @return \PhpParser\Node\ComplexType|\PhpParser\Node\Identifier|\PhpParser\Node\Name|null
+     * @return ComplexType|Identifier|Name|null
      */
     private function resolveReturnTypeOfDependsMethod(ClassMethod $classMethod, Class_ $class)
     {

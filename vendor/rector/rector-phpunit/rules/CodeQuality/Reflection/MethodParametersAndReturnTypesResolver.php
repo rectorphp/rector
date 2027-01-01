@@ -61,7 +61,7 @@ final class MethodParametersAndReturnTypesResolver
     }
     /**
      * @return null|Type[]
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\StaticCall $callLike
+     * @param MethodCall|New_|StaticCall $callLike
      */
     public function resolveCallParameterTypes($callLike): ?array
     {
@@ -101,7 +101,7 @@ final class MethodParametersAndReturnTypesResolver
         return $this->resolveParameterTypes($extendedMethodReflection, $classReflection);
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $callLike
+     * @param MethodCall|StaticCall $callLike
      */
     public function resolveCallReturnType($callLike): ?Type
     {
@@ -125,7 +125,7 @@ final class MethodParametersAndReturnTypesResolver
     }
     /**
      * @return string[]
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\StaticCall $callLike
+     * @param MethodCall|New_|StaticCall $callLike
      */
     public function resolveCallParameterNames($callLike): array
     {
@@ -194,7 +194,7 @@ final class MethodParametersAndReturnTypesResolver
         return $parameterNames;
     }
     /**
-     * @return \PHPStan\Type\ObjectType|\PHPStan\Type\Type
+     * @return ObjectType|Type
      */
     private function resolveObjectType(Type $type)
     {

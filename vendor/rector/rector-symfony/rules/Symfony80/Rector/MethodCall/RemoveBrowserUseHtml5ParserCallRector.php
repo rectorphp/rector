@@ -56,7 +56,7 @@ CODE_SAMPLE
     }
     /**
      * @param Expression|MethodCall $node
-     * @return int|\PhpParser\Node\Expr|null
+     * @return int|Expr|null
      */
     public function refactor(Node $node)
     {

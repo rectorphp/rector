@@ -162,7 +162,7 @@ CODE_SAMPLE
         return null;
     }
     /**
-     * @param \PhpParser\Node\Expr\BooleanNot|\PhpParser\Node\Expr\Instanceof_ $expr
+     * @param BooleanNot|Instanceof_ $expr
      */
     private function isIfStmtReturnIncorrect($expr, Expr $variable, Return_ $return): bool
     {
@@ -175,7 +175,7 @@ CODE_SAMPLE
         return $expr instanceof Instanceof_ && !$this->nodeComparator->areNodesEqual($variable, $return->expr);
     }
     /**
-     * @param \PhpParser\Node\Expr\BooleanNot|\PhpParser\Node\Expr\Instanceof_ $expr
+     * @param BooleanNot|Instanceof_ $expr
      */
     private function isNextReturnIncorrect($expr, Expr $variable, Return_ $return): bool
     {

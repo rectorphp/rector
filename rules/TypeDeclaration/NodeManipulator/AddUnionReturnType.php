@@ -36,7 +36,7 @@ final class AddUnionReturnType
     /**
      * @template TCallLike as ClassMethod|Function_
      *
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param ClassMethod|Function_ $node
      * @return TCallLike|null
      */
     public function add($node, Scope $scope)

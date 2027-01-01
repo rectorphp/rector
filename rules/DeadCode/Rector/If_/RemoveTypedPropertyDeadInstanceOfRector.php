@@ -182,7 +182,7 @@ CODE_SAMPLE
         return $if->stmts;
     }
     /**
-     * @param \PhpParser\Node\Expr\PropertyFetch|\PhpParser\Node\Expr\StaticPropertyFetch $propertyFetch
+     * @param PropertyFetch|StaticPropertyFetch $propertyFetch
      */
     private function isSkippedPropertyFetch(Class_ $class, $propertyFetch, ObjectType $classType): bool
     {
@@ -225,7 +225,7 @@ CODE_SAMPLE
         return \false;
     }
     /**
-     * @param \PhpParser\Node\Expr\PropertyFetch|\PhpParser\Node\Expr\StaticPropertyFetch $propertyFetch
+     * @param PropertyFetch|StaticPropertyFetch $propertyFetch
      */
     private function isInPropertyPromotedParams(Class_ $class, $propertyFetch): bool
     {

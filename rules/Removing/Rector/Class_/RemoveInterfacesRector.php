@@ -77,7 +77,7 @@ CODE_SAMPLE
         }
         return $class;
     }
-    private function refactorInterface(Interface_ $interface): ?\PhpParser\Node\Stmt\Interface_
+    private function refactorInterface(Interface_ $interface): ?Interface_
     {
         $isInterfacesRemoved = \false;
         foreach ($interface->extends as $key => $extend) {

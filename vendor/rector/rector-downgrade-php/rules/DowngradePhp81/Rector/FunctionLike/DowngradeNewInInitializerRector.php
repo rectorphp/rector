@@ -133,7 +133,7 @@ CODE_SAMPLE
     }
     /**
      * @template TFunctionLike of ClassMethod|Closure|Function_
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param Closure|ClassMethod|Function_ $functionLike
      * @return TFunctionLike
      */
     private function replaceNewInParams($functionLike)
@@ -174,8 +174,8 @@ CODE_SAMPLE
         return $functionLike;
     }
     /**
-     * @param \PhpParser\Node\ComplexType|\PhpParser\Node\Identifier|\PhpParser\Node\Name $type
-     * @return \PhpParser\Node\NullableType|\PhpParser\Node\UnionType
+     * @param ComplexType|Identifier|Name $type
+     * @return NullableType|UnionType
      */
     private function ensureNullableType($type)
     {

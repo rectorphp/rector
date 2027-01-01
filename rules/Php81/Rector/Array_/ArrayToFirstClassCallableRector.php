@@ -114,7 +114,7 @@ CODE_SAMPLE
     }
     /**
      * @param MethodCall|NullsafeMethodCall|StaticCall|New_|FuncCall|Identical|NotIdentical|Equal|NotEqual|MatchArm|Case_|Array_ $node
-     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|null
+     * @return MethodCall|StaticCall|null
      */
     public function refactor(Node $node)
     {
@@ -219,7 +219,7 @@ CODE_SAMPLE
     }
     /**
      * The call is visited before its args, so the collected arrays are skipped later
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\NullsafeMethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|New_|NullsafeMethodCall|StaticCall $call
      */
     private function collectArgsReadAsArray($call): void
     {
@@ -237,7 +237,7 @@ CODE_SAMPLE
     }
     /**
      * Every first class callable is a new closure, so it is never identical to another callable
-     * @param \PhpParser\Node\Expr\BinaryOp|\PhpParser\Node\Expr\FuncCall|\PhpParser\Node\MatchArm|\PhpParser\Node\Stmt\Case_ $node
+     * @param BinaryOp|FuncCall|MatchArm|Case_ $node
      */
     private function collectComparedArrays($node): void
     {

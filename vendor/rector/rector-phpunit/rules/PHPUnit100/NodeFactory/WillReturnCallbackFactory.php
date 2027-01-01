@@ -46,7 +46,7 @@ final class WillReturnCallbackFactory
         $this->consecutiveIfsFactory = $consecutiveIfsFactory;
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Expr\Variable|null $referenceVariable
+     * @param Expr|Variable|null $referenceVariable
      */
     public function createClosure(MethodCall $withConsecutiveMethodCall, ?Stmt $returnStmt, $referenceVariable, ?MethodCall $willReturnOnConsecutiveMethodCall = null): Closure
     {
@@ -82,7 +82,7 @@ final class WillReturnCallbackFactory
         return $this->builderFactory->methodCall(new Variable('this'), 'assertSame', $compareArgs);
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Expr\Variable|null $referenceVariable
+     * @param Expr|Variable|null $referenceVariable
      */
     private function isByRef($referenceVariable): bool
     {
@@ -91,7 +91,7 @@ final class WillReturnCallbackFactory
     /**
      * @param Variable[] $usedVariables
      * @return ClosureUse[]
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Expr\Variable|null $referenceVariable
+     * @param Expr|Variable|null $referenceVariable
      */
     private function createClosureUses(Variable $matcherVariable, array $usedVariables, $referenceVariable): array
     {

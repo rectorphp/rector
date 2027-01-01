@@ -544,7 +544,7 @@ final class PhpDocInfo
         return [$resolvedClassName];
     }
     /**
-     * @return \PHPStan\Type\MixedType|\PHPStan\Type\Type
+     * @return MixedType|Type
      */
     private function getTypeOrMixed(?PhpDocTagValueNode $phpDocTagValueNode)
     {

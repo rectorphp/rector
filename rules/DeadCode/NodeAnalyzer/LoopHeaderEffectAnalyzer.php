@@ -37,7 +37,7 @@ final class LoopHeaderEffectAnalyzer
         $this->variableAnalyzer = $variableAnalyzer;
     }
     /**
-     * @param \PhpParser\Node\Stmt\For_|\PhpParser\Node\Stmt\Foreach_ $loop
+     * @param For_|Foreach_ $loop
      */
     public function hasEffect($loop): bool
     {

@@ -141,7 +141,7 @@ CODE_SAMPLE
     /**
      * @template TCall of MethodCall|StaticCall
      *
-     * @param  \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall  $node
+     * @param  MethodCall|StaticCall  $node
      * @return TCall|null
      */
     private function refactorWhereIn($node, string $newMethodName)
@@ -164,7 +164,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     private function resolvePrimaryKey($node): ?string
     {

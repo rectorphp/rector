@@ -98,7 +98,7 @@ CODE_SAMPLE
      * @param StmtsAware $node
      * @return StmtsAware|null
      */
-    public function refactor(Node $node): ?\PhpParser\Node
+    public function refactor(Node $node): ?Node
     {
         if ($node instanceof If_) {
             // cheap structural bail before pulling the scope

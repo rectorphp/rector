@@ -123,7 +123,7 @@ CODE_SAMPLE
     }
     /**
      * @param MethodCall|StaticCall|New_|FuncCall|ClassMethod $node
-     * @return \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Stmt\ClassMethod|null
+     * @return FuncCall|MethodCall|New_|StaticCall|ClassMethod|null
      */
     public function refactor(Node $node)
     {
@@ -221,7 +221,7 @@ CODE_SAMPLE
         }
         return null;
     }
-    private function matchCreateMockMethodCall(Expr $expr): ?\PhpParser\Node\Expr\MethodCall
+    private function matchCreateMockMethodCall(Expr $expr): ?MethodCall
     {
         if (!$expr instanceof MethodCall) {
             return null;
@@ -299,8 +299,8 @@ CODE_SAMPLE
         return $hasChanged ? $classMethod : null;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\StaticCall $callLike
-     * @param \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection $reflection
+     * @param MethodCall|New_|StaticCall $callLike
+     * @param FunctionReflection|MethodReflection $reflection
      */
     private function isConfiguredOrStoredInOwnMethod($callLike, $reflection, string $parameterName): bool
     {
@@ -376,7 +376,7 @@ CODE_SAMPLE
         return $found;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $callLike
+     * @param MethodCall|StaticCall $callLike
      */
     private function isLocalCall($callLike): bool
     {

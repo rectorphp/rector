@@ -193,7 +193,7 @@ CODE_SAMPLE
     /**
      * @param 'ASC'|'DESC' $direction
      */
-    private function buildArrayItem(string $direction, ?\PhpParser\Node\Expr $key): ArrayItem
+    private function buildArrayItem(string $direction, ?Expr $key): ArrayItem
     {
         $classConstFetch = $this->nodeFactory->createClassConstFetch(DoctrineClass::ORDER, (function () use ($direction) {
             switch ($direction) {

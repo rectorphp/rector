@@ -56,7 +56,7 @@ CODE_SAMPLE
     }
     /**
      * @param MethodCall|StaticCall|ClassMethod $node
-     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Stmt\ClassMethod|null
+     * @return MethodCall|StaticCall|ClassMethod|null
      */
     public function refactor(Node $node)
     {
@@ -91,7 +91,7 @@ CODE_SAMPLE
         }
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Stmt\ClassMethod $node
+     * @param MethodCall|StaticCall|ClassMethod $node
      */
     private function processPosition($node, ArgumentRemover $argumentRemover): void
     {
@@ -125,7 +125,7 @@ CODE_SAMPLE
         }
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Stmt\ClassMethod $node
+     * @param MethodCall|StaticCall|ClassMethod $node
      */
     private function removeByName($node, int $position, string $name): void
     {
@@ -144,7 +144,7 @@ CODE_SAMPLE
     }
     /**
      * @param mixed[] $values
-     * @param \PhpParser\Node\Arg|\PhpParser\Node\ArgPlaceholder|\PhpParser\Node\VariadicPlaceholder $arg
+     * @param Arg|ArgPlaceholder|VariadicPlaceholder $arg
      */
     private function isArgumentValueMatch($arg, array $values): bool
     {

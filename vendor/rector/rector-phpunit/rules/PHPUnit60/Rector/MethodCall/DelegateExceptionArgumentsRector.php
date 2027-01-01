@@ -128,7 +128,7 @@ CODE_SAMPLE
     }
     /**
      * @template TCall of StaticCall|MethodCall
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      * @return ($call is MethodCall ? MethodCall : StaticCall)
      */
     private function createFirstArgExtraMethodCall($call)

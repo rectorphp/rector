@@ -118,7 +118,7 @@ final class IsClassMethodUsedAnalyzer
         return (bool) $this->betterNodeFinder->findFirst($class, fn(Node $node): bool => ($node instanceof String_ || $node instanceof InterpolatedStringPart || $node instanceof Concat) && $this->isStringCallable($node, $className, $classMethodName));
     }
     /**
-     * @param \PhpParser\Node\Expr\BinaryOp\Concat|\PhpParser\Node\InterpolatedStringPart|\PhpParser\Node\Scalar\String_ $node
+     * @param Concat|InterpolatedStringPart|String_ $node
      */
     private function isStringCallable($node, string $className, string $classMethodName): bool
     {
@@ -236,7 +236,7 @@ final class IsClassMethodUsedAnalyzer
         $callerType = TypeCombinator::removeNull($this->nodeTypeResolver->getType($callerItem->value));
         return in_array((string) $this->nodeNameResolver->getName($class), $callerType->getObjectClassNames(), \true);
     }
-    private function shouldSkipArrayCallable(Class_ $class, ?\Rector\NodeCollector\ValueObject\ArrayCallable $arrayCallable): bool
+    private function shouldSkipArrayCallable(Class_ $class, ?ArrayCallable $arrayCallable): bool
     {
         if (!$arrayCallable instanceof ArrayCallable) {
             return \true;

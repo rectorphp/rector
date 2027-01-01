@@ -145,7 +145,7 @@ CODE_SAMPLE
         $currentItemType = $this->staticTypeMapper->mapPHPStanPhpDocTypeNodeToPHPStanType($genericTypeNode->genericTypes[0], $param);
         return $currentType->equals(new ObjectType($genericObjectType->getClassName())) && $currentItemType->equals($genericObjectType->getTypes()[0]);
     }
-    private function resolveGenericType(TypeWithClassName $typeWithClassName): ?\PHPStan\Type\Generic\GenericObjectType
+    private function resolveGenericType(TypeWithClassName $typeWithClassName): ?GenericObjectType
     {
         foreach (self::SPL_FIXED_ARRAY_TO_SINGLE as $fixedArrayClass => $singleClass) {
             if ($typeWithClassName->getClassName() === $fixedArrayClass) {

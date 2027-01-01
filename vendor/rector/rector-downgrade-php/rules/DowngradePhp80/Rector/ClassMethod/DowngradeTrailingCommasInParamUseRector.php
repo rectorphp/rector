@@ -100,7 +100,7 @@ CODE_SAMPLE
         return $this->cleanTrailingComma($node, $node->uses);
     }
     /**
-     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param ArrowFunction|Closure|ClassMethod|Function_ $node
      */
     private function processParams($node): ?Node
     {
@@ -111,7 +111,7 @@ CODE_SAMPLE
     }
     /**
      * @template TNode of Closure|ClassMethod|Function_|ArrowFunction
-     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param ArrowFunction|Closure|ClassMethod|Function_ $node
      * @param ClosureUse[]|Param[] $array
      * @return TNode|null
      */

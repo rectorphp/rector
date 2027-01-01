@@ -83,7 +83,7 @@ final class AstResolver
         $this->phpStanNodeScopeResolver = $phpStanNodeScopeResolver;
     }
     /**
-     * @return \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Enum_|\PhpParser\Node\Stmt\Interface_|\PhpParser\Node\Stmt\Trait_|null
+     * @return Class_|Enum_|Interface_|Trait_|null
      */
     public function resolveClassFromName(string $className)
     {
@@ -134,7 +134,7 @@ final class AstResolver
         return $classMethod;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\NullsafeMethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|New_|NullsafeMethodCall|StaticCall $call
      */
     public function resolveClassMethodFromCall($call): ?ClassMethod
     {
@@ -160,7 +160,7 @@ final class AstResolver
         return $this->resolveClassMethod($className, $methodName);
     }
     /**
-     * @return \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Enum_|\PhpParser\Node\Stmt\Interface_|\PhpParser\Node\Stmt\Trait_|null
+     * @return Class_|Enum_|Interface_|Trait_|null
      */
     public function resolveClassFromClassReflection(ClassReflection $classReflection)
     {
@@ -205,7 +205,7 @@ final class AstResolver
         return $traits;
     }
     /**
-     * @return \PhpParser\Node\Param|\PhpParser\Node\Stmt\Property|null
+     * @return Param|Property|null
      */
     public function resolvePropertyFromPropertyReflection(PhpPropertyReflection $phpPropertyReflection)
     {

@@ -80,7 +80,7 @@ final class AssertSameBoolNullToSpecificMethodRector extends AbstractRector
         return null;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     private function renameMethod($node, ConstantWithAssertMethods $constantWithAssertMethods): void
     {

@@ -95,7 +95,7 @@ CODE_SAMPLE
         }
         return $this->processBinaryOp($node);
     }
-    private function processMethodCall(MethodCall $methodCall): ?\PhpParser\Node\Expr\CallLike
+    private function processMethodCall(MethodCall $methodCall): ?CallLike
     {
         if ($methodCall->isPartialFunctionApplication()) {
             return null;
@@ -144,7 +144,7 @@ CODE_SAMPLE
         return $this->isObjectType($node->var, $this->responseObjectType);
     }
     /**
-     * @return \PhpParser\Node\Expr\ClassConstFetch|\PhpParser\Node\Scalar\Int_
+     * @return ClassConstFetch|Int_
      */
     private function convertNumberToConstant(Int_ $int)
     {
@@ -153,7 +153,7 @@ CODE_SAMPLE
         }
         return $this->nodeFactory->createClassConstFetch($this->responseObjectType->getClassName(), SymfonyResponseConstantMap::CODE_TO_CONST[$int->value]);
     }
-    private function processAssertMethodCall(MethodCall $methodCall): ?\PhpParser\Node\Expr\MethodCall
+    private function processAssertMethodCall(MethodCall $methodCall): ?MethodCall
     {
         $args = $methodCall->getArgs();
         if (!isset($args[1])) {
@@ -165,14 +165,14 @@ CODE_SAMPLE
         }
         return $this->literalCallLikeConstFetchReplacer->replaceArgOnPosition($methodCall, 0, ResponseClass::BASIC, SymfonyResponseConstantMap::CODE_TO_CONST);
     }
-    private function processRedirectMethodCall(MethodCall $methodCall): ?\PhpParser\Node\Expr\MethodCall
+    private function processRedirectMethodCall(MethodCall $methodCall): ?MethodCall
     {
         if (!$this->controllerAnalyzer->isController($methodCall->var)) {
             return null;
         }
         return $this->literalCallLikeConstFetchReplacer->replaceArgOnPosition($methodCall, 1, ResponseClass::BASIC, SymfonyResponseConstantMap::CODE_TO_CONST);
     }
-    private function processNew(New_ $new): ?\PhpParser\Node\Expr\New_
+    private function processNew(New_ $new): ?New_
     {
         if (!$this->isObjectType($new->class, $this->responseObjectType)) {
             return null;

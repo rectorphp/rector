@@ -108,7 +108,7 @@ CODE_SAMPLE
         return $expr instanceof NotEqual;
     }
     /**
-     * @param \PhpParser\Node\Expr\BinaryOp\NotEqual|\PhpParser\Node\Expr\BinaryOp\NotIdentical $expr
+     * @param NotEqual|NotIdentical $expr
      */
     private function matchComparedExprAndValueExpr($expr): ComparedExprAndValueExpr
     {

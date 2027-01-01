@@ -123,7 +123,7 @@ CODE_SAMPLE
         }
         return null;
     }
-    private function resolveMethodsCurlyListNode(DoctrineAnnotationTagValueNode $doctrineAnnotationTagValueNode): ?\Rector\BetterPhpDocParser\ValueObject\PhpDoc\DoctrineAnnotation\CurlyListNode
+    private function resolveMethodsCurlyListNode(DoctrineAnnotationTagValueNode $doctrineAnnotationTagValueNode): ?CurlyListNode
     {
         $methodsParameter = $doctrineAnnotationTagValueNode->getValue('methods');
         if ($methodsParameter instanceof ArrayItemNode && $methodsParameter->value instanceof CurlyListNode) {

@@ -102,7 +102,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param FuncCall|MethodCall|StaticCall $call
      */
     private function isDispatchCall($call): bool
     {
@@ -112,7 +112,7 @@ CODE_SAMPLE
         return $call->name instanceof Identifier && $this->isName($call->name, 'dispatch');
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param FuncCall|MethodCall|StaticCall $call
      */
     private function processCall($call): bool
     {

@@ -56,7 +56,7 @@ final class SafeLeftTypeBooleanAndOrAnalyzer
         $this->nodeNameResolver = $nodeNameResolver;
     }
     /**
-     * @param \PhpParser\Node\Expr\BinaryOp\BooleanAnd|\PhpParser\Node\Expr\BinaryOp\BooleanOr $booleanAnd
+     * @param BooleanAnd|BooleanOr $booleanAnd
      */
     public function isSafe($booleanAnd): bool
     {
@@ -90,7 +90,7 @@ final class SafeLeftTypeBooleanAndOrAnalyzer
         });
     }
     /**
-     * @param \PhpParser\Node\Expr\BinaryOp\BooleanAnd|\PhpParser\Node\Expr\BinaryOp\BooleanOr $booleanAnd
+     * @param BooleanAnd|BooleanOr $booleanAnd
      */
     private function isThisInstanceofInClosure($booleanAnd): bool
     {

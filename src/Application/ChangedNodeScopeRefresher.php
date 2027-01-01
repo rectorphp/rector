@@ -292,7 +292,7 @@ final class ChangedNodeScopeRefresher
         throw new ShouldNotHappenException($errorMessage);
     }
     /**
-     * @param \PhpParser\Node\Attribute|\PhpParser\Node\AttributeGroup $node
+     * @param Attribute|AttributeGroup $node
      */
     private function setLineAttributesOnClass(Class_ $class, $node): void
     {

@@ -18,6 +18,8 @@ use Rector\BetterPhpDocParser\PhpDoc\SpacelessPhpDocTagNode;
 use Rector\BetterPhpDocParser\ValueObject\PhpDocAttributeKey;
 use Rector\CodingStyle\ClassNameImport\ClassNameImportSkipper;
 use Rector\CodingStyle\ClassNameImport\PartialNameImporter;
+use Rector\Configuration\Option;
+use Rector\Configuration\Parameter\SimpleParameterProvider;
 use Rector\Exception\ShouldNotHappenException;
 use Rector\PhpParser\Node\FileNode;
 use Rector\StaticTypeMapper\PhpDocParser\IdentifierPhpDocTypeMapper;
@@ -94,16 +96,20 @@ final class NameImportingPhpDocNodeVisitor extends AbstractNodeVisitor
         $staticType = $this->identifierPhpDocTypeMapper->mapIdentifierTypeNode($node, $this->currentPhpParserNode);
         $isAliased = $staticType instanceof AliasedObjectType;
         $staticType = $this->resolveFullyQualified($staticType);
+        $file = $this->currentFileProvider->getFile();
+        if (!$file instanceof File) {
+            return null;
+        }
+        // the new class might not be installed yet
+        if (!$staticType instanceof FullyQualifiedObjectType && $this->isAddedClassName($node->name, $file) && !$this->isUnimportedDocblockShortName($node->name, $file)) {
+            $staticType = new FullyQualifiedObjectType(ltrim($node->name, '\\'));
+        }
         if (!$staticType instanceof FullyQualifiedObjectType) {
             return null;
         }
         $isPartialImport = $this->partialNameImporter->isPartialImport($staticType->getClassName());
         // only a partial import can change a short name; explicit alias is kept
         if ($isPartialImport ? $isAliased : $isShortName) {
-            return null;
-        }
-        $file = $this->currentFileProvider->getFile();
-        if (!$file instanceof File) {
             return null;
         }
         return $this->processFqnNameImport($this->currentPhpParserNode, $node, $staticType, $file);
@@ -129,6 +135,9 @@ final class NameImportingPhpDocNodeVisitor extends AbstractNodeVisitor
     }
     private function processFqnNameImport(PhpParserNode $phpParserNode, IdentifierTypeNode $identifierTypeNode, FullyQualifiedObjectType $fullyQualifiedObjectType, File $file): ?IdentifierTypeNode
     {
+        if (!SimpleParameterProvider::provideBoolParameter(Option::AUTO_IMPORT_NAMES) && !$this->isAddedClassName($identifierTypeNode->name, $file)) {
+            return null;
+        }
         $parentNode = $identifierTypeNode->getAttribute(PhpDocAttributeKey::PARENT);
         if ($parentNode instanceof WeakReference) {
             $parentNode = $parentNode->get();
@@ -174,6 +183,28 @@ final class NameImportingPhpDocNodeVisitor extends AbstractNodeVisitor
             return $newNode;
         }
         return null;
+    }
+    /**
+     * Names added by rules are not in the original file
+     */
+    private function isAddedClassName(string $name, File $file): bool
+    {
+        if (strncmp($name, '\\', strlen('\\')) !== 0 || substr_count($name, '\\') === 1) {
+            return \false;
+        }
+        return Strings::match($file->getOriginalFileContent(), '#' . preg_quote($name, '#') . '(?![\w\x80-\xff\\\\])#i') === null;
+    }
+    /**
+     * A short name without import in an original docblock is another class, importing would change its meaning
+     */
+    private function isUnimportedDocblockShortName(string $name, File $file): bool
+    {
+        $shortName = preg_quote((string) Strings::after($name, '\\', -1), '#');
+        $originalFileContent = $file->getOriginalFileContent();
+        if (Strings::match($originalFileContent, '#^use\s[^;]*\b' . $shortName . 's*[;,}]#mi') !== null) {
+            return \false;
+        }
+        return Strings::match($originalFileContent, '#\*[^\n]*@[^\n]*(?<![\w\\\\$])' . $shortName . '(?![\w\\\\])#i') !== null;
     }
     private function shouldImport(FileNode $fileNode, IdentifierTypeNode $newNode, IdentifierTypeNode $identifierTypeNode, FullyQualifiedObjectType $fullyQualifiedObjectType): bool
     {
@@ -223,7 +254,7 @@ final class NameImportingPhpDocNodeVisitor extends AbstractNodeVisitor
         $doctrineAnnotationTagValueNode->identifierTypeNode = $shortentedIdentifierTypeNode;
         $doctrineAnnotationTagValueNode->markAsChanged();
     }
-    private function enterSpacelessPhpDocTagNode(SpacelessPhpDocTagNode $spacelessPhpDocTagNode): ?\Rector\BetterPhpDocParser\PhpDoc\SpacelessPhpDocTagNode
+    private function enterSpacelessPhpDocTagNode(SpacelessPhpDocTagNode $spacelessPhpDocTagNode): ?SpacelessPhpDocTagNode
     {
         if (!$spacelessPhpDocTagNode->value instanceof DoctrineAnnotationTagValueNode) {
             return null;

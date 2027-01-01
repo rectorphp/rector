@@ -89,7 +89,7 @@ CODE_SAMPLE
         return PhpVersion::PHP_70;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param ClassMethod|Function_ $node
      */
     private function shouldSkip($node, Scope $scope): bool
     {

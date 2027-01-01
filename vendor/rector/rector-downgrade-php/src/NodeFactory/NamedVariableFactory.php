@@ -20,7 +20,7 @@ final class NamedVariableFactory
         $this->variableNaming = $variableNaming;
     }
     /**
-     * @param \PhpParser\Node\Expr\Ternary|\PhpParser\Node\Stmt\Expression|\PhpParser\Node\Stmt\Return_ $expression
+     * @param Ternary|Expression|Return_ $expression
      */
     public function createVariable(string $variableName, $expression): Variable
     {

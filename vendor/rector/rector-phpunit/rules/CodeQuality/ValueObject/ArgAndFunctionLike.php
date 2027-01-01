@@ -14,11 +14,11 @@ final class ArgAndFunctionLike
     private Arg $arg;
     /**
      * @readonly
-     * @var \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure
+     * @var ArrowFunction|Closure
      */
     private $functionLike;
     /**
-     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure $functionLike
+     * @param ArrowFunction|Closure $functionLike
      */
     public function __construct(Arg $arg, $functionLike)
     {
@@ -30,7 +30,7 @@ final class ArgAndFunctionLike
         return $this->arg;
     }
     /**
-     * @return \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure
+     * @return ArrowFunction|Closure
      */
     public function getFunctionLike()
     {

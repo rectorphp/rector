@@ -68,7 +68,7 @@ CODE_SAMPLE
     }
     /**
      * @param  ArrayDimFetch|Assign|FuncCall|Isset_|Unset_|Variable  $node
-     * @return \PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Stmt\Expression|null
+     * @return StaticCall|Expression|null
      */
     public function refactor(Node $node)
     {

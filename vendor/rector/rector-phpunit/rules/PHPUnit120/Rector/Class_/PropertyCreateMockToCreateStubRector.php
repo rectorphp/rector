@@ -155,7 +155,7 @@ CODE_SAMPLE
         return !$setUpClassMethod instanceof ClassMethod;
     }
     /**
-     * @return \PhpParser\Node\IntersectionType|\PhpParser\Node\Name\FullyQualified
+     * @return IntersectionType|FullyQualified
      */
     private function updatePropertyType(?Node $node)
     {

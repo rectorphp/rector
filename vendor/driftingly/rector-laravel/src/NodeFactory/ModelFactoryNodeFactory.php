@@ -65,7 +65,7 @@ final class ModelFactoryNodeFactory
         return $class;
     }
     /**
-     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure $callable
+     * @param ArrowFunction|Closure $callable
      */
     public function createDefinition($callable): ClassMethod
     {
@@ -108,7 +108,7 @@ final class ModelFactoryNodeFactory
         return $this->createPublicMethod('configure', [$return]);
     }
     /**
-     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure $callable
+     * @param ArrowFunction|Closure $callable
      */
     public function appendConfigure(ClassMethod $classMethod, string $name, $callable): void
     {

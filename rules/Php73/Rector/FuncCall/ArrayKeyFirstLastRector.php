@@ -286,7 +286,7 @@ CODE_SAMPLE
     }
     /**
      * Methods of a trait, a parent class or a child class can move the pointer of the property too
-     * @param \PhpParser\Node\Expr\PropertyFetch|\PhpParser\Node\Expr\StaticPropertyFetch $propertyFetch
+     * @param PropertyFetch|StaticPropertyFetch $propertyFetch
      */
     private function isPropertyPointerMovableOutsideClass(ClassReflection $classReflection, $propertyFetch): bool
     {
@@ -303,7 +303,7 @@ CODE_SAMPLE
         return !$phpPropertyReflection->isPrivate() && !$classReflection->isFinalByKeyword();
     }
     /**
-     * @param \PhpParser\Node\Expr\PropertyFetch|\PhpParser\Node\Expr\StaticPropertyFetch $propertyFetch
+     * @param PropertyFetch|StaticPropertyFetch $propertyFetch
      */
     private function isLocalPropertyFetch($propertyFetch): bool
     {

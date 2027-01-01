@@ -51,7 +51,7 @@ final class AddReturnTypeFromCast
     }
     /**
      * @template TFunctionLike of ClassMethod|Function_
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      * @return TFunctionLike|null
      */
     public function add($functionLike, Scope $scope)
@@ -84,7 +84,7 @@ final class AddReturnTypeFromCast
     }
     /**
      * @template TFunctionLike of ClassMethod|Function_
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      * @return TFunctionLike|null
      */
     private function addObjectReturnType($functionLike)

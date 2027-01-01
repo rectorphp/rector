@@ -179,7 +179,7 @@ CODE_SAMPLE
     }
     /**
      * @param Expr[] $exprs
-     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall
+     * @return MethodCall|StaticCall
      */
     private function createAssertCall(string $methodName, array $exprs, bool $useStaticAssert)
     {

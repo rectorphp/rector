@@ -83,7 +83,7 @@ CODE_SAMPLE
         }
         return null;
     }
-    private function refactorArrayMap(FuncCall $funcCall): ?\PhpParser\Node\Expr\FuncCall
+    private function refactorArrayMap(FuncCall $funcCall): ?FuncCall
     {
         $secondArg = $funcCall->getArgs()[1];
         if (!$this->collectionTypeDetector->isCollectionType($secondArg->value)) {

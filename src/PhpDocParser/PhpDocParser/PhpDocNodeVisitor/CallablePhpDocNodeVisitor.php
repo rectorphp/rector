@@ -20,7 +20,7 @@ final class CallablePhpDocNodeVisitor extends AbstractNodeVisitor
         $this->callable = $callable;
     }
     /**
-     * @return int|\PHPStan\PhpDocParser\Ast\Node|null
+     * @return int|Node|null
      */
     public function enterNode(Node $node)
     {

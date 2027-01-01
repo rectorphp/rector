@@ -117,7 +117,7 @@ CODE_SAMPLE
     }
     /**
      * A string callable is always resolved from the global namespace
-     * @return \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\StaticCall
+     * @return FuncCall|StaticCall
      */
     private function createFirstClassCallable(FuncCall $funcCall, string $callable)
     {

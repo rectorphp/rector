@@ -37,7 +37,7 @@ final class NullableObjectAssignCollector
         $this->nodeTypeResolver = $nodeTypeResolver;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Foreach_ $stmtsAware
+     * @param ClassMethod|Foreach_ $stmtsAware
      */
     public function collect($stmtsAware): VariableNameToTypeCollection
     {

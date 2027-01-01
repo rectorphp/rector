@@ -110,7 +110,7 @@ CODE_SAMPLE
         return null;
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param FuncCall|StaticCall $node
      */
     private function shouldSkip(ClassMethod $classMethod, $node, Scope $scope): bool
     {

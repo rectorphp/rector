@@ -177,7 +177,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Foreach_ $stmtsAware
+     * @param ClassMethod|Foreach_ $stmtsAware
      */
     private function isVariableUsedAsPartOfMethodCall($stmtsAware, string $variableName): bool
     {
@@ -191,7 +191,7 @@ CODE_SAMPLE
         return \false;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Foreach_ $stmtsAware
+     * @param ClassMethod|Foreach_ $stmtsAware
      */
     private function isUsedMoreOftenThanInCallLikeArgs($stmtsAware, string $variableName): bool
     {
@@ -216,7 +216,7 @@ CODE_SAMPLE
     }
     /**
      * @return CallLike[]
-     * @param \PhpParser\Node\Stmt|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Foreach_ $node
+     * @param Stmt|ClassMethod|Foreach_ $node
      */
     private function findCallLikes($node): array
     {
@@ -224,7 +224,7 @@ CODE_SAMPLE
         return array_filter($callLikes, fn(CallLike $callLike): bool => !$callLike->isPartialFunctionApplication());
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Foreach_ $stmtsAware
+     * @param ClassMethod|Foreach_ $stmtsAware
      */
     private function isUsedInClosure($stmtsAware, string $variableName): bool
     {
@@ -238,7 +238,7 @@ CODE_SAMPLE
         return \false;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Foreach_ $stmtsAware
+     * @param ClassMethod|Foreach_ $stmtsAware
      */
     private function isUsedInAssertCall($stmtsAware, string $variableName): bool
     {

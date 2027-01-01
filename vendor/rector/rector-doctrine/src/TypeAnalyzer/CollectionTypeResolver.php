@@ -87,7 +87,7 @@ final class CollectionTypeResolver
         return null;
     }
     /**
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Property $property
+     * @param Param|Property $property
      */
     public function hasIndexBy($property): bool
     {

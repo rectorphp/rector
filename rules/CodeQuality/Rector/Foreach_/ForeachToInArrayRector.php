@@ -170,7 +170,7 @@ CODE_SAMPLE
         return !$ifCondition instanceof Equal;
     }
     /**
-     * @param \PhpParser\Node\Expr\BinaryOp\Equal|\PhpParser\Node\Expr\BinaryOp\Identical $binaryOp
+     * @param Equal|Identical $binaryOp
      */
     private function matchNodes($binaryOp, Expr $expr): ?TwoNodeMatch
     {
@@ -188,7 +188,7 @@ CODE_SAMPLE
         return $this->valueResolver->isTrueOrFalse($ifStatement->expr);
     }
     /**
-     * @param \PhpParser\Node\Expr\BinaryOp\Equal|\PhpParser\Node\Expr\BinaryOp\Identical $binaryOp
+     * @param Equal|Identical $binaryOp
      */
     private function createInArrayFunction(Expr $expr, $binaryOp, Foreach_ $foreach): FuncCall
     {

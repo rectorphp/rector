@@ -125,7 +125,7 @@ final class CommandInvokeParamsFactory
         return !$this->valueResolver->isValue($expr, '');
     }
     /**
-     * @param \Rector\Symfony\Symfony73\ValueObject\CommandArgument|\Rector\Symfony\Symfony73\ValueObject\CommandOption $commandArgumentOrOption
+     * @param CommandArgument|CommandOption $commandArgumentOrOption
      */
     private function decorateParamType(Param $argumentParam, $commandArgumentOrOption): void
     {

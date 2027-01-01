@@ -102,7 +102,7 @@ CODE_SAMPLE
         return new BooleanNot($funcCall);
     }
     /**
-     * @param \PhpParser\Node\Expr\BinaryOp\Equal|\PhpParser\Node\Expr\BinaryOp\Identical|\PhpParser\Node\Expr\BinaryOp\NotEqual|\PhpParser\Node\Expr\BinaryOp\NotIdentical $binaryOp
+     * @param Equal|Identical|NotEqual|NotIdentical $binaryOp
      */
     private function refactorComparison($binaryOp): ?Node
     {

@@ -18,7 +18,7 @@ use PHPStan\Type\VerbosityLevel;
 use Rector\Exception\ShouldNotHappenException;
 final class DefaultParameterValueResolver
 {
-    public function resolveFromParameterReflection(ParameterReflection $parameterReflection): ?\PhpParser\Node\Expr
+    public function resolveFromParameterReflection(ParameterReflection $parameterReflection): ?Expr
     {
         $defaultValueType = $parameterReflection->getDefaultValue();
         if (!$defaultValueType instanceof Type) {
@@ -30,7 +30,7 @@ final class DefaultParameterValueResolver
         return $this->resolveValueFromType($defaultValueType);
     }
     /**
-     * @return \PhpParser\Node\Expr|\PhpParser\Node\Expr\ConstFetch
+     * @return Expr|ConstFetch
      */
     private function resolveValueFromType(Type $constantType)
     {

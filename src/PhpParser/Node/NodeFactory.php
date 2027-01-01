@@ -205,7 +205,7 @@ final class NodeFactory
      * @api
      *
      * @param mixed[] $arguments
-     * @param \PhpParser\Node\Expr|string $exprOrVariableName
+     * @param Expr|string $exprOrVariableName
      */
     public function createMethodCall($exprOrVariableName, string $method, array $arguments = []): MethodCall
     {
@@ -213,7 +213,7 @@ final class NodeFactory
         return $this->builderFactory->methodCall($callerExpr, $method, $arguments);
     }
     /**
-     * @param \PhpParser\Node\Expr|string $variableNameOrExpr
+     * @param Expr|string $variableNameOrExpr
      */
     public function createPropertyFetch($variableNameOrExpr, string $property): PropertyFetch
     {
@@ -425,7 +425,7 @@ final class NodeFactory
     }
     /**
      * @param string|ObjectReference::* $className
-     * @return \PhpParser\Node\Name|\PhpParser\Node\Name\FullyQualified
+     * @return Name|FullyQualified
      */
     private function createName(string $className)
     {
@@ -435,8 +435,8 @@ final class NodeFactory
         return new FullyQualified($className);
     }
     /**
-     * @param \PhpParser\Node\Expr|string $exprOrVariableName
-     * @return \PhpParser\Node\Expr|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\PropertyFetch|\PhpParser\Node\Expr\StaticPropertyFetch|\PhpParser\Node\Expr\Variable
+     * @param Expr|string $exprOrVariableName
+     * @return Expr|MethodCall|PropertyFetch|StaticPropertyFetch|Variable
      */
     private function createMethodCaller($exprOrVariableName)
     {

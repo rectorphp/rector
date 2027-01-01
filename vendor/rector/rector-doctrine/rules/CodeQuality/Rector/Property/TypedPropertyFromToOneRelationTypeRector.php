@@ -106,7 +106,7 @@ CODE_SAMPLE
     /**
      * @param Property $node
      */
-    public function refactor(Node $node): ?\PhpParser\Node\Stmt\Property
+    public function refactor(Node $node): ?Property
     {
         if ($node->type !== null) {
             return null;
@@ -148,7 +148,7 @@ CODE_SAMPLE
         return PhpVersion::PHP_74;
     }
     /**
-     * @param \PhpParser\Node\ComplexType|\PhpParser\Node\Identifier|\PhpParser\Node\Name $typeNode
+     * @param ComplexType|Identifier|Name $typeNode
      */
     private function completePropertyTypeOrVarDoc(Type $propertyType, $typeNode, Property $property): void
     {

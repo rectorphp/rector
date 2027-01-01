@@ -27,7 +27,7 @@ final class RegexMatcher
      */
     private const ALL_MODIFIERS_VALUES = ['i', 'm', 's', 'x', 'e', 'A', 'D', 'S', 'U', 'X', 'J', 'u'];
     /**
-     * @return \PhpParser\Node\Expr\BinaryOp\Concat|\PhpParser\Node\Scalar\InterpolatedString|\PhpParser\Node\Scalar\String_|null
+     * @return Concat|InterpolatedString|String_|null
      */
     public function resolvePatternExpressionWithoutEIfFound(Expr $expr)
     {

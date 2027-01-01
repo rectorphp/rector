@@ -40,8 +40,8 @@ final class YieldTypeResolver
     }
     /**
      * @param array<Yield_|YieldFrom> $yieldNodes
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
-     * @return \Rector\StaticTypeMapper\ValueObject\Type\FullyQualifiedGenericObjectType|\Rector\StaticTypeMapper\ValueObject\Type\FullyQualifiedObjectType
+     * @param ClassMethod|Function_ $functionLike
+     * @return FullyQualifiedGenericObjectType|FullyQualifiedObjectType
      */
     public function resolveFromYieldNodes(array $yieldNodes, $functionLike)
     {
@@ -54,7 +54,7 @@ final class YieldTypeResolver
         return new FullyQualifiedGenericObjectType($className, [$yieldedTypes]);
     }
     /**
-     * @param \PhpParser\Node\Expr\Yield_|\PhpParser\Node\Expr\YieldFrom $yield
+     * @param Yield_|YieldFrom $yield
      */
     private function resolveYieldValue($yield): ?Expr
     {
@@ -85,7 +85,7 @@ final class YieldTypeResolver
         return $yieldedTypes;
     }
     /**
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param Closure|ClassMethod|Function_ $functionLike
      */
     private function resolveClassName($functionLike): string
     {

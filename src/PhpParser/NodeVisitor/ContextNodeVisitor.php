@@ -355,7 +355,7 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements NodeTypeDe
         }
     }
     /**
-     * @param \PhpParser\Node\ComplexType|\PhpParser\Node\Identifier|\PhpParser\Node\Name|null $type
+     * @param ComplexType|Identifier|Name|null $type
      */
     private function isCallableType($type): bool
     {
@@ -365,7 +365,7 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements NodeTypeDe
         return $type instanceof Identifier && $type->toLowerString() === 'callable';
     }
     /**
-     * @param \PhpParser\Node\ComplexType|\PhpParser\Node\Identifier|\PhpParser\Node\Name|null $type
+     * @param ComplexType|Identifier|Name|null $type
      */
     private function isArrayNotAcceptingClosureType($type): bool
     {
@@ -446,7 +446,7 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements NodeTypeDe
     /**
      * Event handlers are removed by identity, e.g. Yii's off() or Symfony's removeListener() compare with ===.
      * An array callable is equal by value, each first class callable is a new Closure, so keep the array.
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\NullsafeMethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|NullsafeMethodCall|StaticCall $call
      */
     private function processEventHandlerArgs($call): void
     {
@@ -507,7 +507,7 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements NodeTypeDe
         }
     }
     /**
-     * @param \PhpParser\Node\Stmt\Else_|\PhpParser\Node\Stmt\ElseIf_|\PhpParser\Node\Stmt\If_ $node
+     * @param Else_|ElseIf_|If_ $node
      */
     private function processContextInIf($node): void
     {
@@ -518,7 +518,7 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements NodeTypeDe
         }
     }
     /**
-     * @param \PhpParser\Node\Stmt\Do_|\PhpParser\Node\Stmt\For_|\PhpParser\Node\Stmt\Foreach_|\PhpParser\Node\Stmt\Switch_|\PhpParser\Node\Stmt\While_ $node
+     * @param Do_|For_|Foreach_|Switch_|While_ $node
      */
     private function processContextInLoop($node): void
     {

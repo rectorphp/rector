@@ -84,7 +84,7 @@ CODE_SAMPLE
     }
     /**
      * @param MethodCall|StaticCall $node
-     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|null
+     * @return MethodCall|StaticCall|null
      */
     public function refactor(Node $node)
     {
@@ -101,7 +101,7 @@ CODE_SAMPLE
     }
     /**
      * @template TCall of MethodCall|StaticCall
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      * @return ($node is MethodCall ? MethodCall : StaticCall)|null
      */
     private function replaceExceptionWith($node, string $exceptionClass, string $explicitMethod)

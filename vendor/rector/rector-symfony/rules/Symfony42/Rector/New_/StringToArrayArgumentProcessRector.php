@@ -87,7 +87,7 @@ CODE_SAMPLE
     }
     /**
      * @template TNode of New_|MethodCall
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_ $node
+     * @param MethodCall|New_ $node
      * @return TNode|null
      */
     private function processArgumentPosition($node, int $argumentPosition)
@@ -123,7 +123,7 @@ CODE_SAMPLE
         return in_array($methodName, self::EXCLUDED_PROCESS_METHOD_CALLS, \true);
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_ $expr
+     * @param MethodCall|New_ $expr
      */
     private function processStringType($expr, int $argumentPosition, Expr $firstArgumentExpr): bool
     {

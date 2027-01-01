@@ -147,7 +147,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\StaticCall $callLike
+     * @param MethodCall|New_|StaticCall $callLike
      */
     private function shouldSkipCall($callLike): bool
     {
@@ -163,7 +163,7 @@ CODE_SAMPLE
         return !$this->hasStringOrNumberArguments($callLike);
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\StaticCall $callLike
+     * @param MethodCall|New_|StaticCall $callLike
      */
     private function hasStringOrNumberArguments($callLike): bool
     {
@@ -181,7 +181,7 @@ CODE_SAMPLE
         return \false;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|New_|StaticCall $call
      */
     private function isInTestClass($call): bool
     {

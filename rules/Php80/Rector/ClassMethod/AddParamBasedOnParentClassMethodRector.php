@@ -239,7 +239,7 @@ CODE_SAMPLE
         return $hasChanged;
     }
     /**
-     * @return \PhpParser\Node\ComplexType|\PhpParser\Node\Identifier|\PhpParser\Node\Name|null
+     * @return ComplexType|Identifier|Name|null
      */
     private function resolveParamType(?ExtendedParameterReflection $extendedParameterReflection)
     {

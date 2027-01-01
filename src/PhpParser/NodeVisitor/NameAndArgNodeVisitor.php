@@ -68,7 +68,7 @@ final class NameAndArgNodeVisitor extends NodeVisitorAbstract implements NodeTyp
         return null;
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\NullsafeMethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param FuncCall|MethodCall|NullsafeMethodCall|StaticCall $call
      */
     private function markTranslatedText($call): void
     {

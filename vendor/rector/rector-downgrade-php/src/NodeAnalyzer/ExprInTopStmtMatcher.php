@@ -34,9 +34,9 @@ final class ExprInTopStmtMatcher
     }
     /**
      * @param callable(Node $node): bool $filter
-     * @param \PhpParser\Node|\PhpParser\Node\Stmt\Echo_|\PhpParser\Node\Stmt\Expression|\PhpParser\Node\Stmt\Return_|\PhpParser\Node\Stmt\Switch_ $stmt
+     * @param Node|Echo_|Expression|Return_|Switch_ $stmt
      */
-    public function match($stmt, callable $filter): ?\PhpParser\Node\Expr
+    public function match($stmt, callable $filter): ?Expr
     {
         if ($stmt instanceof Closure) {
             return null;
@@ -71,7 +71,7 @@ final class ExprInTopStmtMatcher
     }
     /**
      * @param callable(Node $node): bool $filter
-     * @param \PhpParser\Node|\PhpParser\Node\Stmt\Echo_|\PhpParser\Node\Stmt\Expression|\PhpParser\Node\Stmt\Return_|\PhpParser\Node\Stmt\Switch_ $stmt
+     * @param Node|Echo_|Expression|Return_|Switch_ $stmt
      */
     private function resolveOnReturnOrExpression($stmt, callable $filter): ?Expr
     {
@@ -86,7 +86,7 @@ final class ExprInTopStmtMatcher
     /**
      * @param Expr[]|Expr $exprs
      * @param callable(Node $node): bool $filter
-     * @param \PhpParser\Node|\PhpParser\Node\Stmt\Echo_|\PhpParser\Node\Stmt\Expression|\PhpParser\Node\Stmt\Return_|\PhpParser\Node\Stmt\Switch_ $stmt
+     * @param Node|Echo_|Expression|Return_|Switch_ $stmt
      */
     private function resolveExpr($stmt, $exprs, callable $filter): ?Expr
     {
@@ -106,9 +106,9 @@ final class ExprInTopStmtMatcher
     }
     /**
      * @param callable(Node $node): bool $filter
-     * @param \PhpParser\Node|\PhpParser\Node\Stmt\Echo_|\PhpParser\Node\Stmt\Expression|\PhpParser\Node\Stmt\Return_|\PhpParser\Node\Stmt\Switch_ $stmt
+     * @param Node|Echo_|Expression|Return_|Switch_ $stmt
      */
-    private function resolveFromChildCond($stmt, callable $filter): ?\PhpParser\Node\Expr
+    private function resolveFromChildCond($stmt, callable $filter): ?Expr
     {
         if (!$stmt instanceof If_ && !$stmt instanceof Switch_) {
             return null;

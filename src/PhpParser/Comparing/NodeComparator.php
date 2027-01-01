@@ -31,7 +31,7 @@ final class NodeComparator
         $content = $this->betterStandardPrinter->print($node);
         return trim($content);
     }
-    public function areNodesEqual(?\PhpParser\Node $firstNode, ?\PhpParser\Node $secondNode): bool
+    public function areNodesEqual(?Node $firstNode, ?Node $secondNode): bool
     {
         if (!$firstNode instanceof Node || !$secondNode instanceof Node) {
             return \false;

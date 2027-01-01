@@ -139,7 +139,7 @@ CODE_SAMPLE
 )]);
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $createMockCall
+     * @param MethodCall|StaticCall $createMockCall
      */
     private function resolveMockedClass($createMockCall): ?string
     {

@@ -66,7 +66,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @return \PhpParser\Node\InterpolatedStringPart|\PhpParser\Node\Scalar\String_|null
+     * @return InterpolatedStringPart|String_|null
      */
     private function resolveHead(Expr $expr)
     {

@@ -25,7 +25,7 @@ final class ControllerAnalyzer
         $this->reflectionResolver = $reflectionResolver;
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Stmt\Class_ $node
+     * @param Expr|Class_ $node
      */
     public function isController($node): bool
     {

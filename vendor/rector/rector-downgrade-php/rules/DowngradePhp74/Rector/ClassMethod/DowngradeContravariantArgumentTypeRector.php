@@ -126,7 +126,7 @@ CODE_SAMPLE
         return null;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      */
     private function isNullableParam(Param $param, $functionLike): bool
     {
@@ -148,7 +148,7 @@ CODE_SAMPLE
         return $this->getDifferentParamTypeFromAncestorClass($param, $functionLike) !== null;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      */
     private function getDifferentParamTypeFromAncestorClass(Param $param, $functionLike): ?string
     {
@@ -226,7 +226,7 @@ CODE_SAMPLE
         return null;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      */
     private function refactorParam(Param $param, $functionLike): void
     {
@@ -238,7 +238,7 @@ CODE_SAMPLE
         $this->hasChanged = \true;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      */
     private function decorateWithDocBlock($functionLike, Param $param): void
     {

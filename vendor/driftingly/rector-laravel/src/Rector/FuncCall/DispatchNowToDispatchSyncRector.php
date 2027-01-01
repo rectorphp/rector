@@ -65,7 +65,7 @@ CODE_SAMPLE
     }
     /**
      * @param  FuncCall|MethodCall|StaticCall  $node
-     * @return \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|null
+     * @return FuncCall|MethodCall|StaticCall|null
      */
     public function refactor(Node $node)
     {
@@ -102,7 +102,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param FuncCall|MethodCall|StaticCall $call
      */
     private function isShouldQueueArg($call): bool
     {
@@ -110,7 +110,7 @@ CODE_SAMPLE
         return $jobArg instanceof Arg && !$jobArg->unpack && $this->isShouldQueue($jobArg->value);
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Name $job
+     * @param Expr|Name $job
      */
     private function isShouldQueue($job): bool
     {

@@ -50,7 +50,7 @@ final class DeadVarTagValueNodeAnalyzer
         $this->reflectionResolver = $reflectionResolver;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassConst|\PhpParser\Node\Stmt\Expression|\PhpParser\Node\Stmt\Property $node
+     * @param ClassConst|Expression|Property $node
      */
     public function isDead(VarTagValueNode $varTagValueNode, $node): bool
     {

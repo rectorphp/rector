@@ -15,7 +15,7 @@ final class ExpectMatcherManipulator
      * Checks another value with another matcher, negated with "not" when asked
      *
      * @param Arg[] $args
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall $valueCall
+     * @param FuncCall|MethodCall $valueCall
      */
     public function replace(MethodCall $matcher, $valueCall, Expr $value, string $name, array $args, bool $isNegated): void
     {

@@ -24,7 +24,7 @@ final class CarbonCallFactory
      */
     private const STATIC_DATE_REGEX = '#now|yesterday|today|tomorrow#';
     /**
-     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall
+     * @return MethodCall|StaticCall
      */
     public function createFromDateTimeString(FullyQualified $carbonFullyQualified, String_ $string)
     {
@@ -66,7 +66,7 @@ final class CarbonCallFactory
         return new StaticCall($carbonFullyQualified, new Identifier($startDate));
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $carbonCall
+     * @param MethodCall|StaticCall $carbonCall
      */
     private function createModifyMethodCall($carbonCall, Int_ $int, string $unit, string $operator): ?MethodCall
     {
@@ -124,7 +124,7 @@ final class CarbonCallFactory
     }
     /**
      * @param MethodCall[] $callStack
-     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall
+     * @return MethodCall|StaticCall
      */
     private function rebuildCallStack(StaticCall $staticCall, array $callStack)
     {

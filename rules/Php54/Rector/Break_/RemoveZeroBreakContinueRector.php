@@ -100,7 +100,7 @@ CODE_SAMPLE
     }
     /**
      * @template TNode of Break_|Continue_
-     * @param \PhpParser\Node\Stmt\Break_|\PhpParser\Node\Stmt\Continue_ $stmt
+     * @param Break_|Continue_ $stmt
      * @return TNode|null
      */
     private function processVariableNum($stmt, Variable $numVariable)

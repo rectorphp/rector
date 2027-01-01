@@ -28,7 +28,7 @@ final class IdentifierManipulator
     }
     /**
      * @param array<string, string> $renameMethodMap
-     * @param \PhpParser\Node\Expr\ClassConstFetch|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\PropertyFetch|\PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Stmt\ClassMethod $node
+     * @param ClassConstFetch|MethodCall|PropertyFetch|StaticCall|ClassMethod $node
      */
     public function renameNodeWithMap($node, array $renameMethodMap): bool
     {
@@ -46,7 +46,7 @@ final class IdentifierManipulator
         return \false;
     }
     /**
-     * @param \PhpParser\Node\Expr\ClassConstFetch|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\PropertyFetch|\PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Stmt\ClassMethod $node
+     * @param ClassConstFetch|MethodCall|PropertyFetch|StaticCall|ClassMethod $node
      */
     private function resolveOldMethodName($node): ?string
     {

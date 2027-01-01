@@ -33,8 +33,8 @@ final class ArgumentAddingScope
         $this->nodeNameResolver = $nodeNameResolver;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $expr
-     * @param \Rector\Arguments\ValueObject\ArgumentAdder|\Rector\Arguments\ValueObject\ArgumentAdderWithoutDefaultValue $argumentAdder
+     * @param MethodCall|StaticCall $expr
+     * @param ArgumentAdder|ArgumentAdderWithoutDefaultValue $argumentAdder
      */
     public function isInCorrectScope($expr, $argumentAdder): bool
     {

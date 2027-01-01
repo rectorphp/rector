@@ -45,8 +45,8 @@ final class ArrowFunctionAndClosureFirstClassCallableGuard
         $this->nodeNameResolver = $nodeNameResolver;
     }
     /**
-     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure $arrowFunctionOrClosure
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $callLike
+     * @param ArrowFunction|Closure $arrowFunctionOrClosure
+     * @param FuncCall|MethodCall|StaticCall $callLike
      */
     public function shouldSkip($arrowFunctionOrClosure, $callLike, Scope $scope): bool
     {
@@ -110,7 +110,7 @@ final class ArrowFunctionAndClosureFirstClassCallableGuard
         return count($parameters) !== count($args);
     }
     /**
-     * @param \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection $reflection
+     * @param FunctionReflection|MethodReflection $reflection
      */
     private function isBuiltinReflection($reflection): bool
     {
@@ -121,7 +121,7 @@ final class ArrowFunctionAndClosureFirstClassCallableGuard
     }
     /**
      * @param Param[] $params
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $expr
+     * @param FuncCall|MethodCall|StaticCall $expr
      */
     private function isDependantMethod($expr, array $params): bool
     {
@@ -145,7 +145,7 @@ final class ArrowFunctionAndClosureFirstClassCallableGuard
         return \false;
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $callLike
+     * @param FuncCall|MethodCall|StaticCall $callLike
      */
     private function isUsingThisInNonObjectContext($callLike, Scope $scope): bool
     {
@@ -194,7 +194,7 @@ final class ArrowFunctionAndClosureFirstClassCallableGuard
         return $found;
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $callLike
+     * @param FuncCall|MethodCall|StaticCall $callLike
      */
     private function isChainedCall($callLike): bool
     {

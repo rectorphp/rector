@@ -75,7 +75,7 @@ CODE_SAMPLE
     /**
      * @param Class_ $node
      */
-    public function refactor(Node $node): ?\PhpParser\Node\Stmt\Class_
+    public function refactor(Node $node): ?Class_
     {
         $scope = ScopeFetcher::fetch($node);
         // catch only classes without namespace

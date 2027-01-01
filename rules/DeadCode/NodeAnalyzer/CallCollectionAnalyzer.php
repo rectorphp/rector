@@ -75,14 +75,14 @@ final class CallCollectionAnalyzer
         return $objectClassNames === [] && $callerType->isObject()->yes();
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\NullsafeMethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|NullsafeMethodCall|StaticCall $call
      */
     private function isSelfStatic($call): bool
     {
         return $call instanceof StaticCall && $call->class instanceof Name && in_array($call->class->toString(), [ObjectReference::SELF, ObjectReference::STATIC], \true);
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\NullsafeMethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|NullsafeMethodCall|StaticCall $call
      */
     private function shouldSkip($call, string $classMethodName): bool
     {

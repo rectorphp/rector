@@ -112,7 +112,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Property $node
+     * @param Param|Property $node
      */
     private function addPhpDocTag($node): void
     {

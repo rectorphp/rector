@@ -144,7 +144,7 @@ final class AssertTrueFalseToSpecificMethodRector extends AbstractRector
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Expr\Empty_|\PhpParser\Node\Expr\FuncCall $firstArgumentValue
+     * @param Empty_|FuncCall $firstArgumentValue
      */
     private function resolveFirstArgument($firstArgumentValue): ?string
     {
@@ -173,7 +173,7 @@ final class AssertTrueFalseToSpecificMethodRector extends AbstractRector
         return \false;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     private function renameMethod($node, FunctionNameWithAssertMethods $functionNameWithAssertMethods): void
     {
@@ -212,7 +212,7 @@ final class AssertTrueFalseToSpecificMethodRector extends AbstractRector
      *
      * After:
      * - $this->assertArrayHasKey('...', ['...'], 'second argument');
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     private function moveFunctionArgumentsUp($node): void
     {

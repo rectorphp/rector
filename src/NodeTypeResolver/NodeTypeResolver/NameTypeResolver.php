@@ -45,7 +45,7 @@ final class NameTypeResolver implements NodeTypeResolverInterface
         return new ObjectType($fullyQualifiedName);
     }
     /**
-     * @param \PhpParser\Node\Name|\PhpParser\Node\Name\FullyQualified $node
+     * @param Name|FullyQualified $node
      */
     private function resolveClassReflection($node): ?ClassReflection
     {
@@ -56,7 +56,7 @@ final class NameTypeResolver implements NodeTypeResolverInterface
         return $scope->getClassReflection();
     }
     /**
-     * @return \PHPStan\Type\MixedType|\PHPStan\Type\ObjectType|\PHPStan\Type\UnionType
+     * @return MixedType|ObjectType|UnionType
      */
     private function resolveParent(Name $name)
     {

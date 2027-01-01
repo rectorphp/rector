@@ -45,7 +45,7 @@ final class StmtsManipulator
     }
     /**
      * @param Stmt[] $stmts
-     * @return \PhpParser\Node\Expr|\PhpParser\Node\Stmt|null
+     * @return Expr|Stmt|null
      */
     public function getUnwrappedLastStmt(array $stmts)
     {

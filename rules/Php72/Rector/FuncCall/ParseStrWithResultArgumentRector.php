@@ -55,7 +55,7 @@ CODE_SAMPLE
      * @param StmtsAware $stmtsAware
      * @return StmtsAware|null
      */
-    private function processStrWithResult(Node $stmtsAware, bool $hasChanged, int $jumpToKey = 0): ?\PhpParser\Node
+    private function processStrWithResult(Node $stmtsAware, bool $hasChanged, int $jumpToKey = 0): ?Node
     {
         if ($stmtsAware->stmts === null) {
             return null;

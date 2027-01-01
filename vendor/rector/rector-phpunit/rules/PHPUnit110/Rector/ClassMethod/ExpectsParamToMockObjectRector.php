@@ -130,7 +130,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\ComplexType|\PhpParser\Node\Identifier|\PhpParser\Node\Name|null $type
+     * @param ComplexType|Identifier|Name|null $type
      */
     private function hasMockObjectType($type): bool
     {

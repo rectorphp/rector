@@ -78,7 +78,7 @@ CODE_SAMPLE
         return null;
     }
     /**
-     * @param \PhpParser\Node\Expr\BinaryOp\Identical|\PhpParser\Node\Expr\BinaryOp\NotIdentical $node
+     * @param Identical|NotIdentical $node
      */
     private function processBoolTypeToNotBool($node, Expr $leftExpr, Expr $rightExpr): ?Expr
     {

@@ -98,7 +98,7 @@ CODE_SAMPLE
     }
     /**
      * @param Echo_|Expression|Return_ $node
-     * @return mixed[]|\PhpParser\Node|null
+     * @return mixed[]|Node|null
      */
     public function refactor(Node $node)
     {
@@ -195,7 +195,7 @@ CODE_SAMPLE
     }
     /**
      * @template TNode of Arg|FuncCall|Assign|Expression|Return_
-     * @param \PhpParser\Node\Arg|\PhpParser\Node\Expr\Assign|\PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Stmt\Expression|\PhpParser\Node\Stmt\Return_ $containerArrowFunction
+     * @param Arg|Assign|FuncCall|Expression|Return_ $containerArrowFunction
      * @return TNode|null
      */
     private function refactorInArrowFunction($containerArrowFunction, ArrowFunction $arrowFunction, Match_ $match)
@@ -226,7 +226,7 @@ CODE_SAMPLE
     }
     /**
      * @return Case_[]
-     * @param \PhpParser\Node\Stmt\Echo_|\PhpParser\Node\Stmt\Expression|\PhpParser\Node\Stmt\Return_ $node
+     * @param Echo_|Expression|Return_ $node
      */
     private function createSwitchCasesFromMatchArms($node, Match_ $match, bool $isInsideArrayItem = \false): array
     {
@@ -249,7 +249,7 @@ CODE_SAMPLE
     }
     /**
      * @return Stmt[]
-     * @param \PhpParser\Node\Stmt\Echo_|\PhpParser\Node\Stmt\Expression|\PhpParser\Node\Stmt\Return_ $node
+     * @param Echo_|Expression|Return_ $node
      */
     private function createSwitchStmts($node, MatchArm $matchArm, bool $isInsideArrayItem): array
     {

@@ -68,7 +68,7 @@ CODE_SAMPLE
         return null;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     private function isWhereRelationMethodWithClosureOrArrowFunction($node): bool
     {
@@ -81,7 +81,7 @@ CODE_SAMPLE
     /**
      * @template TCall of MethodCall|StaticCall
      *
-     * @param  \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall  $node
+     * @param  MethodCall|StaticCall  $node
      * @return TCall|null
      */
     private function changeClosureParamType($node)
@@ -100,7 +100,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     private function expectedObjectTypeAndMethodCall($node): bool
     {
@@ -114,7 +114,7 @@ CODE_SAMPLE
         return $found;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     private function getPosition($node): int
     {

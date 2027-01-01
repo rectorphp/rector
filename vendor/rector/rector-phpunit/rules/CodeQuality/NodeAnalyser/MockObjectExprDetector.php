@@ -406,7 +406,7 @@ final class MockObjectExprDetector
         return $this->betterNodeFinder->findFirst($expr, fn(Node $node): bool => $node instanceof Expr && $this->isVariableNamed($node, $variableName)) instanceof Node;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $callLike
+     * @param MethodCall|StaticCall $callLike
      */
     private function isOwnCall($callLike): bool
     {

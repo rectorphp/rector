@@ -73,7 +73,7 @@ CODE_SAMPLE
     /**
      * @param MethodCall $node
      */
-    public function refactor(Node $node): ?\PhpParser\Node\Expr\MethodCall
+    public function refactor(Node $node): ?MethodCall
     {
         if (!$this->isInAbstractFixture($node)) {
             return null;

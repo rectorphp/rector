@@ -44,7 +44,7 @@ final class StrictReturnNewAnalyzer
         $this->returnAnalyzer = $returnAnalyzer;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      */
     public function matchAlwaysReturnVariableNew($functionLike): ?string
     {
@@ -92,7 +92,7 @@ final class StrictReturnNewAnalyzer
     }
     /**
      * @return array<string, string>
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param Closure|ClassMethod|Function_ $functionLike
      */
     private function resolveCreatedVariablesToTypes($functionLike): array
     {

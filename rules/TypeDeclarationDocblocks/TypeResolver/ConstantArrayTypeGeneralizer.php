@@ -35,7 +35,7 @@ final class ConstantArrayTypeGeneralizer
         $this->typeNormalizer = $typeNormalizer;
     }
     /**
-     * @return \PHPStan\PhpDocParser\Ast\Type\ArrayShapeNode|\PHPStan\PhpDocParser\Ast\Type\GenericTypeNode
+     * @return ArrayShapeNode|GenericTypeNode
      */
     public function generalize(ConstantArrayType $constantArrayType, bool $isFresh = \true)
     {
@@ -65,7 +65,7 @@ final class ConstantArrayTypeGeneralizer
         return $this->createArrayGenericTypeNode($genericKeyType, $genericItemType);
     }
     /**
-     * @param \PHPStan\PhpDocParser\Ast\Type\ArrayShapeNode|\PHPStan\PhpDocParser\Ast\Type\GenericTypeNode|\PHPStan\Type\Type $itemType
+     * @param ArrayShapeNode|GenericTypeNode|Type $itemType
      */
     private function createArrayGenericTypeNode(Type $keyType, $itemType): GenericTypeNode
     {

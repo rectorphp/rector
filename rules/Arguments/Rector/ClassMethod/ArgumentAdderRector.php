@@ -105,7 +105,7 @@ CODE_SAMPLE
     }
     /**
      * @param MethodCall|StaticCall|Class_ $node
-     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Stmt\Class_|null
+     * @return MethodCall|StaticCall|Class_|null
      */
     public function refactor(Node $node)
     {
@@ -134,7 +134,7 @@ CODE_SAMPLE
         }
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      */
     private function isObjectTypeMatch($call, ObjectType $objectType): bool
     {
@@ -144,8 +144,8 @@ CODE_SAMPLE
         return $this->isObjectType($call->class, $objectType);
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Stmt\ClassMethod $node
-     * @param \Rector\Arguments\ValueObject\ArgumentAdder|\Rector\Arguments\ValueObject\ArgumentAdderWithoutDefaultValue $argumentAdder
+     * @param MethodCall|StaticCall|ClassMethod $node
+     * @param ArgumentAdder|ArgumentAdderWithoutDefaultValue $argumentAdder
      */
     private function processPositionWithDefaultValues($node, $argumentAdder): void
     {
@@ -165,7 +165,7 @@ CODE_SAMPLE
         $this->processMethodCall($node, $argumentAdder, $position);
     }
     /**
-     * @param \Rector\Arguments\ValueObject\ArgumentAdder|\Rector\Arguments\ValueObject\ArgumentAdderWithoutDefaultValue $argumentAdder
+     * @param ArgumentAdder|ArgumentAdderWithoutDefaultValue $argumentAdder
      */
     private function processMethodCall(MethodCall $methodCall, $argumentAdder, int $position): void
     {
@@ -188,7 +188,7 @@ CODE_SAMPLE
         $this->hasChanged = \true;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     private function fillGapBetweenWithDefaultValue($node, int $position): void
     {
@@ -212,8 +212,8 @@ CODE_SAMPLE
         }
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Stmt\ClassMethod $node
-     * @param \Rector\Arguments\ValueObject\ArgumentAdder|\Rector\Arguments\ValueObject\ArgumentAdderWithoutDefaultValue $argumentAdder
+     * @param MethodCall|StaticCall|ClassMethod $node
+     * @param ArgumentAdder|ArgumentAdderWithoutDefaultValue $argumentAdder
      */
     private function shouldSkipParameter($node, $argumentAdder): bool
     {
@@ -273,14 +273,14 @@ CODE_SAMPLE
         return \true;
     }
     /**
-     * @param \Rector\Arguments\ValueObject\ArgumentAdder|\Rector\Arguments\ValueObject\ArgumentAdderWithoutDefaultValue $argumentAdder
+     * @param ArgumentAdder|ArgumentAdderWithoutDefaultValue $argumentAdder
      */
     private function isDefaultValueChanged($argumentAdder, ClassMethod $classMethod, int $position): bool
     {
         return $argumentAdder instanceof ArgumentAdder && $this->changedArgumentsDetector->isDefaultValueChanged($classMethod->params[$position], $argumentAdder->getArgumentDefaultValue());
     }
     /**
-     * @param \Rector\Arguments\ValueObject\ArgumentAdder|\Rector\Arguments\ValueObject\ArgumentAdderWithoutDefaultValue $argumentAdder
+     * @param ArgumentAdder|ArgumentAdderWithoutDefaultValue $argumentAdder
      */
     private function addClassMethodParam(ClassMethod $classMethod, $argumentAdder, ?Type $type, int $position): void
     {
@@ -305,7 +305,7 @@ CODE_SAMPLE
         $this->hasChanged = \true;
     }
     /**
-     * @param \Rector\Arguments\ValueObject\ArgumentAdder|\Rector\Arguments\ValueObject\ArgumentAdderWithoutDefaultValue $argumentAdder
+     * @param ArgumentAdder|ArgumentAdderWithoutDefaultValue $argumentAdder
      */
     private function fillExistingParam(Param $param, $argumentAdder, ?Type $type): void
     {
@@ -319,7 +319,7 @@ CODE_SAMPLE
         }
     }
     /**
-     * @param \Rector\Arguments\ValueObject\ArgumentAdder|\Rector\Arguments\ValueObject\ArgumentAdderWithoutDefaultValue $argumentAdder
+     * @param ArgumentAdder|ArgumentAdderWithoutDefaultValue $argumentAdder
      */
     private function processStaticCall(StaticCall $staticCall, int $position, $argumentAdder): void
     {
@@ -347,7 +347,7 @@ CODE_SAMPLE
         $this->hasChanged = \true;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      */
     private function refactorCall($call): void
     {

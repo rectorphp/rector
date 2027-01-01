@@ -73,7 +73,7 @@ CODE_SAMPLE
     }
     /**
      * @param ClassMethod|MethodCall|Foreach_ $node
-     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Foreach_|null
+     * @return MethodCall|ClassMethod|Foreach_|null
      */
     public function refactor(Node $node)
     {

@@ -51,7 +51,7 @@ final class AddReturnTypeFromParam
     }
     /**
      * @template TFunctionLike of ClassMethod|Function_
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      * @return TFunctionLike|null
      */
     public function add($functionLike, Scope $scope)
@@ -139,7 +139,7 @@ final class AddReturnTypeFromParam
         return $isParamModified;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      */
     private function shouldSkipNode($functionLike, Scope $scope): bool
     {

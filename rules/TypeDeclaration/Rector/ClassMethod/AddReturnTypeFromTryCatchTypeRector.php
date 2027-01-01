@@ -151,7 +151,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Stmt\Catch_|\PhpParser\Node\Stmt\Finally_|\PhpParser\Node\Stmt\TryCatch $tryOrCatchOrFinally
+     * @param Catch_|Finally_|TryCatch $tryOrCatchOrFinally
      */
     private function matchReturnType($tryOrCatchOrFinally): ?Type
     {

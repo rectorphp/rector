@@ -116,7 +116,7 @@ final class ClassRenamePhpDocNodeVisitor extends AbstractNodeVisitor
     }
     /**
      * A shape key such as "event" in array{event: string} is a name, not a class
-     * @param \PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode|\PHPStan\PhpDocParser\Ast\Type\NameNode $node
+     * @param IdentifierTypeNode|NameNode $node
      */
     private function isShapeKey($node): bool
     {

@@ -30,7 +30,7 @@ final class RouterRegisterNodeAnalyzer
         $this->nodeTypeResolver = $nodeTypeResolver;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     public function isRegisterMethodStaticCall($node): bool
     {
@@ -43,7 +43,7 @@ final class RouterRegisterNodeAnalyzer
         return $node instanceof StaticCall && $this->nodeNameResolver->isNames($node->class, ['Illuminate\Support\Facades\Route', 'Route']);
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Identifier $name
+     * @param Expr|Identifier $name
      */
     public function isRegisterName($name): bool
     {
@@ -59,35 +59,35 @@ final class RouterRegisterNodeAnalyzer
         return $this->isRegisterFallback($name);
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Identifier $name
+     * @param Expr|Identifier $name
      */
     public function isRegisterMultipleVerbs($name): bool
     {
         return $this->nodeNameResolver->isName($name, 'match');
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Identifier $name
+     * @param Expr|Identifier $name
      */
     public function isRegisterAllVerbs($name): bool
     {
         return $this->nodeNameResolver->isName($name, 'any');
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Identifier $name
+     * @param Expr|Identifier $name
      */
     public function isRegisterAnyVerb($name): bool
     {
         return $this->nodeNameResolver->isNames($name, ['delete', 'get', 'options', 'patch', 'post', 'put']);
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Identifier $name
+     * @param Expr|Identifier $name
      */
     public function isRegisterFallback($name): bool
     {
         return $this->nodeNameResolver->isName($name, 'fallback');
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Identifier $name
+     * @param Expr|Identifier $name
      */
     public function isGroup($name): bool
     {
@@ -95,7 +95,7 @@ final class RouterRegisterNodeAnalyzer
     }
     /**
      * @return string|false|null
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      */
     public function getGroupNamespace($call)
     {

@@ -37,7 +37,7 @@ CODE_SAMPLE
     }
     /**
      * @param Instanceof_ $node
-     * @return \PhpParser\Node\Expr\BinaryOp\BooleanAnd|\PhpParser\Node\Expr\FuncCall|null
+     * @return BooleanAnd|FuncCall|null
      */
     public function refactor(Node $node)
     {

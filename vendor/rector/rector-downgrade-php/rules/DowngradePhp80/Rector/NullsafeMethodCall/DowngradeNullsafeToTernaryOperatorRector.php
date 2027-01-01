@@ -40,7 +40,7 @@ CODE_SAMPLE
     }
     /**
      * @param Expression|MethodCall|NullsafeMethodCall|NullsafePropertyFetch $node
-     * @return \PhpParser\Node\Expr\Ternary|\PhpParser\Node\Stmt\Expression|null
+     * @return Ternary|Expression|null
      */
     public function refactor(Node $node)
     {

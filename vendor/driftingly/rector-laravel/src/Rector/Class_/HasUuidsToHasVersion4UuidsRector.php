@@ -65,7 +65,7 @@ CODE_SAMPLE
     }
     /**
      * @param  Class_|Trait_  $node
-     * @return \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Trait_|null
+     * @return Class_|Trait_|null
      */
     public function refactor(Node $node)
     {

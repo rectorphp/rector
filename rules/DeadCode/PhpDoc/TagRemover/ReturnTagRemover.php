@@ -26,7 +26,7 @@ final class ReturnTagRemover
         $this->deadReturnTagValueNodeAnalyzer = $deadReturnTagValueNodeAnalyzer;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      */
     public function removeReturnTagIfUseless(PhpDocInfo $phpDocInfo, $functionLike): bool
     {

@@ -53,7 +53,7 @@ final class ReadonlyClassManipulator
         $this->reflectionProvider = $reflectionProvider;
         $this->simpleCallableNodeTraverser = $simpleCallableNodeTraverser;
     }
-    public function process(Class_ $class): ?\PhpParser\Node\Stmt\Class_
+    public function process(Class_ $class): ?Class_
     {
         $parentClassReflections = $this->resolveParentClassReflections($class);
         if ($this->shouldSkip($class, $parentClassReflections)) {

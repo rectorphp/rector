@@ -216,7 +216,7 @@ CODE_SAMPLE
         }
         return $this->requestVariableAndParamName;
     }
-    private function refactorClassMethod(ClassMethod $classMethod): ?\PhpParser\Node\Stmt\ClassMethod
+    private function refactorClassMethod(ClassMethod $classMethod): ?ClassMethod
     {
         if (!$this->isActionWithGetRequestInBody($classMethod)) {
             return null;

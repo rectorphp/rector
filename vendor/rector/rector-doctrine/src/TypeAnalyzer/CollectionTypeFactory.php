@@ -43,7 +43,7 @@ final class CollectionTypeFactory
         $this->valueResolver = $valueResolver;
     }
     /**
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Property $property
+     * @param Param|Property $property
      */
     public function createType(ObjectType $objectType, bool $withIndexBy, $property): GenericObjectType
     {
@@ -55,8 +55,8 @@ final class CollectionTypeFactory
         return new GenericObjectType(DoctrineClass::COLLECTION, $genericTypes);
     }
     /**
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Property $property
-     * @return \PHPStan\Type\IntegerType|\PHPStan\Type\StringType
+     * @param Param|Property $property
+     * @return IntegerType|StringType
      */
     private function resolveKeyType($property, string $className)
     {
@@ -108,7 +108,7 @@ final class CollectionTypeFactory
         return new IntegerType();
     }
     /**
-     * @return \PHPStan\Type\IntegerType|\PHPStan\Type\StringType|null
+     * @return IntegerType|StringType|null
      */
     private function resolveKeyFromAnnotation(Class_ $class, string $key)
     {
@@ -134,7 +134,7 @@ final class CollectionTypeFactory
         return null;
     }
     /**
-     * @return \PHPStan\Type\IntegerType|\PHPStan\Type\StringType
+     * @return IntegerType|StringType
      */
     private function resolveKeyFromAttribute(Class_ $class, string $key)
     {
@@ -160,7 +160,7 @@ final class CollectionTypeFactory
         return $this->createKeyType(null, $targetProperty);
     }
     /**
-     * @return \PHPStan\Type\IntegerType|\PHPStan\Type\StringType
+     * @return IntegerType|StringType
      * @param mixed $columnType
      */
     private function createKeyType($columnType, Property $targetProperty)

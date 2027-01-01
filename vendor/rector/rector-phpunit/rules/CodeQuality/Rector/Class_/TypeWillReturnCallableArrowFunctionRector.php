@@ -214,7 +214,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @return \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure|null
+     * @return ArrowFunction|Closure|null
      */
     public function matchInnerClosure(MethodCall $methodCall)
     {
@@ -240,7 +240,7 @@ CODE_SAMPLE
         return null;
     }
     /**
-     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure $functionLike
+     * @param ArrowFunction|Closure $functionLike
      */
     private function shouldSkipReturnForConflictWithReturnedNodeType($functionLike, Type $returnType): bool
     {

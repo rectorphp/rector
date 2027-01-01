@@ -29,14 +29,14 @@ final class LumenRouteRegisteringMethodAnalyzer
         return $this->nodeTypeResolver->isObjectType($methodCall->var, new ObjectType('RectorPrefix202701\Laravel\Lumen\Routing\Router'));
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Identifier $name
+     * @param Expr|Identifier $name
      */
     public function isRoutesRegisterGroup($name): bool
     {
         return $this->nodeNameResolver->isName($name, 'group');
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Identifier $name
+     * @param Expr|Identifier $name
      */
     public function isRoutesRegisterRoute($name): bool
     {

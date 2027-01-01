@@ -118,7 +118,7 @@ CODE_SAMPLE
      * Covers:
      * $isMatch = substr($haystack, -strlen($needle)) === $needle;
      * $isMatch = 'needle' === substr($haystack, -6)
-     * @return \PhpParser\Node\Expr\BooleanNot|\PhpParser\Node\Expr\FuncCall|null
+     * @return BooleanNot|FuncCall|null
      */
     private function refactorSubstr(BinaryOp $binaryOp)
     {
@@ -154,7 +154,7 @@ CODE_SAMPLE
         return $this->buildReturnNode($haystack, $comparedNeedleExpr, $isPositive);
     }
     /**
-     * @return \PhpParser\Node\Expr\BooleanNot|\PhpParser\Node\Expr\FuncCall|null
+     * @return BooleanNot|FuncCall|null
      */
     private function refactorSubstrCompare(BinaryOp $binaryOp)
     {
@@ -242,7 +242,7 @@ CODE_SAMPLE
         return $lNumber->value === strlen($needle->value);
     }
     /**
-     * @return \PhpParser\Node\Expr\BooleanNot|\PhpParser\Node\Expr\FuncCall
+     * @return BooleanNot|FuncCall
      */
     private function buildReturnNode(Expr $haystack, Expr $needle, bool $isPositive)
     {

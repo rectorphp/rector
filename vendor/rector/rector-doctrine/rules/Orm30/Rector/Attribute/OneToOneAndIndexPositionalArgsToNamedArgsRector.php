@@ -142,7 +142,7 @@ CODE_SAMPLE
     /**
      * @param Arg[] $positionalArgs
      * @param string[] $paramNames
-     * @param \PhpParser\Node\Attribute|\PhpParser\Node\Expr\New_ $node
+     * @param Attribute|New_ $node
      */
     private function nameArgs($node, array $positionalArgs, array $paramNames): bool
     {

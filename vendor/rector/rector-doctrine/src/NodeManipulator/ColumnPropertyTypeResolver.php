@@ -101,7 +101,7 @@ final class ColumnPropertyTypeResolver
         $phpDocInfo = $this->phpDocInfoFactory->createFromNodeOrEmpty($property);
         return $this->resolveFromPhpDocInfo($phpDocInfo, $isNullable);
     }
-    private function resolveFromPhpDocInfo(PhpDocInfo $phpDocInfo, bool $isNullable): ?\PHPStan\Type\Type
+    private function resolveFromPhpDocInfo(PhpDocInfo $phpDocInfo, bool $isNullable): ?Type
     {
         $doctrineAnnotationTagValueNode = $phpDocInfo->findOneByAnnotationClass(MappingClass::COLUMN);
         if (!$doctrineAnnotationTagValueNode instanceof DoctrineAnnotationTagValueNode) {

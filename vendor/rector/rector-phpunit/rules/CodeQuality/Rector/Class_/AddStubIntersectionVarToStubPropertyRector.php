@@ -179,7 +179,7 @@ CODE_SAMPLE
         return $lastBackslashPosition === \false ? $name : (string) substr($name, $lastBackslashPosition + 1);
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $createStubCall
+     * @param MethodCall|StaticCall $createStubCall
      */
     private function resolveStubbedClass($createStubCall): ?string
     {

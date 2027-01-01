@@ -149,7 +149,7 @@ CODE_SAMPLE
     /**
      * @param Param[] $promotedParams
      * @return Property[]
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Trait_ $class
+     * @param Class_|Trait_ $class
      */
     private function resolvePropertiesFromPromotedParams(ClassMethod $classMethod, array $promotedParams, $class): array
     {
@@ -160,7 +160,7 @@ CODE_SAMPLE
     /**
      * @param Property[] $properties
      * @param array<string, Comment|null> $oldComments
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Trait_ $class
+     * @param Class_|Trait_ $class
      */
     private function addPropertyAssignsToConstructorClassMethod(array $properties, $class, array $oldComments): void
     {

@@ -91,7 +91,7 @@ CODE_SAMPLE
         return $this->refactorClosure($node, $functionLike, $classString);
     }
     /**
-     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure $closure
+     * @param ArrowFunction|Closure $closure
      */
     public function refactorClosure(StaticCall $staticCall, $closure, string $class): StaticCall
     {

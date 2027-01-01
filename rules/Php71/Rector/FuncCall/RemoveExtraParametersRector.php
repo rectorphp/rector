@@ -147,7 +147,7 @@ final class RemoveExtraParametersRector extends AbstractRector implements MinPhp
         return $this->betterNodeFinder->hasInstancesOf($expr, [Assign::class, AssignOp::class, AssignRef::class, PreInc::class, PostInc::class, PreDec::class, PostDec::class]);
     }
     /**
-     * @param \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection $reflection
+     * @param FunctionReflection|MethodReflection $reflection
      */
     private function shouldSkipFunctionReflection($reflection): bool
     {
@@ -169,8 +169,8 @@ final class RemoveExtraParametersRector extends AbstractRector implements MinPhp
     /**
      * The closures of a mixin are bound to another object, e.g. with Builder::mixin() of Laravel,
      * where $this->method() or static::method() calls the closure that method() returns, with the parameters of that closure
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
-     * @param \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection $functionLikeReflection
+     * @param MethodCall|StaticCall $call
+     * @param FunctionReflection|MethodReflection $functionLikeReflection
      */
     private function isMixinClosureCall($call, $functionLikeReflection): bool
     {
@@ -190,7 +190,7 @@ final class RemoveExtraParametersRector extends AbstractRector implements MinPhp
         return $this->mixinClosureAnalyzer->returnsOnlyClosures($functionLikeReflection);
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      */
     private function isLocalCall($call): bool
     {
@@ -200,7 +200,7 @@ final class RemoveExtraParametersRector extends AbstractRector implements MinPhp
         return $this->isNames($call->class, [ObjectReference::SELF, ObjectReference::STATIC]);
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param FuncCall|MethodCall|StaticCall $call
      */
     private function shouldSkip($call): bool
     {
@@ -218,7 +218,7 @@ final class RemoveExtraParametersRector extends AbstractRector implements MinPhp
         return $this->variadicAnalyzer->hasVariadicParameters($call);
     }
     /**
-     * @param \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection $functionLikeReflection
+     * @param FunctionReflection|MethodReflection $functionLikeReflection
      */
     private function resolveMaximumAllowedParameterCount($functionLikeReflection): int
     {

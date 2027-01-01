@@ -170,7 +170,7 @@ CODE_SAMPLE
         }
         return new Return_($spaceship);
     }
-    private function matchElseOnlyStmtTernary(Else_ $else): ?\PhpParser\Node\Expr\Ternary
+    private function matchElseOnlyStmtTernary(Else_ $else): ?Ternary
     {
         if (count($else->stmts) !== 1) {
             return null;

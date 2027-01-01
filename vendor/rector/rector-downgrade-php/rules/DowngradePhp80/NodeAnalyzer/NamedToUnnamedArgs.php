@@ -59,7 +59,7 @@ final class NamedToUnnamedArgs
      * @param array<int, Arg> $unnamedArgs
      * @param ParameterReflection[]|PhpParameterReflection[] $parameters
      * @return array<int, Arg>
-     * @param \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection|\ReflectionFunction $functionLikeReflection
+     * @param FunctionReflection|MethodReflection|\ReflectionFunction $functionLikeReflection
      */
     public function fillFromJumpedNamedArgs($functionLikeReflection, array $unnamedArgs, array $parameters): array
     {

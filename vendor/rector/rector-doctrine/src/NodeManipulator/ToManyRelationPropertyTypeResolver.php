@@ -70,7 +70,7 @@ final class ToManyRelationPropertyTypeResolver
         }
         return $this->resolveTypeFromTargetEntity($expr, $property);
     }
-    private function processToManyRelation(Property $property, DoctrineAnnotationTagValueNode $doctrineAnnotationTagValueNode): ?\PHPStan\Type\Type
+    private function processToManyRelation(Property $property, DoctrineAnnotationTagValueNode $doctrineAnnotationTagValueNode): ?Type
     {
         $targetEntityArrayItemNode = $doctrineAnnotationTagValueNode->getValue(EntityMappingKey::TARGET_ENTITY) ?: $doctrineAnnotationTagValueNode->getValue(DocumentMappingKey::TARGET_DOCUMENT);
         if (!$targetEntityArrayItemNode instanceof ArrayItemNode) {
@@ -87,8 +87,8 @@ final class ToManyRelationPropertyTypeResolver
         return $this->resolveTypeFromTargetEntity($targetEntityClass, $property);
     }
     /**
-     * @param \PhpParser\Node\Expr|string $targetEntity
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Property $property
+     * @param Expr|string $targetEntity
+     * @param Param|Property $property
      */
     private function resolveTypeFromTargetEntity($targetEntity, $property): Type
     {

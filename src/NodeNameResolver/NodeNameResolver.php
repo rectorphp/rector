@@ -108,7 +108,7 @@ final class NodeNameResolver
      *  ($node is Node\Const_ ? string :
      *  ($node is Name ? string :
      *      string|null )))))))))
-     * @param \PhpParser\Node|string $node
+     * @param Node|string $node
      */
     public function getName($node): ?string
     {
@@ -163,7 +163,7 @@ final class NodeNameResolver
         return $names;
     }
     /**
-     * @param \PhpParser\Node\Identifier|\PhpParser\Node\Name|\PhpParser\Node\Stmt\ClassLike|string $name
+     * @param Identifier|Name|ClassLike|string $name
      */
     public function getShortName($name): string
     {
@@ -187,7 +187,7 @@ final class NodeNameResolver
         return \false;
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Identifier $node
+     * @param Expr|Identifier $node
      */
     private function isCallOrIdentifier($node): bool
     {

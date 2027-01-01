@@ -79,7 +79,7 @@ final class AssertComparisonToSpecificMethodRector extends AbstractRector
     }
     /**
      * @template TNode of MethodCall|StaticCall
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      * @return TNode|null
      */
     private function processCallWithBinaryOp($node, BinaryOp $binaryOp)
@@ -97,7 +97,7 @@ final class AssertComparisonToSpecificMethodRector extends AbstractRector
         return null;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|StaticCall $node
      */
     private function changeArgumentsOrder($node, bool $shouldKeepOrder): void
     {

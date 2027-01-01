@@ -98,7 +98,7 @@ final class PromotedPropertyCandidateResolver
         return $propertyPromotionCandidates;
     }
     /**
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Property $node
+     * @param Class_|Property $node
      */
     private function hasModelTypeCheck($node, string $modelType): bool
     {
@@ -110,7 +110,7 @@ final class PromotedPropertyCandidateResolver
     }
     /**
      * An annotation with arguments that are not valid, e.g. @JMS\Type('string)
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Property $node
+     * @param Class_|Property $node
      */
     private function hasInvalidAnnotation(PhpDocInfo $phpDocInfo, $node, string $modelType): bool
     {

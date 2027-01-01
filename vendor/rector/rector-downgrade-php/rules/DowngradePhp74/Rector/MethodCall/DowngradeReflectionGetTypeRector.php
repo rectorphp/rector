@@ -64,7 +64,7 @@ CODE_SAMPLE
     /**
      * @param MethodCall|Ternary|Instanceof_ $node
      */
-    public function refactor(Node $node): ?\PhpParser\Node
+    public function refactor(Node $node): ?Node
     {
         if ($node instanceof Instanceof_) {
             $this->markSkipInstanceof($node);

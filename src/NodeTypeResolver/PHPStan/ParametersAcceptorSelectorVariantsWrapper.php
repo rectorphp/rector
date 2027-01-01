@@ -13,8 +13,8 @@ use PHPStan\Reflection\ParametersAcceptorSelector;
 final class ParametersAcceptorSelectorVariantsWrapper
 {
     /**
-     * @param \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection $reflection
-     * @param \PhpParser\Node\Expr\CallLike|\PhpParser\Node\FunctionLike $node
+     * @param FunctionReflection|MethodReflection $reflection
+     * @param CallLike|FunctionLike $node
      */
     public static function select($reflection, $node, Scope $scope): ParametersAcceptor
     {

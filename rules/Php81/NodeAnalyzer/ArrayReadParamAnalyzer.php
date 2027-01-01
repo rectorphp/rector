@@ -44,7 +44,7 @@ final class ArrayReadParamAnalyzer
         $this->nodeNameResolver = $nodeNameResolver;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\New_|\PhpParser\Node\Expr\NullsafeMethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|New_|NullsafeMethodCall|StaticCall $call
      */
     public function isArgReadAsArray($call, Arg $arg, int $position): bool
     {
@@ -92,7 +92,7 @@ final class ArrayReadParamAnalyzer
     }
     /**
      * @param string[] $visitedParams
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      */
     private function isPassedToMethodReadingArray($call, string $paramName, array $visitedParams): bool
     {

@@ -67,7 +67,7 @@ final class SilentVoidResolver
         $this->simpleCallableNodeTraverser = $simpleCallableNodeTraverser;
     }
     /**
-     * @param \PhpParser\Node\Expr\Closure|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param Closure|ClassMethod|Function_ $functionLike
      */
     public function hasExclusiveVoid($functionLike): bool
     {
@@ -120,7 +120,7 @@ final class SilentVoidResolver
         return \false;
     }
     /**
-     * @param \PhpParser\Node\Stmt\Do_|\PhpParser\Node\Stmt\While_ $node
+     * @param Do_|While_ $node
      */
     private function isFoundLoopControl($node): bool
     {
@@ -150,7 +150,7 @@ final class SilentVoidResolver
         return $stmt instanceof Do_ && !$this->isFoundLoopControl($stmt);
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Stmt $stmt
+     * @param Expr|Stmt $stmt
      */
     private function isIfReturn($stmt, bool $withNativeNeverType): bool
     {

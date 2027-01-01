@@ -48,9 +48,9 @@ final class ObjectTypeSpecifier
         $this->nameScopeFactory = $nameScopeFactory;
     }
     /**
-     * @return \PHPStan\Type\Generic\TemplateType|\PHPStan\Type\MixedType|\PHPStan\Type\TypeWithClassName|\PHPStan\Type\UnionType|\Rector\StaticTypeMapper\ValueObject\Type\NonExistingObjectType
+     * @return TemplateType|MixedType|TypeWithClassName|UnionType|NonExistingObjectType
      */
-    public function narrowToFullyQualifiedOrAliasedObjectType(Node $node, ObjectType $objectType, ?\PHPStan\Analyser\Scope $scope, bool $withPreslash = \false)
+    public function narrowToFullyQualifiedOrAliasedObjectType(Node $node, ObjectType $objectType, ?Scope $scope, bool $withPreslash = \false)
     {
         $rawClassName = $objectType->getClassName();
         $className = ltrim($rawClassName, '\\');
@@ -156,7 +156,7 @@ final class ObjectTypeSpecifier
     }
     /**
      * @param array<Use_|GroupUse> $uses
-     * @return \Rector\StaticTypeMapper\ValueObject\Type\ShortenedGenericObjectType|\Rector\StaticTypeMapper\ValueObject\Type\ShortenedObjectType|null
+     * @return ShortenedGenericObjectType|ShortenedObjectType|null
      */
     private function matchShortenedObjectType(ObjectType $objectType, array $uses)
     {

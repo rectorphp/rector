@@ -105,7 +105,7 @@ CODE_SAMPLE
         return null;
     }
     /**
-     * @param \PhpParser\Node|\PhpParser\Node\Stmt\ClassMethod $methodNode
+     * @param Node|ClassMethod $methodNode
      */
     private function restorePhpDoc($methodNode): void
     {

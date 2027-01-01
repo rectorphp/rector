@@ -27,7 +27,7 @@ final class VisibilityManipulator
         $this->nodeNameResolver = $nodeNameResolver;
     }
     /**
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\ClassConst|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Property $node
+     * @param Param|Class_|ClassConst|ClassMethod|Property $node
      */
     public function hasVisibility($node, int $visibility): bool
     {
@@ -35,7 +35,7 @@ final class VisibilityManipulator
     }
     /**
      * @api
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\ClassConst|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Property $node
+     * @param Param|ClassConst|ClassMethod|Property $node
      */
     public function makeStatic($node): void
     {
@@ -43,7 +43,7 @@ final class VisibilityManipulator
     }
     /**
      * @api
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Property $node
+     * @param ClassMethod|Property $node
      */
     public function makeNonStatic($node): void
     {
@@ -54,7 +54,7 @@ final class VisibilityManipulator
     }
     /**
      * @api
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\ClassMethod $node
+     * @param Class_|ClassMethod $node
      */
     public function makeNonAbstract($node): void
     {
@@ -65,7 +65,7 @@ final class VisibilityManipulator
     }
     /**
      * @api
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\ClassConst|\PhpParser\Node\Stmt\ClassMethod $node
+     * @param Param|Class_|ClassConst|ClassMethod $node
      */
     public function makeFinal($node): void
     {
@@ -73,7 +73,7 @@ final class VisibilityManipulator
     }
     /**
      * @api
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\ClassMethod $node
+     * @param Param|Class_|ClassMethod $node
      */
     public function makeNonFinal($node): void
     {
@@ -84,7 +84,7 @@ final class VisibilityManipulator
     }
     /**
      * @param Visibility::* $visibility
-     * @param \PhpParser\Node\Stmt\ClassConst|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Property $node
+     * @param ClassConst|ClassMethod|Property $node
      */
     public function changeNodeVisibility($node, int $visibility): void
     {
@@ -92,7 +92,7 @@ final class VisibilityManipulator
         $this->replaceVisibilityFlag($node, $visibility);
     }
     /**
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\ClassConst|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Property $node
+     * @param Param|ClassConst|ClassMethod|Property $node
      */
     public function makePublic($node): void
     {
@@ -100,14 +100,14 @@ final class VisibilityManipulator
     }
     /**
      * @api
-     * @param \PhpParser\Node\Stmt\ClassConst|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Property $node
+     * @param ClassConst|ClassMethod|Property $node
      */
     public function makeProtected($node): void
     {
         $this->replaceVisibilityFlag($node, Visibility::PROTECTED);
     }
     /**
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\ClassConst|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Property $node
+     * @param Param|ClassConst|ClassMethod|Property $node
      */
     public function makePrivate($node): void
     {
@@ -124,14 +124,14 @@ final class VisibilityManipulator
     }
     /**
      * @api
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\ClassConst $node
+     * @param Class_|ClassConst $node
      */
     public function removeFinal($node): void
     {
         $node->flags -= Modifiers::FINAL;
     }
     /**
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Property $node
+     * @param Param|Class_|Property $node
      */
     public function makeReadonly($node): void
     {
@@ -139,14 +139,14 @@ final class VisibilityManipulator
     }
     /**
      * @api
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Property $node
+     * @param Param|Class_|Property $node
      */
     public function isReadonly($node): bool
     {
         return $this->hasVisibility($node, Visibility::READONLY);
     }
     /**
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Property $node
+     * @param Param|Class_|Property $node
      */
     public function removeReadonly($node): void
     {
@@ -162,7 +162,7 @@ final class VisibilityManipulator
     }
     /**
      * @template TNode of ClassConst|ClassMethod|Property
-     * @param \PhpParser\Node\Stmt\ClassConst|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Property $node
+     * @param ClassConst|ClassMethod|Property $node
      * @return TNode|null
      */
     public function publicize($node)
@@ -180,7 +180,7 @@ final class VisibilityManipulator
     }
     /**
      * This way "abstract", "static", "final" are kept
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\ClassConst|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Property $node
+     * @param Param|ClassConst|ClassMethod|Property $node
      */
     private function removeVisibility($node): void
     {
@@ -201,14 +201,14 @@ final class VisibilityManipulator
     }
     /**
      * @api
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\ClassConst|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Property $node
+     * @param Param|Class_|ClassConst|ClassMethod|Property $node
      */
     private function addVisibilityFlag($node, int $visibility): void
     {
         $node->flags |= $visibility;
     }
     /**
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\ClassConst|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Property $node
+     * @param Param|ClassConst|ClassMethod|Property $node
      */
     private function replaceVisibilityFlag($node, int $visibility): void
     {

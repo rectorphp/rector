@@ -157,7 +157,7 @@ CODE_SAMPLE
         return new ConstantBooleanType(\true);
     }
     /**
-     * @return \PhpParser\Node\ComplexType|\PhpParser\Node\Identifier
+     * @return ComplexType|Identifier
      */
     private function resolveNativeType(Node $node, Identifier $identifier)
     {

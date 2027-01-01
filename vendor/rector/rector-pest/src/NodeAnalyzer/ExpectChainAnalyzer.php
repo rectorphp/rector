@@ -65,7 +65,7 @@ final class ExpectChainAnalyzer
     }
     /**
      * Matches the expect() or and() call the matcher is called on, directly or with "not" in between
-     * @return \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|null
+     * @return FuncCall|MethodCall|null
      */
     public function matchValueCall(MethodCall $methodCall)
     {
@@ -83,7 +83,7 @@ final class ExpectChainAnalyzer
     }
     /**
      * Matches the expect() or and() call of a toBeTrue() or toBeFalse() matcher without "not", with at most a message
-     * @return \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|null
+     * @return FuncCall|MethodCall|null
      */
     public function matchBooleanMatcherValueCall(MethodCall $methodCall)
     {
@@ -121,7 +121,7 @@ final class ExpectChainAnalyzer
         return $expr instanceof PropertyFetch && $this->nodeNameResolver->isName($expr->name, 'not');
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall $call
+     * @param FuncCall|MethodCall $call
      */
     public function hasPositionalArgs($call): bool
     {

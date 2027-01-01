@@ -91,7 +91,7 @@ CODE_SAMPLE
     }
     /**
      * @return Arg[]
-     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure $callback
+     * @param ArrowFunction|Closure $callback
      */
     private function findDefaultPathArgs($callback): array
     {

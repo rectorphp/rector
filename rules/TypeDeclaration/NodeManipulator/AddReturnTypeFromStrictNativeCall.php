@@ -47,7 +47,7 @@ final class AddReturnTypeFromStrictNativeCall
     /**
      * @template TFunctionLike as ClassMethod|Function_
      *
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      * @return TFunctionLike|null
      */
     public function add($functionLike, Scope $scope)

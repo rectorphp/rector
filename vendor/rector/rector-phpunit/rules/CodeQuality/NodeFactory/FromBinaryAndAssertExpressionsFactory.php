@@ -186,7 +186,7 @@ final class FromBinaryAndAssertExpressionsFactory
     }
     /**
      * @param Expr[] $args
-     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall
+     * @return MethodCall|StaticCall
      */
     private function createAssertMethodCall(bool $isStaticClosure, string $method, array $args)
     {

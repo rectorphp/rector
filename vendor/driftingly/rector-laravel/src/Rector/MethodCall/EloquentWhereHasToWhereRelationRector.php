@@ -113,7 +113,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\NullsafeMethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|NullsafeMethodCall|StaticCall $node
      */
     private function isEloquentCall($node, string $methodName): bool
     {
@@ -154,7 +154,7 @@ CODE_SAMPLE
         return $whereArgs;
     }
     /**
-     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure $callback
+     * @param ArrowFunction|Closure $callback
      */
     private function matchOnlyExpr($callback): ?Expr
     {
@@ -188,7 +188,7 @@ CODE_SAMPLE
     }
     /**
      * Tokens also reveal comments that php-parser attaches to no node. Ignorable tokens are comments and whitespace.
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\NullsafeMethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|NullsafeMethodCall|StaticCall $node
      */
     private function hasCommentInArgs($node, Identifier $methodName): bool
     {
@@ -205,7 +205,7 @@ CODE_SAMPLE
     /**
      * The printer takes the newlines inside the closure for a multi-line argument list and puts each new argument on
      * its own line. One original argument that spans the whole list avoids that, and keeps the chain formatting.
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\NullsafeMethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param MethodCall|NullsafeMethodCall|StaticCall $node
      */
     private function createSingleLineFirstArg($node, Identifier $methodName, Arg $firstArg): Arg
     {

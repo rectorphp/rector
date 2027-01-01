@@ -56,7 +56,7 @@ final class ParentClassMethodTypeOverrideGuard
      * final. Adding a return or param type to such a class is a breaking change for its child
      * classes, so type-declaration rules must leave it untouched. Final classes are never guarded,
      * as they cannot be extended.
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Interface_ $node
+     * @param Class_|ClassMethod|Interface_ $node
      */
     public function isTypeGuardedClass($node): bool
     {
@@ -93,7 +93,7 @@ final class ParentClassMethodTypeOverrideGuard
         }
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PHPStan\Reflection\MethodReflection $classMethod
+     * @param ClassMethod|MethodReflection $classMethod
      */
     public function getParentClassMethod($classMethod): ?MethodReflection
     {
@@ -115,7 +115,7 @@ final class ParentClassMethodTypeOverrideGuard
         return $this->typeComparator->areTypesEqual($currentReturnType, $parentType);
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PHPStan\Reflection\MethodReflection $classMethod
+     * @param ClassMethod|MethodReflection $classMethod
      */
     private function resolveParentClassMethod($classMethod): ?MethodReflection
     {

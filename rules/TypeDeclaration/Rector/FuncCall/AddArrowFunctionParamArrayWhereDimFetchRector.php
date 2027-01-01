@@ -125,7 +125,7 @@ CODE_SAMPLE
     }
     /**
      * @return string[]
-     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure $closureExpr
+     * @param ArrowFunction|Closure $closureExpr
      */
     private function resolveDimFetchVariableNames($closureExpr): array
     {
@@ -146,7 +146,7 @@ CODE_SAMPLE
     }
     /**
      * @return string[]
-     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure $closureExpr
+     * @param ArrowFunction|Closure $closureExpr
      */
     private function resolveIsArrayVariables($closureExpr): array
     {
@@ -172,7 +172,7 @@ CODE_SAMPLE
     }
     /**
      * @return string[]
-     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure $closureExpr
+     * @param ArrowFunction|Closure $closureExpr
      */
     private function resolveInstanceofVariables($closureExpr): array
     {

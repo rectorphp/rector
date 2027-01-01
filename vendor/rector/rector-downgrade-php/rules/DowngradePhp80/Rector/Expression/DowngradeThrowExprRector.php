@@ -318,7 +318,7 @@ CODE_SAMPLE
         return new If_($booleanNot, ['stmts' => [new Expression($throw)]]);
     }
     /**
-     * @return \PhpParser\Node\Expr\BinaryOp\Identical|\PhpParser\Node\Expr\BooleanNot
+     * @return Identical|BooleanNot
      */
     private function createCondExpr(Coalesce $coalesce)
     {

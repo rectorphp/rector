@@ -47,7 +47,7 @@ CODE_SAMPLE
     }
     /**
      * @param  MethodCall|StaticCall|FuncCall  $node
-     * @return \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|null
+     * @return FuncCall|MethodCall|StaticCall|null
      */
     public function refactor(Node $node)
     {
@@ -72,7 +72,7 @@ CODE_SAMPLE
         $this->replaceServiceContainerCallArgs = $configuration;
     }
     /**
-     * @param \PhpParser\Node\Expr\ClassConstFetch|string $oldService
+     * @param ClassConstFetch|string $oldService
      */
     private function isMatchForChangeServiceContainerCallArgValue(Arg $arg, $oldService): bool
     {
@@ -88,7 +88,7 @@ CODE_SAMPLE
         return \false;
     }
     /**
-     * @param \PhpParser\Node\Expr\ClassConstFetch|string $newService
+     * @param ClassConstFetch|string $newService
      */
     private function replaceCallArgValue(Arg $arg, $newService): void
     {
@@ -99,7 +99,7 @@ CODE_SAMPLE
         $arg->value = new String_($newService);
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param FuncCall|MethodCall|StaticCall $node
      */
     private function validMethodCall($node): bool
     {
@@ -123,7 +123,7 @@ CODE_SAMPLE
         return $this->isObjectType($callObject, new ObjectType($class));
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $node
+     * @param FuncCall|MethodCall|StaticCall $node
      */
     private function validFuncCall($node): bool
     {

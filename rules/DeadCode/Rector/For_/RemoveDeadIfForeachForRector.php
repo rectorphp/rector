@@ -151,7 +151,7 @@ CODE_SAMPLE
     /**
      * @param StmtsAware $stmtsAware
      * @param Node[] $parentNodes
-     * @param \PhpParser\Node\Stmt\For_|\PhpParser\Node\Stmt\Foreach_ $for
+     * @param For_|Foreach_ $for
      */
     private function processForForeach($for, int $key, Node $stmtsAware, array $parentNodes): void
     {

@@ -56,7 +56,7 @@ final class ArrayCallableMethodMatcher
      * Returns ArrayCallableDynamicMethod object when unknown method of callable used, eg: [$this, $other]
      * @see https://github.com/rectorphp/rector-src/pull/908
      * @see https://github.com/rectorphp/rector-src/pull/909
-     * @return \Rector\NodeCollector\ValueObject\ArrayCallable|\Rector\NodeCollector\ValueObject\ArrayCallableDynamicMethod|null
+     * @return ArrayCallable|ArrayCallableDynamicMethod|null
      */
     public function match(Array_ $array, Scope $scope, ?string $classMethodName = null)
     {
@@ -132,8 +132,8 @@ final class ArrayCallableMethodMatcher
         return in_array($fromFuncCallName, $functionNames, \true);
     }
     /**
-     * @param \PhpParser\Node\Expr\ClassConstFetch|\PhpParser\Node\Scalar\MagicConst\Class_|\PhpParser\Node\Scalar\String_ $classContext
-     * @return \PHPStan\Type\MixedType|\PHPStan\Type\ObjectType
+     * @param ClassConstFetch|Class_|String_ $classContext
+     * @return MixedType|ObjectType
      */
     private function resolveClassContextType($classContext, Scope $scope, ?string $classMethodName)
     {

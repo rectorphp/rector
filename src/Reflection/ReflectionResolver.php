@@ -89,7 +89,7 @@ final class ReflectionResolver
         return $scope->getClassReflection();
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\NullsafeMethodCall|\PhpParser\Node\Expr\PropertyFetch|\PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Expr\StaticPropertyFetch $node
+     * @param MethodCall|NullsafeMethodCall|PropertyFetch|StaticCall|StaticPropertyFetch $node
      */
     public function resolveClassReflectionSourceObject($node): ?ClassReflection
     {
@@ -177,7 +177,7 @@ final class ReflectionResolver
         return $this->resolveMethodReflection($className, $methodName, $scope);
     }
     /**
-     * @return \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection|null
+     * @return FunctionReflection|MethodReflection|null
      */
     public function resolveFunctionLikeReflectionFromCall(CallLike $callLike)
     {
@@ -230,7 +230,7 @@ final class ReflectionResolver
         return $this->resolveMethodReflection($className, MethodName::CONSTRUCT, $scope);
     }
     /**
-     * @param \PhpParser\Node\Expr\PropertyFetch|\PhpParser\Node\Expr\StaticPropertyFetch $propertyFetch
+     * @param PropertyFetch|StaticPropertyFetch $propertyFetch
      */
     public function resolvePropertyReflectionFromPropertyFetch($propertyFetch): ?PhpPropertyReflection
     {
@@ -253,7 +253,7 @@ final class ReflectionResolver
         return $classReflection->getNativeProperty($propertyName);
     }
     /**
-     * @return \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection|null
+     * @return FunctionReflection|MethodReflection|null
      */
     private function resolveFunctionReflectionFromFuncCall(FuncCall $funcCall)
     {

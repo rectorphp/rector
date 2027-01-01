@@ -13,7 +13,7 @@ final class NamedArgsSorter
     /**
      * @param Arg[] $currentArgs
      * @return list<Arg>
-     * @param \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection $functionLikeReflection
+     * @param FunctionReflection|MethodReflection $functionLikeReflection
      */
     public function sortArgsToMatchReflectionParameters(array $currentArgs, $functionLikeReflection): array
     {

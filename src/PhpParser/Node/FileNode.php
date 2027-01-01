@@ -31,6 +31,10 @@ final class FileNode extends Stmt
      */
     private UsedImports $usedImports;
     /**
+     * @var array<Use_::TYPE_*, int>
+     */
+    private const USE_TYPE_ORDER = [Use_::TYPE_UNKNOWN => 0, Use_::TYPE_NORMAL => 0, Use_::TYPE_CONSTANT => 1, Use_::TYPE_FUNCTION => 2];
+    /**
      * Imports queued to be added on the next UseAddingPostRector run; scoped to this file
      * @readonly
      */
@@ -72,6 +76,7 @@ final class FileNode extends Stmt
         if ($newUses === []) {
             return \false;
         }
+        usort($newUses, fn(Use_ $firstUse, Use_ $secondUse): int => [self::USE_TYPE_ORDER[$firstUse->type], $this->createUseSortKey($firstUse)] <=> [self::USE_TYPE_ORDER[$secondUse->type], $this->createUseSortKey($secondUse)]);
         // remove empty use stmts
         $placementNode->stmts = array_values(array_filter($placementNode->stmts, static function (Stmt $stmt): bool {
             if (!$stmt instanceof Use_) {
@@ -79,6 +84,11 @@ final class FileNode extends Stmt
             }
             return $stmt->uses !== [];
         }));
+        if ($this->getUsesAndGroupUses() !== []) {
+            $placementNode->stmts = $this->insertSortedUses($placementNode->stmts, $newUses);
+            $this->appendUsedImports($useImportTypes, $functionUseImportTypes, $constantUseImportTypes);
+            return \true;
+        }
         // place after declare strict_types
         foreach ($placementNode->stmts as $key => $stmt) {
             // maybe just added a space
@@ -327,7 +337,7 @@ final class FileNode extends Stmt
         return $newUses;
     }
     /**
-     * @param \Rector\StaticTypeMapper\ValueObject\Type\AliasedObjectType|\Rector\StaticTypeMapper\ValueObject\Type\FullyQualifiedObjectType $objectType
+     * @param AliasedObjectType|FullyQualifiedObjectType $objectType
      */
     private function isCurrentNamespace(string $namespaceName, $objectType): bool
     {
@@ -336,6 +346,64 @@ final class FileNode extends Stmt
             return \false;
         }
         return $namespaceName . '\\' . $objectType->getShortName() === $className;
+    }
+    /**
+     * Places new uses in A-Z order, or after the last one of the same type, if the current uses are not sorted
+     *
+     * @param array<int, Stmt> $stmts
+     * @param Use_[] $newUses
+     * @return Stmt[]
+     */
+    private function insertSortedUses(array $stmts, array $newUses): array
+    {
+        foreach ($newUses as $newUse) {
+            $newSortKey = $this->createUseSortKey($newUse);
+            $firstUsePosition = null;
+            $lastUsePosition = null;
+            $sameTypeSortKeys = [];
+            foreach ($stmts as $position => $stmt) {
+                if (!$stmt instanceof Use_ && !$stmt instanceof GroupUse) {
+                    continue;
+                }
+                $firstUsePosition ??= $position;
+                $lastUsePosition = $position;
+                if ($stmt instanceof Use_ && $stmt->type === $newUse->type) {
+                    $sameTypeSortKeys[$position] = $this->createUseSortKey($stmt);
+                }
+            }
+            if ($sameTypeSortKeys !== []) {
+                $newPosition = array_key_last($sameTypeSortKeys) + 1;
+                $expectedSortKeys = $sameTypeSortKeys;
+                sort($expectedSortKeys, \SORT_STRING);
+                if (array_values($sameTypeSortKeys) === $expectedSortKeys) {
+                    $newPosition = array_find_key($sameTypeSortKeys, static fn(string $sortKey): bool => strcmp($sortKey, $newSortKey) > 0) ?? $newPosition;
+                }
+            } elseif ($newUse->type === Use_::TYPE_NORMAL) {
+                $newPosition = (int) $firstUsePosition;
+            } else {
+                $newPosition = (int) $lastUsePosition + 1;
+            }
+            $addedStmts = [$newUse];
+            if ($newPosition === $firstUsePosition) {
+                // keep comment above the first use
+                $this->mirrorUseComments($stmts, $addedStmts, $newPosition);
+                // keep the blank line between "declare()" and the first use
+                if (($stmts[$newPosition - 1] ?? null) instanceof Declare_) {
+                    $stmts[$newPosition]->setAttribute(AttributeKey::ORIGINAL_NODE, null);
+                    $addedStmts = [new Nop(), $newUse];
+                }
+            }
+            array_splice($stmts, $newPosition, 0, $addedStmts);
+        }
+        return $stmts;
+    }
+    /**
+     * Same order as "ordered_imports" of PHP-CS-Fixer: case-insensitive, with namespace separator first
+     */
+    private function createUseSortKey(Use_ $use): string
+    {
+        $name = $use->uses[0]->name->toString();
+        return str_replace('\\', ' ', strtolower($name));
     }
     /**
      * @return Nop[]

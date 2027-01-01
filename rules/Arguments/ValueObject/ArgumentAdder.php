@@ -30,7 +30,7 @@ final class ArgumentAdder
     private $argumentDefaultValue = null;
     /**
      * @readonly
-     * @var \PHPStan\Type\Type|null
+     * @var Type|null
      */
     private $argumentType = null;
     /**
@@ -40,7 +40,7 @@ final class ArgumentAdder
     /**
      * @param mixed|null $argumentDefaultValue
      */
-    public function __construct(string $class, string $method, int $position, ?string $argumentName = null, $argumentDefaultValue = null, ?\PHPStan\Type\Type $argumentType = null, ?string $scope = null)
+    public function __construct(string $class, string $method, int $position, ?string $argumentName = null, $argumentDefaultValue = null, ?Type $argumentType = null, ?string $scope = null)
     {
         $this->class = $class;
         $this->method = $method;

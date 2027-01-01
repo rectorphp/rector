@@ -36,7 +36,7 @@ CODE_SAMPLE
     }
     /**
      * @param Namespace_|FileNode $node
-     * @return \PhpParser\Node\Stmt\Namespace_|\Rector\PhpParser\Node\FileNode|null
+     * @return Namespace_|FileNode|null
      */
     public function refactor(Node $node)
     {

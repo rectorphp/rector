@@ -8,17 +8,17 @@ final class ReplaceServiceContainerCallArg
 {
     /**
      * @readonly
-     * @var \PhpParser\Node\Expr\ClassConstFetch|string
+     * @var ClassConstFetch|string
      */
     private $oldService;
     /**
      * @readonly
-     * @var \PhpParser\Node\Expr\ClassConstFetch|string
+     * @var ClassConstFetch|string
      */
     private $newService;
     /**
-     * @param \PhpParser\Node\Expr\ClassConstFetch|string $oldService
-     * @param \PhpParser\Node\Expr\ClassConstFetch|string $newService
+     * @param ClassConstFetch|string $oldService
+     * @param ClassConstFetch|string $newService
      */
     public function __construct($oldService, $newService)
     {
@@ -26,14 +26,14 @@ final class ReplaceServiceContainerCallArg
         $this->newService = $newService;
     }
     /**
-     * @return \PhpParser\Node\Expr\ClassConstFetch|string
+     * @return ClassConstFetch|string
      */
     public function getOldService()
     {
         return $this->oldService;
     }
     /**
-     * @return \PhpParser\Node\Expr\ClassConstFetch|string
+     * @return ClassConstFetch|string
      */
     public function getNewService()
     {

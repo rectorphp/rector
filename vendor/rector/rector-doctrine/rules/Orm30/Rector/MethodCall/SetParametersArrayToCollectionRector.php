@@ -60,7 +60,7 @@ CODE_SAMPLE
     /**
      * @param ClassMethod|MethodCall $node
      */
-    public function refactor(Node $node): ?\PhpParser\Node
+    public function refactor(Node $node): ?Node
     {
         if ($node instanceof ClassMethod) {
             $variables = $this->getAffectedVariables($node);
@@ -128,7 +128,7 @@ CODE_SAMPLE
             }
         }
     }
-    private function refactorMethodCall(MethodCall $methodCall): ?\PhpParser\Node
+    private function refactorMethodCall(MethodCall $methodCall): ?Node
     {
         if ($methodCall->isPartialFunctionApplication()) {
             return null;

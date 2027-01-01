@@ -86,7 +86,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\MethodCall $node
+     * @param FuncCall|MethodCall $node
      */
     private function isTapCall($node): bool
     {

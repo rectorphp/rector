@@ -120,7 +120,7 @@ CODE_SAMPLE
     }
     /**
      * switch compares loosely, so strict comparison is safe only for 2 integers
-     * @return \PhpParser\Node\Expr\BinaryOp\Equal|\PhpParser\Node\Expr\BinaryOp\Identical
+     * @return Equal|Identical
      */
     private function createComparison(Expr $leftExpr, Expr $rightExpr)
     {

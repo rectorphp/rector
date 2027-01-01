@@ -126,7 +126,7 @@ CODE_SAMPLE
     }
     /**
      * @template TCall of MethodCall|StaticCall
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      * @return ($call is MethodCall ? MethodCall : StaticCall)|null
      */
     private function processAssertEqualsIgnoringCase($call)
@@ -149,7 +149,7 @@ CODE_SAMPLE
     }
     /**
      * @template TCall of MethodCall|StaticCall
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      * @return ($call is MethodCall ? MethodCall : StaticCall)|null
      */
     private function processAssertEqualsCanonicalizing($call)
@@ -174,7 +174,7 @@ CODE_SAMPLE
     }
     /**
      * @template TCall of MethodCall|StaticCall
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $call
+     * @param MethodCall|StaticCall $call
      * @return ($call is MethodCall ? MethodCall : StaticCall)|null
      */
     private function processAssertEqualsWithDelta($call)

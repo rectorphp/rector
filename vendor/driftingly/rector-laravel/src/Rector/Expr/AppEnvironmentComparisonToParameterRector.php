@@ -128,7 +128,7 @@ CODE_SAMPLE
         }
     }
     /**
-     * @param \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall $methodCall
+     * @param MethodCall|StaticCall $methodCall
      */
     private function getMethodName($methodCall, string $environment): ?string
     {

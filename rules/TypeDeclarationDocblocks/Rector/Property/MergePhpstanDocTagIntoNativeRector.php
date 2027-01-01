@@ -172,7 +172,7 @@ CODE_SAMPLE
         return \false;
     }
     /**
-     * @param \PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode|\PHPStan\PhpDocParser\Ast\PhpDoc\ReturnTagValueNode|\PHPStan\PhpDocParser\Ast\PhpDoc\VarTagValueNode $tagValueNode
+     * @param ParamTagValueNode|ReturnTagValueNode|VarTagValueNode $tagValueNode
      */
     private function resolveTagKey($tagValueNode): string
     {

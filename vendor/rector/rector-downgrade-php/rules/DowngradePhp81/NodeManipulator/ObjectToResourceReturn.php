@@ -52,7 +52,7 @@ final class ObjectToResourceReturn
     }
     /**
      * @param string[] $collectionObjectToResource
-     * @param \PhpParser\Node\Expr\BinaryOp|\PhpParser\Node\Expr\Instanceof_ $instanceof
+     * @param BinaryOp|Instanceof_ $instanceof
      */
     public function refactor($instanceof, array $collectionObjectToResource): ?BooleanOr
     {

@@ -50,7 +50,7 @@ CODE_SAMPLE
     }
     /**
      * @param  MethodCall|StaticCall|ClassLike  $node
-     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|\PhpParser\Node\Stmt\ClassLike|null
+     * @return MethodCall|StaticCall|ClassLike|null
      */
     public function refactor(Node $node)
     {
@@ -115,7 +115,7 @@ CODE_SAMPLE
     /**
      * @template TCall of StaticCall|MethodCall
      *
-     * @param  \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall  $node
+     * @param  MethodCall|StaticCall  $node
      * @return TCall|null
      */
     private function refactorCall($node)

@@ -198,7 +198,7 @@ CODE_SAMPLE
         return $this->collectionTypeDetector->isCollectionType($firstArg->value);
     }
     /**
-     * @param \PhpParser\Node|\PhpParser\Node\Expr\BinaryOp\BooleanAnd|\PhpParser\Node\Expr\BinaryOp\Coalesce|\PhpParser\Node\Expr\BooleanNot|\PhpParser\Node\Expr\Ternary|\PhpParser\Node\Stmt\If_ $node
+     * @param Node|BooleanAnd|Coalesce|BooleanNot|Ternary|If_ $node
      */
     private function shouldSkip($node): bool
     {

@@ -115,7 +115,7 @@ final class RenamePropertyRector extends AbstractRector implements ConfigurableR
     }
     /**
      * @template TPropertyFetch of PropertyFetch|StaticPropertyFetch
-     * @param \PhpParser\Node\Expr\PropertyFetch|\PhpParser\Node\Expr\StaticPropertyFetch $propertyFetch
+     * @param PropertyFetch|StaticPropertyFetch $propertyFetch
      * @return TPropertyFetch|null
      */
     private function refactorPropertyFetch($propertyFetch)

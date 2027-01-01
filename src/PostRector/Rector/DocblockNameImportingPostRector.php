@@ -36,7 +36,7 @@ final class DocblockNameImportingPostRector extends \Rector\PostRector\Rector\Ab
         $this->docBlockUpdater = $docBlockUpdater;
         $this->addUseStatementGuard = $addUseStatementGuard;
     }
-    public function enterNode(Node $node): ?\PhpParser\Node
+    public function enterNode(Node $node): ?Node
     {
         if (!$node instanceof Stmt && !$node instanceof Param) {
             return null;

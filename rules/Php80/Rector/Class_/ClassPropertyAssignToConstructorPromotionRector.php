@@ -391,7 +391,7 @@ CODE_SAMPLE
     }
     /**
      * "$items[0]" must become "{$this->items[0]}", as "$this->items[0]" reads only $this->items
-     * @param \PhpParser\Node\Expr\ShellExec|\PhpParser\Node\Scalar\InterpolatedString $node
+     * @param ShellExec|InterpolatedString $node
      */
     private function reprintFetchesWithBraces($node, string $paramName): void
     {

@@ -100,7 +100,7 @@ CODE_SAMPLE
     }
     /**
      * @param  MethodCall|StaticCall  $node
-     * @return \PhpParser\Node\Expr\MethodCall|\PhpParser\Node\Expr\StaticCall|null
+     * @return MethodCall|StaticCall|null
      */
     public function refactor(Node $node)
     {
@@ -196,7 +196,7 @@ CODE_SAMPLE
         return [$controller, $method];
     }
     /**
-     * @param \PhpParser\Node\Expr|\PhpParser\Node\Identifier $name
+     * @param Expr|Identifier $name
      */
     private function getActionPosition($name): int
     {

@@ -106,7 +106,7 @@ CODE_SAMPLE
     /**
      * @param Property $node
      */
-    public function refactor(Node $node): ?\PhpParser\Node\Stmt\Property
+    public function refactor(Node $node): ?Property
     {
         if ($node->type !== null) {
             return null;

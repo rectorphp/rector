@@ -148,7 +148,7 @@ CODE_SAMPLE
         return $type->getItemType();
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      */
     private function isVariableExclusivelyArrayDimAssigned($functionLike, string $variableName): bool
     {

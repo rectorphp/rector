@@ -77,7 +77,7 @@ CODE_SAMPLE
         return PhpVersion::PHP_81;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $callLike
+     * @param ClassMethod|Function_ $callLike
      */
     private function isTestClassMethodWithFilledReturnType($callLike): bool
     {

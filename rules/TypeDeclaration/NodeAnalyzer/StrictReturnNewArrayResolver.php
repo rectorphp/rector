@@ -80,7 +80,7 @@ final class StrictReturnNewArrayResolver
      */
     /**
      * @template TFunctionLike of ClassMethod|Function_
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param ClassMethod|Function_ $node
      * @return TFunctionLike|null
      */
     public function resolve($node)
@@ -118,7 +118,7 @@ final class StrictReturnNewArrayResolver
     }
     /**
      * @template TFunctionLike of ClassMethod|Function_
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param ClassMethod|Function_ $node
      * @return TFunctionLike|null
      */
     private function processAddArrayReturnType($node, Type $returnType)
@@ -135,7 +135,7 @@ final class StrictReturnNewArrayResolver
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $node
+     * @param ClassMethod|Function_ $node
      */
     private function changeReturnType($node, Type $arrayType): void
     {
@@ -162,7 +162,7 @@ final class StrictReturnNewArrayResolver
     /**
      * @param Variable[] $variables
      * @return Variable[]
-     * @param \PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_ $functionLike
+     * @param ClassMethod|Function_ $functionLike
      */
     private function matchVariableNotOverriddenByNonArray($functionLike, array $variables): array
     {

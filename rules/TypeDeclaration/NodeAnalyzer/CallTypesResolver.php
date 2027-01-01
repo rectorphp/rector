@@ -195,7 +195,7 @@ final class CallTypesResolver
         return \true;
     }
     /**
-     * @return \PHPStan\Type\MixedType|\PHPStan\Type\ObjectType|\PHPStan\Type\Type
+     * @return MixedType|ObjectType|Type
      */
     private function normalizeType(Type $argValueType)
     {
@@ -213,7 +213,7 @@ final class CallTypesResolver
     /**
      * There is first class callable usage, or argument unpack, or named expr
      * simply returns array marks as unknown as can be anything and in any position
-     * @param \PhpParser\Node\Arg|\PhpParser\Node\ArgPlaceholder|\PhpParser\Node\VariadicPlaceholder $arg
+     * @param Arg|ArgPlaceholder|VariadicPlaceholder $arg
      */
     private function shouldSkipArg($arg): bool
     {

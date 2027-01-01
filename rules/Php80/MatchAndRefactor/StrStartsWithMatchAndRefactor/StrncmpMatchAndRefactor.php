@@ -48,7 +48,7 @@ final class StrncmpMatchAndRefactor implements StrStartWithMatchAndRefactorInter
         $this->strStartsWithFuncCallFactory = $strStartsWithFuncCallFactory;
     }
     /**
-     * @param \PhpParser\Node\Expr\BinaryOp\Equal|\PhpParser\Node\Expr\BinaryOp\Identical|\PhpParser\Node\Expr\BinaryOp\NotEqual|\PhpParser\Node\Expr\BinaryOp\NotIdentical $binaryOp
+     * @param Equal|Identical|NotEqual|NotIdentical $binaryOp
      */
     public function match($binaryOp): ?StrStartsWith
     {

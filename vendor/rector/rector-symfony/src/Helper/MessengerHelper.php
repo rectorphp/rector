@@ -80,7 +80,7 @@ final class MessengerHelper
     }
     /**
      * @template TNode of Class_|ClassMethod
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\ClassMethod $node
+     * @param Class_|ClassMethod $node
      * @param array<string, mixed> $options
      * @return TNode
      */

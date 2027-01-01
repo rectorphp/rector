@@ -163,7 +163,7 @@ CODE_SAMPLE
         return $indent > 0 ? str_repeat(' ', $indent) : '';
     }
     /**
-     * @param \PhpParser\Node\Param|\PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Function_|\PhpParser\Node\Stmt\Interface_|\PhpParser\Node\Stmt\Property $node
+     * @param Param|Class_|ClassMethod|Function_|Interface_|Property $node
      */
     private function cleanupEmptyAttrGroups($node): void
     {

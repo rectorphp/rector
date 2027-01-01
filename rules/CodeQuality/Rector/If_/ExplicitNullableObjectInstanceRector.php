@@ -126,7 +126,7 @@ CODE_SAMPLE
     }
     /**
      * @template TNode of If_|ElseIf_|Ternary
-     * @param \PhpParser\Node\Expr\Ternary|\PhpParser\Node\Stmt\ElseIf_|\PhpParser\Node\Stmt\If_ $node
+     * @param Ternary|ElseIf_|If_ $node
      * @return TNode|null
      */
     private function refactorExplicitBool($node)
@@ -148,8 +148,8 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Expr\BinaryOp\Identical|\PhpParser\Node\Expr\BinaryOp\NotIdentical $node
-     * @return \PhpParser\Node\Expr\BooleanNot|\PhpParser\Node\Expr\Instanceof_|null
+     * @param Identical|NotIdentical $node
+     * @return BooleanNot|Instanceof_|null
      */
     private function refactorNullCompare($node)
     {
@@ -164,8 +164,8 @@ CODE_SAMPLE
         return $this->nullableObjectToInstanceofFactory->create($expr, $nullableObjectType, $node instanceof Identical);
     }
     /**
-     * @param \PhpParser\Node\Expr\BooleanNot|\PhpParser\Node\Expr\Empty_ $node
-     * @return \PhpParser\Node\Expr\BooleanNot|\PhpParser\Node\Expr\Instanceof_|null
+     * @param BooleanNot|Empty_ $node
+     * @return BooleanNot|Instanceof_|null
      */
     private function refactorEmpty($node)
     {
@@ -195,7 +195,7 @@ CODE_SAMPLE
     }
     /**
      * @template TLoop of While_|Do_
-     * @param \PhpParser\Node\Stmt\Do_|\PhpParser\Node\Stmt\While_ $node
+     * @param Do_|While_ $node
      * @return TLoop|null
      */
     private function refactorLoop($node)
@@ -215,7 +215,7 @@ CODE_SAMPLE
         return $node;
     }
     /**
-     * @param \PhpParser\Node\Expr\BinaryOp\Identical|\PhpParser\Node\Expr\BinaryOp\NotIdentical $binaryOp
+     * @param Identical|NotIdentical $binaryOp
      */
     private function matchNullComparedExpr($binaryOp): ?Expr
     {
@@ -228,7 +228,7 @@ CODE_SAMPLE
         return null;
     }
     /**
-     * @param \PhpParser\Node\Expr\BinaryOp\BooleanAnd|\PhpParser\Node\Expr\BinaryOp\BooleanOr $node
+     * @param BooleanAnd|BooleanOr $node
      */
     private function refactorBinaryOp($node): ?Node
     {
@@ -242,7 +242,7 @@ CODE_SAMPLE
     }
     /**
      * @template TBinaryOp of BooleanAnd|BooleanOr
-     * @param \PhpParser\Node\Expr\BinaryOp\BooleanAnd|\PhpParser\Node\Expr\BinaryOp\BooleanOr $node
+     * @param BooleanAnd|BooleanOr $node
      * @return TBinaryOp|null
      */
     private function processNullableInstance($node)

@@ -11,7 +11,7 @@ use Rector\Php80\ValueObject\StrStartsWith;
 final class StrStartsWithFuncCallFactory
 {
     /**
-     * @return \PhpParser\Node\Expr\BooleanNot|\PhpParser\Node\Expr\FuncCall
+     * @return BooleanNot|FuncCall
      */
     public function createStrStartsWith(StrStartsWith $strStartsWith)
     {

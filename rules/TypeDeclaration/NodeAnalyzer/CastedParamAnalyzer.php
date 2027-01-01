@@ -36,7 +36,7 @@ final class CastedParamAnalyzer
     /**
      * A cast of the param to the type it should already have, e.g. (bool) $value on bool,
      * means other types than the docblock one are passed
-     * @param \PhpParser\Node\Expr\ArrowFunction|\PhpParser\Node\Expr\Closure $functionLike
+     * @param ArrowFunction|Closure $functionLike
      */
     public function isCastedToType(Param $param, $functionLike, Type $type): bool
     {

@@ -21,7 +21,7 @@ final class ClassInsertManipulator
         $this->nodeFactory = $nodeFactory;
     }
     /**
-     * @param \PhpParser\Node\Stmt\ClassConst|\PhpParser\Node\Stmt\ClassMethod|\PhpParser\Node\Stmt\Property $addedStmt
+     * @param ClassConst|ClassMethod|Property $addedStmt
      */
     public function addAsFirstMethod(Class_ $class, $addedStmt): void
     {

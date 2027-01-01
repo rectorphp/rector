@@ -129,7 +129,7 @@ CODE_SAMPLE
         }
     }
     /**
-     * @param \PhpParser\Node\Stmt\Class_|\PhpParser\Node\Stmt\Interface_ $classLike
+     * @param Class_|Interface_ $classLike
      */
     private function shouldSkip($classLike, ClassMethod $classMethod): bool
     {
