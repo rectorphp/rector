@@ -6,6 +6,7 @@ namespace Rector\CodingStyle\Rector\FuncCall;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar\String_;
@@ -35,6 +36,11 @@ final class FunctionFirstClassCallableRector extends AbstractRector implements M
      * @readonly
      */
     private UseImportsResolver $useImportsResolver;
+    /**
+     * Function name or "Class::method", both optionally namespaced, as PHP resolves a string callable
+     * @var string
+     */
+    private const CALLABLE_NAME_REGEX = '#^\\\\?[a-zA-Z_\x80-\xff][\w\x80-\xff]*(\\\\[a-zA-Z_\x80-\xff][\w\x80-\xff]*)*(::[a-zA-Z_\x80-\xff][\w\x80-\xff]*)?$#D';
     public function __construct(ReflectionProvider $reflectionProvider, UseImportsResolver $useImportsResolver)
     {
         $this->reflectionProvider = $reflectionProvider;
@@ -101,12 +107,28 @@ CODE_SAMPLE
             if (!$arg->value instanceof String_) {
                 continue;
             }
-            $isFullyQualified = strncmp($arg->value->value, '\\', strlen('\\')) === 0;
-            $callableName = ltrim($arg->value->value, '\\');
-            $node->args[$key] = new Arg(new FuncCall($isFullyQualified || strpos($callableName, '\\') !== \false || $this->isShadowedFunction($node, $callableName) ? new FullyQualified($callableName) : new Name($callableName), [new VariadicPlaceholder()]), \false, \false, [], $arg->name);
+            if (preg_match(self::CALLABLE_NAME_REGEX, $arg->value->value) !== 1) {
+                continue;
+            }
+            $node->args[$key] = new Arg($this->createFirstClassCallable($node, $arg->value->value), \false, \false, [], $arg->name);
             $hasChanged = \true;
         }
         return $hasChanged ? $node : null;
+    }
+    /**
+     * A string callable is always resolved from the global namespace
+     * @return \PhpParser\Node\Expr\FuncCall|\PhpParser\Node\Expr\StaticCall
+     */
+    private function createFirstClassCallable(FuncCall $funcCall, string $callable)
+    {
+        $callableName = ltrim($callable, '\\');
+        if (strpos($callableName, '::') !== \false) {
+            [$className, $methodName] = explode('::', $callableName, 2);
+            $classNameNode = new Name($className);
+            return new StaticCall($classNameNode->isSpecialClassName() ? $classNameNode : new FullyQualified($className), $methodName, [new VariadicPlaceholder()]);
+        }
+        $isFullyQualified = $callableName !== $callable || strpos($callableName, '\\') !== \false || $this->isShadowedFunction($funcCall, $callableName);
+        return new FuncCall($isFullyQualified ? new FullyQualified($callableName) : new Name($callableName), [new VariadicPlaceholder()]);
     }
     /**
      * A string callable always resolves to the global function,
