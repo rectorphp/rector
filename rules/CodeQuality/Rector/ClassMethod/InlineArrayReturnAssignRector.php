@@ -135,6 +135,7 @@ CODE_SAMPLE
             return null;
         }
         $array = $this->nodeFactory->createArray($keysAndExprsByKey);
+        $array->setAttribute(AttributeKey::NEWLINED_ARRAY_PRINT, \true);
         $return = new Return_($array);
         // the @var of the variable would describe a variable that is gone
         $return->setAttribute(AttributeKey::COMMENTS, array_values(array_filter($stmts[0]->getComments(), static fn(Comment $comment): bool => !$comment instanceof Doc || strpos($comment->getText(), '@var') === \false)));

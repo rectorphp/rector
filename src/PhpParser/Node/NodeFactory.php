@@ -127,7 +127,12 @@ final class NodeFactory
         foreach ($items as $key => $item) {
             $customKey = $key !== $defaultKey ? $key : null;
             $arrayItems[] = $this->createArrayItem($item, $customKey);
-            ++$defaultKey;
+            // a string key does not change the next default key, a negative first int key does only since PHP 8.3
+            if (is_int($key) && $key >= 0) {
+                $defaultKey = max($defaultKey ?? 0, $key + 1);
+            } elseif (is_int($key) && $defaultKey === 0) {
+                $defaultKey = null;
+            }
         }
         return new Array_($arrayItems);
     }
