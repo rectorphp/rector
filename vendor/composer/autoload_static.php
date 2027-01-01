@@ -2351,6 +2351,7 @@ class ComposerStaticInitc8aa0d77c4a9ab4e96bd2fc6c9c0e88d
         'Rector\\Php83\\Rector\\FuncCall\\RemoveGetClassGetParentClassNoArgsRector' => __DIR__ . '/../..' . '/rules/Php83/Rector/FuncCall/RemoveGetClassGetParentClassNoArgsRector.php',
         'Rector\\Php84\\NodeAnalyzer\\ExprModifiedInConditionalAnalyzer' => __DIR__ . '/../..' . '/rules/Php84/NodeAnalyzer/ExprModifiedInConditionalAnalyzer.php',
         'Rector\\Php84\\NodeAnalyzer\\ForeachKeyUsedInConditionalAnalyzer' => __DIR__ . '/../..' . '/rules/Php84/NodeAnalyzer/ForeachKeyUsedInConditionalAnalyzer.php',
+        'Rector\\Php84\\NodeAnalyzer\\ForeachVariableUsedAfterAnalyzer' => __DIR__ . '/../..' . '/rules/Php84/NodeAnalyzer/ForeachVariableUsedAfterAnalyzer.php',
         'Rector\\Php84\\NodeFactory\\ForeachToArrayAnyAllFactory' => __DIR__ . '/../..' . '/rules/Php84/NodeFactory/ForeachToArrayAnyAllFactory.php',
         'Rector\\Php84\\NodeFactory\\ForeachToArrayFindFactory' => __DIR__ . '/../..' . '/rules/Php84/NodeFactory/ForeachToArrayFindFactory.php',
         'Rector\\Php84\\NodeManipulator\\ForeachCommentsKeeper' => __DIR__ . '/../..' . '/rules/Php84/NodeManipulator/ForeachCommentsKeeper.php',

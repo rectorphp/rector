@@ -14,11 +14,11 @@ use PhpParser\Node\Stmt\Else_;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\If_;
-use Rector\NodeManipulator\StmtsManipulator;
 use Rector\NodeNameResolver\NodeNameResolver;
 use Rector\NodeTypeResolver\NodeTypeResolver;
 use Rector\Php84\NodeAnalyzer\ExprModifiedInConditionalAnalyzer;
 use Rector\Php84\NodeAnalyzer\ForeachKeyUsedInConditionalAnalyzer;
+use Rector\Php84\NodeAnalyzer\ForeachVariableUsedAfterAnalyzer;
 use Rector\Php84\NodeManipulator\ForeachCommentsKeeper;
 use Rector\PhpParser\Comparing\NodeComparator;
 use Rector\PhpParser\Node\NodeFactory;
@@ -35,7 +35,7 @@ final class ForeachToArrayFindFactory
     /**
      * @readonly
      */
-    private StmtsManipulator $stmtsManipulator;
+    private ForeachVariableUsedAfterAnalyzer $foreachVariableUsedAfterAnalyzer;
     /**
      * @readonly
      */
@@ -64,10 +64,10 @@ final class ForeachToArrayFindFactory
      * @readonly
      */
     private ForeachCommentsKeeper $foreachCommentsKeeper;
-    public function __construct(ValueResolver $valueResolver, StmtsManipulator $stmtsManipulator, ForeachKeyUsedInConditionalAnalyzer $foreachKeyUsedInConditionalAnalyzer, NodeComparator $nodeComparator, NodeTypeResolver $nodeTypeResolver, NodeFactory $nodeFactory, NodeNameResolver $nodeNameResolver, ExprModifiedInConditionalAnalyzer $exprModifiedInConditionalAnalyzer, ForeachCommentsKeeper $foreachCommentsKeeper)
+    public function __construct(ValueResolver $valueResolver, ForeachVariableUsedAfterAnalyzer $foreachVariableUsedAfterAnalyzer, ForeachKeyUsedInConditionalAnalyzer $foreachKeyUsedInConditionalAnalyzer, NodeComparator $nodeComparator, NodeTypeResolver $nodeTypeResolver, NodeFactory $nodeFactory, NodeNameResolver $nodeNameResolver, ExprModifiedInConditionalAnalyzer $exprModifiedInConditionalAnalyzer, ForeachCommentsKeeper $foreachCommentsKeeper)
     {
         $this->valueResolver = $valueResolver;
-        $this->stmtsManipulator = $stmtsManipulator;
+        $this->foreachVariableUsedAfterAnalyzer = $foreachVariableUsedAfterAnalyzer;
         $this->foreachKeyUsedInConditionalAnalyzer = $foreachKeyUsedInConditionalAnalyzer;
         $this->nodeComparator = $nodeComparator;
         $this->nodeTypeResolver = $nodeTypeResolver;
@@ -108,7 +108,7 @@ final class ForeachToArrayFindFactory
             if (!$this->isValidForeachStructure($foreach, $assignedVariable, $compareKey)) {
                 continue;
             }
-            if ($this->stmtsManipulator->isVariableUsedInNextStmt($node, $key + 1, (string) $this->nodeNameResolver->getName($foreach->valueVar), $parentNodes)) {
+            if ($this->foreachVariableUsedAfterAnalyzer->isUsed($foreach, $node, $key, $parentNodes)) {
                 continue;
             }
             /** @var If_ $firstNodeInsideForeach */
