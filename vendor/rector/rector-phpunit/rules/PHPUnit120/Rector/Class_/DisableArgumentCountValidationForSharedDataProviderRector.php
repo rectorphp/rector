@@ -5,6 +5,7 @@ namespace Rector\PHPUnit\PHPUnit120\Rector\Class_;
 
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Param;
@@ -14,6 +15,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Rector\PHPUnit\Enum\PHPUnitAttribute;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\PHPUnit\NodeFinder\DataProviderClassMethodFinder;
+use Rector\PHPUnit\NodeFinder\DataSetArrayFinder;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -36,10 +38,15 @@ final class DisableArgumentCountValidationForSharedDataProviderRector extends Ab
      * @readonly
      */
     private DataProviderClassMethodFinder $dataProviderClassMethodFinder;
-    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, DataProviderClassMethodFinder $dataProviderClassMethodFinder)
+    /**
+     * @readonly
+     */
+    private DataSetArrayFinder $dataSetArrayFinder;
+    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, DataProviderClassMethodFinder $dataProviderClassMethodFinder, DataSetArrayFinder $dataSetArrayFinder)
     {
         $this->testsNodeAnalyzer = $testsNodeAnalyzer;
         $this->dataProviderClassMethodFinder = $dataProviderClassMethodFinder;
+        $this->dataSetArrayFinder = $dataSetArrayFinder;
     }
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
@@ -47,7 +54,7 @@ final class DisableArgumentCountValidationForSharedDataProviderRector extends Ab
     }
     public function getRuleDefinition(): RuleDefinition
     {
-        return new RuleDefinition('Disable argument count validation in `#[DataProvider]`, when another test method requires more arguments from the same data provider', [new CodeSample(<<<'CODE_SAMPLE'
+        return new RuleDefinition('Disable argument count validation in `#[DataProvider]`, when the data provider gives more arguments than the test method accepts', [new CodeSample(<<<'CODE_SAMPLE'
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -108,7 +115,7 @@ CODE_SAMPLE
         if (!$this->testsNodeAnalyzer->isInTestClass($node)) {
             return null;
         }
-        $requiredCounts = $this->resolveRequiredCounts($node);
+        $givenCounts = $this->resolveGivenCounts($node);
         $hasChanged = \false;
         foreach ($node->getMethods() as $classMethod) {
             // PHPUnit does not validate the count here
@@ -120,7 +127,7 @@ CODE_SAMPLE
                 if ($dataProviderName === null || count($attribute->args) !== 1) {
                     continue;
                 }
-                if ($requiredCounts[$dataProviderName] <= count($classMethod->params)) {
+                if ($givenCounts[$dataProviderName] <= count($classMethod->params)) {
                     continue;
                 }
                 $attribute->args[] = new Arg($this->nodeFactory->createFalse());
@@ -130,13 +137,13 @@ CODE_SAMPLE
         return $hasChanged ? $node : null;
     }
     /**
-     * The highest count of required params, out of all test methods that use the data provider
+     * The highest count of arguments the data provider gives, by its data sets and by params its test methods require
      *
      * @return array<string, int>
      */
-    private function resolveRequiredCounts(Class_ $class): array
+    private function resolveGivenCounts(Class_ $class): array
     {
-        $requiredCounts = [];
+        $givenCounts = [];
         foreach ($class->getMethods() as $classMethod) {
             $requiredParams = array_filter($classMethod->params, static fn(Param $param): bool => !$param->default instanceof Node && !$param->variadic);
             foreach ($this->findDataProviderAttributes($classMethod) as $attribute) {
@@ -144,10 +151,26 @@ CODE_SAMPLE
                 if ($dataProviderName === null) {
                     continue;
                 }
-                $requiredCounts[$dataProviderName] = max($requiredCounts[$dataProviderName] ?? 0, count($requiredParams));
+                $givenCounts[$dataProviderName] = max($givenCounts[$dataProviderName] ?? $this->countDataSetItems($class, $dataProviderName), count($requiredParams));
             }
         }
-        return $requiredCounts;
+        return $givenCounts;
+    }
+    /**
+     * Count of items in the biggest literal data set
+     */
+    private function countDataSetItems(Class_ $class, string $dataProviderName): int
+    {
+        $dataProviderClassMethod = $class->getMethod($dataProviderName);
+        if (!$dataProviderClassMethod instanceof ClassMethod) {
+            return 0;
+        }
+        $itemCounts = [0];
+        foreach ($this->dataSetArrayFinder->find($dataProviderClassMethod) as $dataSetArray) {
+            // an unpacked item can be empty
+            $itemCounts[] = count(array_filter($dataSetArray->items, static fn(ArrayItem $arrayItem): bool => !$arrayItem->unpack));
+        }
+        return max($itemCounts);
     }
     /**
      * @return Attribute[]

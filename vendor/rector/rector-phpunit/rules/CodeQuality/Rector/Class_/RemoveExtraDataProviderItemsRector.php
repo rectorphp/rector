@@ -29,6 +29,7 @@ use Rector\DeadCode\SideEffect\PureFunctionDetector;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\PHPUnit\NodeFinder\DataProviderClassMethodFinder;
+use Rector\PHPUnit\NodeFinder\DataSetArrayFinder;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -45,6 +46,10 @@ final class RemoveExtraDataProviderItemsRector extends AbstractRector
      * @readonly
      */
     private DataProviderClassMethodFinder $dataProviderClassMethodFinder;
+    /**
+     * @readonly
+     */
+    private DataSetArrayFinder $dataSetArrayFinder;
     /**
      * @readonly
      */
@@ -67,10 +72,11 @@ final class RemoveExtraDataProviderItemsRector extends AbstractRector
      * @var array<class-string<Expr>>
      */
     private const SIDE_EFFECT_NODE_TYPES = [MethodCall::class, NullsafeMethodCall::class, StaticCall::class, Assign::class, AssignOp::class, AssignRef::class, PreInc::class, PreDec::class, PostInc::class, PostDec::class, Yield_::class, YieldFrom::class, Include_::class, Throw_::class, Exit_::class];
-    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, DataProviderClassMethodFinder $dataProviderClassMethodFinder, BetterNodeFinder $betterNodeFinder, PureFunctionDetector $pureFunctionDetector)
+    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, DataProviderClassMethodFinder $dataProviderClassMethodFinder, DataSetArrayFinder $dataSetArrayFinder, BetterNodeFinder $betterNodeFinder, PureFunctionDetector $pureFunctionDetector)
     {
         $this->testsNodeAnalyzer = $testsNodeAnalyzer;
         $this->dataProviderClassMethodFinder = $dataProviderClassMethodFinder;
+        $this->dataSetArrayFinder = $dataSetArrayFinder;
         $this->betterNodeFinder = $betterNodeFinder;
         $this->pureFunctionDetector = $pureFunctionDetector;
     }
@@ -193,30 +199,7 @@ CODE_SAMPLE
         if (strpos((string) (($nullsafeVariable1 = $classMethod->getDocComment()) ? $nullsafeVariable1->getText() : null), 'array{') !== \false) {
             return [];
         }
-        return array_filter($this->findDataSetArrays($classMethod), fn(Array_ $array): bool => $this->hasOnlyExtraItemsToRemove($array, $acceptedCount));
-    }
-    /**
-     * @return Array_[]
-     */
-    private function findDataSetArrays(ClassMethod $classMethod): array
-    {
-        $dataSetArrays = [];
-        foreach ($this->betterNodeFinder->findInstancesOfScoped([$classMethod], Yield_::class) as $yield) {
-            if ($yield->value instanceof Array_) {
-                $dataSetArrays[] = $yield->value;
-            }
-        }
-        foreach ($this->betterNodeFinder->findReturnsScoped($classMethod) as $return) {
-            if (!$return->expr instanceof Array_) {
-                continue;
-            }
-            foreach ($return->expr->items as $arrayItem) {
-                if ($arrayItem->value instanceof Array_ && !$arrayItem->unpack) {
-                    $dataSetArrays[] = $arrayItem->value;
-                }
-            }
-        }
-        return $dataSetArrays;
+        return array_filter($this->dataSetArrayFinder->find($classMethod), fn(Array_ $array): bool => $this->hasOnlyExtraItemsToRemove($array, $acceptedCount));
     }
     private function hasOnlyExtraItemsToRemove(Array_ $array, int $acceptedCount): bool
     {
