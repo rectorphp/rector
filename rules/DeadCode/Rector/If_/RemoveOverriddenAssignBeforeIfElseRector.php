@@ -6,13 +6,19 @@ namespace Rector\DeadCode\Rector\If_;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\Throw_;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt;
+use PhpParser\Node\Stmt\Catch_;
 use PhpParser\Node\Stmt\Else_;
 use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\Finally_;
 use PhpParser\Node\Stmt\If_;
+use PhpParser\Node\Stmt\Return_;
+use PhpParser\Node\Stmt\TryCatch;
 use Rector\DeadCode\SideEffect\SideEffectNodeDetector;
 use Rector\NodeAnalyzer\VariableAnalyzer;
+use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\Php\ReservedKeywordAnalyzer;
 use Rector\PhpParser\Enum\NodeGroup;
 use Rector\PhpParser\Node\BetterNodeFinder;
@@ -125,6 +131,9 @@ CODE_SAMPLE
             if (!$this->isOverriddenFirstInBranch($nextStmt->else->stmts, $variableName)) {
                 continue;
             }
+            if ($this->isReadAfterThrow($node, $nextStmt, $variableName)) {
+                continue;
+            }
             unset($node->stmts[$key]);
             $hasChanged = \true;
         }
@@ -185,6 +194,40 @@ CODE_SAMPLE
             return !$this->isVariableUsedInNode($assign->expr, $variableName);
         }
         return \false;
+    }
+    /**
+     * A call in the if can throw before the variable is overridden, so the initial value is read
+     * in the catch, in the finally or after them
+     */
+    private function isReadAfterThrow(Node $node, If_ $if, string $variableName): bool
+    {
+        if ($if->getAttribute(AttributeKey::IS_IN_TRY_BLOCK) !== \true) {
+            return \false;
+        }
+        if (!$this->betterNodeFinder->findFirst($if, \Closure::fromCallable([$this->sideEffectNodeDetector, 'detectCallExpr'])) instanceof Node) {
+            return \false;
+        }
+        // catch and finally of the try block around are not known here
+        if (!$node instanceof TryCatch || $node->getAttribute(AttributeKey::IS_IN_TRY_BLOCK) === \true) {
+            return \true;
+        }
+        $tryCatch = $node;
+        if ($tryCatch->finally instanceof Finally_ && $this->isVariableUsedInNode($tryCatch->finally, $variableName)) {
+            return \true;
+        }
+        $found = \false;
+        foreach ($tryCatch->catches as $catch) {
+            if ($this->isVariableUsedInNode($catch, $variableName) || !$this->isLeavingFunction($catch)) {
+                $found = \true;
+                break;
+            }
+        }
+        return $found;
+    }
+    private function isLeavingFunction(Catch_ $catch): bool
+    {
+        $lastStmt = $catch->stmts[array_key_last($catch->stmts)];
+        return $lastStmt instanceof Return_ || $lastStmt instanceof Expression && $lastStmt->expr instanceof Throw_;
     }
     private function shouldSkipIf(If_ $if): bool
     {
