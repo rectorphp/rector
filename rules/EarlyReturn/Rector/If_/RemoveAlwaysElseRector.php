@@ -131,7 +131,7 @@ CODE_SAMPLE
     private function handleElseIfs(If_ $if): array
     {
         $nodesToReturn = [];
-        $originalIf = clone $if;
+        $originalElse = $if->else;
         $firstIf = $this->createIfFromNode($if);
         $nodesToReturn[] = $firstIf;
         while ($if->elseifs !== []) {
@@ -153,17 +153,17 @@ CODE_SAMPLE
             // Otherwise, create a separate `if` node for `elseif`
             $nodesToReturn[] = $this->createIfFromNode($currentElseIf);
         }
-        if ($originalIf->else instanceof Else_) {
+        if ($originalElse instanceof Else_) {
             $mergeStmts = \true;
             foreach ($nodesToReturn as $nodeToReturn) {
                 if ($this->doesNotLastStatementBreakFlow($nodeToReturn)) {
-                    $nodesToReturn[] = $originalIf->else;
+                    $nodesToReturn[] = $originalElse;
                     $mergeStmts = \false;
                     break;
                 }
             }
             if ($mergeStmts) {
-                $nodesToReturn = array_merge($nodesToReturn, $originalIf->else->stmts);
+                $nodesToReturn = array_merge($nodesToReturn, $originalElse->stmts);
             }
         }
         return $nodesToReturn;
