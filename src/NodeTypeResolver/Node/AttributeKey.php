@@ -284,6 +284,11 @@ final class AttributeKey
      */
     public const IS_ARG_NOT_ACCEPTING_CLOSURE = 'is_arg_not_accepting_closure';
     /**
+     * The array is passed to a parameter that accepts only a callable, e.g. usort($items, ['SomeClass', 'sort'])
+     * @var string
+     */
+    public const IS_ARG_FOR_CALLABLE_PARAM = 'is_arg_for_callable_param';
+    /**
      * The array is returned from a function-like whose native return type does not accept a Closure,
      * e.g. a "return [$this, 'method'];" in a method returning "array"
      * @var string

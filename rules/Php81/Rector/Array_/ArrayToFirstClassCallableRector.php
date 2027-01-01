@@ -20,6 +20,8 @@ use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\MatchArm;
+use PhpParser\Node\Name\FullyQualified;
+use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Case_;
 use PhpParser\Node\VariadicPlaceholder;
 use PHPStan\Analyser\Scope;
@@ -164,6 +166,9 @@ CODE_SAMPLE
             return null;
         }
         $callerExpr = $arrayCallable->getCallerExpr();
+        if ($callerExpr instanceof String_) {
+            return $this->refactorStringClassName($node, $callerExpr, $arrayCallable, $scope);
+        }
         if (!$callerExpr instanceof Variable && !$callerExpr instanceof PropertyFetch && !$callerExpr instanceof ClassConstFetch) {
             return null;
         }
@@ -185,6 +190,24 @@ CODE_SAMPLE
     public function provideMinPhpVersion(): int
     {
         return PhpVersion::PHP_81;
+    }
+    /**
+     * ['App\SomeClass', 'run'] can be plain data, so only an arg of a callable param is converted
+     */
+    private function refactorStringClassName(Array_ $array, String_ $string, ArrayCallable $arrayCallable, Scope $scope): ?StaticCall
+    {
+        if ($array->getAttribute(AttributeKey::IS_ARG_FOR_CALLABLE_PARAM) !== \true) {
+            return null;
+        }
+        // e.g. 'static', resolved to another name
+        $className = $arrayCallable->getClass();
+        if (ltrim($string->value, '\\') !== $className) {
+            return null;
+        }
+        if ($this->isNonStaticOtherObject(new FullyQualifiedObjectType($className), $arrayCallable, $scope)) {
+            return null;
+        }
+        return new StaticCall(new FullyQualified($className), $arrayCallable->getMethod(), [new VariadicPlaceholder()]);
     }
     /**
      * The call is visited before its args, so the collected arrays are skipped later

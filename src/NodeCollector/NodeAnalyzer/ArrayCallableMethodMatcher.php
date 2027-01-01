@@ -149,6 +149,8 @@ final class ArrayCallableMethodMatcher
             }
             $classConstantReference = $classReflection->getName();
         }
+        // e.g. ['App\SomeClass', 'run']
+        $classConstantReference = ltrim($classConstantReference, '\\');
         if (!$this->reflectionProvider->hasClass($classConstantReference)) {
             return new MixedType();
         }

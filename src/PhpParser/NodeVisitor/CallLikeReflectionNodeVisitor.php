@@ -21,6 +21,7 @@ use PHPStan\Reflection\ParameterReflection;
 use PHPStan\Reflection\ParametersAcceptorSelector;
 use PHPStan\Type\CallableType;
 use PHPStan\Type\ObjectType;
+use PHPStan\Type\TypeCombinator;
 use Rector\Contract\PhpParser\NodeTypeDecoratingNodeVisitorInterface;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\NodeTypeResolver\PHPStan\ParametersAcceptorSelectorVariantsWrapper;
@@ -31,6 +32,7 @@ use Rector\Reflection\ReflectionResolver;
  *  - Closure/arrow-fn args passed to a variadic callable parameter (HAS_CLOSURE_WITH_VARIADIC_ARGS)
  *  - 2-item array args passed to a parameter that cannot hold a Closure, so an array callable is kept as is
  *    (IS_ARG_NOT_ACCEPTING_CLOSURE), see https://github.com/rectorphp/rector/issues/9563
+ *  - 2-item array args passed to a callable parameter (IS_ARG_FOR_CALLABLE_PARAM)
  *  - array dim fetch chain on a func call (e.g. $items[array_key_last($items)]['key']) passed to a by-ref parameter (IS_BYREF_VAR)
  */
 final class CallLikeReflectionNodeVisitor extends NodeVisitorAbstract implements NodeTypeDecoratingNodeVisitorInterface
@@ -68,7 +70,7 @@ final class CallLikeReflectionNodeVisitor extends NodeVisitorAbstract implements
         }
         $functionLikeReflection = $this->reflectionResolver->resolveFunctionLikeReflectionFromCall($node);
         $this->decorateClosureWithVariadicArgs($args, $functionLikeReflection);
-        $this->decorateArgNotAcceptingClosure($node, $args, $functionLikeReflection);
+        $this->decorateArrayCallableArgs($node, $args, $functionLikeReflection);
         $this->decorateByRefArrayDimFetchArg($args, $functionLikeReflection);
         return null;
     }
@@ -143,7 +145,7 @@ final class CallLikeReflectionNodeVisitor extends NodeVisitorAbstract implements
      * @param Arg[] $args
      * @param \PHPStan\Reflection\FunctionReflection|\PHPStan\Reflection\MethodReflection|null $functionLikeReflection
      */
-    private function decorateArgNotAcceptingClosure(CallLike $callLike, array $args, $functionLikeReflection): void
+    private function decorateArrayCallableArgs(CallLike $callLike, array $args, $functionLikeReflection): void
     {
         if (!$functionLikeReflection instanceof FunctionReflection && !$functionLikeReflection instanceof MethodReflection) {
             return;
@@ -160,6 +162,9 @@ final class CallLikeReflectionNodeVisitor extends NodeVisitorAbstract implements
             $parameterReflection = $this->matchParameterReflection($arg, $position, $parameterReflections);
             if (!$parameterReflection instanceof ParameterReflection) {
                 continue;
+            }
+            if (TypeCombinator::removeNull($parameterReflection->getType())->isCallable()->yes()) {
+                $arg->value->setAttribute(AttributeKey::IS_ARG_FOR_CALLABLE_PARAM, \true);
             }
             if (!$parameterReflection->getType()->accepts($closureObjectType, \true)->no()) {
                 continue;
