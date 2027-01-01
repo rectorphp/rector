@@ -1,9 +1,9 @@
 <?php
 
-namespace RectorPrefix202612\React\Cache;
+namespace RectorPrefix202701\React\Cache;
 
-use RectorPrefix202612\React\Promise;
-use RectorPrefix202612\React\Promise\PromiseInterface;
+use RectorPrefix202701\React\Promise;
+use RectorPrefix202701\React\Promise\PromiseInterface;
 class ArrayCache implements CacheInterface
 {
     private $limit;

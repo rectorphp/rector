@@ -35,8 +35,8 @@ use Rector\ValueObject\Configuration\LevelOverflow;
 use Rector\ValueObject\PhpVersion;
 use RectorLaravel\Set\LaravelSetList;
 use RectorLaravel\Set\Packages\Livewire\LivewireSetList;
-use RectorPrefix202612\Symfony\Component\Finder\Finder;
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Symfony\Component\Finder\Finder;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 /**
  * @api
  */

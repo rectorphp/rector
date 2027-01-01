@@ -17,7 +17,7 @@ use RectorLaravel\AbstractRector;
 use RectorLaravel\NodeAnalyzer\ModelFactoryResolver;
 use RectorLaravel\Tests\Rector\Class_\AddHasFactoryToModelsRector\AddHasFactoryToModelsRectorConfiguredTest;
 use RectorLaravel\Tests\Rector\Class_\AddHasFactoryToModelsRector\AddHasFactoryToModelsRectorTest;
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 /**
  * @changelog https://github.com/laravel/framework/pull/39310
  *
@@ -64,7 +64,7 @@ class User extends Model
     use \Illuminate\Database\Eloquent\Factories\HasFactory;
 }
 CODE_SAMPLE
-, ['RectorPrefix202612\App\Models\User'])]);
+, ['RectorPrefix202701\App\Models\User'])]);
     }
     public function configure(array $configuration): void
     {

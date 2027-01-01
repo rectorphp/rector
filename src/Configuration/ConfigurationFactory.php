@@ -3,13 +3,13 @@
 declare (strict_types=1);
 namespace Rector\Configuration;
 
-use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
+use RectorPrefix202701\Entropy\Console\Output\OutputPrinter;
 use Rector\Agentic\TerminalDetector;
 use Rector\ChangesReporting\Output\ConsoleOutputFormatter;
 use Rector\Configuration\Parameter\SimpleParameterProvider;
 use Rector\FileSystem\FilePathFilter;
 use Rector\ValueObject\Configuration;
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 /**
  * @see \Rector\Tests\Configuration\ConfigurationFactoryTest
  */

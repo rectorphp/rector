@@ -3,12 +3,12 @@
 declare (strict_types=1);
 namespace Rector\Parallel\ValueObject;
 
-use RectorPrefix202612\Clue\React\NDJson\Decoder;
-use RectorPrefix202612\Clue\React\NDJson\Encoder;
+use RectorPrefix202701\Clue\React\NDJson\Decoder;
+use RectorPrefix202701\Clue\React\NDJson\Encoder;
 use Exception;
-use RectorPrefix202612\React\ChildProcess\Process;
-use RectorPrefix202612\React\EventLoop\LoopInterface;
-use RectorPrefix202612\React\EventLoop\TimerInterface;
+use RectorPrefix202701\React\ChildProcess\Process;
+use RectorPrefix202701\React\EventLoop\LoopInterface;
+use RectorPrefix202701\React\EventLoop\TimerInterface;
 use Rector\Parallel\Enum\Action;
 use Rector\Parallel\Enum\Content;
 use Rector\Parallel\Enum\ReactCommand;

@@ -1,10 +1,10 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Entropy\Reflection;
+namespace RectorPrefix202701\Entropy\Reflection;
 
-use RectorPrefix202612\Entropy\Attribute\RelatedTest;
-use RectorPrefix202612\Entropy\Tests\Reflection\ParameterOptionMarkerResolver\ParameterOptionMarkerResolverTest;
+use RectorPrefix202701\Entropy\Attribute\RelatedTest;
+use RectorPrefix202701\Entropy\Tests\Reflection\ParameterOptionMarkerResolver\ParameterOptionMarkerResolverTest;
 use ReflectionMethod;
 final class ParameterOptionMarkerResolver
 {

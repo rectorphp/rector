@@ -60,7 +60,7 @@ CODE_SAMPLE
         if (!$this->getType($args[0]->value)->isString()->yes()) {
             return null;
         }
-        if (!$this->isObjectType($node->var, new ObjectType('RectorPrefix202612\ArielMejiaDev\LarapexCharts\LarapexChart')) && !$this->isObjectType($node->var, new ObjectType('RectorPrefix202612\ArielMejiaDev\LarapexCharts\Contracts\MustAddComplexData'))) {
+        if (!$this->isObjectType($node->var, new ObjectType('RectorPrefix202701\ArielMejiaDev\LarapexCharts\LarapexChart')) && !$this->isObjectType($node->var, new ObjectType('RectorPrefix202701\ArielMejiaDev\LarapexCharts\Contracts\MustAddComplexData'))) {
             return null;
         }
         $node->args = array_reverse($args);

@@ -1,7 +1,7 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Entropy\Reflection;
+namespace RectorPrefix202701\Entropy\Reflection;
 
 final class UseStatementsResolver
 {

@@ -8,11 +8,11 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace RectorPrefix202612\Symfony\Component\Filesystem;
+namespace RectorPrefix202701\Symfony\Component\Filesystem;
 
-use RectorPrefix202612\Symfony\Component\Filesystem\Exception\FileNotFoundException;
-use RectorPrefix202612\Symfony\Component\Filesystem\Exception\InvalidArgumentException;
-use RectorPrefix202612\Symfony\Component\Filesystem\Exception\IOException;
+use RectorPrefix202701\Symfony\Component\Filesystem\Exception\FileNotFoundException;
+use RectorPrefix202701\Symfony\Component\Filesystem\Exception\InvalidArgumentException;
+use RectorPrefix202701\Symfony\Component\Filesystem\Exception\IOException;
 /**
  * Provides basic utility to manipulate the file system.
  *

@@ -1,6 +1,6 @@
 <?php
 
-namespace RectorPrefix202612\React\Dns\Query;
+namespace RectorPrefix202701\React\Dns\Query;
 
 interface ExecutorInterface
 {

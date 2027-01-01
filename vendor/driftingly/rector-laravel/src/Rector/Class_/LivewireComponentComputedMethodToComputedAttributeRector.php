@@ -37,11 +37,11 @@ final class LivewireComponentComputedMethodToComputedAttributeRector extends Abs
     /**
      * @var string
      */
-    private const COMPUTED_ATTRIBUTE = 'RectorPrefix202612\Livewire\Attributes\Computed';
+    private const COMPUTED_ATTRIBUTE = 'RectorPrefix202701\Livewire\Attributes\Computed';
     /**
      * @var string
      */
-    private const COMPONENT_CLASS = 'RectorPrefix202612\Livewire\Component';
+    private const COMPONENT_CLASS = 'RectorPrefix202701\Livewire\Component';
     /**
      * @var string
      */

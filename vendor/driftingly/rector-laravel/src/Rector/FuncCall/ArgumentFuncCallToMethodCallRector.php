@@ -25,7 +25,7 @@ use RectorLaravel\NodeAnalyzer\FinalParentConstructorAnalyzer;
 use RectorLaravel\Tests\Rector\FuncCall\ArgumentFuncCallToMethodCallRector\ArgumentFuncCallToMethodCallRectorTest;
 use RectorLaravel\ValueObject\ArgumentFuncCallToMethodCall;
 use RectorLaravel\ValueObject\ArrayFuncCallToMethodCall;
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 /**
  * @see ArgumentFuncCallToMethodCallRectorTest
  */

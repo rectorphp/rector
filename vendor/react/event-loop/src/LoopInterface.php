@@ -1,6 +1,6 @@
 <?php
 
-namespace RectorPrefix202612\React\EventLoop;
+namespace RectorPrefix202701\React\EventLoop;
 
 interface LoopInterface
 {

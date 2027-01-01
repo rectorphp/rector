@@ -26,7 +26,7 @@ final class ModelFactoryResolver
     /**
      * @var string
      */
-    private const DEFAULT_FACTORY_NAMESPACE = 'RectorPrefix202612\Database\Factories';
+    private const DEFAULT_FACTORY_NAMESPACE = 'RectorPrefix202701\Database\Factories';
     public function __construct(NodeNameResolver $nodeNameResolver, ReflectionProvider $reflectionProvider)
     {
         $this->nodeNameResolver = $nodeNameResolver;

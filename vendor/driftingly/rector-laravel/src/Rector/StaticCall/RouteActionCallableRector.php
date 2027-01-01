@@ -25,7 +25,7 @@ use RectorLaravel\AbstractRector;
 use RectorLaravel\NodeFactory\RouterRegisterNodeAnalyzer;
 use RectorLaravel\NodeVisitor\RouteGroupNamespaceNodeVisitor;
 use RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\RouteActionCallableRectorTest;
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 /**
  * @changelog https://laravel.com/docs/8.x/upgrade#automatic-controller-namespace-prefixing
  *
@@ -60,7 +60,7 @@ final class RouteActionCallableRector extends AbstractRector implements Configur
     /**
      * @var string
      */
-    private const DEFAULT_NAMESPACE = 'RectorPrefix202612\App\Http\Controllers';
+    private const DEFAULT_NAMESPACE = 'RectorPrefix202701\App\Http\Controllers';
     private string $namespace = self::DEFAULT_NAMESPACE;
     /**
      * @var array<string, string>
@@ -89,7 +89,7 @@ Route::group(['namespace' => 'Admin'], function () {
     Route::get('/users', [\App\Http\Controllers\Admin\UserController::class, 'index']);
 })
 CODE_SAMPLE
-, [self::CONTROLLER_NAMESPACE => 'RectorPrefix202612\App\Http\Controllers'])]);
+, [self::CONTROLLER_NAMESPACE => 'RectorPrefix202701\App\Http\Controllers'])]);
     }
     /**
      * @return array<class-string<Node>>

@@ -1,12 +1,12 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Doctrine\Inflector\Rules\French;
+namespace RectorPrefix202701\Doctrine\Inflector\Rules\French;
 
-use RectorPrefix202612\Doctrine\Inflector\Rules\Pattern;
-use RectorPrefix202612\Doctrine\Inflector\Rules\Substitution;
-use RectorPrefix202612\Doctrine\Inflector\Rules\Transformation;
-use RectorPrefix202612\Doctrine\Inflector\Rules\Word;
+use RectorPrefix202701\Doctrine\Inflector\Rules\Pattern;
+use RectorPrefix202701\Doctrine\Inflector\Rules\Substitution;
+use RectorPrefix202701\Doctrine\Inflector\Rules\Transformation;
+use RectorPrefix202701\Doctrine\Inflector\Rules\Word;
 class Inflectible
 {
     /** @return Transformation[] */

@@ -52,7 +52,7 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
-        if (!$this->isObjectType($node->var, new ObjectType('RectorPrefix202612\Faker\Generator'))) {
+        if (!$this->isObjectType($node->var, new ObjectType('RectorPrefix202701\Faker\Generator'))) {
             return null;
         }
         return $this->builderFactory->methodCall($node->var, $node->name);

@@ -66,6 +66,6 @@ CODE_SAMPLE
     }
     private function isCarbon(Node $node): bool
     {
-        return $this->isObjectType($node, new ObjectType('RectorPrefix202612\Carbon\Carbon')) || $this->isObjectType($node, new ObjectType('Illuminate\Support\Carbon'));
+        return $this->isObjectType($node, new ObjectType('RectorPrefix202701\Carbon\Carbon')) || $this->isObjectType($node, new ObjectType('Illuminate\Support\Carbon'));
     }
 }

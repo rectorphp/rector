@@ -3,8 +3,8 @@
 declare (strict_types=1);
 namespace Rector\NodeTypeResolver\DependencyInjection;
 
-use RectorPrefix202612\Entropy\Console\Output\OutputColorizer;
-use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
+use RectorPrefix202701\Entropy\Console\Output\OutputColorizer;
+use RectorPrefix202701\Entropy\Console\Output\OutputPrinter;
 use PhpParser\Lexer;
 use PHPStan\Analyser\NodeScopeResolver;
 use PHPStan\Analyser\ScopeFactory;
@@ -19,7 +19,7 @@ use Rector\Configuration\Option;
 use Rector\Configuration\Parameter\SimpleParameterProvider;
 use Rector\NodeTypeResolver\Reflection\BetterReflection\SourceLocatorProvider\DynamicSourceLocatorProvider;
 use Throwable;
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 /**
  * Factory so Symfony app can use services from PHPStan container
  *

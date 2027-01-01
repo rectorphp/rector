@@ -47,12 +47,12 @@
     },
     "autoload": {
         "psr-4": {
-            "RectorPrefix202612\\React\\Socket\\": "src\/"
+            "RectorPrefix202701\\React\\Socket\\": "src\/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "RectorPrefix202612\\React\\Tests\\Socket\\": "tests\/"
+            "RectorPrefix202701\\React\\Tests\\Socket\\": "tests\/"
         }
     }
 }

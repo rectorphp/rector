@@ -1,10 +1,10 @@
 <?php
 
-namespace RectorPrefix202612\React\EventLoop;
+namespace RectorPrefix202701\React\EventLoop;
 
-use RectorPrefix202612\React\EventLoop\Tick\FutureTickQueue;
-use RectorPrefix202612\React\EventLoop\Timer\Timer;
-use RectorPrefix202612\React\EventLoop\Timer\Timers;
+use RectorPrefix202701\React\EventLoop\Tick\FutureTickQueue;
+use RectorPrefix202701\React\EventLoop\Timer\Timer;
+use RectorPrefix202701\React\EventLoop\Timer\Timers;
 /**
  * A `stream_select()` based event loop.
  *

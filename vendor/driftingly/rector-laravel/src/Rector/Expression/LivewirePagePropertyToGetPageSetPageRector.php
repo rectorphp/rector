@@ -28,11 +28,11 @@ final class LivewirePagePropertyToGetPageSetPageRector extends AbstractRector im
     /**
      * @var string
      */
-    private const COMPONENT_CLASS = 'RectorPrefix202612\Livewire\Component';
+    private const COMPONENT_CLASS = 'RectorPrefix202701\Livewire\Component';
     /**
      * @var string
      */
-    private const PAGINATION_TRAIT = 'RectorPrefix202612\Livewire\WithPagination';
+    private const PAGINATION_TRAIT = 'RectorPrefix202701\Livewire\WithPagination';
     /**
      * @var string[]
      */

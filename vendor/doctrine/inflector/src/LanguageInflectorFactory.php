@@ -1,9 +1,9 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Doctrine\Inflector;
+namespace RectorPrefix202701\Doctrine\Inflector;
 
-use RectorPrefix202612\Doctrine\Inflector\Rules\Ruleset;
+use RectorPrefix202701\Doctrine\Inflector\Rules\Ruleset;
 interface LanguageInflectorFactory
 {
     /**

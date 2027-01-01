@@ -1,9 +1,9 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Entropy\Console\ValueObject;
+namespace RectorPrefix202701\Entropy\Console\ValueObject;
 
-use RectorPrefix202612\Entropy\Validation\Assert;
+use RectorPrefix202701\Entropy\Validation\Assert;
 /**
  * @see \Entropy\Tests\Console\ValueObject\CLIRequestTest
  */

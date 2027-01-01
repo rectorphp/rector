@@ -1,20 +1,20 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Webmozart\Assert;
+namespace RectorPrefix202701\Webmozart\Assert;
 
-use RectorPrefix202612\Psalm\Internal\Analyzer\Statements\Expression\ExpressionIdentifier;
-use RectorPrefix202612\Psalm\Plugin\EventHandler\AfterMethodCallAnalysisInterface;
-use RectorPrefix202612\Psalm\Plugin\EventHandler\Event\AfterMethodCallAnalysisEvent;
-use RectorPrefix202612\Psalm\Plugin\PluginEntryPointInterface;
-use RectorPrefix202612\Psalm\PluginRegistrationSocket;
-use RectorPrefix202612\Psalm\Type;
-use RectorPrefix202612\Psalm\Type\Atomic\TArray;
-use RectorPrefix202612\Psalm\Type\Atomic\TIterable;
-use RectorPrefix202612\Psalm\Type\Atomic\TKeyedArray;
-use RectorPrefix202612\Psalm\Type\Atomic\TMixed;
-use RectorPrefix202612\Psalm\Type\Atomic\TNonEmptyArray;
-use RectorPrefix202612\Psalm\Type\Union;
+use RectorPrefix202701\Psalm\Internal\Analyzer\Statements\Expression\ExpressionIdentifier;
+use RectorPrefix202701\Psalm\Plugin\EventHandler\AfterMethodCallAnalysisInterface;
+use RectorPrefix202701\Psalm\Plugin\EventHandler\Event\AfterMethodCallAnalysisEvent;
+use RectorPrefix202701\Psalm\Plugin\PluginEntryPointInterface;
+use RectorPrefix202701\Psalm\PluginRegistrationSocket;
+use RectorPrefix202701\Psalm\Type;
+use RectorPrefix202701\Psalm\Type\Atomic\TArray;
+use RectorPrefix202701\Psalm\Type\Atomic\TIterable;
+use RectorPrefix202701\Psalm\Type\Atomic\TKeyedArray;
+use RectorPrefix202701\Psalm\Type\Atomic\TMixed;
+use RectorPrefix202701\Psalm\Type\Atomic\TNonEmptyArray;
+use RectorPrefix202701\Psalm\Type\Union;
 use SimpleXMLElement;
 final class PsalmPlugin implements PluginEntryPointInterface, AfterMethodCallAnalysisInterface
 {

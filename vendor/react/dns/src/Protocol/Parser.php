@@ -1,10 +1,10 @@
 <?php
 
-namespace RectorPrefix202612\React\Dns\Protocol;
+namespace RectorPrefix202701\React\Dns\Protocol;
 
-use RectorPrefix202612\React\Dns\Model\Message;
-use RectorPrefix202612\React\Dns\Model\Record;
-use RectorPrefix202612\React\Dns\Query\Query;
+use RectorPrefix202701\React\Dns\Model\Message;
+use RectorPrefix202701\React\Dns\Model\Record;
+use RectorPrefix202701\React\Dns\Query\Query;
 use InvalidArgumentException;
 /**
  * DNS protocol parser

@@ -21,7 +21,7 @@ use Rector\RuleDoc\RuleDefinition;
 use Rector\Transform\ValueObject\StringToClassConstant;
 use RectorLaravel\AbstractRector;
 use RectorLaravel\Tests\Rector\StaticCall\EventStringToClassConstantRector\EventStringToClassConstantRectorTest;
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 /**
  * @see EventStringToClassConstantRectorTest
  */

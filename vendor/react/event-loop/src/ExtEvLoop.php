@@ -1,12 +1,12 @@
 <?php
 
-namespace RectorPrefix202612\React\EventLoop;
+namespace RectorPrefix202701\React\EventLoop;
 
 use Ev;
 use EvIo;
 use EvLoop;
-use RectorPrefix202612\React\EventLoop\Tick\FutureTickQueue;
-use RectorPrefix202612\React\EventLoop\Timer\Timer;
+use RectorPrefix202701\React\EventLoop\Tick\FutureTickQueue;
+use RectorPrefix202701\React\EventLoop\Timer\Timer;
 use SplObjectStorage;
 /**
  * An `ext-ev` based event loop.

@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace Rector\CodeQuality\NodeAnalyzer;
 
-use RectorPrefix202612\Nette\Utils\FileSystem;
+use RectorPrefix202701\Nette\Utils\FileSystem;
 use PhpParser\Node\Expr\NullsafePropertyFetch;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Identifier;

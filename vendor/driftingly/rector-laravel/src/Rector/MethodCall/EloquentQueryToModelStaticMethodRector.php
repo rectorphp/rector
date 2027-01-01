@@ -19,7 +19,7 @@ use Rector\RuleDoc\CodeSample\ConfiguredCodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
 use RectorLaravel\Tests\Rector\MethodCall\EloquentQueryToModelStaticMethodRector\EloquentQueryToModelStaticMethodRectorTest;
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 /**
  * @see EloquentQueryToModelStaticMethodRectorTest
  */

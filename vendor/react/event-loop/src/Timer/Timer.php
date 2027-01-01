@@ -1,8 +1,8 @@
 <?php
 
-namespace RectorPrefix202612\React\EventLoop\Timer;
+namespace RectorPrefix202701\React\EventLoop\Timer;
 
-use RectorPrefix202612\React\EventLoop\TimerInterface;
+use RectorPrefix202701\React\EventLoop\TimerInterface;
 /**
  * The actual connection implementation for TimerInterface
  *

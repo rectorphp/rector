@@ -1,6 +1,6 @@
 <?php
 
-namespace RectorPrefix202612\Psr\Log;
+namespace RectorPrefix202701\Psr\Log;
 
 /**
  * Describes a logger instance.

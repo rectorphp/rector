@@ -8,7 +8,7 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-namespace RectorPrefix202612\Symfony\Component\Finder;
+namespace RectorPrefix202701\Symfony\Component\Finder;
 
 /**
  * Gitignore matches against text.
@@ -19,7 +19,7 @@ namespace RectorPrefix202612\Symfony\Component\Finder;
 class Gitignore
 {
     // git's character classes only match ASCII characters, and its "space" class matches neither vertical tabs nor form feeds
-    private const CHARACTER_CLASSES = ['alnum' => '0-9A-Za-z', 'alpha' => 'A-Za-z', 'blank' => 'RectorPrefix202612\t\x20', 'cntrl' => '\x00-\x1F\x7F', 'digit' => '0-9', 'graph' => '\x21-\x7E', 'lower' => 'a-z', 'print' => '\x20-\x7E', 'punct' => '\x21-\x2F\x3A-\x40\x5B-\x60\x7B-\x7E', 'space' => 'RectorPrefix202612\t\n\r\x20', 'upper' => 'A-Z', 'xdigit' => '0-9A-Fa-f'];
+    private const CHARACTER_CLASSES = ['alnum' => '0-9A-Za-z', 'alpha' => 'A-Za-z', 'blank' => 'RectorPrefix202701\t\x20', 'cntrl' => '\x00-\x1F\x7F', 'digit' => '0-9', 'graph' => '\x21-\x7E', 'lower' => 'a-z', 'print' => '\x20-\x7E', 'punct' => '\x21-\x2F\x3A-\x40\x5B-\x60\x7B-\x7E', 'space' => 'RectorPrefix202701\t\n\r\x20', 'upper' => 'A-Z', 'xdigit' => '0-9A-Fa-f'];
     // an item of a bracket expression: a [:class:], or a character optionally followed by "-" and the end of a range
     private const BRACKET_ITEM = '(?>\[:[^\]]*:\]|(?:\\\\.|[^\\\\])(?:-(?:\\\\.|[^\\\\\\]]))?)';
     /**

@@ -1,10 +1,10 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612;
+namespace RectorPrefix202701;
 
-use RectorPrefix202612\Entropy\Console\Output\OutputColorizer;
-use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
+use RectorPrefix202701\Entropy\Console\Output\OutputColorizer;
+use RectorPrefix202701\Entropy\Console\Output\OutputPrinter;
 use PhpParser\Node;
 use PhpParser\PrettyPrinter\Standard;
 use Rector\PhpParser\Node\FileNode;

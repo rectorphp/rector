@@ -1,10 +1,10 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Entropy\Console\Output;
+namespace RectorPrefix202701\Entropy\Console\Output;
 
-use RectorPrefix202612\Entropy\Console\CommandRegistry;
-use RectorPrefix202612\Entropy\Console\Contract\AliasedCommandInterface;
+use RectorPrefix202701\Entropy\Console\CommandRegistry;
+use RectorPrefix202701\Entropy\Console\Contract\AliasedCommandInterface;
 final class HelpPrinter
 {
     private const MIN_WIDTH = 10;

@@ -1,10 +1,10 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Entropy\Console\Output;
+namespace RectorPrefix202701\Entropy\Console\Output;
 
-use RectorPrefix202612\Entropy\Console\Enum\Color;
-use RectorPrefix202612\Entropy\Validation\Assert;
+use RectorPrefix202701\Entropy\Console\Enum\Color;
+use RectorPrefix202701\Entropy\Validation\Assert;
 /**
  * @api used in many ways
  * @see \Entropy\Tests\Console\Output\OutputPrinterTest

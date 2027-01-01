@@ -29,7 +29,7 @@ final class LivewireEmitToDispatchRector extends AbstractRector implements Compo
     /**
      * @var string
      */
-    private const COMPONENT_CLASS = 'RectorPrefix202612\Livewire\Component';
+    private const COMPONENT_CLASS = 'RectorPrefix202701\Livewire\Component';
     public function __construct(LivewireEventArgsFactory $livewireEventArgsFactory)
     {
         $this->livewireEventArgsFactory = $livewireEventArgsFactory;

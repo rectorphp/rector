@@ -16,7 +16,7 @@ final class LivewireTestableAnalyzer
     /**
      * @var string
      */
-    private const TESTABLE_CLASS = 'RectorPrefix202612\Livewire\Features\SupportTesting\Testable';
+    private const TESTABLE_CLASS = 'RectorPrefix202701\Livewire\Features\SupportTesting\Testable';
     public function __construct(NodeTypeResolver $nodeTypeResolver)
     {
         $this->nodeTypeResolver = $nodeTypeResolver;

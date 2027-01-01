@@ -119,7 +119,7 @@ CODE_SAMPLE
             return \true;
         }
         // test methods cannot receive injected parameters
-        if ($classReflection->is('RectorPrefix202612\PHPUnit\Framework\TestCase')) {
+        if ($classReflection->is('RectorPrefix202701\PHPUnit\Framework\TestCase')) {
             return \true;
         }
         if ($node instanceof StaticCall) {

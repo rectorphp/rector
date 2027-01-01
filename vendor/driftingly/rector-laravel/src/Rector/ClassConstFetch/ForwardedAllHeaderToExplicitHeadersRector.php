@@ -49,7 +49,7 @@ CODE_SAMPLE
         if (!$node->class instanceof Name || !$this->isName($node->name, 'HEADER_X_FORWARDED_ALL')) {
             return null;
         }
-        if (!$this->isObjectType($node->class, new ObjectType('RectorPrefix202612\Symfony\Component\HttpFoundation\Request')) && !$this->isObjectType($node->class, new ObjectType('Illuminate\Http\Request'))) {
+        if (!$this->isObjectType($node->class, new ObjectType('RectorPrefix202701\Symfony\Component\HttpFoundation\Request')) && !$this->isObjectType($node->class, new ObjectType('Illuminate\Http\Request'))) {
             return null;
         }
         $class = $node->class;

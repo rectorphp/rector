@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace Rector\Reporting;
 
-use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
+use RectorPrefix202701\Entropy\Console\Output\OutputPrinter;
 use Rector\Configuration\Deprecation\Contract\DeprecatedInterface;
 use Rector\Configuration\Option;
 use Rector\Configuration\Parameter\SimpleParameterProvider;

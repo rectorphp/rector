@@ -3,10 +3,10 @@
 declare (strict_types=1);
 namespace Rector\Config;
 
-use RectorPrefix202612\Composer\Semver\Semver;
-use RectorPrefix202612\Entropy\Console\Contract\CommandInterface;
-use RectorPrefix202612\Entropy\Container\Container;
-use RectorPrefix202612\Nette\Utils\Strings;
+use RectorPrefix202701\Composer\Semver\Semver;
+use RectorPrefix202701\Entropy\Console\Contract\CommandInterface;
+use RectorPrefix202701\Entropy\Container\Container;
+use RectorPrefix202701\Nette\Utils\Strings;
 use Rector\Composer\InstalledPackageResolver;
 use Rector\Configuration\Option;
 use Rector\Configuration\Parameter\SimpleParameterProvider;
@@ -23,7 +23,7 @@ use Rector\ValueObject\Configuration\LevelOverflow;
 use Rector\ValueObject\PhpVersion;
 use Rector\ValueObject\PolyfillPackage;
 use Rector\VersionBonding\ValueObject\ComposerBoundRuleConfiguration;
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 /**
  * @api
  * @see \Rector\Tests\Config\RectorConfigTest

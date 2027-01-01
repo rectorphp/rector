@@ -54,7 +54,7 @@
             "src\/"
         ],
         "psr-4": {
-            "RectorPrefix202612\\Nette\\": "src"
+            "RectorPrefix202701\\Nette\\": "src"
         }
     },
     "minimum-stability": "dev",

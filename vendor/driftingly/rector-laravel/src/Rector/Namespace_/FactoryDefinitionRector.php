@@ -30,7 +30,7 @@ use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
 use RectorLaravel\NodeFactory\ModelFactoryNodeFactory;
 use RectorLaravel\Tests\Rector\Namespace_\FactoryDefinitionRector\FactoryDefinitionRectorTest;
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 /**
  * @changelog https://laravel.com/docs/7.x/database-testing#writing-factories
  * @changelog https://laravel.com/docs/8.x/database-testing#defining-model-factories
@@ -87,7 +87,7 @@ class UserFactory extends \Illuminate\Database\Eloquent\Factories\Factory
     }
 }
 CODE_SAMPLE
-, ['RectorPrefix202612\App\User']), new ConfiguredCodeSample(<<<'CODE_SAMPLE'
+, ['RectorPrefix202701\App\User']), new ConfiguredCodeSample(<<<'CODE_SAMPLE'
 use Faker\Generator as Faker;
 
 $factory->define(App\User::class, function (Faker $faker) {
@@ -112,7 +112,7 @@ class UserFactory extends \Illuminate\Database\Eloquent\Factories\Factory
     }
 }
 CODE_SAMPLE
-, [self::FACTORY_NAMESPACE => 'RectorPrefix202612\Database\Factories', self::MODELS => ['RectorPrefix202612\App\User']])]);
+, [self::FACTORY_NAMESPACE => 'RectorPrefix202701\Database\Factories', self::MODELS => ['RectorPrefix202701\App\User']])]);
     }
     public function configure(array $configuration): void
     {

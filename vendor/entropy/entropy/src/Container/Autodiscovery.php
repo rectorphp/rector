@@ -1,13 +1,13 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Entropy\Container;
+namespace RectorPrefix202701\Entropy\Container;
 
-use RectorPrefix202612\Entropy\Attribute\RelatedTest;
-use RectorPrefix202612\Entropy\FileSystem\FileFinder;
-use RectorPrefix202612\Entropy\Reflection\ClassNameResolver;
-use RectorPrefix202612\Entropy\Tests\Container\Autodiscovery\AutodiscoveryTest;
-use RectorPrefix202612\Entropy\Validation\Assert;
+use RectorPrefix202701\Entropy\Attribute\RelatedTest;
+use RectorPrefix202701\Entropy\FileSystem\FileFinder;
+use RectorPrefix202701\Entropy\Reflection\ClassNameResolver;
+use RectorPrefix202701\Entropy\Tests\Container\Autodiscovery\AutodiscoveryTest;
+use RectorPrefix202701\Entropy\Validation\Assert;
 use ReflectionClass;
 use Throwable;
 /**

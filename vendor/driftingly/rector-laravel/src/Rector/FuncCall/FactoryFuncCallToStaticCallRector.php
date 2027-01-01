@@ -13,7 +13,7 @@ use Rector\RuleDoc\CodeSample\ConfiguredCodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
 use RectorLaravel\Tests\Rector\FuncCall\FactoryFuncCallToStaticCallRector\FactoryFuncCallToStaticCallRectorTest;
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 /**
  * @changelog https://laravel.com/docs/7.x/database-testing#creating-models
  * @changelog https://laravel.com/docs/8.x/database-testing#instantiating-models
@@ -38,7 +38,7 @@ CODE_SAMPLE
 , <<<'CODE_SAMPLE'
 User::factory();
 CODE_SAMPLE
-, ['RectorPrefix202612\App\User'])]);
+, ['RectorPrefix202701\App\User'])]);
     }
     public function configure(array $configuration): void
     {

@@ -1,9 +1,9 @@
 <?php
 
-namespace RectorPrefix202612\React\Dns\Query;
+namespace RectorPrefix202701\React\Dns\Query;
 
-use RectorPrefix202612\React\Promise\Deferred;
-use RectorPrefix202612\React\Promise\PromiseInterface;
+use RectorPrefix202701\React\Promise\Deferred;
+use RectorPrefix202701\React\Promise\PromiseInterface;
 final class RetryExecutor implements ExecutorInterface
 {
     private $executor;

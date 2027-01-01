@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace Rector\Testing\Fixture;
 
-use RectorPrefix202612\Nette\Utils\FileSystem;
+use RectorPrefix202701\Nette\Utils\FileSystem;
 final class FixtureFileUpdater
 {
     /**

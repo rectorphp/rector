@@ -1,7 +1,7 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\OndraM\CiDetector;
+namespace RectorPrefix202701\OndraM\CiDetector;
 
 /**
  * Encapsulate access to the environment variables

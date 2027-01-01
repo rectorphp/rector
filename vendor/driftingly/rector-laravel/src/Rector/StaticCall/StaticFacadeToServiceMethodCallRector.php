@@ -23,7 +23,7 @@ use RectorLaravel\AbstractRector;
 use RectorLaravel\NodeAnalyzer\FinalParentConstructorAnalyzer;
 use RectorLaravel\Tests\Rector\StaticCall\StaticFacadeToServiceMethodCallRector\StaticFacadeToServiceMethodCallRectorTest;
 use RectorLaravel\ValueObject\StaticCallToMethodCall;
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 /**
  * @see StaticFacadeToServiceMethodCallRectorTest
  */

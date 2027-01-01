@@ -1,9 +1,9 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Entropy\Console\ConsoleTable\ValueObject;
+namespace RectorPrefix202701\Entropy\Console\ConsoleTable\ValueObject;
 
-use RectorPrefix202612\Entropy\Validation\Assert;
+use RectorPrefix202701\Entropy\Validation\Assert;
 final class TableView
 {
     private string $title;

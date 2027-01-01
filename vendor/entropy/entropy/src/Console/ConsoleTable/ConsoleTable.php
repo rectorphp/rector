@@ -1,11 +1,11 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Entropy\Console\ConsoleTable;
+namespace RectorPrefix202701\Entropy\Console\ConsoleTable;
 
-use RectorPrefix202612\Entropy\Attribute\RelatedTest;
-use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
-use RectorPrefix202612\Entropy\Tests\Console\ConsoleTable\ConsoleTableTest;
+use RectorPrefix202701\Entropy\Attribute\RelatedTest;
+use RectorPrefix202701\Entropy\Console\Output\OutputPrinter;
+use RectorPrefix202701\Entropy\Tests\Console\ConsoleTable\ConsoleTableTest;
 /**
  * @see \Entropy\Tests\Console\ConsoleTable\ConsoleTableTest
  */

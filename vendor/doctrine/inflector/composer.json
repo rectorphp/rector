@@ -50,12 +50,12 @@
     },
     "autoload": {
         "psr-4": {
-            "RectorPrefix202612\\Doctrine\\Inflector\\": "src"
+            "RectorPrefix202701\\Doctrine\\Inflector\\": "src"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "RectorPrefix202612\\Doctrine\\Tests\\Inflector\\": "tests"
+            "RectorPrefix202701\\Doctrine\\Tests\\Inflector\\": "tests"
         }
     },
     "config": {

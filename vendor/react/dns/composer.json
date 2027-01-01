@@ -43,12 +43,12 @@
     },
     "autoload": {
         "psr-4": {
-            "RectorPrefix202612\\React\\Dns\\": "src\/"
+            "RectorPrefix202701\\React\\Dns\\": "src\/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "RectorPrefix202612\\React\\Tests\\Dns\\": "tests\/"
+            "RectorPrefix202701\\React\\Tests\\Dns\\": "tests\/"
         }
     }
 }

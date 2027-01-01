@@ -6,7 +6,7 @@ namespace RectorLaravel\ValueObject;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Scalar\String_;
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 final class ExpectedClassMethodMethodCalls
 {
     /**

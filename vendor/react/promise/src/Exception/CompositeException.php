@@ -1,6 +1,6 @@
 <?php
 
-namespace RectorPrefix202612\React\Promise\Exception;
+namespace RectorPrefix202701\React\Promise\Exception;
 
 /**
  * Represents an exception that is a composite of one or more other exceptions.

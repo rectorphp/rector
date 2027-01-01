@@ -1,11 +1,11 @@
 <?php
 
-namespace RectorPrefix202612\React\Socket;
+namespace RectorPrefix202701\React\Socket;
 
-use RectorPrefix202612\React\Dns\Resolver\ResolverInterface;
-use RectorPrefix202612\React\EventLoop\Loop;
-use RectorPrefix202612\React\EventLoop\LoopInterface;
-use RectorPrefix202612\React\Promise;
+use RectorPrefix202701\React\Dns\Resolver\ResolverInterface;
+use RectorPrefix202701\React\EventLoop\Loop;
+use RectorPrefix202701\React\EventLoop\LoopInterface;
+use RectorPrefix202701\React\Promise;
 final class HappyEyeBallsConnector implements ConnectorInterface
 {
     private $loop;

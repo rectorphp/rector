@@ -64,7 +64,7 @@ CODE_SAMPLE
         if (!$action instanceof ClassConstFetch || !$this->isName($action->name, 'class')) {
             return null;
         }
-        if (!$this->isObjectType($action->class, new ObjectType('RectorPrefix202612\Livewire\Component'))) {
+        if (!$this->isObjectType($action->class, new ObjectType('RectorPrefix202701\Livewire\Component'))) {
             return null;
         }
         $node->name = new Identifier('livewire');

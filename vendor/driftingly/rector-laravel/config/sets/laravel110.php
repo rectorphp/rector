@@ -1,7 +1,7 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612;
+namespace RectorPrefix202701;
 
 use Rector\Config\RectorConfig;
 use RectorLaravel\Rector\Class_\AddAuthContractMethodsRector;
@@ -30,4 +30,4 @@ return RectorConfig::configure()->withSets([__DIR__ . '/../config.php'])->withRu
     RemoveDoctrineTypeRegistrationRector::class,
     AddRequestToAuthenticationExceptionRedirectToRector::class,
     DoctrineSchemaManagerToSchemaBuilderRector::class,
-])->withConfiguredRule(RemoveTraitUseRector::class, ['RectorPrefix202612\Staudenmeir\EloquentEagerLimit\HasEagerLimit']);
+])->withConfiguredRule(RemoveTraitUseRector::class, ['RectorPrefix202701\Staudenmeir\EloquentEagerLimit\HasEagerLimit']);

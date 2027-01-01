@@ -1,10 +1,10 @@
 <?php
 
-namespace RectorPrefix202612\React\Socket;
+namespace RectorPrefix202701\React\Socket;
 
-use RectorPrefix202612\Evenement\EventEmitter;
-use RectorPrefix202612\React\EventLoop\Loop;
-use RectorPrefix202612\React\EventLoop\LoopInterface;
+use RectorPrefix202701\Evenement\EventEmitter;
+use RectorPrefix202701\React\EventLoop\Loop;
+use RectorPrefix202701\React\EventLoop\LoopInterface;
 use BadMethodCallException;
 use UnexpectedValueException;
 /**
@@ -126,7 +126,7 @@ final class SecureServer extends EventEmitter implements ServerInterface
             // manual type check to support legacy PHP < 7.1
             throw new \InvalidArgumentException('Argument #2 ($loop) expected null|React\EventLoop\LoopInterface');
         }
-        if (!\function_exists('stream_socket_enable_crypto') && !\function_exists('RectorPrefix202612\stream_socket_enable_crypto')) {
+        if (!\function_exists('stream_socket_enable_crypto') && !\function_exists('RectorPrefix202701\stream_socket_enable_crypto')) {
             throw new \BadMethodCallException('Encryption not supported on your platform (HHVM < 3.8?)');
             // @codeCoverageIgnore
         }

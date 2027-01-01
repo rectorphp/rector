@@ -1,9 +1,9 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Doctrine\Inflector\Rules\Spanish;
+namespace RectorPrefix202701\Doctrine\Inflector\Rules\Spanish;
 
-use RectorPrefix202612\Doctrine\Inflector\Rules\Pattern;
+use RectorPrefix202701\Doctrine\Inflector\Rules\Pattern;
 final class Uninflected
 {
     /** @return Pattern[] */

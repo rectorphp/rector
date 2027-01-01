@@ -90,7 +90,7 @@ CODE_SAMPLE
         $classReflection = $scope->getClassReflection();
         while ($classReflection instanceof ClassReflection) {
             foreach ($classReflection->getTraits() as $traitReflection) {
-                if ($traitReflection->hasTraitUse('RectorPrefix202612\Laravel\Cashier\Billable')) {
+                if ($traitReflection->hasTraitUse('RectorPrefix202701\Laravel\Cashier\Billable')) {
                     return \true;
                 }
             }

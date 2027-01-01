@@ -3,9 +3,9 @@
 declare (strict_types=1);
 namespace Rector\Application;
 
-use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
-use RectorPrefix202612\Entropy\Console\Output\ProgressBar;
-use RectorPrefix202612\Nette\Utils\FileSystem as UtilsFileSystem;
+use RectorPrefix202701\Entropy\Console\Output\OutputPrinter;
+use RectorPrefix202701\Entropy\Console\Output\ProgressBar;
+use RectorPrefix202701\Nette\Utils\FileSystem as UtilsFileSystem;
 use PhpParser\Node;
 use PHPStan\Analyser\NodeScopeResolver;
 use PHPStan\Parser\ParserErrorsException;

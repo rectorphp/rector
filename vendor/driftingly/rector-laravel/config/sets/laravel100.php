@@ -1,7 +1,7 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612;
+namespace RectorPrefix202701;
 
 use PHPStan\Type\ObjectType;
 use Rector\Arguments\NodeAnalyzer\ArgumentAddingScope;
@@ -41,7 +41,7 @@ return RectorConfig::configure()->withSets([__DIR__ . '/../config.php'])->withRu
     PublicPathBindingToUsePublicPathRector::class,
     RawExpressionToStringInConnectionCallRector::class,
     RedirectHomeToRouteRector::class,
-])->withConfiguredRule(ArgumentAdderRector::class, [new ArgumentAdder('Illuminate\Database\Schema\Blueprint', 'ulid', 0, 'column', 'uuid', null, ArgumentAddingScope::SCOPE_METHOD_CALL)])->withConfiguredRule(AddParamTypeDeclarationRector::class, [new AddParamTypeDeclaration('RectorPrefix202612\Monolog\Processor\ProcessorInterface', '__invoke', 0, new ObjectType('RectorPrefix202612\Monolog\LogRecord')), new AddParamTypeDeclaration('RectorPrefix202612\Monolog\Formatter\FormatterInterface', 'format', 0, new ObjectType('RectorPrefix202612\Monolog\LogRecord')), new AddParamTypeDeclaration('RectorPrefix202612\Monolog\Handler\HandlerInterface', 'isHandling', 0, new ObjectType('RectorPrefix202612\Monolog\LogRecord')), new AddParamTypeDeclaration('RectorPrefix202612\Monolog\Handler\HandlerInterface', 'handle', 0, new ObjectType('RectorPrefix202612\Monolog\LogRecord')), new AddParamTypeDeclaration('RectorPrefix202612\Monolog\Handler\AbstractProcessingHandler', 'write', 0, new ObjectType('RectorPrefix202612\Monolog\LogRecord'))])->withConfiguredRule(AddReturnTypeDeclarationRector::class, [new AddReturnTypeDeclaration('RectorPrefix202612\Monolog\Processor\ProcessorInterface', '__invoke', new ObjectType('RectorPrefix202612\Monolog\LogRecord'))])->withConfiguredRule(RenamePropertyRector::class, [
+])->withConfiguredRule(ArgumentAdderRector::class, [new ArgumentAdder('Illuminate\Database\Schema\Blueprint', 'ulid', 0, 'column', 'uuid', null, ArgumentAddingScope::SCOPE_METHOD_CALL)])->withConfiguredRule(AddParamTypeDeclarationRector::class, [new AddParamTypeDeclaration('RectorPrefix202701\Monolog\Processor\ProcessorInterface', '__invoke', 0, new ObjectType('RectorPrefix202701\Monolog\LogRecord')), new AddParamTypeDeclaration('RectorPrefix202701\Monolog\Formatter\FormatterInterface', 'format', 0, new ObjectType('RectorPrefix202701\Monolog\LogRecord')), new AddParamTypeDeclaration('RectorPrefix202701\Monolog\Handler\HandlerInterface', 'isHandling', 0, new ObjectType('RectorPrefix202701\Monolog\LogRecord')), new AddParamTypeDeclaration('RectorPrefix202701\Monolog\Handler\HandlerInterface', 'handle', 0, new ObjectType('RectorPrefix202701\Monolog\LogRecord')), new AddParamTypeDeclaration('RectorPrefix202701\Monolog\Handler\AbstractProcessingHandler', 'write', 0, new ObjectType('RectorPrefix202701\Monolog\LogRecord'))])->withConfiguredRule(AddReturnTypeDeclarationRector::class, [new AddReturnTypeDeclaration('RectorPrefix202701\Monolog\Processor\ProcessorInterface', '__invoke', new ObjectType('RectorPrefix202701\Monolog\LogRecord'))])->withConfiguredRule(RenamePropertyRector::class, [
     // https://github.com/laravel/laravel/commit/edcbe6de7c3f17070bf0ccaa2e2b785158ae5ceb
     new RenameProperty('Illuminate\Foundation\Http\Kernel', 'routeMiddleware', 'middlewareAliases'),
 ])->withRules([

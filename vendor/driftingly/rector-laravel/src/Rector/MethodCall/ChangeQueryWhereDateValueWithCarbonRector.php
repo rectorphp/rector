@@ -172,7 +172,7 @@ CODE_SAMPLE
         if (!$expr instanceof StaticCall) {
             return \false;
         }
-        $carbonObjectType = new ObjectType('RectorPrefix202612\Carbon\Carbon');
+        $carbonObjectType = new ObjectType('RectorPrefix202701\Carbon\Carbon');
         $callerType = $this->nodeTypeResolver->getType($expr->class);
         if (!$carbonObjectType->isSuperTypeOf($callerType)->yes()) {
             return \false;

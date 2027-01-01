@@ -1,11 +1,11 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Entropy\Utils;
+namespace RectorPrefix202701\Entropy\Utils;
 
-use RectorPrefix202612\Entropy\Attribute\RelatedTest;
-use RectorPrefix202612\Entropy\Tests\Utils\JsonTest;
-use RectorPrefix202612\Entropy\Validation\Assert;
+use RectorPrefix202701\Entropy\Attribute\RelatedTest;
+use RectorPrefix202701\Entropy\Tests\Utils\JsonTest;
+use RectorPrefix202701\Entropy\Validation\Assert;
 /**
  * @api to be used outside
  * @see \Entropy\Tests\Utils\JsonTest

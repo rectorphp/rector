@@ -1,10 +1,10 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Doctrine\Inflector\Rules\NorwegianBokmal;
+namespace RectorPrefix202701\Doctrine\Inflector\Rules\NorwegianBokmal;
 
-use RectorPrefix202612\Doctrine\Inflector\GenericLanguageInflectorFactory;
-use RectorPrefix202612\Doctrine\Inflector\Rules\Ruleset;
+use RectorPrefix202701\Doctrine\Inflector\GenericLanguageInflectorFactory;
+use RectorPrefix202701\Doctrine\Inflector\Rules\Ruleset;
 final class InflectorFactory extends GenericLanguageInflectorFactory
 {
     protected function getSingularRuleset(): Ruleset

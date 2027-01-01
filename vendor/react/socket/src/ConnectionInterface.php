@@ -1,8 +1,8 @@
 <?php
 
-namespace RectorPrefix202612\React\Socket;
+namespace RectorPrefix202701\React\Socket;
 
-use RectorPrefix202612\React\Stream\DuplexStreamInterface;
+use RectorPrefix202701\React\Stream\DuplexStreamInterface;
 /**
  * Any incoming and outgoing connection is represented by this interface,
  * such as a normal TCP/IP connection.

@@ -1,16 +1,16 @@
 <?php
 
-namespace RectorPrefix202612\React\ChildProcess;
+namespace RectorPrefix202701\React\ChildProcess;
 
-use RectorPrefix202612\Evenement\EventEmitter;
-use RectorPrefix202612\React\EventLoop\Loop;
-use RectorPrefix202612\React\EventLoop\LoopInterface;
-use RectorPrefix202612\React\Stream\ReadableResourceStream;
-use RectorPrefix202612\React\Stream\ReadableStreamInterface;
-use RectorPrefix202612\React\Stream\WritableResourceStream;
-use RectorPrefix202612\React\Stream\WritableStreamInterface;
-use RectorPrefix202612\React\Stream\DuplexResourceStream;
-use RectorPrefix202612\React\Stream\DuplexStreamInterface;
+use RectorPrefix202701\Evenement\EventEmitter;
+use RectorPrefix202701\React\EventLoop\Loop;
+use RectorPrefix202701\React\EventLoop\LoopInterface;
+use RectorPrefix202701\React\Stream\ReadableResourceStream;
+use RectorPrefix202701\React\Stream\ReadableStreamInterface;
+use RectorPrefix202701\React\Stream\WritableResourceStream;
+use RectorPrefix202701\React\Stream\WritableStreamInterface;
+use RectorPrefix202701\React\Stream\DuplexResourceStream;
+use RectorPrefix202701\React\Stream\DuplexStreamInterface;
 /**
  * Process component.
  *
@@ -113,7 +113,7 @@ class Process extends EventEmitter
             // manual type check to support legacy PHP < 7.1
             throw new \InvalidArgumentException('Argument #4 ($fds) expected null|array');
         }
-        if (!\function_exists('proc_open') && !\function_exists('RectorPrefix202612\proc_open')) {
+        if (!\function_exists('proc_open') && !\function_exists('RectorPrefix202701\proc_open')) {
             throw new \LogicException('The Process class relies on proc_open(), which is not available on your PHP installation.');
         }
         $this->cmd = $cmd;
@@ -405,7 +405,7 @@ class Process extends EventEmitter
         if (null !== self::$sigchild) {
             return self::$sigchild;
         }
-        if (!\function_exists('phpinfo') && !\function_exists('RectorPrefix202612\phpinfo')) {
+        if (!\function_exists('phpinfo') && !\function_exists('RectorPrefix202701\phpinfo')) {
             return self::$sigchild = \false;
             // @codeCoverageIgnore
         }

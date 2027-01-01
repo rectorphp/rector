@@ -1,10 +1,10 @@
 <?php
 
-namespace RectorPrefix202612\React\Stream;
+namespace RectorPrefix202701\React\Stream;
 
-use RectorPrefix202612\Evenement\EventEmitter;
-use RectorPrefix202612\React\EventLoop\Loop;
-use RectorPrefix202612\React\EventLoop\LoopInterface;
+use RectorPrefix202701\Evenement\EventEmitter;
+use RectorPrefix202701\React\EventLoop\Loop;
+use RectorPrefix202701\React\EventLoop\LoopInterface;
 use InvalidArgumentException;
 final class ReadableResourceStream extends EventEmitter implements ReadableStreamInterface
 {

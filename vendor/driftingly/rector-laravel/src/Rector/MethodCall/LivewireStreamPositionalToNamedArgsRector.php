@@ -22,7 +22,7 @@ final class LivewireStreamPositionalToNamedArgsRector extends AbstractRector imp
     /**
      * @var string
      */
-    private const COMPONENT_CLASS = 'RectorPrefix202612\Livewire\Component';
+    private const COMPONENT_CLASS = 'RectorPrefix202701\Livewire\Component';
     /**
      * Livewire 3 order. All of these names are accepted by Livewire 4 too, "to" keeps targeting wire:stream="..."
      *

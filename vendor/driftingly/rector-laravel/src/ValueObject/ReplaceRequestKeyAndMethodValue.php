@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace RectorLaravel\ValueObject;
 
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 final class ReplaceRequestKeyAndMethodValue
 {
     /**

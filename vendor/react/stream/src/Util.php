@@ -1,6 +1,6 @@
 <?php
 
-namespace RectorPrefix202612\React\Stream;
+namespace RectorPrefix202701\React\Stream;
 
 final class Util
 {

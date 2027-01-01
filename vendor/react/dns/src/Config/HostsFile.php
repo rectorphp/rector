@@ -1,6 +1,6 @@
 <?php
 
-namespace RectorPrefix202612\React\Dns\Config;
+namespace RectorPrefix202701\React\Dns\Config;
 
 use RuntimeException;
 /**

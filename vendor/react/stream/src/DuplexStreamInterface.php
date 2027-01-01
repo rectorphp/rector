@@ -1,6 +1,6 @@
 <?php
 
-namespace RectorPrefix202612\React\Stream;
+namespace RectorPrefix202701\React\Stream;
 
 /**
  * The `DuplexStreamInterface` is responsible for providing an interface for

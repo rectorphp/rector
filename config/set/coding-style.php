@@ -1,7 +1,7 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612;
+namespace RectorPrefix202701;
 
 use Rector\Config\Level\CodingStyleLevel;
 use Rector\Config\RectorConfig;

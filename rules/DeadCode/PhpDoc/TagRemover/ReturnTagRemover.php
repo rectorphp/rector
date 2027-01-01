@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace Rector\DeadCode\PhpDoc\TagRemover;
 
-use RectorPrefix202612\Nette\Utils\Strings;
+use RectorPrefix202701\Nette\Utils\Strings;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Function_;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTagNode;

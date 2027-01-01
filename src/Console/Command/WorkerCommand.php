@@ -3,13 +3,13 @@
 declare (strict_types=1);
 namespace Rector\Console\Command;
 
-use RectorPrefix202612\Clue\React\NDJson\Decoder;
-use RectorPrefix202612\Clue\React\NDJson\Encoder;
-use RectorPrefix202612\Entropy\Console\Contract\CommandInterface;
-use RectorPrefix202612\Entropy\Console\Contract\HiddenCommandInterface;
-use RectorPrefix202612\React\EventLoop\StreamSelectLoop;
-use RectorPrefix202612\React\Socket\ConnectionInterface;
-use RectorPrefix202612\React\Socket\TcpConnector;
+use RectorPrefix202701\Clue\React\NDJson\Decoder;
+use RectorPrefix202701\Clue\React\NDJson\Encoder;
+use RectorPrefix202701\Entropy\Console\Contract\CommandInterface;
+use RectorPrefix202701\Entropy\Console\Contract\HiddenCommandInterface;
+use RectorPrefix202701\React\EventLoop\StreamSelectLoop;
+use RectorPrefix202701\React\Socket\ConnectionInterface;
+use RectorPrefix202701\React\Socket\TcpConnector;
 use Rector\Application\ApplicationFileProcessor;
 use Rector\Autoloading\AdditionalAutoloader;
 use Rector\ChangesReporting\Output\ConsoleOutputFormatter;
@@ -27,7 +27,7 @@ use Rector\Util\MemoryLimiter;
 use Rector\ValueObject\Configuration;
 use Rector\ValueObject\Error\SystemError;
 use Throwable;
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 /**
  * Inspired at: https://github.com/phpstan/phpstan-src/commit/9124c66dcc55a222e21b1717ba5f60771f7dda92
  * https://github.com/phpstan/phpstan-src/blob/c471c7b050e0929daf432288770de673b394a983/src/Command/WorkerCommand.php

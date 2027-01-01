@@ -4,7 +4,7 @@ declare (strict_types=1);
 namespace Rector\Pest\Tests\ComposerBased;
 
 use Iterator;
-use RectorPrefix202612\PHPUnit\Framework\Attributes\DataProvider;
+use RectorPrefix202701\PHPUnit\Framework\Attributes\DataProvider;
 use Rector\Testing\PHPUnit\AbstractRectorTestCase;
 final class ComposerBasedTest extends AbstractRectorTestCase
 {

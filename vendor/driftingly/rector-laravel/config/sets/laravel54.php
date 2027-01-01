@@ -1,7 +1,7 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612;
+namespace RectorPrefix202701;
 
 use Rector\Config\RectorConfig;
 use Rector\Renaming\Rector\MethodCall\RenameMethodRector;
@@ -10,7 +10,7 @@ use Rector\Renaming\ValueObject\MethodCallRename;
 use Rector\Transform\ValueObject\StringToClassConstant;
 use RectorLaravel\Rector\StaticCall\EventStringToClassConstantRector;
 // see: https://laravel.com/docs/5.4/upgrade
-return RectorConfig::configure()->withSets([__DIR__ . '/../config.php'])->withConfiguredRule(EventStringToClassConstantRector::class, [new StringToClassConstant('kernel.handled', 'Illuminate\Foundation\Http\Events\RequestHandled', 'class'), new StringToClassConstant('locale.changed', 'Illuminate\Foundation\Events\LocaleUpdated', 'class'), new StringToClassConstant('illuminate.log', 'Illuminate\Log\Events\MessageLogged', 'class')])->withConfiguredRule(RenameClassRector::class, ['Illuminate\Console\AppNamespaceDetectorTrait' => 'Illuminate\Console\DetectsApplicationNamespace', 'Illuminate\Http\Exception\HttpResponseException' => 'Illuminate\Http\Exceptions\HttpResponseException', 'Illuminate\Http\Exception\PostTooLargeException' => 'Illuminate\Http\Exceptions\PostTooLargeException', 'Illuminate\Foundation\Http\Middleware\VerifyPostSize' => 'Illuminate\Foundation\Http\Middleware\ValidatePostSize', 'RectorPrefix202612\Symfony\Component\HttpFoundation\Session\SessionInterface' => 'Illuminate\Contracts\Session\Session'])->withConfiguredRule(RenameMethodRector::class, [
+return RectorConfig::configure()->withSets([__DIR__ . '/../config.php'])->withConfiguredRule(EventStringToClassConstantRector::class, [new StringToClassConstant('kernel.handled', 'Illuminate\Foundation\Http\Events\RequestHandled', 'class'), new StringToClassConstant('locale.changed', 'Illuminate\Foundation\Events\LocaleUpdated', 'class'), new StringToClassConstant('illuminate.log', 'Illuminate\Log\Events\MessageLogged', 'class')])->withConfiguredRule(RenameClassRector::class, ['Illuminate\Console\AppNamespaceDetectorTrait' => 'Illuminate\Console\DetectsApplicationNamespace', 'Illuminate\Http\Exception\HttpResponseException' => 'Illuminate\Http\Exceptions\HttpResponseException', 'Illuminate\Http\Exception\PostTooLargeException' => 'Illuminate\Http\Exceptions\PostTooLargeException', 'Illuminate\Foundation\Http\Middleware\VerifyPostSize' => 'Illuminate\Foundation\Http\Middleware\ValidatePostSize', 'RectorPrefix202701\Symfony\Component\HttpFoundation\Session\SessionInterface' => 'Illuminate\Contracts\Session\Session'])->withConfiguredRule(RenameMethodRector::class, [
     new MethodCallRename('Illuminate\Database\Eloquent\Relations\BelongsToMany', 'setJoin', 'performJoin'),
     new MethodCallRename('Illuminate\Database\Eloquent\Relations\BelongsToMany', 'getRelatedIds', 'allRelatedIds'),
     new MethodCallRename('Illuminate\Routing\Router', 'middleware', 'aliasMiddleware'),

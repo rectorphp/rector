@@ -1,6 +1,6 @@
 <?php
 
-namespace RectorPrefix202612\React\Dns\Resolver;
+namespace RectorPrefix202701\React\Dns\Resolver;
 
 interface ResolverInterface
 {

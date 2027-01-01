@@ -3,8 +3,8 @@
 declare (strict_types=1);
 namespace Rector\Php;
 
-use RectorPrefix202612\Nette\Utils\FileSystem;
-use RectorPrefix202612\Nette\Utils\Json;
+use RectorPrefix202701\Nette\Utils\FileSystem;
+use RectorPrefix202701\Nette\Utils\Json;
 use Rector\Configuration\Option;
 use Rector\Configuration\Parameter\SimpleParameterProvider;
 use Rector\ValueObject\PolyfillPackage;

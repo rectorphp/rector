@@ -1,10 +1,10 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Entropy\Utils;
+namespace RectorPrefix202701\Entropy\Utils;
 
-use RectorPrefix202612\Entropy\Attribute\RelatedTest;
-use RectorPrefix202612\Entropy\Tests\Utils\RegexTest;
+use RectorPrefix202701\Entropy\Attribute\RelatedTest;
+use RectorPrefix202701\Entropy\Tests\Utils\RegexTest;
 /**
  * @api to be used
  * @see \Entropy\Tests\Utils\RegexTest

@@ -31,7 +31,7 @@ final class LivewireForgetComputedToUnsetRector extends AbstractRector implement
     /**
      * @var string
      */
-    private const COMPONENT_CLASS = 'RectorPrefix202612\Livewire\Component';
+    private const COMPONENT_CLASS = 'RectorPrefix202701\Livewire\Component';
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
         return new ComposerPackageConstraint('livewire/livewire', '>=3.0');

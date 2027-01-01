@@ -68,7 +68,7 @@ final class CommandPropertyToAsCommandAttributeRector extends AbstractRector imp
     /**
      * @var string
      */
-    private const AS_COMMAND_ATTRIBUTE = 'RectorPrefix202612\Symfony\Component\Console\Attribute\AsCommand';
+    private const AS_COMMAND_ATTRIBUTE = 'RectorPrefix202701\Symfony\Component\Console\Attribute\AsCommand';
     /**
      * @var string
      */
@@ -76,11 +76,11 @@ final class CommandPropertyToAsCommandAttributeRector extends AbstractRector imp
     /**
      * @var string
      */
-    private const INPUT_ARGUMENT_CLASS = 'RectorPrefix202612\Symfony\Component\Console\Input\InputArgument';
+    private const INPUT_ARGUMENT_CLASS = 'RectorPrefix202701\Symfony\Component\Console\Input\InputArgument';
     /**
      * @var string
      */
-    private const INPUT_OPTION_CLASS = 'RectorPrefix202612\Symfony\Component\Console\Input\InputOption';
+    private const INPUT_OPTION_CLASS = 'RectorPrefix202701\Symfony\Component\Console\Input\InputOption';
     /**
      * Symfony keeps its own copy of these, which the attribute fills in, while
      * Laravel's properties are left at their defaults.

@@ -1,10 +1,10 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\OndraM\CiDetector\Ci;
+namespace RectorPrefix202701\OndraM\CiDetector\Ci;
 
-use RectorPrefix202612\OndraM\CiDetector\Env;
-use RectorPrefix202612\OndraM\CiDetector\TrinaryLogic;
+use RectorPrefix202701\OndraM\CiDetector\Env;
+use RectorPrefix202701\OndraM\CiDetector\TrinaryLogic;
 interface CiInterface
 {
     /**

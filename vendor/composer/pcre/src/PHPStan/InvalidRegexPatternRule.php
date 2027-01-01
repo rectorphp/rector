@@ -1,13 +1,13 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Composer\Pcre\PHPStan;
+namespace RectorPrefix202701\Composer\Pcre\PHPStan;
 
-use RectorPrefix202612\Composer\Pcre\Preg;
-use RectorPrefix202612\Composer\Pcre\Regex;
-use RectorPrefix202612\Composer\Pcre\PcreException;
-use RectorPrefix202612\Nette\Utils\RegexpException;
-use RectorPrefix202612\Nette\Utils\Strings;
+use RectorPrefix202701\Composer\Pcre\Preg;
+use RectorPrefix202701\Composer\Pcre\Regex;
+use RectorPrefix202701\Composer\Pcre\PcreException;
+use RectorPrefix202701\Nette\Utils\RegexpException;
+use RectorPrefix202701\Nette\Utils\Strings;
 use PhpParser\Node;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name\FullyQualified;

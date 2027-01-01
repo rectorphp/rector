@@ -3,8 +3,8 @@
 declare (strict_types=1);
 namespace Rector\ChangesReporting\Output;
 
-use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
-use RectorPrefix202612\Nette\Utils\Strings;
+use RectorPrefix202701\Entropy\Console\Output\OutputPrinter;
+use RectorPrefix202701\Nette\Utils\Strings;
 use Rector\ChangesReporting\Contract\Output\OutputFormatterInterface;
 use Rector\Configuration\Option;
 use Rector\Configuration\Parameter\SimpleParameterProvider;

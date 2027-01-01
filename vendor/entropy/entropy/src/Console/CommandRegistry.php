@@ -1,15 +1,15 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Entropy\Console;
+namespace RectorPrefix202701\Entropy\Console;
 
-use RectorPrefix202612\Entropy\Console\Contract\AliasedCommandInterface;
-use RectorPrefix202612\Entropy\Console\Contract\CommandInterface;
-use RectorPrefix202612\Entropy\Console\Contract\DefaultCommandInterface;
-use RectorPrefix202612\Entropy\Console\Contract\HiddenCommandInterface;
-use RectorPrefix202612\Entropy\Console\Exception\InvalidCommandException;
-use RectorPrefix202612\Entropy\Utils\FuzzyMatcher;
-use RectorPrefix202612\Entropy\Validation\Assert;
+use RectorPrefix202701\Entropy\Console\Contract\AliasedCommandInterface;
+use RectorPrefix202701\Entropy\Console\Contract\CommandInterface;
+use RectorPrefix202701\Entropy\Console\Contract\DefaultCommandInterface;
+use RectorPrefix202701\Entropy\Console\Contract\HiddenCommandInterface;
+use RectorPrefix202701\Entropy\Console\Exception\InvalidCommandException;
+use RectorPrefix202701\Entropy\Utils\FuzzyMatcher;
+use RectorPrefix202701\Entropy\Validation\Assert;
 final class CommandRegistry
 {
     /**

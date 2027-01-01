@@ -4,8 +4,8 @@ declare (strict_types=1);
 namespace Rector\Testing\PHPUnit;
 
 use Iterator;
-use RectorPrefix202612\Nette\Utils\FileSystem;
-use RectorPrefix202612\Nette\Utils\Strings;
+use RectorPrefix202701\Nette\Utils\FileSystem;
+use RectorPrefix202701\Nette\Utils\Strings;
 use PHPUnit\Framework\ExpectationFailedException;
 use Rector\Application\ApplicationFileProcessor;
 use Rector\Application\RectorRegistry;

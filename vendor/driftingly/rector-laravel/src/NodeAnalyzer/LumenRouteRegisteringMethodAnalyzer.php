@@ -26,7 +26,7 @@ final class LumenRouteRegisteringMethodAnalyzer
     }
     public function isLumenRoutingClass(MethodCall $methodCall): bool
     {
-        return $this->nodeTypeResolver->isObjectType($methodCall->var, new ObjectType('RectorPrefix202612\Laravel\Lumen\Routing\Router'));
+        return $this->nodeTypeResolver->isObjectType($methodCall->var, new ObjectType('RectorPrefix202701\Laravel\Lumen\Routing\Router'));
     }
     /**
      * @param \PhpParser\Node\Expr|\PhpParser\Node\Identifier $name

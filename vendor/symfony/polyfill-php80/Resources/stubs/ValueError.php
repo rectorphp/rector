@@ -1,6 +1,6 @@
 <?php
 
-namespace RectorPrefix202612;
+namespace RectorPrefix202701;
 
 /*
  * This file is part of the Symfony package.
@@ -14,5 +14,5 @@ if (\PHP_VERSION_ID < 80000) {
     class ValueError extends \Error
     {
     }
-    \class_alias('RectorPrefix202612\ValueError', 'ValueError', \false);
+    \class_alias('RectorPrefix202701\ValueError', 'ValueError', \false);
 }

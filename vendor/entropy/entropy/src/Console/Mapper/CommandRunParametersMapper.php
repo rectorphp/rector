@@ -1,18 +1,18 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Entropy\Console\Mapper;
+namespace RectorPrefix202701\Entropy\Console\Mapper;
 
-use RectorPrefix202612\Entropy\Attribute\RelatedTest;
-use RectorPrefix202612\Entropy\Console\Contract\CommandInterface;
-use RectorPrefix202612\Entropy\Console\Exception\InvalidCommandException;
-use RectorPrefix202612\Entropy\Console\ValueObject\Argument;
-use RectorPrefix202612\Entropy\Console\ValueObject\ArgumentsAndOptions;
-use RectorPrefix202612\Entropy\Console\ValueObject\Option;
-use RectorPrefix202612\Entropy\Reflection\OptionNameResolver;
-use RectorPrefix202612\Entropy\Reflection\ParameterDescriptionResolver;
-use RectorPrefix202612\Entropy\Reflection\ParameterOptionMarkerResolver;
-use RectorPrefix202612\Entropy\Tests\Console\Mapper\CommandRunParametersMapperTest;
+use RectorPrefix202701\Entropy\Attribute\RelatedTest;
+use RectorPrefix202701\Entropy\Console\Contract\CommandInterface;
+use RectorPrefix202701\Entropy\Console\Exception\InvalidCommandException;
+use RectorPrefix202701\Entropy\Console\ValueObject\Argument;
+use RectorPrefix202701\Entropy\Console\ValueObject\ArgumentsAndOptions;
+use RectorPrefix202701\Entropy\Console\ValueObject\Option;
+use RectorPrefix202701\Entropy\Reflection\OptionNameResolver;
+use RectorPrefix202701\Entropy\Reflection\ParameterDescriptionResolver;
+use RectorPrefix202701\Entropy\Reflection\ParameterOptionMarkerResolver;
+use RectorPrefix202701\Entropy\Tests\Console\Mapper\CommandRunParametersMapperTest;
 use ReflectionMethod;
 use ReflectionNamedType;
 /**

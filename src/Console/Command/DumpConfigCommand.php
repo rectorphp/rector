@@ -3,8 +3,8 @@
 declare (strict_types=1);
 namespace Rector\Console\Command;
 
-use RectorPrefix202612\Entropy\Console\Contract\CommandInterface;
-use RectorPrefix202612\Nette\Utils\Json;
+use RectorPrefix202701\Entropy\Console\Contract\CommandInterface;
+use RectorPrefix202701\Nette\Utils\Json;
 use Rector\Configuration\ConfigDumper;
 use Rector\Console\ExitCode;
 /**

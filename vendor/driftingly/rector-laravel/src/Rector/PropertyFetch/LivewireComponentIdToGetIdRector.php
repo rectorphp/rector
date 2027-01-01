@@ -23,7 +23,7 @@ final class LivewireComponentIdToGetIdRector extends AbstractRector implements C
     /**
      * @var string
      */
-    private const COMPONENT_CLASS = 'RectorPrefix202612\Livewire\Component';
+    private const COMPONENT_CLASS = 'RectorPrefix202701\Livewire\Component';
     /**
      * @var string[]
      */

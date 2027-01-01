@@ -1,10 +1,10 @@
 <?php
 
-namespace RectorPrefix202612\React\Dns\Query;
+namespace RectorPrefix202701\React\Dns\Query;
 
-use RectorPrefix202612\React\Cache\CacheInterface;
-use RectorPrefix202612\React\Dns\Model\Message;
-use RectorPrefix202612\React\Promise\Promise;
+use RectorPrefix202701\React\Cache\CacheInterface;
+use RectorPrefix202701\React\Dns\Model\Message;
+use RectorPrefix202701\React\Promise\Promise;
 final class CachingExecutor implements ExecutorInterface
 {
     /**

@@ -19,7 +19,7 @@ use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
 use RectorLaravel\NodeAnalyzer\ModelFactoryResolver;
 use RectorLaravel\Tests\Rector\Class_\AddUseAnnotationToHasFactoryTraitRector\AddUseAnnotationToHasFactoryTraitRectorTest;
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 /**
  * @see AddUseAnnotationToHasFactoryTraitRectorTest
  */
@@ -52,7 +52,7 @@ final class AddUseAnnotationToHasFactoryTraitRector extends AbstractRector imple
     /**
      * @var string[]
      */
-    private array $factoryNamespaces = ['RectorPrefix202612\Database\Factories'];
+    private array $factoryNamespaces = ['RectorPrefix202701\Database\Factories'];
     public function __construct(DocBlockUpdater $docBlockUpdater, PhpDocInfoFactory $phpDocInfoFactory, ModelFactoryResolver $modelFactoryResolver)
     {
         $this->docBlockUpdater = $docBlockUpdater;
@@ -80,12 +80,12 @@ class User extends Model
     use HasFactory;
 }
 CODE_SAMPLE
-, [self::FACTORY_NAMESPACES => ['RectorPrefix202612\Database\Factories']])]);
+, [self::FACTORY_NAMESPACES => ['RectorPrefix202701\Database\Factories']])]);
     }
     public function configure(array $configuration): void
     {
         if ($configuration === []) {
-            $this->factoryNamespaces = ['RectorPrefix202612\Database\Factories'];
+            $this->factoryNamespaces = ['RectorPrefix202701\Database\Factories'];
             return;
         }
         Assert::keyExists($configuration, self::FACTORY_NAMESPACES);

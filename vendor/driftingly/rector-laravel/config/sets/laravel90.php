@@ -1,7 +1,7 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612;
+namespace RectorPrefix202701;
 
 use Rector\Arguments\NodeAnalyzer\ArgumentAddingScope;
 use Rector\Arguments\Rector\ClassMethod\ArgumentAdderRector;
@@ -57,8 +57,8 @@ return RectorConfig::configure()->withSets([__DIR__ . '/../config.php'])->withCo
     new MethodCallRename('Illuminate\Support\Facades\Storage', 'getSize', 'size'),
 ])->withConfiguredRule(RenameClassRector::class, [
     // https://laravel.com/docs/9.x/upgrade#trusted-proxies
-    'RectorPrefix202612\Fideloper\Proxy\TrustProxies' => 'Illuminate\Http\Middleware\TrustProxies',
-    'RectorPrefix202612\Fruitcake\Cors\HandleCors' => 'Illuminate\Http\Middleware\HandleCors',
+    'RectorPrefix202701\Fideloper\Proxy\TrustProxies' => 'Illuminate\Http\Middleware\TrustProxies',
+    'RectorPrefix202701\Fruitcake\Cors\HandleCors' => 'Illuminate\Http\Middleware\HandleCors',
 ])->withRules([
     // https://github.com/laravel/framework/commit/e0c2620b57be6416820ea7ca8e46fd2f71d2fe35
     MigrateToSimplifiedAttributeRector::class,

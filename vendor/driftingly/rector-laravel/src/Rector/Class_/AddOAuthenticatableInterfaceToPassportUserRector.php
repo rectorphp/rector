@@ -22,7 +22,7 @@ final class AddOAuthenticatableInterfaceToPassportUserRector extends AbstractRec
     /**
      * @var string
      */
-    private const OAUTHENTICATABLE = 'RectorPrefix202612\Laravel\Passport\Contracts\OAuthenticatable';
+    private const OAUTHENTICATABLE = 'RectorPrefix202701\Laravel\Passport\Contracts\OAuthenticatable';
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
         return new ComposerPackageConstraint('laravel/passport', '>=13.0');
@@ -73,7 +73,7 @@ CODE_SAMPLE
     {
         foreach ($class->getTraitUses() as $traitUse) {
             foreach ($traitUse->traits as $trait) {
-                if ($this->isName($trait, 'RectorPrefix202612\Laravel\Passport\HasApiTokens')) {
+                if ($this->isName($trait, 'RectorPrefix202701\Laravel\Passport\HasApiTokens')) {
                     return \true;
                 }
             }

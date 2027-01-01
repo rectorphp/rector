@@ -34,11 +34,11 @@ final class LivewireComponentQueryStringToUrlAttributeRector extends AbstractRec
     /**
      * @var string
      */
-    private const URL_ATTRIBUTE = 'RectorPrefix202612\Livewire\Attributes\Url';
+    private const URL_ATTRIBUTE = 'RectorPrefix202701\Livewire\Attributes\Url';
     /**
      * @var string
      */
-    private const COMPONENT_CLASS = 'RectorPrefix202612\Livewire\Component';
+    private const COMPONENT_CLASS = 'RectorPrefix202701\Livewire\Component';
     /**
      * @var string
      */

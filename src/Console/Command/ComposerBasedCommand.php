@@ -3,11 +3,11 @@
 declare (strict_types=1);
 namespace Rector\Console\Command;
 
-use RectorPrefix202612\Composer\Semver\Semver;
-use RectorPrefix202612\Entropy\Console\ConsoleTable\ConsoleTable;
-use RectorPrefix202612\Entropy\Console\Contract\CommandInterface;
-use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
-use RectorPrefix202612\Nette\Utils\Strings;
+use RectorPrefix202701\Composer\Semver\Semver;
+use RectorPrefix202701\Entropy\Console\ConsoleTable\ConsoleTable;
+use RectorPrefix202701\Entropy\Console\Contract\CommandInterface;
+use RectorPrefix202701\Entropy\Console\Output\OutputPrinter;
+use RectorPrefix202701\Nette\Utils\Strings;
 use Rector\Composer\InstalledPackageResolver;
 use Rector\Configuration\Option;
 use Rector\Configuration\Parameter\SimpleParameterProvider;

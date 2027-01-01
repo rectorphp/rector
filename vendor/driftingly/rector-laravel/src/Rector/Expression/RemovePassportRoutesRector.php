@@ -73,6 +73,6 @@ CODE_SAMPLE
     private function isRoutesCall(Stmt $stmt): bool
     {
         // arguments pick the routes or their prefix, that is up to the app
-        return $stmt instanceof Expression && $stmt->expr instanceof StaticCall && $stmt->expr->args === [] && $this->isName($stmt->expr->name, 'routes') && $this->isName($stmt->expr->class, 'RectorPrefix202612\Laravel\Passport\Passport');
+        return $stmt instanceof Expression && $stmt->expr instanceof StaticCall && $stmt->expr->args === [] && $this->isName($stmt->expr->name, 'routes') && $this->isName($stmt->expr->class, 'RectorPrefix202701\Laravel\Passport\Passport');
     }
 }

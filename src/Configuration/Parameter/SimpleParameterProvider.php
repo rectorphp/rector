@@ -7,7 +7,7 @@ use Rector\Configuration\Option;
 use Rector\Exception\ShouldNotHappenException;
 use Rector\Skipper\FileSystem\PathNormalizer;
 use SplObjectStorage;
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 final class SimpleParameterProvider
 {
     /**

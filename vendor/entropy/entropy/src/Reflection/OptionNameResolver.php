@@ -1,10 +1,10 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Entropy\Reflection;
+namespace RectorPrefix202701\Entropy\Reflection;
 
-use RectorPrefix202612\Entropy\Attribute\RelatedTest;
-use RectorPrefix202612\Entropy\Tests\Reflection\OptionNameResolver\OptionNameResolverTest;
+use RectorPrefix202701\Entropy\Attribute\RelatedTest;
+use RectorPrefix202701\Entropy\Tests\Reflection\OptionNameResolver\OptionNameResolverTest;
 use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionParameter;

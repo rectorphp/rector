@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace Rector\DependencyInjection;
 
-use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
+use RectorPrefix202701\Entropy\Console\Output\OutputPrinter;
 use PhpParser\Lexer;
 use PHPStan\Analyser\CalledMethodProcessor;
 use PHPStan\Analyser\NodeScopeResolver;
@@ -62,7 +62,7 @@ use RectorLaravel\NodeVisitor\ArrayDimFetchContextNodeVisitor;
 use RectorLaravel\NodeVisitor\ArrGetSkipNodeVisitor;
 use RectorLaravel\NodeVisitor\RandomEnumContextNodeVisitor;
 use RectorLaravel\NodeVisitor\RouteGroupNamespaceNodeVisitor;
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 final class LazyContainerFactory
 {
     /**

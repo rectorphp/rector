@@ -1,13 +1,13 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612;
+namespace RectorPrefix202701;
 
-use RectorPrefix202612\Composer\XdebugHandler\XdebugHandler;
-use RectorPrefix202612\Entropy\Console\ConsoleApplication;
-use RectorPrefix202612\Entropy\Console\Output\OutputColorizer;
-use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
-use RectorPrefix202612\Nette\Utils\Json;
+use RectorPrefix202701\Composer\XdebugHandler\XdebugHandler;
+use RectorPrefix202701\Entropy\Console\ConsoleApplication;
+use RectorPrefix202701\Entropy\Console\Output\OutputColorizer;
+use RectorPrefix202701\Entropy\Console\Output\OutputPrinter;
+use RectorPrefix202701\Nette\Utils\Json;
 use PHPStan\PharAutoloader;
 use PHPStan\Turbo\TurboExtensionEnabler;
 use Rector\Application\VersionResolver;
@@ -120,7 +120,7 @@ final class AutoloadIncluder
         require_once $filePath;
     }
 }
-\class_alias('RectorPrefix202612\AutoloadIncluder', 'AutoloadIncluder', \false);
+\class_alias('RectorPrefix202701\AutoloadIncluder', 'AutoloadIncluder', \false);
 if (\file_exists(__DIR__ . '/../preload.php') && \is_dir(__DIR__ . '/../vendor')) {
     require_once __DIR__ . '/../preload.php';
 }

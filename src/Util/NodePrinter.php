@@ -3,8 +3,8 @@
 declare (strict_types=1);
 namespace Rector\Util;
 
-use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
-use RectorPrefix202612\Nette\Utils\Strings;
+use RectorPrefix202701\Entropy\Console\Output\OutputPrinter;
+use RectorPrefix202701\Nette\Utils\Strings;
 use PhpParser\Node;
 use Rector\CustomRules\SimpleNodeDumper;
 final class NodePrinter

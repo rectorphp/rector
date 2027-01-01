@@ -3,8 +3,8 @@
 declare (strict_types=1);
 namespace Rector\Console;
 
-use RectorPrefix202612\Entropy\Console\Output\OutputColorizer;
-use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
+use RectorPrefix202701\Entropy\Console\Output\OutputColorizer;
+use RectorPrefix202701\Entropy\Console\Output\OutputPrinter;
 use Rector\DependencyInjection\RectorContainerFactory;
 use Rector\Exception\Configuration\InvalidConfigurationException;
 final class Notifier

@@ -5,9 +5,9 @@ declare (strict_types=1);
  * This file is part of the Nette Framework (https://nette.org)
  * Copyright (c) 2004 David Grudl (https://davidgrudl.com)
  */
-namespace RectorPrefix202612\Nette\Utils;
+namespace RectorPrefix202701\Nette\Utils;
 
-use RectorPrefix202612\Nette;
+use RectorPrefix202701\Nette;
 use function count, func_get_args, func_num_args, is_array, sprintf;
 use const DIRECTORY_SEPARATOR, GLOB_NOESCAPE, GLOB_NOSORT, GLOB_ONLYDIR;
 /**

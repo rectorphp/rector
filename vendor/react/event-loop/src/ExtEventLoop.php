@@ -1,12 +1,12 @@
 <?php
 
-namespace RectorPrefix202612\React\EventLoop;
+namespace RectorPrefix202701\React\EventLoop;
 
 use BadMethodCallException;
 use Event;
 use EventBase;
-use RectorPrefix202612\React\EventLoop\Tick\FutureTickQueue;
-use RectorPrefix202612\React\EventLoop\Timer\Timer;
+use RectorPrefix202701\React\EventLoop\Tick\FutureTickQueue;
+use RectorPrefix202701\React\EventLoop\Timer\Timer;
 use SplObjectStorage;
 /**
  * An `ext-event` based event loop.

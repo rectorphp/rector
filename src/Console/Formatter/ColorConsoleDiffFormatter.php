@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace Rector\Console\Formatter;
 
-use RectorPrefix202612\Nette\Utils\Strings;
+use RectorPrefix202701\Nette\Utils\Strings;
 use Rector\Util\NewLineSplitter;
 /**
  * Inspired by @see https://github.com/FriendsOfPHP/PHP-CS-Fixer/blob/master/src/Differ/DiffConsoleFormatter.php to be

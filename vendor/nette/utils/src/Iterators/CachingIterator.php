@@ -5,9 +5,9 @@ declare (strict_types=1);
  * This file is part of the Nette Framework (https://nette.org)
  * Copyright (c) 2004 David Grudl (https://davidgrudl.com)
  */
-namespace RectorPrefix202612\Nette\Iterators;
+namespace RectorPrefix202701\Nette\Iterators;
 
-use RectorPrefix202612\Nette;
+use RectorPrefix202701\Nette;
 /**
  * Enhanced caching iterator with first/last/counter tracking.
  * @template TKey

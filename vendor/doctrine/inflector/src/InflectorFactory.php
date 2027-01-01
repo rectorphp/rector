@@ -1,16 +1,16 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Doctrine\Inflector;
+namespace RectorPrefix202701\Doctrine\Inflector;
 
-use RectorPrefix202612\Doctrine\Inflector\Rules\English;
-use RectorPrefix202612\Doctrine\Inflector\Rules\Esperanto;
-use RectorPrefix202612\Doctrine\Inflector\Rules\French;
-use RectorPrefix202612\Doctrine\Inflector\Rules\Italian;
-use RectorPrefix202612\Doctrine\Inflector\Rules\NorwegianBokmal;
-use RectorPrefix202612\Doctrine\Inflector\Rules\Portuguese;
-use RectorPrefix202612\Doctrine\Inflector\Rules\Spanish;
-use RectorPrefix202612\Doctrine\Inflector\Rules\Turkish;
+use RectorPrefix202701\Doctrine\Inflector\Rules\English;
+use RectorPrefix202701\Doctrine\Inflector\Rules\Esperanto;
+use RectorPrefix202701\Doctrine\Inflector\Rules\French;
+use RectorPrefix202701\Doctrine\Inflector\Rules\Italian;
+use RectorPrefix202701\Doctrine\Inflector\Rules\NorwegianBokmal;
+use RectorPrefix202701\Doctrine\Inflector\Rules\Portuguese;
+use RectorPrefix202701\Doctrine\Inflector\Rules\Spanish;
+use RectorPrefix202701\Doctrine\Inflector\Rules\Turkish;
 use InvalidArgumentException;
 use function sprintf;
 final class InflectorFactory

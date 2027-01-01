@@ -1,14 +1,14 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Entropy\Container;
+namespace RectorPrefix202701\Entropy\Container;
 
-use RectorPrefix202612\Entropy\Attribute\RelatedTest;
-use RectorPrefix202612\Entropy\Container\Exception\CreateServiceException;
-use RectorPrefix202612\Entropy\Container\Exception\RegisterServiceException;
-use RectorPrefix202612\Entropy\Reflection\ParameterTypesResolver;
-use RectorPrefix202612\Entropy\Tests\Container\Container\ContainerTest;
-use RectorPrefix202612\Entropy\Validation\Assert;
+use RectorPrefix202701\Entropy\Attribute\RelatedTest;
+use RectorPrefix202701\Entropy\Container\Exception\CreateServiceException;
+use RectorPrefix202701\Entropy\Container\Exception\RegisterServiceException;
+use RectorPrefix202701\Entropy\Reflection\ParameterTypesResolver;
+use RectorPrefix202701\Entropy\Tests\Container\Container\ContainerTest;
+use RectorPrefix202701\Entropy\Validation\Assert;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionParameter;

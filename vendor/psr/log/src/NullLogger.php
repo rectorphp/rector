@@ -1,6 +1,6 @@
 <?php
 
-namespace RectorPrefix202612\Psr\Log;
+namespace RectorPrefix202701\Psr\Log;
 
 /**
  * This Logger can be used to avoid conditional log calls.

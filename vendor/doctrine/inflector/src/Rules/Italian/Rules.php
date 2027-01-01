@@ -1,12 +1,12 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Doctrine\Inflector\Rules\Italian;
+namespace RectorPrefix202701\Doctrine\Inflector\Rules\Italian;
 
-use RectorPrefix202612\Doctrine\Inflector\Rules\Patterns;
-use RectorPrefix202612\Doctrine\Inflector\Rules\Ruleset;
-use RectorPrefix202612\Doctrine\Inflector\Rules\Substitutions;
-use RectorPrefix202612\Doctrine\Inflector\Rules\Transformations;
+use RectorPrefix202701\Doctrine\Inflector\Rules\Patterns;
+use RectorPrefix202701\Doctrine\Inflector\Rules\Ruleset;
+use RectorPrefix202701\Doctrine\Inflector\Rules\Substitutions;
+use RectorPrefix202701\Doctrine\Inflector\Rules\Transformations;
 final class Rules
 {
     public static function getSingularRuleset(): Ruleset

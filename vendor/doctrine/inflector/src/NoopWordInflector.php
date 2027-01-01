@@ -1,7 +1,7 @@
 <?php
 
 declare (strict_types=1);
-namespace RectorPrefix202612\Doctrine\Inflector;
+namespace RectorPrefix202701\Doctrine\Inflector;
 
 class NoopWordInflector implements WordInflector
 {

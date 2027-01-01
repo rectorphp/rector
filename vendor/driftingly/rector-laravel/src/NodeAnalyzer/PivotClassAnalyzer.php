@@ -3,8 +3,8 @@
 declare (strict_types=1);
 namespace RectorLaravel\NodeAnalyzer;
 
-use RectorPrefix202612\Doctrine\Inflector\Inflector;
-use RectorPrefix202612\Doctrine\Inflector\InflectorFactory;
+use RectorPrefix202701\Doctrine\Inflector\Inflector;
+use RectorPrefix202701\Doctrine\Inflector\InflectorFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\Concerns\AsPivot;

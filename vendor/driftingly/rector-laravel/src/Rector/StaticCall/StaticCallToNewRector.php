@@ -13,7 +13,7 @@ use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
 use RectorLaravel\Tests\Rector\StaticCall\StaticCallToNewRector\StaticCallToNewRectorTest;
 use RectorLaravel\ValueObject\StaticCallToNew;
-use RectorPrefix202612\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\Assert;
 /**
  * @see StaticCallToNewRectorTest
  */

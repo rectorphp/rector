@@ -69,7 +69,7 @@ CODE_SAMPLE
         if (!$this->isName($node->name, 'setUpdateRoute') || $node->isFirstClassCallable()) {
             return null;
         }
-        if (!$this->isObjectType($node->class, new ObjectType('RectorPrefix202612\Livewire\Livewire'))) {
+        if (!$this->isObjectType($node->class, new ObjectType('RectorPrefix202701\Livewire\Livewire'))) {
             return null;
         }
         $callback = ($nullsafeVariable1 = $node->getArgs()[0] ?? null) ? $nullsafeVariable1->value : null;

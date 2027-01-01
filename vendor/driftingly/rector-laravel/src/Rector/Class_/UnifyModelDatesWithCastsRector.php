@@ -20,8 +20,8 @@ use Rector\VersionBonding\Contract\ComposerPackageConstraintInterface;
 use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
 use RectorLaravel\AbstractRector;
 use RectorLaravel\Tests\Rector\Class_\UnifyModelDatesWithCastsRector\UnifyModelDatesWithCastsRectorTest;
-use RectorPrefix202612\Webmozart\Assert\Assert;
-use RectorPrefix202612\Webmozart\Assert\InvalidArgumentException;
+use RectorPrefix202701\Webmozart\Assert\Assert;
+use RectorPrefix202701\Webmozart\Assert\InvalidArgumentException;
 /**
  * @changelog https://github.com/laravel/framework/pull/32856
  *

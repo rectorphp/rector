@@ -5,10 +5,10 @@ declare (strict_types=1);
  * This file is part of the Nette Framework (https://nette.org)
  * Copyright (c) 2004 David Grudl (https://davidgrudl.com)
  */
-namespace RectorPrefix202612\Nette\Utils;
+namespace RectorPrefix202701\Nette\Utils;
 
-use RectorPrefix202612\JetBrains\PhpStorm\Language;
-use RectorPrefix202612\Nette;
+use RectorPrefix202701\JetBrains\PhpStorm\Language;
+use RectorPrefix202701\Nette;
 use function defined, extension_loaded, function_exists, in_array, is_array, is_int, is_object, is_string, strlen;
 use const ENT_IGNORE, ENT_NOQUOTES;
 /**

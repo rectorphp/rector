@@ -1,9 +1,9 @@
 <?php
 
-namespace RectorPrefix202612\React\Socket;
+namespace RectorPrefix202701\React\Socket;
 
-use RectorPrefix202612\React\EventLoop\LoopInterface;
-use RectorPrefix202612\React\Promise\Deferred;
+use RectorPrefix202701\React\EventLoop\LoopInterface;
+use RectorPrefix202701\React\Promise\Deferred;
 use RuntimeException;
 use UnexpectedValueException;
 /**

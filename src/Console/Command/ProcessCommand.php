@@ -3,9 +3,9 @@
 declare (strict_types=1);
 namespace Rector\Console\Command;
 
-use RectorPrefix202612\Entropy\Console\Contract\AliasedCommandInterface;
-use RectorPrefix202612\Entropy\Console\Contract\DefaultCommandInterface;
-use RectorPrefix202612\Entropy\Console\Output\OutputPrinter;
+use RectorPrefix202701\Entropy\Console\Contract\AliasedCommandInterface;
+use RectorPrefix202701\Entropy\Console\Contract\DefaultCommandInterface;
+use RectorPrefix202701\Entropy\Console\Output\OutputPrinter;
 use Rector\Application\ApplicationFileProcessor;
 use Rector\Autoloading\AdditionalAutoloader;
 use Rector\Caching\Detector\ChangedFilesDetector;
