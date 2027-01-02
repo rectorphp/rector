@@ -23,6 +23,7 @@ use PhpParser\NodeVisitor;
 use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Type\IntersectionType;
+use Rector\DeadCode\NodeAnalyzer\RememberedCallAnalyzer;
 use Rector\DeadCode\NodeAnalyzer\SafeLeftTypeBooleanAndOrAnalyzer;
 use Rector\NodeAnalyzer\ExprAnalyzer;
 use Rector\NodeAnalyzer\VariableAnalyzer;
@@ -54,6 +55,10 @@ final class RemoveAlwaysTrueIfConditionRector extends AbstractRector
      */
     private VariableAnalyzer $variableAnalyzer;
     /**
+     * @readonly
+     */
+    private RememberedCallAnalyzer $rememberedCallAnalyzer;
+    /**
      * Functions that depend on runtime state (autoloading, eval(), loaded extensions, files on the disk).
      * PHPStan may narrow their result to a constant true, but it can change at runtime,
      * so the condition must not be treated as always true.
@@ -61,12 +66,13 @@ final class RemoveAlwaysTrueIfConditionRector extends AbstractRector
      * @var string[]
      */
     private const RUNTIME_STATE_FUNCTIONS = ['class_exists', 'interface_exists', 'trait_exists', 'enum_exists', 'function_exists', 'method_exists', 'property_exists', 'defined', 'extension_loaded', 'file_exists', 'is_dir', 'is_file', 'is_link', 'is_readable', 'is_writable', 'is_writeable', 'is_executable'];
-    public function __construct(ExprAnalyzer $exprAnalyzer, BetterNodeFinder $betterNodeFinder, SafeLeftTypeBooleanAndOrAnalyzer $safeLeftTypeBooleanAndOrAnalyzer, VariableAnalyzer $variableAnalyzer)
+    public function __construct(ExprAnalyzer $exprAnalyzer, BetterNodeFinder $betterNodeFinder, SafeLeftTypeBooleanAndOrAnalyzer $safeLeftTypeBooleanAndOrAnalyzer, VariableAnalyzer $variableAnalyzer, RememberedCallAnalyzer $rememberedCallAnalyzer)
     {
         $this->exprAnalyzer = $exprAnalyzer;
         $this->betterNodeFinder = $betterNodeFinder;
         $this->safeLeftTypeBooleanAndOrAnalyzer = $safeLeftTypeBooleanAndOrAnalyzer;
         $this->variableAnalyzer = $variableAnalyzer;
+        $this->rememberedCallAnalyzer = $rememberedCallAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -155,6 +161,9 @@ CODE_SAMPLE
             return null;
         }
         if ($this->isVariableChangedInLoop($node, $node->cond)) {
+            return null;
+        }
+        if ($this->rememberedCallAnalyzer->hasVariableOfRememberedCall($node, $node->cond)) {
             return null;
         }
         if ($node->stmts === []) {
@@ -246,6 +255,9 @@ CODE_SAMPLE
             return null;
         }
         if ($this->isVariableChangedInLoop($if, $booleanAnd->left)) {
+            return null;
+        }
+        if ($this->rememberedCallAnalyzer->hasVariableOfRememberedCall($if, $booleanAnd->left)) {
             return null;
         }
         $if->cond = $booleanAnd->right;

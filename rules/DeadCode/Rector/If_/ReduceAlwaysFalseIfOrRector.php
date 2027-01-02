@@ -12,6 +12,7 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\If_;
 use PHPStan\Analyser\MutatingScope;
 use PHPStan\Reflection\Native\NativeFunctionReflection;
+use Rector\DeadCode\NodeAnalyzer\RememberedCallAnalyzer;
 use Rector\DeadCode\NodeAnalyzer\SafeLeftTypeBooleanAndOrAnalyzer;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPStan\ScopeFetcher;
@@ -36,11 +37,16 @@ final class ReduceAlwaysFalseIfOrRector extends AbstractRector
      * @readonly
      */
     private ReflectionResolver $reflectionResolver;
-    public function __construct(SafeLeftTypeBooleanAndOrAnalyzer $safeLeftTypeBooleanAndOrAnalyzer, BetterNodeFinder $betterNodeFinder, ReflectionResolver $reflectionResolver)
+    /**
+     * @readonly
+     */
+    private RememberedCallAnalyzer $rememberedCallAnalyzer;
+    public function __construct(SafeLeftTypeBooleanAndOrAnalyzer $safeLeftTypeBooleanAndOrAnalyzer, BetterNodeFinder $betterNodeFinder, ReflectionResolver $reflectionResolver, RememberedCallAnalyzer $rememberedCallAnalyzer)
     {
         $this->safeLeftTypeBooleanAndOrAnalyzer = $safeLeftTypeBooleanAndOrAnalyzer;
         $this->betterNodeFinder = $betterNodeFinder;
         $this->reflectionResolver = $reflectionResolver;
+        $this->rememberedCallAnalyzer = $rememberedCallAnalyzer;
     }
     public function getRuleDefinition(): RuleDefinition
     {
@@ -93,6 +99,9 @@ CODE_SAMPLE
             return null;
         }
         if (!$this->safeLeftTypeBooleanAndOrAnalyzer->isSafe($booleanOr)) {
+            return null;
+        }
+        if ($this->rememberedCallAnalyzer->hasVariableOfRememberedCall($node, $booleanOr->left)) {
             return null;
         }
         if (!$this->isFalseByNativeTypes($booleanOr->left)) {

@@ -93,6 +93,14 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements NodeTypeDe
      */
     private array $outerLoopAssigns = [];
     /**
+     * @var array<string, Expr>
+     */
+    private array $assignedExprs = [];
+    /**
+     * @var array<array<string, Expr>>
+     */
+    private array $outerAssignedExprs = [];
+    /**
      * Node owning the current constant expression: property or param default, constant or static var
      */
     private ?Node $constExprOwner = null;
@@ -158,6 +166,8 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements NodeTypeDe
         $this->loopAssignedVariableNames = [];
         $this->loopIfs = [];
         $this->outerLoopAssigns = [];
+        $this->assignedExprs = [];
+        $this->outerAssignedExprs = [];
         $this->constExprOwner = null;
         $this->outerConstExprOwners = [];
         $this->outerLoopAndTryDepths = [];
@@ -171,6 +181,7 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements NodeTypeDe
         if ($this->realLoopDepth > 0) {
             $this->collectLoopAssignedVariable($node);
         }
+        $this->processAssignedExpr($node);
         if ($node instanceof For_ || $node instanceof Foreach_ || $node instanceof While_ || $node instanceof Do_ || $node instanceof Switch_) {
             $this->processContextInLoop($node);
             ++$this->loopDepth;
@@ -302,6 +313,7 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements NodeTypeDe
         if ($node instanceof Class_ || $node instanceof FunctionLike) {
             [$this->loopDepth, $this->tryDepth] = array_pop($this->outerLoopAndTryDepths) ?? [0, 0];
             [$this->realLoopDepth, $this->loopAssignedVariableNames, $this->loopIfs] = array_pop($this->outerLoopAssigns) ?? [0, [], []];
+            $this->assignedExprs = array_pop($this->outerAssignedExprs) ?? [];
         }
         return null;
     }
@@ -320,6 +332,8 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements NodeTypeDe
             $this->realLoopDepth = 0;
             $this->loopAssignedVariableNames = [];
             $this->loopIfs = [];
+            $this->outerAssignedExprs[] = $this->assignedExprs;
+            $this->assignedExprs = [];
         } elseif ($this->tryDepth > 0) {
             $node->setAttribute(AttributeKey::IS_IN_TRY_BLOCK, \true);
         }
@@ -340,6 +354,17 @@ final class ContextNodeVisitor extends NodeVisitorAbstract implements NodeTypeDe
                 $node->setAttribute(AttributeKey::IS_CLOSURE_IN_ATTRIBUTE, \true);
             }
         }
+    }
+    private function processAssignedExpr(Node $node): void
+    {
+        if ($node instanceof If_ && $this->assignedExprs !== []) {
+            $node->setAttribute(AttributeKey::ASSIGNED_EXPRS_BY_VARIABLE_NAME, $this->assignedExprs);
+            return;
+        }
+        if (!$node instanceof Assign || !$node->var instanceof Variable || !is_string($node->var->name)) {
+            return;
+        }
+        $this->assignedExprs[$node->var->name] = $node->expr;
     }
     private function processReturnType(FunctionLike $functionLike): void
     {

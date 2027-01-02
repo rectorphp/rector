@@ -1479,6 +1479,7 @@ class ComposerStaticInitc8aa0d77c4a9ab4e96bd2fc6c9c0e88d
         'Rector\\DeadCode\\NodeAnalyzer\\LoopHeaderEffectAnalyzer' => __DIR__ . '/../..' . '/rules/DeadCode/NodeAnalyzer/LoopHeaderEffectAnalyzer.php',
         'Rector\\DeadCode\\NodeAnalyzer\\NoDiscardCallAnalyzer' => __DIR__ . '/../..' . '/rules/DeadCode/NodeAnalyzer/NoDiscardCallAnalyzer.php',
         'Rector\\DeadCode\\NodeAnalyzer\\PropertyWriteonlyAnalyzer' => __DIR__ . '/../..' . '/rules/DeadCode/NodeAnalyzer/PropertyWriteonlyAnalyzer.php',
+        'Rector\\DeadCode\\NodeAnalyzer\\RememberedCallAnalyzer' => __DIR__ . '/../..' . '/rules/DeadCode/NodeAnalyzer/RememberedCallAnalyzer.php',
         'Rector\\DeadCode\\NodeAnalyzer\\SafeLeftTypeBooleanAndOrAnalyzer' => __DIR__ . '/../..' . '/rules/DeadCode/NodeAnalyzer/SafeLeftTypeBooleanAndOrAnalyzer.php',
         'Rector\\DeadCode\\NodeAnalyzer\\UsedVariableNameAnalyzer' => __DIR__ . '/../..' . '/rules/DeadCode/NodeAnalyzer/UsedVariableNameAnalyzer.php',
         'Rector\\DeadCode\\NodeCollector\\OverriddenParameterResolver' => __DIR__ . '/../..' . '/rules/DeadCode/NodeCollector/OverriddenParameterResolver.php',

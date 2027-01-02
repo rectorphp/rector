@@ -1270,6 +1270,7 @@ return array(
     'Rector\\DeadCode\\NodeAnalyzer\\LoopHeaderEffectAnalyzer' => $baseDir . '/rules/DeadCode/NodeAnalyzer/LoopHeaderEffectAnalyzer.php',
     'Rector\\DeadCode\\NodeAnalyzer\\NoDiscardCallAnalyzer' => $baseDir . '/rules/DeadCode/NodeAnalyzer/NoDiscardCallAnalyzer.php',
     'Rector\\DeadCode\\NodeAnalyzer\\PropertyWriteonlyAnalyzer' => $baseDir . '/rules/DeadCode/NodeAnalyzer/PropertyWriteonlyAnalyzer.php',
+    'Rector\\DeadCode\\NodeAnalyzer\\RememberedCallAnalyzer' => $baseDir . '/rules/DeadCode/NodeAnalyzer/RememberedCallAnalyzer.php',
     'Rector\\DeadCode\\NodeAnalyzer\\SafeLeftTypeBooleanAndOrAnalyzer' => $baseDir . '/rules/DeadCode/NodeAnalyzer/SafeLeftTypeBooleanAndOrAnalyzer.php',
     'Rector\\DeadCode\\NodeAnalyzer\\UsedVariableNameAnalyzer' => $baseDir . '/rules/DeadCode/NodeAnalyzer/UsedVariableNameAnalyzer.php',
     'Rector\\DeadCode\\NodeCollector\\OverriddenParameterResolver' => $baseDir . '/rules/DeadCode/NodeCollector/OverriddenParameterResolver.php',
