@@ -5,7 +5,6 @@ namespace Rector\Privatization\Guard;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr\PropertyFetch;
-use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Property;
@@ -122,12 +121,7 @@ final class ParentPropertyLookupGuard
                 return \false;
             }
             if ($subNode instanceof PropertyFetch) {
-                if (!$subNode->var instanceof Variable) {
-                    return \false;
-                }
-                if (!$this->nodeNameResolver->isName($subNode->var, 'this')) {
-                    return \false;
-                }
+                // the parent can use the property on any object of the child class, e.g. $child = new static(); $child->name = '...';
                 return $this->nodeNameResolver->isName($subNode, $propertyName);
             }
             if (!$this->nodeNameResolver->isNames($subNode->class, [ObjectReference::SELF, ObjectReference::STATIC, $className])) {
