@@ -2454,6 +2454,7 @@ class ComposerStaticInit68ca34f6d0bedf395ba89f58f3a6f9ff
         'Rector\\PostRector\\Rector\\UnusedImportRemovingPostRector' => __DIR__ . '/../..' . '/src/PostRector/Rector/UnusedImportRemovingPostRector.php',
         'Rector\\PostRector\\Rector\\UseAddingPostRector' => __DIR__ . '/../..' . '/src/PostRector/Rector/UseAddingPostRector.php',
         'Rector\\PostRector\\ValueObject\\PropertyMetadata' => __DIR__ . '/../..' . '/src/PostRector/ValueObject/PropertyMetadata.php',
+        'Rector\\Privatization\\Guard\\ExtendedTestClassGuard' => __DIR__ . '/../..' . '/rules/Privatization/Guard/ExtendedTestClassGuard.php',
         'Rector\\Privatization\\Guard\\LaravelModelGuard' => __DIR__ . '/../..' . '/rules/Privatization/Guard/LaravelModelGuard.php',
         'Rector\\Privatization\\Guard\\OverrideByParentClassGuard' => __DIR__ . '/../..' . '/rules/Privatization/Guard/OverrideByParentClassGuard.php',
         'Rector\\Privatization\\Guard\\ParentClassMagicCallGuard' => __DIR__ . '/../..' . '/rules/Privatization/Guard/ParentClassMagicCallGuard.php',
