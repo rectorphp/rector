@@ -4,7 +4,9 @@ declare (strict_types=1);
 namespace Rector\Privatization\Guard;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\StaticPropertyFetch;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Property;
@@ -120,6 +122,10 @@ final class ParentPropertyLookupGuard
             if (!$this->propertyFetchAnalyzer->isPropertyFetch($subNode)) {
                 return \false;
             }
+            /** @var PropertyFetch|StaticPropertyFetch $subNode */
+            if ($this->isDynamicLocalPropertyFetch($subNode, $className)) {
+                return \true;
+            }
             if ($subNode instanceof PropertyFetch) {
                 // the parent can use the property on any object of the child class, e.g. $child = new static(); $child->name = '...';
                 return $this->nodeNameResolver->isName($subNode, $propertyName);
@@ -129,6 +135,20 @@ final class ParentPropertyLookupGuard
             }
             return $this->nodeNameResolver->isName($subNode->name, $propertyName);
         });
+    }
+    /**
+     * The parent can use any property, e.g. $this->{$name} or static::$$name
+     * @param PropertyFetch|StaticPropertyFetch $propertyFetch
+     */
+    private function isDynamicLocalPropertyFetch($propertyFetch, string $className): bool
+    {
+        if (!$propertyFetch->name instanceof Expr) {
+            return \false;
+        }
+        if ($propertyFetch instanceof PropertyFetch) {
+            return $this->nodeNameResolver->isName($propertyFetch->var, 'this');
+        }
+        return $this->nodeNameResolver->isNames($propertyFetch->class, [ObjectReference::SELF, ObjectReference::STATIC, $className]);
     }
     /**
      * @param ClassReflection[] $parentClassReflections
