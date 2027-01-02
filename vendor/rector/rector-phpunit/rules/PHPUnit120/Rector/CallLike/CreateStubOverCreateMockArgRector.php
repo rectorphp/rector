@@ -157,8 +157,8 @@ CODE_SAMPLE
             if ($superType->isSuperTypeOf($type)->yes()) {
                 continue;
             }
-            $methodCall = $arg->value;
-            if (!$this->isName($methodCall->name, 'createMock')) {
+            $methodCall = $this->matchCreateMockMethodCall($arg->value);
+            if (!$methodCall instanceof MethodCall) {
                 continue;
             }
             // the mock can be configured in the called method, or later through the property
@@ -227,6 +227,10 @@ CODE_SAMPLE
             return null;
         }
         if (!$this->isName($expr->name, 'createMock')) {
+            return null;
+        }
+        // another class can have its own createMock() method, without createStub()
+        if (!$this->isObjectType($expr->var, new ObjectType(PHPUnitClassName::TEST_CASE))) {
             return null;
         }
         return $expr;
