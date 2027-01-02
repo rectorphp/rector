@@ -1773,12 +1773,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-phpunit.git",
-                "reference": "6df9c7e59d592bd57459c110aeee2b3218bcd5a3"
+                "reference": "99da9c2b5b8dcd9fd9720f8ef4363ad7a5830765"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-phpunit\/zipball\/6df9c7e59d592bd57459c110aeee2b3218bcd5a3",
-                "reference": "6df9c7e59d592bd57459c110aeee2b3218bcd5a3",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-phpunit\/zipball\/99da9c2b5b8dcd9fd9720f8ef4363ad7a5830765",
+                "reference": "99da9c2b5b8dcd9fd9720f8ef4363ad7a5830765",
                 "shasum": ""
             },
             "require": {
@@ -1805,13 +1805,13 @@
                 "shipmonk\/dead-code-detector": "^1.4",
                 "symplify\/easy-coding-standard": "^13.2",
                 "symplify\/phpstan-extensions": "^12.0",
-                "symplify\/phpstan-rules": "^14.13.1",
+                "symplify\/phpstan-rules": "^14.22.4",
                 "tomasvotruba\/class-leak": "^2.1",
                 "tomasvotruba\/type-coverage": "^2.3",
                 "tracy\/tracy": "^2.12"
             },
-            "time": "2027-01-02T16:55:06+00:00",
-            "published-time": "2027-01-02T16:55:11+00:00",
+            "time": "2027-01-02T16:56:14+00:00",
+            "published-time": "2027-01-02T16:56:19+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
