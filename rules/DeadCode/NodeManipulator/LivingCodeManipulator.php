@@ -33,7 +33,6 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Scalar\InterpolatedString;
-use PHPStan\Type\ObjectType;
 use Rector\NodeTypeResolver\NodeTypeResolver;
 final class LivingCodeManipulator
 {
@@ -77,12 +76,9 @@ final class LivingCodeManipulator
             return array_merge($this->keepLivingCodeFromExpr($expr->var), $this->keepLivingCodeFromExpr($expr->name));
         }
         if ($expr instanceof ArrayDimFetch) {
-            $type = $this->nodeTypeResolver->getType($expr->var);
-            if ($type instanceof ObjectType) {
-                $objectType = new ObjectType('ArrayAccess');
-                if ($objectType->isSuperTypeOf($type)->yes()) {
-                    return [$expr];
-                }
+            // the value can be an object with offsetGet(), that can have side effects
+            if ($this->isMaybeObject($expr->var)) {
+                return [$expr];
             }
             return array_merge($this->keepLivingCodeFromExpr($expr->var), $this->keepLivingCodeFromExpr($expr->dim));
         }
