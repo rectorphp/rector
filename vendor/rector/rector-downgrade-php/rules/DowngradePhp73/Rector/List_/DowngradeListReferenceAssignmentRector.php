@@ -115,8 +115,8 @@ CODE_SAMPLE
      */
     private function removeStaleParams($node, int $rightSideRemovableParamsCount): void
     {
-        $nodeItemsCount = count($node->items);
         if ($rightSideRemovableParamsCount > 0) {
+            $nodeItemsCount = count($node->items);
             array_splice($node->items, $nodeItemsCount - $rightSideRemovableParamsCount);
         }
     }

@@ -44,8 +44,8 @@ final class CallUserFuncAnalyzer
             return null;
         }
         $args = $funcCall->getArgs()[1]->value ?? new Array_([]);
-        $funcArgs = $funcCall->getArgs();
         if ($this->nodeNameResolver->isName($funcCall, 'call_user_func')) {
+            $funcArgs = $funcCall->getArgs();
             $args = $this->argsToArray(array_splice($funcArgs, 1));
         }
         if ($firstArg->value instanceof Array_) {

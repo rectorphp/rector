@@ -396,12 +396,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/driftingly\/rector-laravel.git",
-                "reference": "faf91afaf96a4d2f03fa863c74c8e327efd1cc47"
+                "reference": "cc1423a66b058c181627cec184000b043d5ed387"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/driftingly\/rector-laravel\/zipball\/faf91afaf96a4d2f03fa863c74c8e327efd1cc47",
-                "reference": "faf91afaf96a4d2f03fa863c74c8e327efd1cc47",
+                "url": "https:\/\/api.github.com\/repos\/driftingly\/rector-laravel\/zipball\/cc1423a66b058c181627cec184000b043d5ed387",
+                "reference": "cc1423a66b058c181627cec184000b043d5ed387",
                 "shasum": ""
             },
             "require": {
@@ -428,14 +428,14 @@
                 "rector\/rector-src": "dev-main",
                 "shipmonk\/composer-dependency-analyser": "^1.8",
                 "shipmonk\/dead-code-detector": "^1.5",
-                "symplify\/phpstan-rules": "^14.21.1",
+                "symplify\/phpstan-rules": "^14.22.4",
                 "tightenco\/duster": "^3.1",
                 "tomasvotruba\/class-leak": "^2.3",
                 "tomasvotruba\/type-coverage": "^2.5",
                 "tracy\/tracy": "^2.10"
             },
-            "time": "2027-01-01T23:27:42+00:00",
-            "published-time": "2027-01-01T23:27:46+00:00",
+            "time": "2027-01-02T16:56:48+00:00",
+            "published-time": "2027-01-02T16:56:53+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -1585,12 +1585,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-doctrine.git",
-                "reference": "1a82e2f0de10f597fdb604e7df2cda2431f4d4fa"
+                "reference": "49cc5d4860f6a7b222f5a8458575b7d8c578ec52"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-doctrine\/zipball\/1a82e2f0de10f597fdb604e7df2cda2431f4d4fa",
-                "reference": "1a82e2f0de10f597fdb604e7df2cda2431f4d4fa",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-doctrine\/zipball\/49cc5d4860f6a7b222f5a8458575b7d8c578ec52",
+                "reference": "49cc5d4860f6a7b222f5a8458575b7d8c578ec52",
                 "shasum": ""
             },
             "require": {
@@ -1615,12 +1615,12 @@
                 "rector\/swiss-knife": "^2.7",
                 "shipmonk\/composer-dependency-analyser": "^1.8",
                 "symplify\/easy-coding-standard": "^13.2",
-                "symplify\/phpstan-rules": "^14.13",
+                "symplify\/phpstan-rules": "^14.22.4",
                 "tomasvotruba\/class-leak": "^2.3",
                 "tomasvotruba\/type-coverage": "^2.3"
             },
-            "time": "2027-01-01T14:21:47+00:00",
-            "published-time": "2027-01-01T14:21:52+00:00",
+            "time": "2027-01-02T16:57:37+00:00",
+            "published-time": "2027-01-02T16:57:42+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -1649,12 +1649,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-downgrade-php.git",
-                "reference": "1e2c474f21eb50793387b8d25f6775ca96412b23"
+                "reference": "d83bd956786eecd386b12a740588eb5621490387"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-downgrade-php\/zipball\/1e2c474f21eb50793387b8d25f6775ca96412b23",
-                "reference": "1e2c474f21eb50793387b8d25f6775ca96412b23",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-downgrade-php\/zipball\/d83bd956786eecd386b12a740588eb5621490387",
+                "reference": "d83bd956786eecd386b12a740588eb5621490387",
                 "shasum": ""
             },
             "require": {
@@ -1678,14 +1678,14 @@
                 "symfony\/service-contracts": "^3.6",
                 "symplify\/easy-coding-standard": "^13.2",
                 "symplify\/phpstan-extensions": "^12.0",
-                "symplify\/phpstan-rules": "^14.13.1",
+                "symplify\/phpstan-rules": "^14.22.4",
                 "symplify\/rule-doc-generator": "^12.2",
                 "tomasvotruba\/class-leak": "^2.1",
                 "tomasvotruba\/type-coverage": "^2.3",
                 "tracy\/tracy": "^2.12"
             },
-            "time": "2027-01-01T14:21:47+00:00",
-            "published-time": "2027-01-01T14:21:51+00:00",
+            "time": "2027-01-02T16:57:05+00:00",
+            "published-time": "2027-01-02T16:57:10+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",
@@ -1714,12 +1714,12 @@
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/rectorphp\/rector-pest.git",
-                "reference": "0319e7d85a4e6c9c1e701f438fca58ff0a6e41f1"
+                "reference": "d938eda8ef86af963eccbc3ca29e60a03c01b9f4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-pest\/zipball\/0319e7d85a4e6c9c1e701f438fca58ff0a6e41f1",
-                "reference": "0319e7d85a4e6c9c1e701f438fca58ff0a6e41f1",
+                "url": "https:\/\/api.github.com\/repos\/rectorphp\/rector-pest\/zipball\/d938eda8ef86af963eccbc3ca29e60a03c01b9f4",
+                "reference": "d938eda8ef86af963eccbc3ca29e60a03c01b9f4",
                 "shasum": ""
             },
             "require": {
@@ -1739,11 +1739,11 @@
                 "shipmonk\/composer-dependency-analyser": "^1.8",
                 "symplify\/easy-coding-standard": "^13.2",
                 "symplify\/phpstan-extensions": "^12.0",
-                "symplify\/phpstan-rules": "^14.13.1",
+                "symplify\/phpstan-rules": "^14.22.4",
                 "tomasvotruba\/class-leak": "^2.1"
             },
-            "time": "2027-01-01T23:57:14+00:00",
-            "published-time": "2027-01-01T23:57:18+00:00",
+            "time": "2027-01-02T16:56:52+00:00",
+            "published-time": "2027-01-02T16:56:56+00:00",
             "default-branch": true,
             "type": "rector-extension",
             "installation-source": "dist",

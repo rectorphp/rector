@@ -161,12 +161,10 @@ CODE_SAMPLE
     }
     private function refactorTernary(Ternary $ternary): ?Expr
     {
-        $isNegated = \false;
         if ($this->isInstanceofCollectionType($ternary->cond)) {
             return $ternary->if;
         }
         if ($ternary->cond instanceof Identical && $this->isName($ternary->cond->right, 'false')) {
-            $isNegated = \true;
             $condition = $ternary->cond->left;
         } else {
             $condition = $ternary->cond;

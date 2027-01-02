@@ -146,10 +146,10 @@ CODE_SAMPLE
             }
             /** @var Expr $default */
             $default = $param->default;
-            /** @var Variable $paramVar */
-            $paramVar = $param->var;
             // check for property promotion
             if ($isConstructor && $param->flags > 0) {
+                /** @var Variable $paramVar */
+                $paramVar = $param->var;
                 $propertyFetch = new PropertyFetch(new Variable('this'), $paramVar->name);
                 $coalesce = new Coalesce($param->var, $default);
                 $assign = new Assign($propertyFetch, $coalesce);
