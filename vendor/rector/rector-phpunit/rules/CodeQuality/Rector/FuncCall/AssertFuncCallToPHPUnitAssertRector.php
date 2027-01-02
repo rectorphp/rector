@@ -10,10 +10,8 @@ use PhpParser\Node\Expr\BinaryOp\Equal;
 use PhpParser\Node\Expr\BinaryOp\Identical;
 use PhpParser\Node\Expr\BinaryOp\NotIdentical;
 use PhpParser\Node\Expr\Cast\Bool_;
-use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\FuncCall;
-use PhpParser\Node\Expr\Instanceof_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
@@ -140,18 +138,8 @@ CODE_SAMPLE
                     } else {
                         return null;
                     }
-                } elseif ($comparedExpr instanceof Instanceof_) {
-                    // outside TestCase
-                    $methodName = 'assertInstanceOf';
-                    $exprs = [];
-                    if ($comparedExpr->class instanceof FullyQualified) {
-                        $classConstFetch = new ClassConstFetch($comparedExpr->class, 'class');
-                        $exprs[] = $classConstFetch;
-                    } else {
-                        return null;
-                    }
-                    $exprs[] = $comparedExpr->expr;
                 } else {
+                    // includes instanceof, that mostly narrows type for PHPStan
                     return null;
                 }
                 // is there a comment message
