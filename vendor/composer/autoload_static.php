@@ -2172,6 +2172,7 @@ class ComposerStaticInitc8aa0d77c4a9ab4e96bd2fc6c9c0e88d
         'Rector\\Pest\\CodeQuality\\Rector\\Expression\\ExpectTypeCheckToMatcherRector' => __DIR__ . '/..' . '/rector/rector-pest/rules/CodeQuality/Rector/Expression/ExpectTypeCheckToMatcherRector.php',
         'Rector\\Pest\\CodeQuality\\Rector\\Expression\\SimplifyBoolExpectationRector' => __DIR__ . '/..' . '/rector/rector-pest/rules/CodeQuality/Rector/Expression/SimplifyBoolExpectationRector.php',
         'Rector\\Pest\\CodeQuality\\Rector\\Expression\\UsesToPestExtendRector' => __DIR__ . '/..' . '/rector/rector-pest/rules/CodeQuality/Rector/Expression/UsesToPestExtendRector.php',
+        'Rector\\Pest\\CodeQuality\\Rector\\MethodCall\\ExpectExceptionToThrowsRector' => __DIR__ . '/..' . '/rector/rector-pest/rules/CodeQuality/Rector/MethodCall/ExpectExceptionToThrowsRector.php',
         'Rector\\Pest\\CodeQuality\\Rector\\MethodCall\\SkipOsFamilyToSkipOnOsRector' => __DIR__ . '/..' . '/rector/rector-pest/rules/CodeQuality/Rector/MethodCall/SkipOsFamilyToSkipOnOsRector.php',
         'Rector\\Pest\\CodeQuality\\Rector\\MethodCall\\ThrowsIfNotToThrowsUnlessRector' => __DIR__ . '/..' . '/rector/rector-pest/rules/CodeQuality/Rector/MethodCall/ThrowsIfNotToThrowsUnlessRector.php',
         'Rector\\Pest\\CodeQuality\\Rector\\MethodCall\\ToBeToSpecificMatcherRector' => __DIR__ . '/..' . '/rector/rector-pest/rules/CodeQuality/Rector/MethodCall/ToBeToSpecificMatcherRector.php',

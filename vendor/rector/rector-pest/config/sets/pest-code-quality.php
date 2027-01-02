@@ -13,6 +13,7 @@ use Rector\Pest\CodeQuality\Rector\Expression\ExpectRangeToBetweenRector;
 use Rector\Pest\CodeQuality\Rector\Expression\ExpectStringFunctionToMatcherRector;
 use Rector\Pest\CodeQuality\Rector\Expression\ExpectTypeCheckToMatcherRector;
 use Rector\Pest\CodeQuality\Rector\Expression\SimplifyBoolExpectationRector;
+use Rector\Pest\CodeQuality\Rector\MethodCall\ExpectExceptionToThrowsRector;
 use Rector\Pest\CodeQuality\Rector\MethodCall\SkipOsFamilyToSkipOnOsRector;
 use Rector\Pest\CodeQuality\Rector\MethodCall\ThrowsIfNotToThrowsUnlessRector;
 use Rector\Pest\CodeQuality\Rector\MethodCall\ToBeToSpecificMatcherRector;
@@ -35,4 +36,5 @@ return RectorConfig::configure()->withRules([
     // test calls
     SkipOsFamilyToSkipOnOsRector::class,
     ThrowsIfNotToThrowsUnlessRector::class,
+    ExpectExceptionToThrowsRector::class,
 ]);

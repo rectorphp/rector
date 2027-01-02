@@ -1963,6 +1963,7 @@ return array(
     'Rector\\Pest\\CodeQuality\\Rector\\Expression\\ExpectTypeCheckToMatcherRector' => $vendorDir . '/rector/rector-pest/rules/CodeQuality/Rector/Expression/ExpectTypeCheckToMatcherRector.php',
     'Rector\\Pest\\CodeQuality\\Rector\\Expression\\SimplifyBoolExpectationRector' => $vendorDir . '/rector/rector-pest/rules/CodeQuality/Rector/Expression/SimplifyBoolExpectationRector.php',
     'Rector\\Pest\\CodeQuality\\Rector\\Expression\\UsesToPestExtendRector' => $vendorDir . '/rector/rector-pest/rules/CodeQuality/Rector/Expression/UsesToPestExtendRector.php',
+    'Rector\\Pest\\CodeQuality\\Rector\\MethodCall\\ExpectExceptionToThrowsRector' => $vendorDir . '/rector/rector-pest/rules/CodeQuality/Rector/MethodCall/ExpectExceptionToThrowsRector.php',
     'Rector\\Pest\\CodeQuality\\Rector\\MethodCall\\SkipOsFamilyToSkipOnOsRector' => $vendorDir . '/rector/rector-pest/rules/CodeQuality/Rector/MethodCall/SkipOsFamilyToSkipOnOsRector.php',
     'Rector\\Pest\\CodeQuality\\Rector\\MethodCall\\ThrowsIfNotToThrowsUnlessRector' => $vendorDir . '/rector/rector-pest/rules/CodeQuality/Rector/MethodCall/ThrowsIfNotToThrowsUnlessRector.php',
     'Rector\\Pest\\CodeQuality\\Rector\\MethodCall\\ToBeToSpecificMatcherRector' => $vendorDir . '/rector/rector-pest/rules/CodeQuality/Rector/MethodCall/ToBeToSpecificMatcherRector.php',
