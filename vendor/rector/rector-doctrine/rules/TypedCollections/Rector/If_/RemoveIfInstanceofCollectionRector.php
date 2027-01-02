@@ -164,13 +164,10 @@ CODE_SAMPLE
         if ($this->isInstanceofCollectionType($ternary->cond)) {
             return $ternary->if;
         }
-        if ($ternary->cond instanceof Identical && $this->isName($ternary->cond->right, 'false')) {
-            $condition = $ternary->cond->left;
-        } else {
-            $condition = $ternary->cond;
-        }
+        $isNegated = $ternary->cond instanceof Identical && $this->isName($ternary->cond->right, 'false');
+        $condition = $isNegated ? $ternary->cond->left : $ternary->cond;
         if ($this->isIsObjectFuncCallOnCollection($condition)) {
-            return $ternary->if;
+            return $isNegated ? $ternary->else : $ternary->if;
         }
         return null;
     }
