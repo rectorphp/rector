@@ -146,10 +146,10 @@ final class AttributeKey
      */
     public const LOOP_ASSIGNED_VARIABLE_NAMES = 'loop_assigned_variable_names';
     /**
-     * Exprs assigned to variables above the if, the last one per variable
+     * Variable assigns above the if in their order, with true for those in a branch that might not be run
      * @var string
      */
-    public const ASSIGNED_EXPRS_BY_VARIABLE_NAME = 'assigned_exprs_by_variable_name';
+    public const ASSIGNS_ABOVE_IF = 'assigns_above_if';
     /**
      * @var string
      */
