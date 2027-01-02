@@ -1653,7 +1653,6 @@ return array(
     'Rector\\NodeAnalyzer\\MagicClassMethodAnalyzer' => $baseDir . '/src/NodeAnalyzer/MagicClassMethodAnalyzer.php',
     'Rector\\NodeAnalyzer\\MixinClosureAnalyzer' => $baseDir . '/src/NodeAnalyzer/MixinClosureAnalyzer.php',
     'Rector\\NodeAnalyzer\\ParamAnalyzer' => $baseDir . '/src/NodeAnalyzer/ParamAnalyzer.php',
-    'Rector\\NodeAnalyzer\\PowOperandAnalyzer' => $baseDir . '/src/NodeAnalyzer/PowOperandAnalyzer.php',
     'Rector\\NodeAnalyzer\\PropertyAnalyzer' => $baseDir . '/src/NodeAnalyzer/PropertyAnalyzer.php',
     'Rector\\NodeAnalyzer\\PropertyFetchAnalyzer' => $baseDir . '/src/NodeAnalyzer/PropertyFetchAnalyzer.php',
     'Rector\\NodeAnalyzer\\PropertyPresenceChecker' => $baseDir . '/src/NodeAnalyzer/PropertyPresenceChecker.php',
