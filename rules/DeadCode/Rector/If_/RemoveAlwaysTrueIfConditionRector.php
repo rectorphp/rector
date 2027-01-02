@@ -10,12 +10,14 @@ use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\Include_;
 use PhpParser\Node\Expr\Instanceof_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\StaticPropertyFetch;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Else_;
 use PhpParser\Node\Stmt\If_;
@@ -166,6 +168,9 @@ CODE_SAMPLE
         if ($this->rememberedCallAnalyzer->hasVariableOfRememberedCall($node, $node->cond)) {
             return null;
         }
+        if ($this->isVariableChangedByInclude($node, $node->cond)) {
+            return null;
+        }
         if ($node->stmts === []) {
             return NodeVisitor::REMOVE_NODE;
         }
@@ -192,6 +197,29 @@ CODE_SAMPLE
             return \false;
         }
         return (bool) $this->betterNodeFinder->findFirst($expr, static fn(Node $node): bool => $node instanceof Variable && is_string($node->name) && in_array($node->name, $loopAssignedVariableNames, \true));
+    }
+    /**
+     * The included file shares the variables of the current scope, so it can change them
+     */
+    private function isVariableChangedByInclude(If_ $if, Expr $expr): bool
+    {
+        if (!$this->betterNodeFinder->hasInstancesOf($expr, [Variable::class])) {
+            return \false;
+        }
+        // cheap check first, most of files have no include
+        if (preg_match('#\b(include|require)(_once)?\b#i', $this->getFile()->getFileContent()) !== 1) {
+            return \false;
+        }
+        // a new node has no position, so its scope is not known
+        if ($if->getStartTokenPos() < 0) {
+            return \true;
+        }
+        $newStmts = $this->getFile()->getNewStmts();
+        $functionLikes = $this->betterNodeFinder->find($newStmts, static fn(Node $node): bool => $node instanceof FunctionLike && $node->getStartTokenPos() <= $if->getStartTokenPos() && $node->getEndTokenPos() >= $if->getEndTokenPos());
+        // the last one is the closest one
+        $functionLike = array_pop($functionLikes);
+        $scopeNodes = $functionLike instanceof FunctionLike ? [$functionLike] : $newStmts;
+        return $this->betterNodeFinder->findInstancesOfScoped($scopeNodes, Include_::class) !== [];
     }
     private function hasThisInstanceof(Expr $expr): bool
     {
@@ -258,6 +286,9 @@ CODE_SAMPLE
             return null;
         }
         if ($this->rememberedCallAnalyzer->hasVariableOfRememberedCall($if, $booleanAnd->left)) {
+            return null;
+        }
+        if ($this->isVariableChangedByInclude($if, $booleanAnd->left)) {
             return null;
         }
         $if->cond = $booleanAnd->right;
