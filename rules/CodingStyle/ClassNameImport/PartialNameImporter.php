@@ -47,9 +47,9 @@ final class PartialNameImporter
         if (strpos($writtenName, '\\') === \false && !$fileNode->hasImport(new FullyQualifiedObjectType($className))) {
             return null;
         }
-        $namespaceObjectType = new FullyQualifiedObjectType($namespace);
         $importedName = $this->resolveImportedName($fileNode, $namespace);
         if ($importedName === null) {
+            $namespaceObjectType = new FullyQualifiedObjectType($namespace);
             if ($this->isConflicting($file, $fileNode, $namespaceObjectType)) {
                 return null;
             }

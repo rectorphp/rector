@@ -64,8 +64,8 @@ CODE_SAMPLE
             return $expr;
         }
         $targetExpr = $expr->expr;
-        $tokens = $this->getFile()->getOldTokens();
         if ($expr->expr instanceof BinaryOp) {
+            $tokens = $this->getFile()->getOldTokens();
             $castStartTokenPos = $expr->getStartTokenPos();
             $targetExprStartTokenPos = $targetExpr->getStartTokenPos();
             while (++$castStartTokenPos < $targetExprStartTokenPos) {

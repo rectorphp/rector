@@ -357,7 +357,6 @@ final class FileNode extends Stmt
     private function insertSortedUses(array $stmts, array $newUses): array
     {
         foreach ($newUses as $newUse) {
-            $newSortKey = $this->createUseSortKey($newUse);
             $firstUsePosition = null;
             $lastUsePosition = null;
             $sameTypeSortKeys = [];
@@ -376,6 +375,7 @@ final class FileNode extends Stmt
                 $expectedSortKeys = $sameTypeSortKeys;
                 sort($expectedSortKeys, \SORT_STRING);
                 if (array_values($sameTypeSortKeys) === $expectedSortKeys) {
+                    $newSortKey = $this->createUseSortKey($newUse);
                     $newPosition = array_find_key($sameTypeSortKeys, static fn(string $sortKey): bool => strcmp($sortKey, $newSortKey) > 0) ?? $newPosition;
                 }
             } elseif ($newUse->type === Use_::TYPE_NORMAL) {

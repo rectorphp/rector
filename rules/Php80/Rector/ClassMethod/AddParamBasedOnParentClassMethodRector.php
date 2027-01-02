@@ -143,7 +143,6 @@ CODE_SAMPLE
             }
             $currentClassMethodParams = $classMethod->getParams();
             $parentClassMethodParams = $nativeClassReflection->getMethod($parentMethodReflection->getName())->getParameters();
-            $parentParameterReflections = ParametersAcceptorSelector::combineAcceptors($parentMethodReflection->getVariants())->getParameters();
             $countCurrentClassMethodParams = count($currentClassMethodParams);
             $countParentClassMethodParams = count($parentClassMethodParams);
             if ($countCurrentClassMethodParams === $countParentClassMethodParams) {
@@ -155,6 +154,7 @@ CODE_SAMPLE
                 continue;
             }
             if ($countCurrentClassMethodParams < $countParentClassMethodParams) {
+                $parentParameterReflections = ParametersAcceptorSelector::combineAcceptors($parentMethodReflection->getVariants())->getParameters();
                 $hasClassMethodChanged = $this->processReplaceClassMethodParams($classMethod, $currentClassMethodParams, $parentClassMethodParams, $parentParameterReflections);
                 if ($hasClassMethodChanged) {
                     $hasChanged = \true;

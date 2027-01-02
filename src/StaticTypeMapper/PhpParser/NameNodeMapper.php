@@ -45,9 +45,8 @@ final class NameNodeMapper implements PhpParserNodeMapperInterface
      */
     public function mapToPHPStan(Node $node): Type
     {
-        $name = $node->toString();
         if ($node->isSpecialClassName()) {
-            return $this->createClassReferenceType($node, $name);
+            return $this->createClassReferenceType($node, $node->toString());
         }
         $expandedNamespacedName = $this->expandedNamespacedName($node);
         if ($expandedNamespacedName instanceof FullyQualified) {

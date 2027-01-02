@@ -40,11 +40,8 @@ final class FuncCallNameResolver implements NodeNameResolverInterface
             return null;
         }
         $namespaceName = $node->name->getAttribute(AttributeKey::NAMESPACED_NAME);
-        if ($namespaceName instanceof FullyQualified) {
-            $functionFqnName = $namespaceName->toString();
-            if ($this->reflectionProvider->hasFunction($namespaceName, null)) {
-                return $functionFqnName;
-            }
+        if ($namespaceName instanceof FullyQualified && $this->reflectionProvider->hasFunction($namespaceName, null)) {
+            return $namespaceName->toString();
         }
         if (is_string($namespaceName)) {
             return $namespaceName;

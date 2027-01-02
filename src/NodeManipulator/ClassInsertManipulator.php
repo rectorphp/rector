@@ -35,7 +35,6 @@ final class ClassInsertManipulator
         $newClassStmts = [];
         $isAdded = \false;
         foreach ($class->stmts as $key => $classStmt) {
-            $nextStmt = $class->stmts[$key + 1] ?? null;
             if ($isAdded === \false) {
                 // first class method
                 if ($classStmt instanceof ClassMethod) {
@@ -45,6 +44,7 @@ final class ClassInsertManipulator
                     continue;
                 }
                 // after last property
+                $nextStmt = $class->stmts[$key + 1] ?? null;
                 if ($classStmt instanceof Property && !$nextStmt instanceof Property) {
                     $newClassStmts[] = $classStmt;
                     $newClassStmts[] = $addedStmt;

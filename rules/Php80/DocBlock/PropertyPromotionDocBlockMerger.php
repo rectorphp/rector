@@ -54,7 +54,6 @@ final class PropertyPromotionDocBlockMerger
     }
     public function mergePropertyAndParamDocBlocks(Property $property, Param $param, ?ParamTagValueNode $paramTagValueNode): void
     {
-        $paramComments = $param->getComments();
         // already has @param tag → give it priority over @var and remove @var
         if ($paramTagValueNode instanceof ParamTagValueNode) {
             $propertyDocInfo = $this->phpDocInfoFactory->createFromNodeOrEmpty($property);
@@ -62,7 +61,7 @@ final class PropertyPromotionDocBlockMerger
                 $propertyDocInfo->removeByType(VarTagValueNode::class);
                 $propertyComments = $this->phpDocInfoPrinter->printToComments($propertyDocInfo);
                 /** @var Comment[] $mergedComments */
-                $mergedComments = array_merge($paramComments, $propertyComments);
+                $mergedComments = array_merge($param->getComments(), $propertyComments);
                 $mergedComments = $this->removeEmptyComments($mergedComments);
                 $param->setAttribute(AttributeKey::COMMENTS, $mergedComments);
             }
