@@ -175,9 +175,8 @@ CODE_SAMPLE
     {
         foreach ($array->items as $arrayItem) {
             $key = (string) $this->valueResolver->getValue($arrayItem->key);
-            $value = $this->valueResolver->getValue($arrayItem->value);
             if ($key === 'method') {
-                return $value;
+                return $this->valueResolver->getValue($arrayItem->value);
             }
         }
         return MethodName::INVOKE;

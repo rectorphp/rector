@@ -34,8 +34,8 @@ final class ServiceTypeMethodCallResolver
         }
         $firstArg = $methodCall->getArgs()[0];
         $argument = $firstArg->value;
-        $serviceMap = $this->serviceMapProvider->provide();
         if ($argument instanceof String_) {
+            $serviceMap = $this->serviceMapProvider->provide();
             return $serviceMap->getServiceType($argument->value);
         }
         if ($argument instanceof ClassConstFetch && $argument->class instanceof Name) {
