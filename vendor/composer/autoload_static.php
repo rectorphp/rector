@@ -1273,6 +1273,7 @@ class ComposerStaticInit68ca34f6d0bedf395ba89f58f3a6f9ff
         'Rector\\Caching\\Cache' => __DIR__ . '/../..' . '/src/Caching/Cache.php',
         'Rector\\Caching\\CacheFactory' => __DIR__ . '/../..' . '/src/Caching/CacheFactory.php',
         'Rector\\Caching\\Config\\FileHashComputer' => __DIR__ . '/../..' . '/src/Caching/Config/FileHashComputer.php',
+        'Rector\\Caching\\Config\\RuleHashComputer' => __DIR__ . '/../..' . '/src/Caching/Config/RuleHashComputer.php',
         'Rector\\Caching\\Contract\\ValueObject\\Storage\\CacheStorageInterface' => __DIR__ . '/../..' . '/src/Caching/Contract/ValueObject/Storage/CacheStorageInterface.php',
         'Rector\\Caching\\DefaultCacheDirectory' => __DIR__ . '/../..' . '/src/Caching/DefaultCacheDirectory.php',
         'Rector\\Caching\\Detector\\ChangedFilesDetector' => __DIR__ . '/../..' . '/src/Caching/Detector/ChangedFilesDetector.php',

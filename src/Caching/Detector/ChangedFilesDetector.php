@@ -5,6 +5,7 @@ namespace Rector\Caching\Detector;
 
 use Rector\Caching\Cache;
 use Rector\Caching\Config\FileHashComputer;
+use Rector\Caching\Config\RuleHashComputer;
 use Rector\Caching\Enum\CacheKey;
 use Rector\Configuration\Parameter\SimpleParameterProvider;
 use Rector\FileSystem\FilePathHelper;
@@ -20,6 +21,10 @@ final class ChangedFilesDetector
      * @readonly
      */
     private FileHashComputer $fileHashComputer;
+    /**
+     * @readonly
+     */
+    private RuleHashComputer $ruleHashComputer;
     /**
      * @readonly
      */
@@ -43,9 +48,10 @@ final class ChangedFilesDetector
      * @var array{hash: string, rules: string[], sets: string[], skip: string[]}|null
      */
     private ?array $configurationSnapshot = null;
-    public function __construct(FileHashComputer $fileHashComputer, Cache $cache, FileHasher $fileHasher, FilePathHelper $filePathHelper)
+    public function __construct(FileHashComputer $fileHashComputer, RuleHashComputer $ruleHashComputer, Cache $cache, FileHasher $fileHasher, FilePathHelper $filePathHelper)
     {
         $this->fileHashComputer = $fileHashComputer;
+        $this->ruleHashComputer = $ruleHashComputer;
         $this->cache = $cache;
         $this->fileHasher = $fileHasher;
         $this->filePathHelper = $filePathHelper;
@@ -163,7 +169,13 @@ final class ChangedFilesDetector
     private function createConfigurationSnapshot(string $filePath): array
     {
         $directionalParameters = SimpleParameterProvider::provideCacheDirectionalParameters();
-        return ['hash' => $this->fileHashComputer->compute($filePath), 'rules' => $this->hashEach($directionalParameters['rules']), 'sets' => $this->hashEach($directionalParameters['sets']), 'skip' => $this->hashEach($directionalParameters['skip'])];
+        return [
+            'hash' => $this->fileHashComputer->compute($filePath),
+            // a rule with changed code or package version counts as an added one
+            'rules' => array_map(\Closure::fromCallable([$this->ruleHashComputer, 'compute']), $directionalParameters['rules']),
+            'sets' => $this->hashEach($directionalParameters['sets']),
+            'skip' => $this->hashEach($directionalParameters['skip']),
+        ];
     }
     /**
      * @param array{hash: string, rules: string[], sets: string[], skip: string[]} $configurationSnapshot
@@ -207,7 +219,7 @@ final class ChangedFilesDetector
         if (($oldSnapshot['hash'] ?? null) !== $newSnapshot['hash']) {
             return \true;
         }
-        // a rule or set was added → files clean so far may now be refactored
+        // a rule or set was added, or a rule changed → files clean so far may now be refactored
         if ($this->hasAddedEntry($oldSnapshot['rules'] ?? [], $newSnapshot['rules'])) {
             return \true;
         }

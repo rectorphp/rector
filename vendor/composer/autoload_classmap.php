@@ -1064,6 +1064,7 @@ return array(
     'Rector\\Caching\\Cache' => $baseDir . '/src/Caching/Cache.php',
     'Rector\\Caching\\CacheFactory' => $baseDir . '/src/Caching/CacheFactory.php',
     'Rector\\Caching\\Config\\FileHashComputer' => $baseDir . '/src/Caching/Config/FileHashComputer.php',
+    'Rector\\Caching\\Config\\RuleHashComputer' => $baseDir . '/src/Caching/Config/RuleHashComputer.php',
     'Rector\\Caching\\Contract\\ValueObject\\Storage\\CacheStorageInterface' => $baseDir . '/src/Caching/Contract/ValueObject/Storage/CacheStorageInterface.php',
     'Rector\\Caching\\DefaultCacheDirectory' => $baseDir . '/src/Caching/DefaultCacheDirectory.php',
     'Rector\\Caching\\Detector\\ChangedFilesDetector' => $baseDir . '/src/Caching/Detector/ChangedFilesDetector.php',
