@@ -133,7 +133,7 @@ final class PHPStanNodeScopeResolver
         $this->scopeFactory = $scopeFactory;
         $this->privatesAccessor = $privatesAccessor;
         $this->calledMethodProcessor = $calledMethodProcessor;
-        $nodeTypeNodeVisitors = array_values(array_filter($decoratingNodeVisitors, static fn(DecoratingNodeVisitorInterface $decoratingNodeVisitor): bool => $decoratingNodeVisitor instanceof NodeTypeDecoratingNodeVisitorInterface));
+        $nodeTypeNodeVisitors = array_filter($decoratingNodeVisitors, static fn(DecoratingNodeVisitorInterface $decoratingNodeVisitor): bool => $decoratingNodeVisitor instanceof NodeTypeDecoratingNodeVisitorInterface);
         $everyNodeVisitors = array_filter($decoratingNodeVisitors, static fn(DecoratingNodeVisitorInterface $decoratingNodeVisitor): bool => !$decoratingNodeVisitor instanceof NodeTypeDecoratingNodeVisitorInterface);
         $this->nodeTraverser = new NodeTraverser(new NodeTypeDispatchingNodeVisitor($nodeTypeNodeVisitors), ...$everyNodeVisitors);
     }

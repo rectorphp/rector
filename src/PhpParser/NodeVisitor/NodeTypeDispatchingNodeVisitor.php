@@ -82,6 +82,6 @@ final class NodeTypeDispatchingNodeVisitor extends NodeVisitorAbstract
      */
     private function matchNodeVisitors(Node $node): array
     {
-        return array_values(array_filter($this->nodeVisitors, static fn(NodeTypeDecoratingNodeVisitorInterface $nodeVisitor): bool => array_any($nodeVisitor->getNodeTypes(), static fn(string $nodeType): bool => $node instanceof $nodeType)));
+        return array_filter($this->nodeVisitors, static fn(NodeTypeDecoratingNodeVisitorInterface $nodeVisitor): bool => array_any($nodeVisitor->getNodeTypes(), static fn(string $nodeType): bool => $node instanceof $nodeType));
     }
 }
