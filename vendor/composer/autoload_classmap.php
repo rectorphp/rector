@@ -2213,6 +2213,7 @@ return array(
     'Rector\\PhpParser\\NodeVisitor\\ContextNodeVisitor' => $baseDir . '/src/PhpParser/NodeVisitor/ContextNodeVisitor.php',
     'Rector\\PhpParser\\NodeVisitor\\DefaultValueNodeVisitor' => $baseDir . '/src/PhpParser/NodeVisitor/DefaultValueNodeVisitor.php',
     'Rector\\PhpParser\\NodeVisitor\\ForeachKeyNodeVisitor' => $baseDir . '/src/PhpParser/NodeVisitor/ForeachKeyNodeVisitor.php',
+    'Rector\\PhpParser\\NodeVisitor\\IncludeScopeNodeVisitor' => $baseDir . '/src/PhpParser/NodeVisitor/IncludeScopeNodeVisitor.php',
     'Rector\\PhpParser\\NodeVisitor\\LocalVariableScopeNodeVisitor' => $baseDir . '/src/PhpParser/NodeVisitor/LocalVariableScopeNodeVisitor.php',
     'Rector\\PhpParser\\NodeVisitor\\NameAndArgNodeVisitor' => $baseDir . '/src/PhpParser/NodeVisitor/NameAndArgNodeVisitor.php',
     'Rector\\PhpParser\\NodeVisitor\\NodeTypeDispatchingNodeVisitor' => $baseDir . '/src/PhpParser/NodeVisitor/NodeTypeDispatchingNodeVisitor.php',

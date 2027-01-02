@@ -10,14 +10,12 @@ use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\FuncCall;
-use PhpParser\Node\Expr\Include_;
 use PhpParser\Node\Expr\Instanceof_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\StaticPropertyFetch;
 use PhpParser\Node\Expr\Variable;
-use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Else_;
 use PhpParser\Node\Stmt\If_;
@@ -206,20 +204,11 @@ CODE_SAMPLE
         if (!$this->betterNodeFinder->hasInstancesOf($expr, [Variable::class])) {
             return \false;
         }
-        // cheap check first, most of files have no include
-        if (preg_match('#\b(include|require)(_once)?\b#i', $this->getFile()->getFileContent()) !== 1) {
-            return \false;
-        }
-        // a new node has no position, so its scope is not known
-        if ($if->getStartTokenPos() < 0) {
+        if ($if->getAttribute(AttributeKey::IS_IN_SCOPE_WITH_INCLUDE, \false)) {
             return \true;
         }
-        $newStmts = $this->getFile()->getNewStmts();
-        $functionLikes = $this->betterNodeFinder->find($newStmts, static fn(Node $node): bool => $node instanceof FunctionLike && $node->getStartTokenPos() <= $if->getStartTokenPos() && $node->getEndTokenPos() >= $if->getEndTokenPos());
-        // the last one is the closest one
-        $functionLike = array_pop($functionLikes);
-        $scopeNodes = $functionLike instanceof FunctionLike ? [$functionLike] : $newStmts;
-        return $this->betterNodeFinder->findInstancesOfScoped($scopeNodes, Include_::class) !== [];
+        // a new node has no position, so its scope is not known
+        return $if->getStartTokenPos() < 0 && preg_match('#\b(include|require)(_once)?\b#i', $this->getFile()->getFileContent()) === 1;
     }
     private function hasThisInstanceof(Expr $expr): bool
     {
