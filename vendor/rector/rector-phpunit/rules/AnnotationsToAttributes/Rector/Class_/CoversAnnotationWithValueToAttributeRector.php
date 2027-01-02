@@ -191,7 +191,6 @@ CODE_SAMPLE
         $coversDefaultGroups = [];
         $coversGroups = [];
         $methodGroups = [];
-        $hasCoversDefault = \false;
         $coversDefaultClass = '';
         $phpDocInfo = $this->phpDocInfoFactory->createFromNode($class);
         if ($phpDocInfo instanceof PhpDocInfo) {

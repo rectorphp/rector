@@ -8,6 +8,7 @@ use PhpParser\Node\Arg;
 use PhpParser\Node\ClosureUse;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\CallLike;
+use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
@@ -16,6 +17,7 @@ use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Foreach_;
+use Rector\NodeAnalyzer\CompactFuncCallAnalyzer;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPUnit\CodeQuality\NodeAnalyser\AssertMethodAnalyzer;
 use Rector\PHPUnit\CodeQuality\NodeAnalyser\AssignedMocksCollector;
@@ -51,13 +53,18 @@ final class BareCreateMockAssignToDirectUseRector extends AbstractRector impleme
      * @readonly
      */
     private AssertMethodAnalyzer $assertMethodAnalyzer;
-    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, AssignedMocksCollector $assignedMocksCollector, BetterNodeFinder $betterNodeFinder, VariableFinder $variableFinder, AssertMethodAnalyzer $assertMethodAnalyzer)
+    /**
+     * @readonly
+     */
+    private CompactFuncCallAnalyzer $compactFuncCallAnalyzer;
+    public function __construct(TestsNodeAnalyzer $testsNodeAnalyzer, AssignedMocksCollector $assignedMocksCollector, BetterNodeFinder $betterNodeFinder, VariableFinder $variableFinder, AssertMethodAnalyzer $assertMethodAnalyzer, CompactFuncCallAnalyzer $compactFuncCallAnalyzer)
     {
         $this->testsNodeAnalyzer = $testsNodeAnalyzer;
         $this->assignedMocksCollector = $assignedMocksCollector;
         $this->betterNodeFinder = $betterNodeFinder;
         $this->variableFinder = $variableFinder;
         $this->assertMethodAnalyzer = $assertMethodAnalyzer;
+        $this->compactFuncCallAnalyzer = $compactFuncCallAnalyzer;
     }
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
@@ -134,6 +141,9 @@ CODE_SAMPLE
                 continue;
             }
             if ($this->isUsedInAssertCall($node, $variableName)) {
+                continue;
+            }
+            if ($this->isUsedInCompact($node, $variableName)) {
                 continue;
             }
             // 1. remove initial assign
@@ -236,6 +246,22 @@ CODE_SAMPLE
             }
         }
         return \false;
+    }
+    /**
+     * @param ClassMethod|Foreach_ $stmtsAware
+     */
+    private function isUsedInCompact($stmtsAware, string $variableName): bool
+    {
+        /** @var FuncCall[] $funcCalls */
+        $funcCalls = $this->betterNodeFinder->findInstancesOfScoped([$stmtsAware], [FuncCall::class]);
+        $found = \false;
+        foreach ($funcCalls as $funcCall) {
+            if ($this->compactFuncCallAnalyzer->isInCompact($funcCall, new Variable($variableName))) {
+                $found = \true;
+                break;
+            }
+        }
+        return $found;
     }
     /**
      * @param ClassMethod|Foreach_ $stmtsAware

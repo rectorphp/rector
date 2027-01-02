@@ -65,9 +65,9 @@ final class WillReturnCallbackFactory
      */
     public function createParametersMatch(MethodCall $withConsecutiveMethodCall): array
     {
-        $parametersVariable = new Variable(ConsecutiveVariable::PARAMETERS);
         $firstArg = $withConsecutiveMethodCall->getArgs()[0] ?? null;
         if ($firstArg instanceof Arg && $firstArg->unpack) {
+            $parametersVariable = new Variable(ConsecutiveVariable::PARAMETERS);
             $assertSameMethodCall = $this->createAssertSameDimFetch($firstArg, $parametersVariable);
             return [new Expression($assertSameMethodCall)];
         }
